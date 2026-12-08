@@ -49,7 +49,7 @@ namespace Sabra.LogicLayer
         public OperationResult Add(Expense expense, int paymentMethodID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Treasury, "تسجيل المصروفات");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (expense == null) return OperationResult.Fail("بيانات المصروف غير صحيحة.");
             if (expense.CategoryID <= 0) return OperationResult.Fail("يجب اختيار تصنيف المصروف.");
@@ -86,7 +86,7 @@ namespace Sabra.LogicLayer
         public OperationResult Update(Expense expense) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Treasury, "تعديل المصروفات");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (expense == null) return OperationResult.Fail("بيانات المصروف غير صحيحة.");
             if (expense.ExpenseID <= 0) return OperationResult.Fail("رقم المصروف غير صحيح.");
@@ -114,7 +114,7 @@ namespace Sabra.LogicLayer
         public OperationResult Void(int expenseID, string reason) => Execute(() =>
         {
             var guard = RequirePermission(Permission.VoidAndReverse, "إلغاء المصروفات");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (expenseID <= 0) return OperationResult.Fail("رقم المصروف غير صحيح.");
             if (string.IsNullOrWhiteSpace(reason)) return OperationResult.Fail("سبب الإلغاء مطلوب.");
@@ -128,7 +128,7 @@ namespace Sabra.LogicLayer
         public OperationResult Reverse(int expenseID, string reason) => Execute(() =>
         {
             var guard = RequirePermission(Permission.VoidAndReverse, "عكس المصروفات");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (expenseID <= 0) return OperationResult.Fail("رقم المصروف غير صحيح.");
             if (string.IsNullOrWhiteSpace(reason)) return OperationResult.Fail("سبب العكس مطلوب.");
@@ -148,7 +148,7 @@ namespace Sabra.LogicLayer
         public OperationResult Delete(int expenseID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.VoidAndReverse, "حذف المصروفات");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (expenseID <= 0) return OperationResult.Fail("رقم المصروف غير صحيح.");
 

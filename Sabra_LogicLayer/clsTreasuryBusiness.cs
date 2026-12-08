@@ -38,7 +38,7 @@ namespace Sabra.LogicLayer
         public OperationResult ManualDeposit(decimal amount, int paymentMethodID, string notes) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Treasury, "الإيداع اليدوي");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (amount <= 0) return OperationResult.Fail("المبلغ يجب أن يكون أكبر من صفر.");
             if (!clsLookupCache.PaymentMethodExists(paymentMethodID))
@@ -63,7 +63,7 @@ namespace Sabra.LogicLayer
         public OperationResult ManualWithdraw(decimal amount, int paymentMethodID, string notes) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Treasury, "السحب اليدوي");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (amount <= 0) return OperationResult.Fail("المبلغ يجب أن يكون أكبر من صفر.");
             if (!clsLookupCache.PaymentMethodExists(paymentMethodID))

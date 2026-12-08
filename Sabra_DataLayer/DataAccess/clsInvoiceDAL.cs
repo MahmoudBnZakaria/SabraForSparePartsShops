@@ -59,8 +59,10 @@ namespace Sabra.DataLayer
             using (var cmd = clsDBHelper.CreateSpCommand(conn, SP.SalesInvoice_GetAll))
             {
                 clsDBHelper.AddParam(cmd, "@From", from?.Date);
-                // لآخر اليوم بالكامل عشان فواتير اليوم نفسه متضيعش
+
+                // Until the end of the day so that today's invoices are not missed.
                 clsDBHelper.AddParam(cmd, "@To", to?.Date.AddDays(1).AddTicks(-1));
+
                 clsDBHelper.AddParam(cmd, "@CustomerID", customerID);
                 clsDBHelper.AddParam(cmd, "@EmployeeID", employeeID);
                 clsDBHelper.AddParam(cmd, "@StatusID", statusID);
@@ -72,10 +74,6 @@ namespace Sabra.DataLayer
             return list;
         }
 
-        /// <summary>
-        /// بترجع الفاتورة بالتفاصيل. لو الـ SP بترجع Result Set تاني للتفاصيل
-        /// بيتقرا تلقائيًا، ولو لأ بترجع الهيدر بس و Details تفضل فاضية.
-        /// </summary>
         public SalesInvoice GetByID(int invoiceID)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -98,21 +96,13 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>
-        /// مفيش SP اسمها sp_SalesInvoice_GetDetails في عقد الداتابيز،
-        /// فالتفاصيل بتتجاب من نفس sp_SalesInvoice_GetByID.
-        /// </summary>
         public List<InvoiceDetail> GetDetails(int invoiceID)
         {
             var invoice = GetByID(invoiceID);
             return invoice == null ? new List<InvoiceDetail>() : invoice.Details;
         }
 
-        /// <summary>
-        /// بتنشئ الفاتورة + التفاصيل + خصم المخزون + رصيد العميل + تحصيل الخزنة،
-        /// كل ده في Transaction واحدة جوه الـ SP. بترجع الـ Invoice_ID الجديد.
-        /// saleTransactionTypeID = الـ ID بتاع "تحصيل فاتورة" في TRANSACTION_TYPES.
-        /// </summary>
+
         public int Add(SalesInvoice invoice, int saleMovementTypeID, int userID,
                        int paymentMethodID, int saleTransactionTypeID, bool enforceCreditLimit = true)
         {
@@ -142,10 +132,7 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>
-        /// تحصيل دفعة على فاتورة + تسجيلها في الخزنة.
-        /// collectionTransactionTypeID = الـ ID بتاع "تحصيل فاتورة" في TRANSACTION_TYPES.
-        /// </summary>
+
         public bool UpdatePayment(int invoiceID, decimal additionalPaid, int newStatusID,
                                   int paymentMethodID, int collectionTransactionTypeID, int userID)
         {

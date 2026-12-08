@@ -48,7 +48,7 @@ namespace Sabra.LogicLayer
         public OperationResult AddPart(InventoryItem item) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Inventory, "إضافة أصناف");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             var invalid = Validate(item, isNew: true);
             if (invalid != null) return invalid;
@@ -71,7 +71,7 @@ namespace Sabra.LogicLayer
         public OperationResult UpdatePart(InventoryItem item) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Inventory, "تعديل الأصناف");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             var invalid = Validate(item, isNew: false);
             if (invalid != null) return invalid;
@@ -103,7 +103,7 @@ namespace Sabra.LogicLayer
         public OperationResult UpdatePrice(int partID, decimal newPrice) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Inventory, "تغيير الأسعار");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (partID <= 0) return OperationResult.Fail("رقم القطعة غير صحيح.");
             if (newPrice <= 0) return OperationResult.Fail("سعر البيع يجب أن يكون أكبر من الصفر.");
@@ -124,7 +124,7 @@ namespace Sabra.LogicLayer
         public OperationResult AdjustStock(int partID, int newStock, string reason) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Inventory, "تسوية المخزون");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (partID <= 0) return OperationResult.Fail("رقم القطعة غير صحيح.");
             if (newStock < 0) return OperationResult.Fail("الكمية لا يمكن أن تكون سالبة.");
@@ -146,7 +146,7 @@ namespace Sabra.LogicLayer
         public OperationResult WriteOffDamaged(int partID, int quantity, string reason) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Inventory, "إخراج التالف");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (quantity <= 0) return OperationResult.Fail("الكمية يجب أن تكون أكبر من صفر.");
             if (string.IsNullOrWhiteSpace(reason)) return OperationResult.Fail("سبب الإخراج مطلوب.");
@@ -165,7 +165,7 @@ namespace Sabra.LogicLayer
         public OperationResult SoftDelete(int partID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Inventory, "حذف الأصناف");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             var item = _inventoryDAL.GetByID(partID);
             if (item == null) return OperationResult.Fail("القطعة غير موجودة.");

@@ -33,7 +33,7 @@ namespace Sabra.LogicLayer
         public OperationResult ProcessReturn(Return ret, bool refundCash = false, int? paymentMethodID = null) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Sales, "تسجيل المرتجعات");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (ret == null) return OperationResult.Fail("بيانات المرتجع غير صحيحة.");
             if (ret.Quantity <= 0) return OperationResult.Fail("الكمية المرتجعة يجب أن تكون أكبر من صفر.");

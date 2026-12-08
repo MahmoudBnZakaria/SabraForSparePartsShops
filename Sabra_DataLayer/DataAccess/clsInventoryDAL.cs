@@ -2,8 +2,7 @@
 using Sabra.DataLayer.DataAccess;
 using Sabra.DataLayer.Models;
 using Sabra.DataLayer.ModelsAndSP;
-using System;
-using System.Collections.Generic;
+
 using System.Data;
 
 namespace Sabra.DataLayer
@@ -75,7 +74,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>stockFilter: "low" أو "zero" أو null.</summary>
         public List<InventoryItem> Search(string keyword = null, int? categoryID = null,
                                           int? brandID = null, string stockFilter = null)
         {
@@ -95,7 +93,6 @@ namespace Sabra.DataLayer
             return list;
         }
 
-        /// <summary>بترجع الـ Part_ID الجديد.</summary>
         public int Add(InventoryItem item)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -122,7 +119,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>ملاحظة: الـ SP مش بتعدّل الرصيد (Current_Stock) — استخدم AdjustStock.</summary>
         public bool Update(InventoryItem item)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -157,7 +153,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>delta موجب = إضافة للمخزون، سالب = خصم. بيتسجل في Audit_Log تلقائيًا.</summary>
         public bool AdjustStock(int partID, int delta, int movementTypeID, int userID, string remarks = null)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -173,7 +168,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>بتغيّر سعر البيع وبتقفل سجل السعر القديم في Price_History. @UserID مطلوب.</summary>
         public bool UpdatePrice(int partID, decimal newSellingPrice, int userID)
         {
             using (var conn = clsConnectionManager.GetConnection())

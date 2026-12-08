@@ -5,6 +5,8 @@ using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
@@ -17,6 +19,7 @@ namespace SabraForSpareParts.Screens
     public partial class ucFinancialReports : SabraUserControl
     {
         private bool _isLoading;
+        private readonly clsReportsBusiness _reportsBusiness = new();
 
         public ucFinancialReports()
         {
@@ -78,26 +81,90 @@ namespace SabraForSpareParts.Screens
             if (DesignMode)
                 return;
 
-            int period = cmbPeriod.SelectedIndex;
-
-            switch (period)
+            DateTime today = DateTime.Today;
+            DateTime periodStart = cmbPeriod.SelectedIndex switch
             {
-                case 0:
-                    LoadThisMonthReport();
-                    break;
+                1 => new DateTime(today.Year, today.Month, 1).AddMonths(-1),
+                2 => new DateTime(today.Year, 1, 1),
+                _ => new DateTime(today.Year, today.Month, 1)
+            };
+            DateTime periodEnd = cmbPeriod.SelectedIndex switch
+            {
+                1 => new DateTime(today.Year, today.Month, 1).AddDays(-1),
+                2 => new DateTime(today.Year, 12, 31),
+                _ => today
+            };
 
-                case 1:
-                    LoadLastMonthReport();
-                    break;
-
-                case 2:
-                    LoadYearReport();
-                    break;
-
-                default:
-                    LoadThisMonthReport();
-                    break;
+            var monthlyResult = _reportsBusiness.GetMonthlyProfits(periodStart.Year);
+            if (!monthlyResult.Success)
+            {
+                MessageBox.Show(monthlyResult.Message, "تعذر تحميل التقرير",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
+
+            var monthlyData = monthlyResult.Data ?? new List<MonthlyProfitView>();
+            var selectedMonths = cmbPeriod.SelectedIndex == 2
+                ? monthlyData
+                : monthlyData.Where(item => IsMonth(item.MonthYear, periodStart)).ToList();
+
+            decimal totalSales = selectedMonths.Sum(item => item.TotalRevenue);
+            decimal grossProfit = selectedMonths.Sum(item => item.GrossProfit);
+            decimal expenses = selectedMonths.Sum(item => item.TotalExpenses + item.TotalPayroll);
+            decimal netProfit = selectedMonths.Sum(item => item.NetProfitAfterExpenses);
+
+            lblMonthAndYear.Text = cmbPeriod.SelectedIndex switch
+            {
+                1 => periodStart.ToString("MMMM yyyy", CultureInfo.GetCultureInfo("ar-EG")),
+                2 => periodStart.Year.ToString(),
+                _ => today.ToString("MMMM yyyy", CultureInfo.GetCultureInfo("ar-EG"))
+            };
+            lblTotalSales.Text = totalSales.ToString("N0", CultureInfo.InvariantCulture) + " ج";
+            lblGrossProfit.Text = grossProfit.ToString("N0", CultureInfo.InvariantCulture) + " ج";
+            lblTotalExpenses.Text = expenses.ToString("N0", CultureInfo.InvariantCulture) + " ج";
+            lblNetProfit.Text = netProfit.ToString("N0", CultureInfo.InvariantCulture) + " ج";
+
+            var dailyResult = _reportsBusiness.GetDailyProfits(periodStart, periodEnd);
+            if (dailyResult.Success)
+            {
+                var daily = dailyResult.Data ?? new List<DailyProfitView>();
+                LoadColumnChart(
+                    daily.Select(item => item.SaleDate.ToString("dd/MM")).ToArray(),
+                    daily.Select(item => (double)item.TotalRevenue).ToArray());
+            }
+
+            LoadDistribution(expenses, netProfit);
+
+            var topPartsResult = _reportsBusiness.GetTopSellingParts(5);
+            if (topPartsResult.Success)
+            {
+                LoadBestSellingItems((topPartsResult.Data ?? new List<TopSellingPartView>())
+                    .Select(item => new BestSellingItem(item.PartName, item.TotalQtySold))
+                    .ToList());
+            }
+        }
+
+        private static bool IsMonth(string monthYear, DateTime month)
+        {
+            if (string.IsNullOrWhiteSpace(monthYear))
+                return false;
+
+            if (monthYear.Contains(month.ToString("yyyy-MM"), StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            return DateTime.TryParse(monthYear, CultureInfo.InvariantCulture,
+                       DateTimeStyles.None, out DateTime parsed) &&
+                   parsed.Year == month.Year && parsed.Month == month.Month;
+        }
+
+        private void LoadDistribution(decimal expenses, decimal netProfit)
+        {
+            pieChart1.Series = new ISeries[]
+            {
+                new PieSeries<double> { Name = "المصروفات", Values = new[] { (double)Math.Max(0, expenses) }, InnerRadius = 60 },
+                new PieSeries<double> { Name = "صافي الربح", Values = new[] { (double)Math.Max(0, netProfit) }, InnerRadius = 60 }
+            };
+            pieChart1.LegendPosition = LiveChartsCore.Measure.LegendPosition.Right;
         }
 
         #endregion

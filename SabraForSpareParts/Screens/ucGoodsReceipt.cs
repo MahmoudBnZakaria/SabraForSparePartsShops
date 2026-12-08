@@ -4,12 +4,16 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
     public partial class ucGoodsReceipt : SabraUserControl
     {
         private BindingList<ReceiptItemModel> _receiptItems;
+        private readonly clsPurchaseOrderBusiness _purchaseOrderBusiness = new();
+        private PurchaseOrder _selectedOrder;
         private bool _isSaved = false;
 
         public ucGoodsReceipt()
@@ -29,12 +33,9 @@ namespace SabraForSpareParts.Screens
 
         private void InitializeReceipt()
         {
-            SetupHeader();
             SetupDataGridView();
-            LoadMockData();
             SetupButtons();
-
-            CalculateReceiptSummary();
+            LoadAvailablePurchaseOrders();
         }
 
         #endregion
@@ -43,17 +44,20 @@ namespace SabraForSpareParts.Screens
 
         private void SetupHeader()
         {
-            // بيانات وهمية للتجربة
-            lblNewPurchaseOrderNumber.Text = "PO-20260901-230";
-            lblNewPurchaseOrderSupplier.Text = "شركة النصر لقطع الغيار";
-            lblNewPurchaseOrderReciveDate.Text =
-                DateTime.Now.ToString("yyyy-MM-dd");
+            if (_selectedOrder == null)
+            {
+                lblNewPurchaseOrderNumber.Text = "—";
+                lblNewPurchaseOrderSupplier.Text = "لا يوجد أمر شراء محدد";
+                lblNewPurchaseOrderReciveDate.Text = "—";
+                lblNumberAndtheSupplierOfTheOrder.Text = "اختر أمر شراء للاستلام";
+                return;
+            }
 
-            // لو عندك Labels إضافية للترويسة تقدر تضيفها هنا
-            // مثال:
-            // lblReceiptNumber.Text = "GR-20260901-001";
-            // lblEmployee.Text = "محمد أحمد";
-            // lblStatus.Text = "قيد الاستلام";
+            lblNewPurchaseOrderNumber.Text = _selectedOrder.POID.ToString();
+            lblNewPurchaseOrderSupplier.Text = _selectedOrder.SupplierName;
+            lblNewPurchaseOrderReciveDate.Text = DateTime.Today.ToString("yyyy-MM-dd");
+            lblNumberAndtheSupplierOfTheOrder.Text =
+                $"أمر شراء رقم {_selectedOrder.POID} — {_selectedOrder.SupplierName}";
         }
 
         #endregion
@@ -175,7 +179,7 @@ namespace SabraForSpareParts.Screens
                     Name = "ReceivedToday",
                     HeaderText = "الكمية المستلمة اليوم",
                     DataPropertyName = "ReceivedToday",
-                    ReadOnly = false,
+                    ReadOnly = true,
                     FillWeight = 18
                 });
 
@@ -216,82 +220,108 @@ namespace SabraForSpareParts.Screens
 
         #endregion
 
-        #region Mock Data
-
-        private void LoadMockData()
+        private void LoadAvailablePurchaseOrders()
         {
-            _receiptItems = new BindingList<ReceiptItemModel>
+            var result = _purchaseOrderBusiness.GetAll();
+            if (!result.Success)
             {
-                new ReceiptItemModel
-                {
-                    ItemId = 1,
-                    ItemName = "فلتر زيت تويوتا OC90",
-                    RequiredQuantity = 30,
-                    PreviouslyReceived = 0,
-                    ReceivedToday = 30,
-                    Note = ""
-                },
-
-                new ReceiptItemModel
-                {
-                    ItemId = 2,
-                    ItemName = "فلتر صالون هيونداي SP45",
-                    RequiredQuantity = 20,
-                    PreviouslyReceived = 0,
-                    ReceivedToday = 18,
-                    Note = "2 ناقصين"
-                },
-
-                new ReceiptItemModel
-                {
-                    ItemId = 3,
-                    ItemName = "تيل فرامل أمامي تويوتا",
-                    RequiredQuantity = 15,
-                    PreviouslyReceived = 5,
-                    ReceivedToday = 10,
-                    Note = ""
-                },
-
-                new ReceiptItemModel
-                {
-                    ItemId = 4,
-                    ItemName = "بوجيه NGK BKR6E",
-                    RequiredQuantity = 50,
-                    PreviouslyReceived = 25,
-                    ReceivedToday = 20,
-                    Note = "متبقي 5"
-                },
-
-                new ReceiptItemModel
-                {
-                    ItemId = 5,
-                    ItemName = "سير دينامو هيونداي",
-                    RequiredQuantity = 10,
-                    PreviouslyReceived = 0,
-                    ReceivedToday = 10,
-                    Note = ""
-                },
-
-                new ReceiptItemModel
-                {
-                    ItemId = 6,
-                    ItemName = "فلتر هواء نيسان صني",
-                    RequiredQuantity = 25,
-                    PreviouslyReceived = 10,
-                    ReceivedToday = 15,
-                    Note = ""
-                }
-            };
-
-            foreach (var item in _receiptItems)
-            {
-                item.CalculateRemaining();
+                MessageBox.Show(result.Message, "تعذر تحميل أوامر الشراء",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
-            dgvPurchaseOrderDetails.DataSource = _receiptItems;
+            var openOrders = (result.Data ?? new List<PurchaseOrder>())
+                .Where(order => order.StatusName != "مستلم بالكامل" && order.StatusName != "ملغي")
+                .ToList();
+
+            if (openOrders.Count == 0)
+            {
+                _selectedOrder = null;
+                _receiptItems = new BindingList<ReceiptItemModel>();
+                dgvPurchaseOrderDetails.DataSource = _receiptItems;
+                SetupHeader();
+                return;
+            }
+
+            var selected = ChoosePurchaseOrder(openOrders);
+            if (selected == null)
+                return;
+
+            LoadPurchaseOrder(selected.POID);
         }
 
-        #endregion
+        private PurchaseOrder ChoosePurchaseOrder(List<PurchaseOrder> orders)
+        {
+            if (orders.Count == 1)
+                return orders[0];
+
+            using var form = new Form
+            {
+                Text = "اختيار أمر الشراء",
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                Width = 600,
+                Height = 400,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            var list = new ListBox
+            {
+                Dock = DockStyle.Fill,
+                DataSource = orders,
+                DisplayMember = "SupplierName"
+            };
+            list.Format += (_, e) =>
+            {
+                if (e.ListItem is PurchaseOrder order)
+                    e.Value = $"#{order.POID} — {order.SupplierName} — {order.OrderDate:yyyy-MM-dd} — {order.StatusName}";
+            };
+
+            var choose = new Button { Text = "اختيار", DialogResult = DialogResult.OK, Dock = DockStyle.Right, Width = 100 };
+            var cancel = new Button { Text = "إلغاء", DialogResult = DialogResult.Cancel, Dock = DockStyle.Left, Width = 100 };
+            var buttons = new Panel { Dock = DockStyle.Bottom, Height = 45 };
+            buttons.Controls.Add(choose);
+            buttons.Controls.Add(cancel);
+            form.Controls.Add(list);
+            form.Controls.Add(buttons);
+            form.AcceptButton = choose;
+            form.CancelButton = cancel;
+
+            return form.ShowDialog(this) == DialogResult.OK ? list.SelectedItem as PurchaseOrder : null;
+        }
+
+        private void LoadPurchaseOrder(int poID)
+        {
+            var result = _purchaseOrderBusiness.GetByID(poID);
+            if (!result.Success || result.Data == null)
+            {
+                MessageBox.Show(result.Message, "تعذر تحميل أمر الشراء",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            _selectedOrder = result.Data;
+            _receiptItems = new BindingList<ReceiptItemModel>(_selectedOrder.Details.Select(detail =>
+            {
+                int previouslyReceived = detail.ReceivedQuantity;
+                int remaining = Math.Max(0, detail.Quantity - previouslyReceived);
+                return new ReceiptItemModel
+                {
+                    ItemId = detail.PartID,
+                    ItemName = detail.PartName,
+                    RequiredQuantity = detail.Quantity,
+                    PreviouslyReceived = previouslyReceived,
+                    ReceivedToday = remaining,
+                    Note = string.Empty
+                };
+            }).ToList());
+
+            dgvPurchaseOrderDetails.DataSource = _receiptItems;
+            SetupHeader();
+            CalculateReceiptSummary();
+        }
 
         #region Buttons
 
@@ -461,7 +491,7 @@ namespace SabraForSpareParts.Screens
 
         private void SaveReceipt()
         {
-            if (_receiptItems == null ||
+            if (_selectedOrder == null || _receiptItems == null ||
                 _receiptItems.Count == 0)
             {
                 MessageBox.Show(
@@ -478,37 +508,6 @@ namespace SabraForSpareParts.Screens
 
             // تحديث البيانات
             CalculateReceiptSummary();
-
-            // التحقق من الكميات
-            foreach (var item in _receiptItems)
-            {
-                int maxAllowed =
-                    item.RequiredQuantity -
-                    item.PreviouslyReceived;
-
-                if (item.ReceivedToday < 0)
-                {
-                    MessageBox.Show(
-                        $"الكمية المستلمة للصنف:\n{item.ItemName}\nغير صحيحة.",
-                        "خطأ",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
-                    return;
-                }
-
-                if (item.ReceivedToday > maxAllowed)
-                {
-                    MessageBox.Show(
-                        $"الكمية المستلمة للصنف:\n{item.ItemName}\n" +
-                        $"تتجاوز الكمية المتبقية.",
-                        "خطأ",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
-                    return;
-                }
-            }
 
             int totalReceived =
                 _receiptItems.Sum(x => x.ReceivedToday);
@@ -533,21 +532,20 @@ namespace SabraForSpareParts.Screens
             if (result != DialogResult.Yes)
                 return;
 
-            // هنا لاحقاً نربط الـ Business Layer
-            // ونحفظ Receipt + ReceiptDetails
-            //
-            // مثال:
-            //
-            // clsGoodsReceiptBusiness.Save(...);
-
-            _isSaved = true;
-
+            var receiveResult = _purchaseOrderBusiness.ReceiveGoods(_selectedOrder.POID);
             MessageBox.Show(
-                "تم حفظ استلام البضاعة بنجاح.\n" +
-                $"إجمالي الكمية المستلمة: {totalReceived}",
-                "تم الحفظ",
+                receiveResult.Success
+                    ? $"{receiveResult.Message}\nإجمالي الكمية المستلمة: {totalReceived}"
+                    : receiveResult.Message,
+                receiveResult.Success ? "تم الحفظ" : "تعذر الاستلام",
                 MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+                receiveResult.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+
+            if (receiveResult.Success)
+            {
+                _isSaved = true;
+                LoadPurchaseOrder(_selectedOrder.POID);
+            }
         }
 
         #endregion
@@ -573,9 +571,7 @@ namespace SabraForSpareParts.Screens
         {
             _isSaved = false;
 
-            SetupHeader();
-            LoadMockData();
-            CalculateReceiptSummary();
+            LoadAvailablePurchaseOrders();
 
             MessageBox.Show(
                 "تم إلغاء العملية وإعادة البيانات.",
@@ -601,69 +597,15 @@ namespace SabraForSpareParts.Screens
                 return;
 
             _isSaved = false;
-
-            // Mock Order جديد
-            lblNewPurchaseOrderNumber.Text =
-                "PO-" + DateTime.Now.ToString("yyyyMMdd-HHmm");
-
-            lblNewPurchaseOrderSupplier.Text =
-                "شركة الأمل لقطع الغيار";
-
-            lblNewPurchaseOrderReciveDate.Text =
-                DateTime.Now.ToString("yyyy-MM-dd");
-
-            LoadNewMockData();
-
-            MessageBox.Show(
-                "تم إنشاء عملية استلام جديدة.",
-                "عملية جديدة",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-        }
-
-        private void LoadNewMockData()
-        {
-            _receiptItems = new BindingList<ReceiptItemModel>
+            using var form = new Form
             {
-                new ReceiptItemModel
-                {
-                    ItemId = 101,
-                    ItemName = "فلتر بنزين كيا سيراتو",
-                    RequiredQuantity = 20,
-                    PreviouslyReceived = 0,
-                    ReceivedToday = 20,
-                    Note = ""
-                },
-
-                new ReceiptItemModel
-                {
-                    ItemId = 102,
-                    ItemName = "تيل فرامل خلفي كيا",
-                    RequiredQuantity = 15,
-                    PreviouslyReceived = 0,
-                    ReceivedToday = 12,
-                    Note = "3 ناقصين"
-                },
-
-                new ReceiptItemModel
-                {
-                    ItemId = 103,
-                    ItemName = "فلتر زيت شيفروليه",
-                    RequiredQuantity = 30,
-                    PreviouslyReceived = 10,
-                    ReceivedToday = 20,
-                    Note = ""
-                }
+                Text = "أمر شراء جديد",
+                StartPosition = FormStartPosition.CenterParent,
+                WindowState = FormWindowState.Maximized
             };
-
-            foreach (var item in _receiptItems)
-            {
-                item.CalculateRemaining();
-            }
-
-            dgvPurchaseOrderDetails.DataSource = _receiptItems;
-
-            CalculateReceiptSummary();
+            form.Controls.Add(new ucNewPurchaseOrder { Dock = DockStyle.Fill });
+            if (form.ShowDialog(this) == DialogResult.OK)
+                LoadAvailablePurchaseOrders();
         }
 
         #endregion
@@ -747,6 +689,7 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
+            LoadAvailablePurchaseOrders();
         }
 
         private void lblNewPurchaseOrderNumber_Click(

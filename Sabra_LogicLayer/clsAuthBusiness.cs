@@ -22,7 +22,6 @@ namespace Sabra.LogicLayer
 
             var user = _userDAL.GetByUsername(username.Trim());
 
-            // رسالة واحدة للاسم والباسورد الغلط (عشان محدش يعرف الأسماء الموجودة)
             if (user == null || !PasswordHelper.Verify(password, user.PasswordHash))
                 return OperationResult<User>.Fail("اسم المستخدم أو كلمة المرور غير صحيحة.");
 
@@ -54,7 +53,7 @@ namespace Sabra.LogicLayer
         public OperationResult ChangePassword(int userID, string oldPassword, string newPassword, string confirmPassword) => Execute(() =>
         {
             var guard = RequireLogin();
-            if (guard != null) return guard;
+            if (!guard.Success) return guard;
 
             if (userID != clsAppSession.UserID && !clsAppSession.Has(Permission.UsersAdmin))
                 return OperationResult.Fail("مالكش صلاحية تغيير كلمة مرور مستخدم تاني.");
@@ -81,7 +80,7 @@ namespace Sabra.LogicLayer
         public OperationResult ResetPassword(int userID, string newPassword, string confirmPassword) => Execute(() =>
         {
             var guard = RequirePermission(Permission.UsersAdmin, "إعادة تعيين كلمات المرور");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (newPassword != confirmPassword)
                 return OperationResult.Fail("كلمة المرور وتأكيدها غير متطابقتين.");

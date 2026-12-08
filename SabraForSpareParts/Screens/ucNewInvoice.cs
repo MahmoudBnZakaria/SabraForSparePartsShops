@@ -8,6 +8,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
@@ -42,6 +44,7 @@ namespace SabraForSpareParts.Screens
         private const string COL_DISCOUNT = "colDiscount";
         private const string COL_TOTAL = "colTotal";
         private const string COL_DELETE = "colDelete";
+        private const string COL_PART_ID = "colPartID";
 
         #endregion
 
@@ -50,31 +53,13 @@ namespace SabraForSpareParts.Screens
         private string _selectedPaymentMethod = "تحويل";
         private bool _isUpdatingTotals = false;
         private decimal _currentNetTotal = 0;
-
-        private static int _nextMockInvoiceNumber = 1086;
-
-        #endregion
-
-        #region بيانات تجريبية (Mock Data)
-
-        private static readonly List<PartInfo> _mockParts = new List<PartInfo>
-        {
-            new PartInfo("1001", "فلتر زيت تويوتا كورولا", 45m),
-            new PartInfo("1002", "بوجية NGK × 4", 112m),
-            new PartInfo("1003", "فلتر هواء رينو لوجان", 65m),
-            new PartInfo("1004", "تيل هيدروليك فرامل DOT4", 85m),
-            new PartInfo("1005", "زيت فرامل شل DOT3", 60m),
-            new PartInfo("1006", "فلتر بنزين هيونداي", 55m),
-            new PartInfo("1007", "طقم سير كاتينة", 320m),
-            new PartInfo("1008", "بطارية 70 أمبير", 1450m),
-        };
-
-        private static readonly List<CustomerInfo> _mockCustomers = new List<CustomerInfo>
-        {
-            new CustomerInfo("ورشة النيل", "01000000000", 10000m),
-            new CustomerInfo("ورشة الأمل", "01111111111", 5000m),
-            new CustomerInfo("جراج المهندس", "01222222222", 15000m),
-        };
+        private readonly clsInventoryBusiness _inventoryBusiness = new();
+        private readonly clsCustomerBusiness _customerBusiness = new();
+        private readonly clsSalesInvoiceBusiness _invoiceBusiness = new();
+        private List<PartInfo> _parts = new();
+        private List<CustomerInfo> _customers = new();
+        private CustomerInfo _selectedCustomer;
+        private bool _invoiceSaved;
 
         #endregion
 
@@ -93,38 +78,39 @@ namespace SabraForSpareParts.Screens
             btnMixed.Click += PaymentMethod_Click;
 
             SetupInvoiceGrid();
-            LoadMockInvoiceHeader();
-            LoadMockInvoiceItems();
+            LoadCatalogs();
+            lblInvoiceNumber.Text = "رقم الفاتورة: يظهر بعد الحفظ";
+            sabraDateTimePicker1.Value = DateTime.Today;
+            numUpDownGlobalDiscount.Value = 0;
+            sabraNumericUpDownAmount.Value = 1;
+            sabraNumericUpDownPrice.Value = 0;
+            sabraNumericUpDownِAmountPaid.Value = 0;
 
-            // تحديد زرار افتراضي عند فتح الشاشة (تحويل - زي الاسكرين شوت)
             PaymentMethod_Click(btnTransfer, EventArgs.Empty);
 
             RecalculateTotals();
         }
 
-        private void LoadMockInvoiceHeader()
+        private void LoadCatalogs()
         {
-            lblInvoiceNumber.Text = "رقم الفاتورة: INV-1085";
+            var partsResult = _inventoryBusiness.GetAll();
+            if (!partsResult.Success)
+                MessageBox.Show(partsResult.Message, "تعذر تحميل الأصناف", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            _parts = (partsResult.Data ?? new List<InventoryItem>())
+                .Select(part => new PartInfo(part.PartID, part.Barcode, part.PartName, part.SellingPrice, part.CurrentStock))
+                .ToList();
 
-            stxbCustomer.Text = "ورشة النيل";
-            ShowCustomerInfo(_mockCustomers.FirstOrDefault(c => c.Name == "ورشة النيل"));
-
-            // خصم إجمالي افتراضي في البيانات التجريبية (زي الاسكرين شوت: 497 - 10 = 487)
-            numUpDownGlobalDiscount.Value = 10;
-        }
-
-        private void LoadMockInvoiceItems()
-        {
-            AddInvoiceRow("فلتر زيت تويوتا كورولا", 4, 45, 0);
-            AddInvoiceRow("بوجية NGK × 4", 1, 112, 0);
-            AddInvoiceRow("فلتر هواء رينو لوجان", 2, 65, 10);
-            AddInvoiceRow("تيل هيدروليك فرامل DOT4", 1, 85, 0);
+            var customersResult = _customerBusiness.GetAll();
+            if (!customersResult.Success)
+                MessageBox.Show(customersResult.Message, "تعذر تحميل العملاء", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            _customers = (customersResult.Data ?? new List<Customer>())
+                .Select(customer => new CustomerInfo(customer.CustomerID, customer.CustomerName, customer.PhoneNumber, customer.CreditLimit))
+                .ToList();
         }
 
         private void sabraDateTimePicker1_Load(object sender, EventArgs e)
         {
-            // نفس التاريخ الموجود في الاسكرين شوت. في الاستخدام الطبيعي غيّرها لـ DateTime.Today
-            sabraDateTimePicker1.Value = new DateTime(2025, 1, 15);
+            sabraDateTimePicker1.Value = DateTime.Today;
         }
 
         #endregion
@@ -198,6 +184,12 @@ namespace SabraForSpareParts.Screens
         {
             Alignment = DataGridViewContentAlignment.MiddleCenter
         }
+            });
+
+            dgvInvoice.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = COL_PART_ID,
+                Visible = false
             });
 
 
@@ -428,7 +420,7 @@ namespace SabraForSpareParts.Screens
             }
         }
 
-        private void AddInvoiceRow(string partName, decimal quantity, decimal unitPrice, decimal discount = 0)
+        private void AddInvoiceRow(int partID, string partName, decimal quantity, decimal unitPrice, decimal discount = 0)
         {
             decimal total = (quantity * unitPrice) - discount;
             if (total < 0) total = 0;
@@ -437,6 +429,7 @@ namespace SabraForSpareParts.Screens
             DataGridViewRow row = dgvInvoice.Rows[rowIndex];
 
             row.Cells[COL_INDEX].Value = dgvInvoice.Rows.Count;
+            row.Cells[COL_PART_ID].Value = partID;
             row.Cells[COL_PART_NAME].Value = partName;
             row.Cells[COL_QUANTITY].Value = quantity;
             row.Cells[COL_UNIT_PRICE].Value = unitPrice;
@@ -454,7 +447,7 @@ namespace SabraForSpareParts.Screens
             string search = stxbPartName.Text.Trim();
             if (string.IsNullOrEmpty(search)) return;
 
-            PartInfo match = _mockParts.FirstOrDefault(p =>
+            PartInfo match = _parts.FirstOrDefault(p =>
                 p.Barcode == search ||
                 p.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0);
 
@@ -500,10 +493,27 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            // لو القطعة موجودة بالفعل في الفاتورة، هنزود الكمية بدل ما نضيف سطر جديد
+            PartInfo selectedPart = _parts.FirstOrDefault(p =>
+                string.Equals(p.Name, partName, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(p.Barcode, partName, StringComparison.OrdinalIgnoreCase));
+
+            if (selectedPart == null)
+            {
+                MessageBox.Show("اختر قطعة موجودة في المخزون بالاسم أو الباركود.", "قطعة غير موجودة",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (selectedPart.Stock < quantity)
+            {
+                MessageBox.Show($"المتاح من {selectedPart.Name} هو {selectedPart.Stock} فقط.", "مخزون غير كافٍ",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             DataGridViewRow existingRow = dgvInvoice.Rows
                 .Cast<DataGridViewRow>()
-                .FirstOrDefault(r => r.Cells[COL_PART_NAME].Value?.ToString() == partName);
+                .FirstOrDefault(r => Convert.ToInt32(r.Cells[COL_PART_ID].Value) == selectedPart.PartID);
 
             if (existingRow != null)
             {
@@ -513,7 +523,7 @@ namespace SabraForSpareParts.Screens
             }
             else
             {
-                AddInvoiceRow(partName, quantity, price, 0);
+                AddInvoiceRow(selectedPart.PartID, selectedPart.Name, quantity, price, 0);
             }
 
             RecalculateTotals();
@@ -662,9 +672,9 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            CustomerInfo match = _mockCustomers.FirstOrDefault(c =>
+            CustomerInfo match = _customers.FirstOrDefault(c =>
                 c.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                c.Phone.Contains(search));
+                (c.Phone?.Contains(search) ?? false));
 
             ShowCustomerInfo(match);
         }
@@ -673,10 +683,12 @@ namespace SabraForSpareParts.Screens
         {
             if (customer == null)
             {
+                _selectedCustomer = null;
                 slblCustomerNameAndCreditLimit.Visible = false;
                 return;
             }
 
+            _selectedCustomer = customer;
             slblCustomerNameAndCreditLimit.Text = $"{customer.Name} — حد ائتماني: {FormatCurrency(customer.CreditLimit)}";
             slblCustomerNameAndCreditLimit.BackColor = Color.FromArgb(223, 247, 232);
             slblCustomerNameAndCreditLimit.ForeColor = Color.FromArgb(39, 130, 76);
@@ -686,7 +698,7 @@ namespace SabraForSpareParts.Screens
         private void slblCustomerNameAndCreditLimit_Click(object sender, EventArgs e)
         {
             string search = stxbCustomer.Text.Trim();
-            CustomerInfo customer = _mockCustomers.FirstOrDefault(c => c.Name == search);
+            CustomerInfo customer = _customers.FirstOrDefault(c => c.Name == search);
 
             if (customer != null)
             {
@@ -704,11 +716,23 @@ namespace SabraForSpareParts.Screens
             {
                 if (dialog.ShowDialog(this.FindForm()) == DialogResult.OK)
                 {
-                    var newCustomer = new CustomerInfo(dialog.CustomerName, dialog.CustomerPhone, dialog.CreditLimit);
-                    _mockCustomers.Add(newCustomer);
+                    var result = _customerBusiness.Add(new Customer
+                    {
+                        CustomerName = dialog.CustomerName,
+                        PhoneNumber = dialog.CustomerPhone,
+                        CreditLimit = dialog.CreditLimit
+                    });
+                    if (!result.Success)
+                    {
+                        MessageBox.Show(result.Message, "تعذر إضافة العميل",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
 
-                    stxbCustomer.Text = newCustomer.Name;
-                    ShowCustomerInfo(newCustomer);
+                    LoadCatalogs();
+                    var addedCustomer = _customers.FirstOrDefault(customer => customer.CustomerID == result.NewID);
+                    stxbCustomer.Text = addedCustomer?.Name;
+                    ShowCustomerInfo(addedCustomer);
                 }
             }
         }
@@ -719,22 +743,12 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnSave_Click(object sender, EventArgs e)
         {
-            if (!ValidateInvoiceBeforeSave()) return;
-
-            // TODO: هنا هيتم استدعاء طبقة الحفظ الحقيقية في قاعدة البيانات
-            MessageBox.Show($"تم حفظ الفاتورة {lblInvoiceNumber.Text} بنجاح.", "تم الحفظ",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            SaveInvoice(closeAfterSave: true);
         }
 
         private void sbtnSaveAndAdd_Click(object sender, EventArgs e)
         {
-            if (!ValidateInvoiceBeforeSave()) return;
-
-            // TODO: هنا هيتم استدعاء طبقة الحفظ الحقيقية في قاعدة البيانات
-            MessageBox.Show($"تم حفظ الفاتورة {lblInvoiceNumber.Text} بنجاح، جاري فتح فاتورة جديدة.",
-                "تم الحفظ", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-            StartNewInvoice();
+            SaveInvoice(closeAfterSave: false);
         }
 
         private void sbtnCancelSaving_Click(object sender, EventArgs e)
@@ -775,9 +789,46 @@ namespace SabraForSpareParts.Screens
 
             if (string.IsNullOrWhiteSpace(stxbCustomer.Text))
             {
-                MessageBox.Show("من فضلك اختر اسم العميل قبل الحفظ.",
-                    "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                stxbCustomer.Focus();
+                if (_currentNetTotal > sabraNumericUpDownِAmountPaid.Value)
+                {
+                    MessageBox.Show("البيع الآجل يتطلب اختيار عميل مسجل.",
+                        "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    stxbCustomer.Focus();
+                    return false;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(stxbCustomer.Text) && _selectedCustomer == null)
+            {
+                MessageBox.Show("اختر عميلًا مسجلًا من نتائج البحث أو امسح اسم العميل.",
+                    "عميل غير مسجل", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            foreach (DataGridViewRow row in dgvInvoice.Rows)
+            {
+                int quantity = (int)ParseDecimal(row.Cells[COL_QUANTITY].Value);
+                decimal lineDiscount = ParseDecimal(row.Cells[COL_DISCOUNT].Value);
+                if (lineDiscount > ParseDecimal(row.Cells[COL_UNIT_PRICE].Value) * quantity)
+                {
+                    MessageBox.Show("خصم الصنف لا يمكن أن يتجاوز إجمالي سعره.",
+                        "خصم غير صحيح", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return false;
+                }
+
+                var part = _parts.FirstOrDefault(item => item.PartID == Convert.ToInt32(row.Cells[COL_PART_ID].Value));
+                if (part == null || part.Stock < quantity)
+                {
+                    MessageBox.Show($"الرصيد غير كافٍ للصنف {row.Cells[COL_PART_NAME].Value}.",
+                        "مخزون غير كافٍ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return false;
+                }
+            }
+
+            if (sabraNumericUpDownِAmountPaid.Value > _currentNetTotal)
+            {
+                MessageBox.Show("المبلغ المدفوع لا يمكن أن يتجاوز صافي الفاتورة.",
+                    "مبلغ غير صحيح", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
@@ -788,8 +839,9 @@ namespace SabraForSpareParts.Screens
         {
             dgvInvoice.Rows.Clear();
 
-            lblInvoiceNumber.Text = $"رقم الفاتورة: INV-{_nextMockInvoiceNumber++}";
+            lblInvoiceNumber.Text = "رقم الفاتورة: يظهر بعد الحفظ";
             stxbCustomer.Clear();
+            _selectedCustomer = null;
             slblCustomerNameAndCreditLimit.Visible = false;
 
             sabraDateTimePicker1.Value = DateTime.Today;
@@ -807,6 +859,83 @@ namespace SabraForSpareParts.Screens
             RecalculateTotals();
         }
 
+        private void SaveInvoice(bool closeAfterSave)
+        {
+            dgvInvoice.EndEdit();
+            if (!ValidateInvoiceBeforeSave())
+                return;
+
+            if (_selectedPaymentMethod == "مختلط" || _selectedPaymentMethod == "متعدد")
+            {
+                MessageBox.Show("الدفع المختلط غير مدعوم في طبقة الأعمال الحالية. اختر طريقة دفع واحدة.",
+                    "طريقة دفع غير مدعومة", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var paymentMethods = clsLookupCache.PaymentMethods;
+            var paymentMethod = paymentMethods.FirstOrDefault(method =>
+                _selectedPaymentMethod.Contains("تحويل", StringComparison.OrdinalIgnoreCase)
+                    ? method.MethodName.Contains("تحويل", StringComparison.OrdinalIgnoreCase)
+                    : _selectedPaymentMethod.Contains("نقد", StringComparison.OrdinalIgnoreCase) || _selectedPaymentMethod.Contains("كاش", StringComparison.OrdinalIgnoreCase)
+                        ? method.MethodName.Contains("نقد", StringComparison.OrdinalIgnoreCase) || method.MethodName.Contains("كاش", StringComparison.OrdinalIgnoreCase)
+                        : true) ?? paymentMethods.FirstOrDefault();
+
+            if (paymentMethod == null)
+            {
+                MessageBox.Show("لا توجد طريقة دفع معرفة في قاعدة البيانات.", "تنبيه",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var details = dgvInvoice.Rows.Cast<DataGridViewRow>().Select(row => new InvoiceDetail
+            {
+                PartID = Convert.ToInt32(row.Cells[COL_PART_ID].Value),
+                PartName = row.Cells[COL_PART_NAME].Value?.ToString(),
+                Quantity = (int)ParseDecimal(row.Cells[COL_QUANTITY].Value),
+                UnitPrice = ParseDecimal(row.Cells[COL_UNIT_PRICE].Value)
+            }).ToList();
+
+            decimal lineDiscounts = dgvInvoice.Rows.Cast<DataGridViewRow>()
+                .Sum(row => ParseDecimal(row.Cells[COL_DISCOUNT].Value));
+
+            var invoice = new SalesInvoice
+            {
+                CustomerID = _selectedCustomer?.CustomerID,
+                EmployeeID = clsAppSession.EmployeeID,
+                DateTime = sabraDateTimePicker1.Value,
+                Discount = numUpDownGlobalDiscount.Value + lineDiscounts,
+                PaidAmount = sabraNumericUpDownِAmountPaid.Value,
+                Details = details
+            };
+
+            var result = _invoiceBusiness.CreateInvoice(invoice, paymentMethod.PaymentMethodID);
+            if (!result.Success)
+            {
+                MessageBox.Show(result.Message, "تعذر حفظ الفاتورة",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            _invoiceSaved = true;
+            lblInvoiceNumber.Text = $"رقم الفاتورة: INV-{result.NewID:D6}";
+            MessageBox.Show($"تم حفظ الفاتورة رقم {result.NewID} بنجاح.",
+                "تم الحفظ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            if (closeAfterSave)
+            {
+                var host = FindForm();
+                if (host != null)
+                {
+                    host.DialogResult = DialogResult.OK;
+                    host.Close();
+                }
+            }
+            else
+            {
+                StartNewInvoice();
+            }
+        }
+
         #endregion
 
         #region طباعة وتصدير
@@ -820,8 +949,9 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnExportAsExcel_Click(object sender, EventArgs e)
         {
-            clsGlobalClass.PrintDataGridView(
+            clsGlobalClass.ExportDataGridViewToExcel(
                 dgvInvoice,
+                "SalesInvoice",
                 $"تصدير - {lblInvoiceNumber.Text}");
         }
 
@@ -844,30 +974,36 @@ namespace SabraForSpareParts.Screens
 
         #endregion
 
-        #region كلاسات مساعدة (Mock Data + نافذة إضافة عميل)
+        #region Models and customer dialog
 
         private class PartInfo
         {
+            public int PartID { get; }
             public string Barcode { get; }
             public string Name { get; }
             public decimal Price { get; }
+            public int Stock { get; }
 
-            public PartInfo(string barcode, string name, decimal price)
+            public PartInfo(int partID, string barcode, string name, decimal price, int stock)
             {
+                PartID = partID;
                 Barcode = barcode;
                 Name = name;
                 Price = price;
+                Stock = stock;
             }
         }
 
         private class CustomerInfo
         {
+            public int CustomerID { get; }
             public string Name { get; }
             public string Phone { get; }
             public decimal CreditLimit { get; }
 
-            public CustomerInfo(string name, string phone, decimal creditLimit)
+            public CustomerInfo(int customerID, string name, string phone, decimal creditLimit)
             {
+                CustomerID = customerID;
                 Name = name;
                 Phone = phone;
                 CreditLimit = creditLimit;

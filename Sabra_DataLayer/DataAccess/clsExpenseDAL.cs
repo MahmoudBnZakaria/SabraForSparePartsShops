@@ -2,8 +2,6 @@
 using Sabra.DataLayer.DataAccess;
 using Sabra.DataLayer.Models;
 using Sabra.DataLayer.ModelsAndSP;
-using System;
-using System.Collections.Generic;
 using System.Data;
 
 namespace Sabra.DataLayer
@@ -60,10 +58,7 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>
-        /// بتضيف مصروف + بتسجله في الخزنة تلقائيًا، وبترجع الـ Expense_ID الجديد.
-        /// لازم تبعت طريقة الدفع ونوع الحركة (ID بتاع "مصروف" في TRANSACTION_TYPES).
-        /// </summary>
+
         public int Add(Expense exp, int paymentMethodID, int expenseTransactionTypeID, int userID)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -85,10 +80,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>
-        /// تعديل بيانات المصروف. ملاحظة مهمة: الـ SP مش بتعدّل المبلغ (Amount)
-        /// لأن المبلغ متسجل في الخزنة؛ لو عايز تغيّر المبلغ استخدم Void ثم Add.
-        /// </summary>
         public bool Update(Expense exp, int userID)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -105,7 +96,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>حذف نهائي. اسم البارامتر في الـ SP هو @Expense_ID (مش @ExpenseID).</summary>
         public bool Delete(int expenseID)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -117,7 +107,7 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>إلغاء المصروف (Soft) مع تسجيل السبب — الطريقة المفضلة بدل الحذف.</summary>
+
         public bool Void(int expenseID, int userID, string reason = null)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -131,10 +121,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>
-        /// عكس المصروف في الخزنة (بيرجّع الفلوس). reversalTransactionTypeID =
-        /// الـ ID بتاع "عكس مصروف" في TRANSACTION_TYPES.
-        /// </summary>
         public bool Reverse(int expenseID, int reversalTransactionTypeID, int userID, string reason = null)
         {
             using (var conn = clsConnectionManager.GetConnection())

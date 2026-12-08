@@ -5,6 +5,8 @@ using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
@@ -13,6 +15,9 @@ namespace SabraForSpareParts.Screens
         #region Fields
 
         private readonly List<UserModel> _users = new();
+        private readonly clsUserBusiness _userBusiness = new();
+        private readonly clsEmployeeBusiness _employeeBusiness = new();
+        private readonly clsAuthBusiness _authBusiness = new();
 
         // Pool: نحتفظ بالكروت اللي اتعملت قبل كدا بدل ما نعمل
         // Destroy / Create في كل مرة (أغلى عملية في WinForms).
@@ -61,7 +66,6 @@ namespace SabraForSpareParts.Screens
             InitializeComponent();
 
             InitializePage();
-            LoadMockData();
             LoadUsers();
         }
 
@@ -410,137 +414,6 @@ namespace SabraForSpareParts.Screens
 
         #endregion
 
-        #region Mock Data
-
-        private void LoadMockData()
-        {
-            _users.Clear();
-
-            _users.AddRange(
-                new List<UserModel>
-                {
-                    new UserModel
-                    {
-                        Id = 1,
-                        Name = "أحمد محمد",
-                        Role = "مدير",
-                        Username = "ahmed",
-                        Phone = "01012345678",
-                        IsActive = true,
-                        IsFemale = false,
-                        CreatedDate =
-                            new DateTime(2020, 1, 1)
-                    },
-
-                    new UserModel
-                    {
-                        Id = 2,
-                        Name = "سارة أحمد",
-                        Role = "كاشيير",
-                        Username = "sara",
-                        Phone = "01098765432",
-                        IsActive = true,
-                        IsFemale = true,
-                        CreatedDate =
-                            new DateTime(2022, 3, 15)
-                    },
-
-                    new UserModel
-                    {
-                        Id = 3,
-                        Name = "خالد محمود",
-                        Role = "أمين المستودع",
-                        Username = "khaled",
-                        Phone = "01123456789",
-                        IsActive = true,
-                        IsFemale = false,
-                        CreatedDate =
-                            new DateTime(2023, 6, 1)
-                    },
-
-                    new UserModel
-                    {
-                        Id = 4,
-                        Name = "منى علي",
-                        Role = "موظفة مبيعات",
-                        Username = "mona",
-                        Phone = "01234567890",
-                        IsActive = true,
-                        IsFemale = true,
-                        CreatedDate =
-                            new DateTime(2023, 8, 12)
-                    },
-
-                    new UserModel
-                    {
-                        Id = 5,
-                        Name = "محمد حسن",
-                        Role = "محاسب",
-                        Username = "mohamed",
-                        Phone = "01155667788",
-                        IsActive = true,
-                        IsFemale = false,
-                        CreatedDate =
-                            new DateTime(2024, 2, 10)
-                    },
-
-                    new UserModel
-                    {
-                        Id = 6,
-                        Name = "نورهان محمود",
-                        Role = "كاشيير",
-                        Username = "norhan",
-                        Phone = "01055667788",
-                        IsActive = false,
-                        IsFemale = true,
-                        CreatedDate =
-                            new DateTime(2024, 5, 20)
-                    },
-
-                    new UserModel
-                    {
-                        Id = 7,
-                        Name = "مصطفى علي",
-                        Role = "موظف مبيعات",
-                        Username = "mostafa",
-                        Phone = "01222333444",
-                        IsActive = true,
-                        IsFemale = false,
-                        CreatedDate =
-                            new DateTime(2024, 7, 5)
-                    },
-
-                    new UserModel
-                    {
-                        Id = 8,
-                        Name = "هند أحمد",
-                        Role = "مديرة حسابات",
-                        Username = "hend",
-                        Phone = "01011223344",
-                        IsActive = true,
-                        IsFemale = true,
-                        CreatedDate =
-                            new DateTime(2025, 1, 18)
-                    },
-
-                    new UserModel
-                    {
-                        Id = 9,
-                        Name = "عمر خالد",
-                        Role = "مبيعات",
-                        Username = "omar",
-                        Phone = "01199887766",
-                        IsActive = false,
-                        IsFemale = false,
-                        CreatedDate =
-                            new DateTime(2025, 4, 3)
-                    }
-                }
-            );
-        }
-
-        #endregion
-
         #region Load Users
 
         private void LoadUsers()
@@ -552,6 +425,36 @@ namespace SabraForSpareParts.Screens
                 return;
 
             _isLoadingUsers = true;
+
+            var usersResult = _userBusiness.GetAll();
+            var employeesResult = _employeeBusiness.GetAll(activeOnly: false);
+            if (!usersResult.Success || !employeesResult.Success)
+            {
+                _isLoadingUsers = false;
+                MessageBox.Show(!usersResult.Success ? usersResult.Message : employeesResult.Message,
+                    "تعذر تحميل المستخدمين", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var employees = employeesResult.Data ?? new List<Employee>();
+            _users.Clear();
+            _users.AddRange((usersResult.Data ?? new List<User>()).Select(user =>
+            {
+                var employee = employees.FirstOrDefault(item => item.EmployeeID == user.EmployeeID);
+                return new UserModel
+                {
+                    Id = user.UserID,
+                    EmployeeID = user.EmployeeID,
+                    Name = user.EmployeeName,
+                    Role = employee?.PositionName ?? string.Empty,
+                    Username = user.Username,
+                    Phone = employee?.PhoneNumber ?? string.Empty,
+                    IsActive = user.IsActive,
+                    IsFemale = false,
+                    CreatedDate = user.CreatedAt,
+                    Permissions = (Permission)user.Permissions
+                };
+            }));
 
             sabraFlowLayoutPanelContainerOfCards.SuspendLayout();
 
@@ -896,12 +799,151 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            MessageBox.Show(
-                "هنا سيتم فتح شاشة إضافة مستخدم جديد.",
-                "إضافة مستخدم",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            var employeesResult = _employeeBusiness.GetAll(activeOnly: true);
+            if (!employeesResult.Success)
+            {
+                MessageBox.Show(employeesResult.Message, "تعذر تحميل الموظفين",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var existingEmployeeIDs = new HashSet<int>(_users.Select(user => user.EmployeeID));
+            var availableEmployees = (employeesResult.Data ?? new List<Employee>())
+                .Where(employee => !existingEmployeeIDs.Contains(employee.EmployeeID))
+                .ToList();
+            if (availableEmployees.Count == 0)
+            {
+                MessageBox.Show("لا يوجد موظفون نشطون بدون حساب مستخدم.", "إضافة مستخدم",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using var form = new Form
+            {
+                Text = "إنشاء حساب مستخدم",
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                Width = 480,
+                Height = 440,
+                RightToLeft = RightToLeft.Yes
+            };
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 6 };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 70));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 45));
+            var employee = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, DataSource = availableEmployees, DisplayMember = "FullName", ValueMember = "EmployeeID", Dock = DockStyle.Fill };
+            var username = new TextBox { Dock = DockStyle.Fill };
+            var password = new TextBox { Dock = DockStyle.Fill, UseSystemPasswordChar = true };
+            var confirmPassword = new TextBox { Dock = DockStyle.Fill, UseSystemPasswordChar = true };
+            var permissions = CreatePermissionsPanel(Permission.None);
+            var save = new Button { Text = "إنشاء", Width = 90 };
+            var cancel = new Button { Text = "إلغاء", Width = 90, DialogResult = DialogResult.Cancel };
+            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
+            buttons.Controls.Add(save);
+            buttons.Controls.Add(cancel);
+            layout.Controls.Add(new Label { Text = "الموظف", AutoSize = true }, 0, 0);
+            layout.Controls.Add(employee, 1, 0);
+            layout.Controls.Add(new Label { Text = "اسم المستخدم", AutoSize = true }, 0, 1);
+            layout.Controls.Add(username, 1, 1);
+            layout.Controls.Add(new Label { Text = "كلمة المرور", AutoSize = true }, 0, 2);
+            layout.Controls.Add(password, 1, 2);
+            layout.Controls.Add(new Label { Text = "الصلاحيات", AutoSize = true }, 0, 3);
+            layout.Controls.Add(permissions, 1, 3);
+            layout.Controls.Add(buttons, 0, 4);
+            layout.SetColumnSpan(buttons, 2);
+            form.Controls.Add(layout);
+            form.CancelButton = cancel;
+
+            save.Click += (_, _) =>
+            {
+                if (!int.TryParse(employee.SelectedValue?.ToString(), out int employeeID)) return;
+                var result = _userBusiness.CreateUser(employeeID, username.Text, password.Text,
+                    confirmPassword.Text, ReadPermissions(permissions));
+                MessageBox.Show(result.Message, result.Success ? "تم إنشاء المستخدم" : "تعذر إنشاء المستخدم",
+                    MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                if (result.Success) { form.DialogResult = DialogResult.OK; form.Close(); }
+            };
+
+            if (form.ShowDialog(this) == DialogResult.OK)
+                LoadUsers();
+        }
+
+        private static FlowLayoutPanel CreatePermissionsPanel(Permission current)
+        {
+            var panel = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false
+            };
+
+            foreach (Permission permission in Enum.GetValues<Permission>()
+                .Where(permission => permission != Permission.None &&
+                    (((int)permission & ((int)permission - 1)) == 0)))
+            {
+                panel.Controls.Add(new CheckBox
+                {
+                    Text = permission.ToString(),
+                    Tag = permission,
+                    Checked = (current & permission) == permission,
+                    AutoSize = true
+                });
+            }
+
+            return panel;
+        }
+
+        private static Permission ReadPermissions(FlowLayoutPanel panel)
+        {
+            Permission permissions = Permission.None;
+            foreach (CheckBox checkBox in panel.Controls.OfType<CheckBox>().Where(item => item.Checked))
+                permissions |= (Permission)checkBox.Tag;
+            return permissions;
+        }
+
+        private bool ShowPermissionsDialog(Permission current, out Permission permissions)
+        {
+            permissions = current;
+            Permission selectedPermissions = current;
+            using var form = new Form
+            {
+                Text = "تعديل الصلاحيات",
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                Width = 430,
+                Height = 520,
+                RightToLeft = RightToLeft.Yes
+            };
+            var panel = CreatePermissionsPanel(current);
+            var save = new Button { Text = "حفظ", Width = 90 };
+            var cancel = new Button { Text = "إلغاء", Width = 90, DialogResult = DialogResult.Cancel };
+            var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 45 };
+            buttons.Controls.Add(save);
+            buttons.Controls.Add(cancel);
+            form.Controls.Add(panel);
+            form.Controls.Add(buttons);
+            form.CancelButton = cancel;
+            save.Click += (_, _) =>
+            {
+                selectedPermissions = ReadPermissions(panel);
+                form.DialogResult = DialogResult.OK;
+                form.Close();
+            };
+            if (form.ShowDialog(this) != DialogResult.OK)
+                return false;
+
+            permissions = selectedPermissions;
+            return true;
         }
 
         #endregion
@@ -918,16 +960,13 @@ namespace SabraForSpareParts.Screens
             if (card.Tag is not UserModel user)
                 return;
 
-            MessageBox.Show(
-                $"تعديل المستخدم:\n\n" +
-                $"الاسم: {user.Name}\n" +
-                $"الوظيفة: {user.Role}\n" +
-                $"اسم المستخدم: {user.Username}\n" +
-                $"الهاتف: {user.Phone}",
-                "تعديل المستخدم",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            if (!ShowPermissionsDialog(user.Permissions, out Permission permissions))
+                return;
+
+            var result = _userBusiness.UpdatePermissions(user.Id, permissions);
+            MessageBox.Show(result.Message, result.Success ? "تم تحديث الصلاحيات" : "تعذر التحديث",
+                MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            if (result.Success) LoadUsers();
         }
 
         #endregion
@@ -944,12 +983,43 @@ namespace SabraForSpareParts.Screens
             if (card.Tag is not UserModel user)
                 return;
 
-            MessageBox.Show(
-                $"تغيير كلمة مرور المستخدم:\n\n{user.Name}",
-                "تغيير كلمة المرور",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            using var form = new Form
+            {
+                Text = $"إعادة تعيين كلمة مرور {user.Name}",
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                Width = 380,
+                Height = 200,
+                RightToLeft = RightToLeft.Yes
+            };
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 3 };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65));
+            var password = new TextBox { UseSystemPasswordChar = true, Dock = DockStyle.Fill };
+            var confirm = new TextBox { UseSystemPasswordChar = true, Dock = DockStyle.Fill };
+            var save = new Button { Text = "حفظ", Width = 80 };
+            var cancel = new Button { Text = "إلغاء", Width = 80, DialogResult = DialogResult.Cancel };
+            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
+            buttons.Controls.Add(save);
+            buttons.Controls.Add(cancel);
+            layout.Controls.Add(new Label { Text = "كلمة المرور", AutoSize = true }, 0, 0);
+            layout.Controls.Add(password, 1, 0);
+            layout.Controls.Add(new Label { Text = "تأكيدها", AutoSize = true }, 0, 1);
+            layout.Controls.Add(confirm, 1, 1);
+            layout.Controls.Add(buttons, 0, 2);
+            layout.SetColumnSpan(buttons, 2);
+            form.Controls.Add(layout);
+            form.CancelButton = cancel;
+            save.Click += (_, _) =>
+            {
+                var result = _authBusiness.ResetPassword(user.Id, password.Text, confirm.Text);
+                MessageBox.Show(result.Message, result.Success ? "تم تغيير كلمة المرور" : "تعذر التغيير",
+                    MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                if (result.Success) { form.DialogResult = DialogResult.OK; form.Close(); }
+            };
+            form.ShowDialog(this);
         }
 
         #endregion
@@ -966,8 +1036,11 @@ namespace SabraForSpareParts.Screens
             if (card.Tag is not UserModel user)
                 return;
 
-            // فتح تفاصيل المستخدم هنا
-            // OpenUserDetails(user.Id);
+            MessageBox.Show(
+                $"الاسم: {user.Name}\nالوظيفة: {user.Role}\nاسم المستخدم: {user.Username}\n" +
+                $"الهاتف: {user.Phone}\nالحالة: {(user.IsActive ? "نشط" : "غير نشط")}\n" +
+                $"تاريخ الإنشاء: {user.CreatedDate:yyyy-MM-dd}",
+                "بيانات المستخدم", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         #endregion
@@ -1112,6 +1185,7 @@ namespace SabraForSpareParts.Screens
         public class UserModel
         {
             public int Id { get; set; }
+            public int EmployeeID { get; set; }
 
             public string Name { get; set; } = "";
 
@@ -1126,6 +1200,7 @@ namespace SabraForSpareParts.Screens
             public bool IsFemale { get; set; }
 
             public DateTime CreatedDate { get; set; }
+            public Permission Permissions { get; set; }
         }
 
         #endregion

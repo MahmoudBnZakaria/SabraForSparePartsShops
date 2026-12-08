@@ -31,7 +31,7 @@ namespace Sabra.LogicLayer
                                           string confirmPassword, Permission permissions = Permission.None) => Execute(() =>
                                           {
                                               var guard = RequirePermission(Permission.UsersAdmin, "إنشاء مستخدمين");
-                                              if (guard != null) return guard;
+                                                          if (!guard.Success) return guard;
 
                                               if (employeeID <= 0) return OperationResult.Fail("يجب اختيار الموظف.");
                                               if (string.IsNullOrWhiteSpace(username)) return OperationResult.Fail("اسم المستخدم مطلوب.");
@@ -65,7 +65,7 @@ namespace Sabra.LogicLayer
         public OperationResult UpdatePermissions(int userID, Permission permissions) => Execute(() =>
         {
             var guard = RequirePermission(Permission.UsersAdmin, "تعديل الصلاحيات");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             var user = _userDAL.GetByID(userID);
             if (user == null) return OperationResult.Fail("المستخدم غير موجود.");
@@ -84,7 +84,7 @@ namespace Sabra.LogicLayer
         public OperationResult ToggleActive(int userID, bool isActive) => Execute(() =>
         {
             var guard = RequirePermission(Permission.UsersAdmin, "تفعيل/إيقاف الحسابات");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (userID == clsAppSession.UserID && !isActive)
                 return OperationResult.Fail("لا يمكنك إيقاف حسابك الشخصي.");

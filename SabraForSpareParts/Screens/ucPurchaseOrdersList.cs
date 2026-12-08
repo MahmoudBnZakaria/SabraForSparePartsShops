@@ -3,11 +3,16 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
     public partial class ucPurchaseOrdersList : SabraUserControl // تأكد من وراثة الكنترول الصحيح لمشروعك
     {
+        private readonly clsPurchaseOrderBusiness _purchaseOrderBusiness = new();
+        private List<PurchaseOrder> _purchaseOrders = new();
+
         public ucPurchaseOrdersList()
         {
             InitializeComponent();
@@ -22,7 +27,7 @@ namespace SabraForSpareParts.Screens
         private void ucPurchaseOrdersList_Load(object sender, EventArgs e)
         {
             SetupDataGridView();
-            LoadMockData();
+            LoadPurchaseOrders();
         }
 
         // إعداد أعمدة الجدول برمجياً لتطابق الصورة
@@ -35,17 +40,17 @@ namespace SabraForSpareParts.Screens
             dgvPurchaseOrdars.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             dgvPurchaseOrdars.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
-            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "PONumber", HeaderText = "رقم أمر الشراء", DataPropertyName = "PONumber", Width = 120 });
-            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "Supplier", HeaderText = "المورد", DataPropertyName = "Supplier", Width = 180 });
-            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "Date", HeaderText = "التاريخ", DataPropertyName = "Date", Width = 120 });
-            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "Total", HeaderText = "الإجمالي", DataPropertyName = "TotalFormatted", Width = 120 });
-            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "Paid", HeaderText = "المدفوع", DataPropertyName = "PaidFormatted", Width = 120 });
+            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "POID", HeaderText = "رقم أمر الشراء", DataPropertyName = "POID", Width = 120 });
+            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "Supplier", HeaderText = "المورد", DataPropertyName = "SupplierName", Width = 180 });
+            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "Date", HeaderText = "التاريخ", DataPropertyName = "OrderDate", Width = 120, DefaultCellStyle = new DataGridViewCellStyle { Format = "yyyy-MM-dd" } });
+            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "Total", HeaderText = "الإجمالي", DataPropertyName = "TotalAmount", Width = 120, DefaultCellStyle = new DataGridViewCellStyle { Format = "N2" } });
+            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "Paid", HeaderText = "المدفوع", DataPropertyName = "PaidAmount", Width = 120, DefaultCellStyle = new DataGridViewCellStyle { Format = "N2" } });
 
             // عمود المتبقي سيتم تلوينه في حدث CellFormatting
-            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "Remaining", HeaderText = "المتبقي", DataPropertyName = "RemainingFormatted", Width = 120 });
+            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "Remaining", HeaderText = "المتبقي", DataPropertyName = "Remaining", Width = 120, DefaultCellStyle = new DataGridViewCellStyle { Format = "N2" } });
 
             // عمود الحالة سيتم تلوينه أيضاً
-            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "Status", HeaderText = "الحالة", DataPropertyName = "Status", Width = 120 });
+            dgvPurchaseOrdars.Columns.Add(new DataGridViewTextBoxColumn { Name = "Status", HeaderText = "الحالة", DataPropertyName = "StatusName", Width = 120 });
 
             // أزرار الإجراءات
             dgvPurchaseOrdars.Columns.Add(new DataGridViewButtonColumn { Name = "btnView", HeaderText = "الإجراءات", Text = "عرض", UseColumnTextForButtonValue = true, Width = 60 });
@@ -53,18 +58,22 @@ namespace SabraForSpareParts.Screens
             dgvPurchaseOrdars.Columns.Add(new DataGridViewButtonColumn { Name = "btnPay", HeaderText = "", Text = "دفع", UseColumnTextForButtonValue = true, Width = 60 });
         }
 
-        // تعبئة الجدول بالبيانات الوهمية المطابقة للصورة
-        private void LoadMockData()
+        private void LoadPurchaseOrders()
         {
-            var mockData = new List<PurchaseOrderModel>
+            var result = _purchaseOrderBusiness.GetAll();
+            if (!result.Success)
             {
-                new PurchaseOrderModel { PONumber = "PO-0045", Supplier = "شركة بوش مصر", Date = "10/1/2025", Total = 15200, Paid = 0, Remaining = 15200, Status = "مستلم بالكامل" },
-                new PurchaseOrderModel { PONumber = "PO-0044", Supplier = "مورد NGK", Date = "8/1/2025", Total = 8400, Paid = 5000, Remaining = 3400, Status = "جزئي" },
-                new PurchaseOrderModel { PONumber = "PO-0043", Supplier = "المستورد العربي", Date = "2/1/2025", Total = 22000, Paid = 22000, Remaining = 0, Status = "مسدد" }
-            };
+                _purchaseOrders.Clear();
+                dgvPurchaseOrdars.DataSource = null;
+                lblNumberOfInvoices.Text = "تعذر تحميل أوامر الشراء";
+                MessageBox.Show(result.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
-            dgvPurchaseOrdars.DataSource = mockData;
-            lblNumberOfInvoices_Click(null, null); // تحديث العدد كمثال
+            _purchaseOrders = result.Data ?? new List<PurchaseOrder>();
+            dgvPurchaseOrdars.DataSource = null;
+            dgvPurchaseOrdars.DataSource = _purchaseOrders;
+            lblNumberOfInvoices.Text = $"عدد أوامر الشراء: {_purchaseOrders.Count}";
         }
 
         // تلوين الحالات والأرقام المتبقية بناءً على القيمة
@@ -76,20 +85,16 @@ namespace SabraForSpareParts.Screens
             var row = dgvPurchaseOrdars.Rows[e.RowIndex];
             string status = row.Cells["Status"].Value?.ToString();
 
-            // إخفاء زري "دفع" و "استلام" إذا كانت الحالة "مسدد"
-            if ((columnName == "btnPay" || columnName == "btnReceive") && status == "مسدد")
+            if (columnName == "btnReceive" && status == "مستلم بالكامل")
             {
-                e.Value = ""; // إخفاء النص لتقليل التشويش البصري
+                e.Value = "";
             }
 
             // تلوين عمود المتبقي
             if (columnName == "Remaining")
             {
-                string remainingText = e.Value.ToString();
-                if (remainingText.Contains("15,200"))
+                if (decimal.TryParse(e.Value.ToString(), out decimal remaining) && remaining > 0)
                     e.CellStyle.ForeColor = Color.Red;
-                else if (remainingText.Contains("3,400"))
-                    e.CellStyle.ForeColor = Color.DarkOrange;
                 else
                     e.CellStyle.ForeColor = Color.Black;
 
@@ -101,12 +106,12 @@ namespace SabraForSpareParts.Screens
             {
                 e.CellStyle.Font = new Font(dgvPurchaseOrdars.Font, FontStyle.Bold);
 
-                if (e.Value.ToString() == "مستلم بالكامل" || e.Value.ToString() == "مسدد")
+                if (e.Value.ToString() == "مستلم بالكامل")
                 {
                     e.CellStyle.BackColor = Color.LightGreen;
                     e.CellStyle.ForeColor = Color.DarkGreen;
                 }
-                else if (e.Value.ToString() == "جزئي")
+                else
                 {
                     e.CellStyle.BackColor = Color.Moccasin;
                     e.CellStyle.ForeColor = Color.DarkOrange;
@@ -117,23 +122,29 @@ namespace SabraForSpareParts.Screens
         // تفاعل المستخدم مع أزرار الجدول (عرض، استلام، دفع)
         private void dgvPurchaseOrdars_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0)
+            if (e.RowIndex >= 0 && e.ColumnIndex >= 0 &&
+                dgvPurchaseOrdars.Rows[e.RowIndex].DataBoundItem is PurchaseOrder order)
             {
-                string poNumber = dgvPurchaseOrdars.Rows[e.RowIndex].Cells["PONumber"].Value.ToString();
-                string status = dgvPurchaseOrdars.Rows[e.RowIndex].Cells["Status"].Value.ToString();
                 string colName = dgvPurchaseOrdars.Columns[e.ColumnIndex].Name;
 
                 if (colName == "btnView")
                 {
-                    MessageBox.Show($"عرض تفاصيل الأمر: {poNumber}", "عرض", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ShowPurchaseOrder(order);
                 }
-                else if (colName == "btnReceive" && status != "مسدد")
+                else if (colName == "btnReceive" && order.StatusName != "مستلم بالكامل")
                 {
-                    MessageBox.Show($"جاري استلام بضاعة الأمر: {poNumber}", "استلام", MessageBoxButtons.OK, MessageBoxIcon.Question);
+                    if (MessageBox.Show($"تأكيد استلام أمر الشراء رقم {order.POID} بالكامل؟",
+                        "استلام البضاعة", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                        return;
+
+                    var result = _purchaseOrderBusiness.ReceiveGoods(order.POID);
+                    MessageBox.Show(result.Message, result.Success ? "تم الاستلام" : "تعذر الاستلام",
+                        MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                    if (result.Success) LoadPurchaseOrders();
                 }
-                else if (colName == "btnPay" && status != "مسدد")
+                else if (colName == "btnPay" && order.Remaining > 0)
                 {
-                    MessageBox.Show($"فتح شاشة الدفع للأمر: {poNumber}", "دفع", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
+                    PaySupplier(order);
                 }
             }
         }
@@ -151,33 +162,108 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnNewPurchaseOrder_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("فتح شاشة أمر شراء جديد...", "جديد", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using var form = new Form
+            {
+                Text = "أمر شراء جديد",
+                StartPosition = FormStartPosition.CenterParent,
+                WindowState = FormWindowState.Maximized
+            };
+            form.Controls.Add(new ucNewPurchaseOrder { Dock = DockStyle.Fill });
+            form.ShowDialog(this);
+            LoadPurchaseOrders();
         }
 
         private void lblNumberOfInvoices_Click(object sender, EventArgs e)
         {
-            if (dgvPurchaseOrdars != null && dgvPurchaseOrdars.Rows.Count > 0)
-            {
-                // إذا كان اللابيل موجودًا، حدث النص الخاص به
-                // lblNumberOfInvoices.Text = $"عدد الفواتير: {dgvPurchaseOrdars.Rows.Count}";
-            }
+            if (dgvPurchaseOrdars != null)
+                lblNumberOfInvoices.Text = $"عدد أوامر الشراء: {dgvPurchaseOrdars.Rows.Count}";
         }
-    }
 
-    // نموذج البيانات الوهمية (Mock Model)
-    public class PurchaseOrderModel
-    {
-        public string PONumber { get; set; }
-        public string Supplier { get; set; }
-        public string Date { get; set; }
-        public decimal Total { get; set; }
-        public decimal Paid { get; set; }
-        public decimal Remaining { get; set; }
-        public string Status { get; set; }
+        private void ShowPurchaseOrder(PurchaseOrder order)
+        {
+            var result = _purchaseOrderBusiness.GetByID(order.POID);
+            if (!result.Success || result.Data == null)
+            {
+                MessageBox.Show(result.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
-        // خصائص مساعدة لتنسيق الأرقام مع علامة الجنيه "ج"
-        public string TotalFormatted => Total > 0 ? $"{Total:N0} ج" : "0";
-        public string PaidFormatted => Paid > 0 ? $"{Paid:N0} ج" : "0 ج";
-        public string RemainingFormatted => Remaining > 0 ? $"{Remaining:N0} ج" : "0";
+            var details = result.Data;
+            string lines = string.Join(Environment.NewLine, details.Details.Select(item =>
+                $"• {item.PartName}: {item.Quantity} × {item.UnitPrice:N2} = {item.LineTotal:N2}"));
+
+            MessageBox.Show(
+                $"أمر الشراء: {details.POID}\nالمورد: {details.SupplierName}\n" +
+                $"التاريخ: {details.OrderDate:yyyy-MM-dd}\nالحالة: {details.StatusName}\n" +
+                $"الإجمالي: {details.TotalAmount:N2}\nالمدفوع: {details.PaidAmount:N2}\n" +
+                $"المتبقي: {details.Remaining:N2}\n\n{lines}",
+                "تفاصيل أمر الشراء", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void PaySupplier(PurchaseOrder order)
+        {
+            var methods = clsLookupCache.PaymentMethods;
+            if (methods == null || methods.Count == 0)
+            {
+                MessageBox.Show("لا توجد طرق دفع معرفة في قاعدة البيانات.", "تنبيه",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using var form = new Form
+            {
+                Text = $"سداد أمر الشراء رقم {order.POID}",
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                Width = 420,
+                Height = 220,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 4 };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65));
+            var amount = new NumericUpDown { Minimum = 0.01m, Maximum = Math.Max(order.Remaining, 0.01m), DecimalPlaces = 2, Increment = 1, Dock = DockStyle.Left };
+            var method = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, DataSource = methods, DisplayMember = "MethodName", ValueMember = "PaymentMethodID", Dock = DockStyle.Fill };
+            var save = new Button { Text = "تسجيل السداد", Width = 110 };
+            var cancel = new Button { Text = "إلغاء", Width = 90, DialogResult = DialogResult.Cancel };
+            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
+            buttons.Controls.Add(save);
+            buttons.Controls.Add(cancel);
+            layout.Controls.Add(new Label { Text = $"المتبقي: {order.Remaining:N2}", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+            layout.SetColumnSpan(layout.GetControlFromPosition(0, 0), 2);
+            layout.Controls.Add(new Label { Text = "المبلغ", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+            layout.Controls.Add(amount, 1, 1);
+            layout.Controls.Add(new Label { Text = "طريقة الدفع", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
+            layout.Controls.Add(method, 1, 2);
+            layout.Controls.Add(buttons, 0, 3);
+            layout.SetColumnSpan(buttons, 2);
+            layout.RowCount = 4;
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+            form.Controls.Add(layout);
+            form.CancelButton = cancel;
+
+            save.Click += (_, _) =>
+            {
+                if (method.SelectedValue == null || !int.TryParse(method.SelectedValue.ToString(), out int methodID))
+                    return;
+                var result = _purchaseOrderBusiness.PaySupplier(order.POID, amount.Value, methodID);
+                MessageBox.Show(result.Message, result.Success ? "تم السداد" : "تعذر السداد",
+                    MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                if (result.Success)
+                {
+                    form.DialogResult = DialogResult.OK;
+                    form.Close();
+                }
+            };
+
+            if (form.ShowDialog(this) == DialogResult.OK)
+                LoadPurchaseOrders();
+        }
     }
 }

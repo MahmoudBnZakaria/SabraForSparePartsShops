@@ -7,10 +7,7 @@ using System.Threading.Tasks;
 
 namespace Sabra.DataLayer.DataAccess
 {
-    /// <summary>
-    /// قراءة آمنة من الـ Reader: لو العمود مش موجود أو قيمته NULL بترجع القيمة
-    /// الافتراضية بدل ما ترمي Exception. وكمان بتقبل أكتر من اسم محتمل للعمود.
-    /// </summary>
+
     internal static class clsReaderExtensions
     {
         public static bool HasColumn(this IDataRecord r, string name)
@@ -76,7 +73,6 @@ namespace Sabra.DataLayer.DataAccess
             return v == null ? (DateTime?)null : Convert.ToDateTime(v);
         }
 
-        /// <summary>بتتعامل مع BIT و 0/1 و "نعم"/"لا" و "true"/"false".</summary>
         public static bool GetBool(this IDataRecord r, params string[] names)
         {
             var v = Raw(r, names);

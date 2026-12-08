@@ -66,7 +66,6 @@ namespace Sabra.DataLayer
             return list;
         }
 
-        /// <summary>بترجع الأمر بالتفاصيل (لو الـ SP بترجع Result Set تاني).</summary>
         public PurchaseOrder GetByID(int poID)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -89,20 +88,14 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>
-        /// مفيش SP اسمها sp_PurchaseOrder_GetDetails في عقد الداتابيز،
-        /// فالتفاصيل بتتجاب من نفس sp_PurchaseOrder_GetByID.
-        /// </summary>
+
         public List<PurchaseOrderDetail> GetDetails(int poID)
         {
             var po = GetByID(poID);
             return po == null ? new List<PurchaseOrderDetail>() : po.Details;
         }
 
-        /// <summary>
-        /// بتنشئ أمر شراء كامل (هيدر + تفاصيل) بـ TVP جوه Transaction واحدة في الـ SP.
-        /// بترجع الـ PO_ID الجديد. ملاحظة: Total_Amount بيتحسب في الـ SP من التفاصيل.
-        /// </summary>
+
         public int Add(PurchaseOrder po, int userID)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -127,7 +120,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>استلام الأمر: بيزوّد المخزون ويسجل الحركات ويغيّر الحالة.</summary>
         public bool Receive(int poID, int receivedStatusID, int purchaseMovementTypeID, int userID)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -154,10 +146,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>
-        /// سداد دفعة لمورد + تسجيلها في الخزنة.
-        /// paymentTransactionTypeID = الـ ID بتاع "سداد مورد" في TRANSACTION_TYPES.
-        /// </summary>
         public bool UpdatePayment(int poID, decimal additionalPaid, int paymentMethodID,
                                   int paymentTransactionTypeID, int userID)
         {

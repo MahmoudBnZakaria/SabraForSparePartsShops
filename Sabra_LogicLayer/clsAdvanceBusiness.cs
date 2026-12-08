@@ -8,7 +8,7 @@ using System.Linq;
 namespace Sabra.LogicLayer
 {
 
-    public class clsAdvanceBusiness : clsBusinessBase
+    public class clsAdvanceBusiness : clsBusinessBase 
     {
         private readonly clsAdvanceDAL _advDAL = new clsAdvanceDAL();
         private readonly clsEmployeeDAL _employeeDAL = new clsEmployeeDAL();
@@ -23,7 +23,7 @@ namespace Sabra.LogicLayer
         public OperationResult RequestAdvance(Advance adv) => Execute(() =>
         {
             var guard = RequireLogin();
-            if (guard != null) return guard;
+            if (!guard.Success) return guard;
 
             if (adv == null) return OperationResult.Fail("بيانات السلفة غير صحيحة.");
             if (adv.EmployeeID <= 0) return OperationResult.Fail("يجب تحديد الموظف.");
@@ -33,7 +33,7 @@ namespace Sabra.LogicLayer
             if (employee == null) return OperationResult.Fail("الموظف غير موجود.");
             if (!employee.IsActive) return OperationResult.Fail("الموظف ده موقوف.");
 
-            // الموظف العادي يطلب لنفسه بس
+
             if (adv.EmployeeID != clsAppSession.EmployeeID && !clsAppSession.Has(Permission.Payroll))
                 return OperationResult.Fail("مالكش صلاحية تسجيل سلفة لموظف تاني.");
 
@@ -50,15 +50,11 @@ namespace Sabra.LogicLayer
             return OperationResult.Ok("تم تسجيل طلب السلفة بنجاح.", newID);
         });
 
-        /// <summary>
-        /// الموافقة على السلفة وصرفها من الخزنة في خطوة واحدة (SP واحدة):
-        /// بتغيّر الحالة، بتسجل حركة صادر في الخزنة، وبتملّي Treasury_ID في السلفة
-        /// عشان مستحيل تتصرف مرتين.
-        /// </summary>
+
         public OperationResult ApproveAndPay(int advanceID, int paymentMethodID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Payroll, "اعتماد وصرف السلف");
-            if (guard != null) return guard;
+            if (!guard.Success) return guard;
 
             if (!clsLookupCache.PaymentMethodExists(paymentMethodID))
                 return OperationResult.Fail("يجب اختيار طريقة دفع صحيحة.");
@@ -93,7 +89,7 @@ namespace Sabra.LogicLayer
         public OperationResult Reject(int advanceID, string reason = null) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Payroll, "رفض السلف");
-            if (guard != null) return guard;
+            if (!guard.Success) return guard;
 
             var adv = _advDAL.GetAll(null, null).FirstOrDefault(a => a.AdvanceID == advanceID);
             if (adv == null) return OperationResult.Fail("السلفة غير موجودة.");
@@ -108,7 +104,7 @@ namespace Sabra.LogicLayer
         public OperationResult CancelAdvance(int advanceID, int requestingEmployeeID) => Execute(() =>
         {
             var guard = RequireLogin();
-            if (guard != null) return guard;
+            if (!guard.Success) return guard;
 
             var adv = _advDAL.GetAll(null, null).FirstOrDefault(a => a.AdvanceID == advanceID);
             if (adv == null) return OperationResult.Fail("السلفة غير موجودة.");
@@ -130,7 +126,7 @@ namespace Sabra.LogicLayer
         public OperationResult MarkSettled(int advanceID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Payroll, "تسوية السلف");
-            if (guard != null) return guard;
+            if (!guard.Success) return guard;
 
             var adv = _advDAL.GetAll(null, null).FirstOrDefault(a => a.AdvanceID == advanceID);
             if (adv == null) return OperationResult.Fail("السلفة غير موجودة.");

@@ -47,7 +47,7 @@ namespace Sabra.LogicLayer
         public OperationResult CreateInvoice(SalesInvoice invoice, int paymentMethodID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Sales, "إصدار فواتير");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (invoice == null) return OperationResult.Fail("بيانات الفاتورة غير صحيحة.");
             if (invoice.Details == null || invoice.Details.Count == 0)
@@ -129,7 +129,7 @@ namespace Sabra.LogicLayer
         public OperationResult CollectPayment(int invoiceID, decimal amount, int paymentMethodID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Sales, "تحصيل الفواتير");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (amount <= 0) return OperationResult.Fail("قيمة الدفعة يجب أن تكون أكبر من صفر.");
             if (!clsLookupCache.PaymentMethodExists(paymentMethodID))

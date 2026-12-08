@@ -2,8 +2,6 @@
 using Sabra.DataLayer.DataAccess;
 using Sabra.DataLayer.Models;
 using Sabra.DataLayer.ModelsAndSP;
-using System;
-using System.Collections.Generic;
 using System.Data;
 
 namespace Sabra.DataLayer
@@ -23,7 +21,7 @@ namespace Sabra.DataLayer
             ApprovedBy = r.GetIntOrNull("Approved_By"),
             ApproverName = r.GetStr("Approver_Name"),
             CreatedAt = r.GetDate("Created_At"),
-            TreasuryID = r.GetIntOrNull("Treasury_ID")   // nullable: بيتملى وقت الصرف بس
+            TreasuryID = r.GetIntOrNull("Treasury_ID")   // nullable
         };
 
         public List<Advance> GetAll(int? statusID = null, int? employeeID = null)
@@ -43,7 +41,6 @@ namespace Sabra.DataLayer
             return list;
         }
 
-        /// <summary>بتضيف سلفة وترجع الـ Advance_ID الجديد.</summary>
         public int Add(Advance adv, int userID)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -62,7 +59,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>صرف السلفة من الخزنة؛ بترجع رقم حركة الخزنة الجديدة.</summary>
         public int Pay(int advanceID, int paymentMethodID, int userID)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -80,8 +76,9 @@ namespace Sabra.DataLayer
         }
 
         /// <summary>
-        /// تغيير حالة السلفة. لو isDisbursement = true لازم تبعت paymentMethodID
-        /// و disbursementTransactionTypeID عشان الـ SP تسجل الصرف في الخزنة.
+        /// Changes the advance status. If isDisbursement = true, you must provide
+        /// paymentMethodID and disbursementTransactionTypeID so the stored procedure
+        /// can record the disbursement in the treasury.
         /// </summary>
         public bool UpdateStatus(
             int advanceID,
@@ -108,7 +105,7 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>اختصار للوصول لحالات السلف (نفس الميثود الموجودة في clsLookupDAL).</summary>
+        /// <summary>it's shortcut to get invoices status and its the same as method in clsLookupDAL).</summary>
         public List<AdvanceStatus> GetAllStatuses()
         {
             var list = new List<AdvanceStatus>();

@@ -8,6 +8,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
@@ -38,7 +40,8 @@ namespace SabraForSpareParts.Screens
         #region Fields
 
         // بيانات وهمية (Mock Data) - في المشروع الحقيقي هتيجي من طبقة البيانات / قاعدة البيانات
-        private List<ReturnModel> _allReturns;
+        private List<ReturnModel> _allReturns = new();
+        private readonly clsReturnsBusiness _returnsBusiness = new();
 
         #endregion
 
@@ -50,65 +53,38 @@ namespace SabraForSpareParts.Screens
 
         private void ucReturns_Load(object sender, EventArgs e)
         {
-            LoadMockData();
             SetupGridColumns();
+            LoadReturns();
             BindGrid(_allReturns);
         }
 
-        #region Mock Data
-
-        private void LoadMockData()
+        private void LoadReturns()
         {
-            _allReturns = new List<ReturnModel>
+            var result = _returnsBusiness.GetAll();
+            if (!result.Success)
             {
-                new ReturnModel
-                {
-                    ReturnNumber = "RET-001",
-                    InvoiceNumber = "INV-1071",
-                    CustomerName = "ورشة النيل",
-                    PartName = "فلتر زيت تويوتا",
-                    Quantity = 1,
-                    Reason = "غلط في الطلب",
-                    Status = PartStatus.BackToStock,
-                    Date = new DateTime(2025, 1, 11)
-                },
-                new ReturnModel
-                {
-                    ReturnNumber = "RET-002",
-                    InvoiceNumber = "INV-1065",
-                    CustomerName = "محمد علي",
-                    PartName = "بوجية NGK",
-                    Quantity = 2,
-                    Reason = "قطعة تالفة",
-                    Status = PartStatus.Damaged,
-                    Date = new DateTime(2025, 1, 9)
-                },
-                new ReturnModel
-                {
-                    ReturnNumber = "RET-003",
-                    InvoiceNumber = "INV-1058",
-                    CustomerName = "مؤسسة الجوهرة",
-                    PartName = "طقم تيل فرامل",
-                    Quantity = 1,
-                    Reason = "مقاس غلط",
-                    Status = PartStatus.BackToStock,
-                    Date = new DateTime(2025, 1, 6)
-                },
-                new ReturnModel
-                {
-                    ReturnNumber = "RET-004",
-                    InvoiceNumber = "INV-1050",
-                    CustomerName = "عميل نقدي",
-                    PartName = "بطارية 70 أمبير",
-                    Quantity = 1,
-                    Reason = "تالفة من المصنع",
-                    Status = PartStatus.Damaged,
-                    Date = new DateTime(2025, 1, 3)
-                }
-            };
-        }
+                _allReturns.Clear();
+                MessageBox.Show(result.Message, "تعذر تحميل المرتجعات",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
-        #endregion
+            _allReturns = (result.Data ?? new List<Sabra.DataLayer.Models.Return>())
+                .Select(ret => new ReturnModel
+                {
+                    ReturnNumber = $"RET-{ret.ReturnID:D6}",
+                    InvoiceNumber = $"INV-{ret.InvoiceID:D6}",
+                    CustomerName = "—",
+                    PartName = ret.PartName,
+                    Quantity = ret.Quantity,
+                    Reason = ret.Reason,
+                    Status = string.Equals(ret.StatusName, "تالفة", StringComparison.OrdinalIgnoreCase)
+                        ? PartStatus.Damaged
+                        : PartStatus.BackToStock,
+                    Date = ret.ReturnDate
+                })
+                .ToList();
+        }
 
         #region Grid Setup
 
@@ -234,8 +210,8 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnAddNewReturn_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("هيتم فتح شاشة إضافة مرتجع جديد", "إضافة مرتجع",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("سجّل المرتجع من قائمة الفواتير باختيار الفاتورة ثم زر (مرتجع)، لضمان ربطه بتفاصيل البيع الأصلية.",
+                "إضافة مرتجع", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void sdgvReturns_CellContentClick(object sender, DataGridViewCellEventArgs e)

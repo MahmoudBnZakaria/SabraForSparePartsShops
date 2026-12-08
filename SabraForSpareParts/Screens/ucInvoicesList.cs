@@ -8,6 +8,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
@@ -32,6 +34,7 @@ namespace SabraForSpareParts.Screens
 
         private class InvoiceModel
         {
+            public int InvoiceID { get; set; }
             public string InvoiceNumber { get; set; }
             public DateTime Date { get; set; }
             public string CustomerName { get; set; }
@@ -47,13 +50,9 @@ namespace SabraForSpareParts.Screens
         #region Fields
 
         // بيانات وهمية (Mock Data) - في المشروع الحقيقي هتيجي من طبقة البيانات / قاعدة البيانات
-        private List<InvoiceModel> _allInvoices;
-
-        // إجماليات الكروت العلوية (KPI Cards) - وهمية زي ما هي في التصميم، أصلها استعلام تجميعي على كل الفواتير
-        private const decimal MockOutstandingDebts = 123340m;   // المديونيات
-        private const decimal MockCollected = 723890m;          // المحصل
-        private const decimal MockTotalSales = 847230m;         // إجمالي المبيعات
-        private const int MockTotalInvoicesCount = 1084;        // إجمالي الفواتير
+        private List<InvoiceModel> _allInvoices = new();
+        private readonly clsSalesInvoiceBusiness _invoiceBusiness = new();
+        private readonly clsReturnsBusiness _returnsBusiness = new();
 
         // أسماء أعمدة الأزرار في الجدول
         private const string ColView = "colView";
@@ -73,109 +72,43 @@ namespace SabraForSpareParts.Screens
 
         private void ucInvoicesList_Load(object sender, EventArgs e)
         {
-            LoadMockData();
             SetupGridColumns();
             SetupDatePickers();
             SetupFilters();
-
+            LoadInvoices();
             BindGrid(_allInvoices);
             UpdateSummaryCards();
 
             _isInitialized = true;
         }
 
-        #region Mock Data
-
-        private void LoadMockData()
+        private void LoadInvoices()
         {
-            _allInvoices = new List<InvoiceModel>
+            var result = _invoiceBusiness.GetAll();
+            if (!result.Success)
             {
-                new InvoiceModel
-                {
-                    InvoiceNumber = "INV-1084",
-                    Date = new DateTime(2025, 1, 15, 11, 23, 0),
-                    CustomerName = "ورشة النيل",
-                    EmployeeName = "أحمد",
-                    NetAmount = 3200,
-                    PaidAmount = 3200,
-                    Status = InvoicePaymentStatus.Paid
-                },
-                new InvoiceModel
-                {
-                    InvoiceNumber = "INV-1083",
-                    Date = new DateTime(2025, 1, 15, 10, 5, 0),
-                    CustomerName = "محمد علي",
-                    EmployeeName = "سارة",
-                    NetAmount = 850,
-                    PaidAmount = 500,
-                    Status = InvoicePaymentStatus.Partial
-                },
-                new InvoiceModel
-                {
-                    InvoiceNumber = "INV-1082",
-                    Date = new DateTime(2025, 1, 15, 9, 30, 0),
-                    CustomerName = "عميل نقدي",
-                    EmployeeName = "أحمد",
-                    NetAmount = 1450,
-                    PaidAmount = 1450,
-                    Status = InvoicePaymentStatus.Paid
-                },
-                new InvoiceModel
-                {
-                    InvoiceNumber = "INV-1081",
-                    Date = new DateTime(2025, 1, 14, 16, 45, 0),
-                    CustomerName = "ورشة الأمل",
-                    EmployeeName = "سارة",
-                    NetAmount = 7600,
-                    PaidAmount = 0,
-                    Status = InvoicePaymentStatus.Deferred
-                },
-                new InvoiceModel
-                {
-                    InvoiceNumber = "INV-1079",
-                    Date = new DateTime(2025, 1, 14, 11, 22, 0),
-                    CustomerName = "مؤسسة الجوهرة",
-                    EmployeeName = "سارة",
-                    NetAmount = 15800,
-                    PaidAmount = 10000,
-                    Status = InvoicePaymentStatus.Partial
-                },
+                _allInvoices.Clear();
+                MessageBox.Show(result.Message, "تعذر تحميل الفواتير",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
-                // فواتير إضافية بتواريخ قريبة من دلوقتي عشان فلاتر "اليوم / هذا الأسبوع / هذا الشهر" يكون ليها معنى فعلي
-                new InvoiceModel
+            _allInvoices = (result.Data ?? new List<SalesInvoice>())
+                .Select(invoice => new InvoiceModel
                 {
-                    InvoiceNumber = "INV-1078",
-                    Date = DateTime.Now.AddDays(-2),
-                    CustomerName = "عميل نقدي",
-                    EmployeeName = "أحمد",
-                    NetAmount = 640,
-                    PaidAmount = 640,
-                    Status = InvoicePaymentStatus.Paid
-                },
-                new InvoiceModel
-                {
-                    InvoiceNumber = "INV-1077",
-                    Date = DateTime.Now.AddDays(-10),
-                    CustomerName = "ورشة السلام",
-                    EmployeeName = "سارة",
-                    NetAmount = 2300,
-                    PaidAmount = 1000,
-                    Status = InvoicePaymentStatus.Partial
-                },
-                new InvoiceModel
-                {
-                    InvoiceNumber = "INV-1076",
-                    Date = DateTime.Now,
-                    CustomerName = "محمود سعيد",
-                    EmployeeName = "أحمد",
-                    NetAmount = 990,
-                    PaidAmount = 990,
-                    Status = InvoicePaymentStatus.Paid
-                }
-            };
+                    InvoiceID = invoice.InvoiceID,
+                    InvoiceNumber = $"INV-{invoice.InvoiceID:D6}",
+                    Date = invoice.DateTime,
+                    CustomerName = string.IsNullOrWhiteSpace(invoice.CustomerName) ? "عميل نقدي" : invoice.CustomerName,
+                    EmployeeName = invoice.EmployeeName,
+                    NetAmount = invoice.FinalAmount,
+                    PaidAmount = invoice.PaidAmount,
+                    Status = invoice.RemainingBalance <= 0
+                        ? InvoicePaymentStatus.Paid
+                        : invoice.PaidAmount > 0 ? InvoicePaymentStatus.Partial : InvoicePaymentStatus.Deferred
+                })
+                .ToList();
         }
-
-        #endregion
 
         #region Grid Setup
 
@@ -337,8 +270,7 @@ namespace SabraForSpareParts.Screens
 
         private void SetupDatePickers()
         {
-            // افتراضيًا بنعرض آخر سنة كاملة عشان نضمن ظهور كل بيانات الـ Mock
-            dtpFrom.Value = DateTime.Now.AddYears(-1);
+            dtpFrom.Value = new DateTime(2000, 1, 1);
             dtpTo.Value = DateTime.Now;
         }
 
@@ -404,7 +336,7 @@ namespace SabraForSpareParts.Screens
                     break;
                 case PeriodFilter.All:
                 default:
-                    dtpFrom.Value = DateTime.Now.AddYears(-1);
+                    dtpFrom.Value = new DateTime(2000, 1, 1);
                     dtpTo.Value = today;
                     break;
             }
@@ -416,12 +348,10 @@ namespace SabraForSpareParts.Screens
 
         private void UpdateSummaryCards()
         {
-            // القيم دي بتيجي من استعلام تجميعي على كل الفواتير في قاعدة البيانات
-            // هنا محطوطة Mock ثابت مطابق للتصميم
-            lblOutstandingDebts.Text = MockOutstandingDebts.ToString("N0", CultureInfo.InvariantCulture);
-            lblCollected.Text = MockCollected.ToString("N0", CultureInfo.InvariantCulture);
-            lblTotalSales.Text = MockTotalSales.ToString("N0", CultureInfo.InvariantCulture);
-            lblTotalInvoice.Text = MockTotalInvoicesCount.ToString("N0", CultureInfo.InvariantCulture);
+            lblOutstandingDebts.Text = _allInvoices.Sum(i => i.RemainingAmount).ToString("N0", CultureInfo.InvariantCulture);
+            lblCollected.Text = _allInvoices.Sum(i => i.PaidAmount).ToString("N0", CultureInfo.InvariantCulture);
+            lblTotalSales.Text = _allInvoices.Sum(i => i.NetAmount).ToString("N0", CultureInfo.InvariantCulture);
+            lblTotalInvoice.Text = _allInvoices.Count.ToString("N0", CultureInfo.InvariantCulture);
         }
 
         #endregion
@@ -449,8 +379,19 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnAddNewInvoice_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("هيتم فتح شاشة إضافة فاتورة جديدة", "إضافة فاتورة",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using var form = new Form
+            {
+                Text = "فاتورة بيع جديدة",
+                StartPosition = FormStartPosition.CenterParent,
+                WindowState = FormWindowState.Maximized
+            };
+            form.Controls.Add(new ucNewInvoice { Dock = DockStyle.Fill });
+            if (form.ShowDialog(this) == DialogResult.OK)
+            {
+                LoadInvoices();
+                ApplyFilters();
+                UpdateSummaryCards();
+            }
         }
 
         // الضغط على كارت "المديونيات" -> يفلتر على الفواتير الآجلة
@@ -515,7 +456,7 @@ namespace SabraForSpareParts.Screens
 
         private void dgvInvoicesList_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
 
             var row = dgvInvoicesList.Rows[e.RowIndex];
             var invoice = row.Tag as InvoiceModel;
@@ -525,13 +466,11 @@ namespace SabraForSpareParts.Screens
 
             if (columnName == ColView)
             {
-                MessageBox.Show("عرض تفاصيل الفاتورة رقم " + invoice.InvoiceNumber, "عرض فاتورة",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowInvoiceDetails(invoice);
             }
             else if (columnName == ColPrint)
             {
-                MessageBox.Show("جاري طباعة الفاتورة رقم " + invoice.InvoiceNumber, "طباعة فاتورة",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowInvoiceDetails(invoice);
             }
             else if (columnName == ColAction)
             {
@@ -542,18 +481,185 @@ namespace SabraForSpareParts.Screens
                         "تأكيد المرتجع", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
                     if (confirm == DialogResult.Yes)
-                    {
-                        MessageBox.Show("تم تسجيل المرتجع بنجاح", "تم",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
+                        ProcessInvoiceReturn(invoice);
                 }
                 else
                 {
-                    MessageBox.Show(
-                        "هيتم فتح شاشة تسجيل دفعة جديدة للفاتورة رقم " + invoice.InvoiceNumber +
-                        "\nالمتبقي حاليًا: " + invoice.RemainingAmount.ToString("N0", CultureInfo.InvariantCulture) + " ج",
-                        "تسجيل دفعة", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    CollectInvoicePayment(invoice);
                 }
+            }
+        }
+
+        private void ShowInvoiceDetails(InvoiceModel invoice)
+        {
+            var result = _invoiceBusiness.GetByID(invoice.InvoiceID);
+            if (!result.Success || result.Data == null)
+            {
+                MessageBox.Show(result.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var data = result.Data;
+            string details = string.Join(Environment.NewLine, data.Details.Select(item =>
+                $"• {item.PartName}: {item.Quantity} × {item.UnitPrice:N2} = {item.LineTotal:N2}"));
+            MessageBox.Show(
+                $"الفاتورة: {invoice.InvoiceNumber}\nالتاريخ: {data.DateTime:yyyy-MM-dd HH:mm}\n" +
+                $"العميل: {data.CustomerName ?? "عميل نقدي"}\nالموظف: {data.EmployeeName}\n" +
+                $"الإجمالي: {data.TotalAmount:N2}\nالخصم: {data.Discount:N2}\n" +
+                $"الصافي: {data.FinalAmount:N2}\nالمدفوع: {data.PaidAmount:N2}\n" +
+                $"المتبقي: {data.RemainingBalance:N2}\n\n{details}",
+                "تفاصيل الفاتورة", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void CollectInvoicePayment(InvoiceModel invoice)
+        {
+            var methods = clsLookupCache.PaymentMethods;
+            if (methods == null || methods.Count == 0)
+            {
+                MessageBox.Show("لا توجد طرق دفع معرفة.", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using var form = new Form
+            {
+                Text = $"تحصيل فاتورة {invoice.InvoiceNumber}",
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                Width = 420,
+                Height = 190,
+                RightToLeft = RightToLeft.Yes
+            };
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 4 };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65));
+            var amount = new NumericUpDown { Minimum = 0.01m, Maximum = Math.Max(invoice.RemainingAmount, 0.01m), DecimalPlaces = 2, Dock = DockStyle.Left };
+            var method = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, DataSource = methods, DisplayMember = "MethodName", ValueMember = "PaymentMethodID", Dock = DockStyle.Fill };
+            var save = new Button { Text = "تسجيل الدفعة", Width = 100 };
+            var cancel = new Button { Text = "إلغاء", Width = 90, DialogResult = DialogResult.Cancel };
+            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
+            buttons.Controls.Add(save);
+            buttons.Controls.Add(cancel);
+            layout.Controls.Add(new Label { Text = $"المتبقي: {invoice.RemainingAmount:N2}", AutoSize = true }, 0, 0);
+            layout.SetColumnSpan(layout.GetControlFromPosition(0, 0), 2);
+            layout.Controls.Add(new Label { Text = "المبلغ", AutoSize = true }, 0, 1);
+            layout.Controls.Add(amount, 1, 1);
+            layout.Controls.Add(new Label { Text = "طريقة الدفع", AutoSize = true }, 0, 2);
+            layout.Controls.Add(method, 1, 2);
+            layout.Controls.Add(buttons, 0, 3);
+            layout.SetColumnSpan(buttons, 2);
+            layout.RowCount = 4;
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+            form.Controls.Add(layout);
+            form.CancelButton = cancel;
+            save.Click += (_, _) =>
+            {
+                if (!int.TryParse(method.SelectedValue?.ToString(), out int methodID)) return;
+                var result = _invoiceBusiness.CollectPayment(invoice.InvoiceID, amount.Value, methodID);
+                MessageBox.Show(result.Message, result.Success ? "تم التحصيل" : "تعذر التحصيل",
+                    MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                if (result.Success) { form.DialogResult = DialogResult.OK; form.Close(); }
+            };
+
+            if (form.ShowDialog(this) == DialogResult.OK)
+            {
+                LoadInvoices();
+                ApplyFilters();
+                UpdateSummaryCards();
+            }
+        }
+
+        private void ProcessInvoiceReturn(InvoiceModel invoice)
+        {
+            var invoiceResult = _invoiceBusiness.GetByID(invoice.InvoiceID);
+            var statusesResult = _returnsBusiness.GetItemStatuses();
+            if (!invoiceResult.Success || invoiceResult.Data == null ||
+                !statusesResult.Success || statusesResult.Data == null)
+            {
+                MessageBox.Show(invoiceResult.Success ? statusesResult.Message : invoiceResult.Message,
+                    "تعذر تجهيز المرتجع", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var items = invoiceResult.Data.Details;
+            if (items.Count == 0) return;
+
+            using var form = new Form
+            {
+                Text = $"مرتجع فاتورة {invoice.InvoiceNumber}",
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                Width = 520,
+                Height = 300,
+                RightToLeft = RightToLeft.Yes
+            };
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 5 };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 70));
+            var item = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, DataSource = items, DisplayMember = "PartName", Dock = DockStyle.Fill };
+            var quantity = new NumericUpDown { Minimum = 1, Maximum = items[0].Quantity, Value = 1, Dock = DockStyle.Left };
+            var reason = new TextBox { Dock = DockStyle.Fill };
+            var status = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, DataSource = statusesResult.Data, DisplayMember = "StatusName", ValueMember = "StatusID", Dock = DockStyle.Fill };
+            item.SelectedValueChanged += (_, _) =>
+            {
+                if (item.SelectedItem is InvoiceDetail selected)
+                {
+                    quantity.Maximum = Math.Max(1, selected.Quantity);
+                    quantity.Value = 1;
+                }
+            };
+            var save = new Button { Text = "تسجيل المرتجع", Width = 110 };
+            var cancel = new Button { Text = "إلغاء", Width = 90, DialogResult = DialogResult.Cancel };
+            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
+            buttons.Controls.Add(save);
+            buttons.Controls.Add(cancel);
+            layout.Controls.Add(new Label { Text = "القطعة", AutoSize = true }, 0, 0);
+            layout.Controls.Add(item, 1, 0);
+            layout.Controls.Add(new Label { Text = "الكمية", AutoSize = true }, 0, 1);
+            layout.Controls.Add(quantity, 1, 1);
+            layout.Controls.Add(new Label { Text = "الحالة", AutoSize = true }, 0, 2);
+            layout.Controls.Add(status, 1, 2);
+            layout.Controls.Add(new Label { Text = "السبب", AutoSize = true }, 0, 3);
+            layout.Controls.Add(reason, 1, 3);
+            layout.Controls.Add(buttons, 0, 4);
+            layout.SetColumnSpan(buttons, 2);
+            layout.RowCount = 5;
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
+            form.Controls.Add(layout);
+            form.CancelButton = cancel;
+            save.Click += (_, _) =>
+            {
+                if (item.SelectedItem is not InvoiceDetail selected ||
+                    !int.TryParse(status.SelectedValue?.ToString(), out int statusID)) return;
+                var result = _returnsBusiness.ProcessReturn(new Sabra.DataLayer.Models.Return
+                {
+                    InvoiceID = invoice.InvoiceID,
+                    PartID = selected.PartID,
+                    Quantity = (int)quantity.Value,
+                    Reason = reason.Text,
+                    StatusID = statusID,
+                    ReturnDate = DateTime.Today
+                });
+                MessageBox.Show(result.Message, result.Success ? "تم تسجيل المرتجع" : "تعذر تسجيل المرتجع",
+                    MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                if (result.Success) { form.DialogResult = DialogResult.OK; form.Close(); }
+            };
+
+            if (form.ShowDialog(this) == DialogResult.OK)
+            {
+                LoadInvoices();
+                ApplyFilters();
+                UpdateSummaryCards();
             }
         }
 

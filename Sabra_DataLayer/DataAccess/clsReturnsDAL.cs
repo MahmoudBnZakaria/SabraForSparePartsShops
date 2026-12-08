@@ -41,11 +41,6 @@ namespace Sabra.DataLayer
             return list;
         }
 
-        /// <summary>
-        /// بترجع الـ Return_ID الجديد. لو restockOnAccept = true و StatusID
-        /// يساوي acceptedStatusID، الـ SP بترجّع القطعة للمخزون وتسجل حركة
-        /// من نوع restockMovementTypeID تلقائيًا. userID مطلوب (مش اختياري).
-        /// </summary>
         public int Add(Return ret, int userID, bool restockOnAccept = false,
                        int? acceptedStatusID = null, int? restockMovementTypeID = null)
         {

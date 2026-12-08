@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Drawing;
+using System.IO;
+using System.Text.Json;
 using System.Windows.Forms;
 
 namespace SabraForSpareParts.Screens
@@ -25,6 +27,10 @@ namespace SabraForSpareParts.Screens
         // =========================================================
 
         private StoreSettings _settings;
+        private readonly string _settingsPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "SabraForSpareParts",
+            "store-settings.json");
 
         // =========================================================
         // Constructor
@@ -52,20 +58,15 @@ namespace SabraForSpareParts.Screens
         {
             try
             {
-                // -------------------------------------------------
-                // Mock Data
-                // -------------------------------------------------
-                // لاحقًا البيانات دي هتتجاب من SQL Server
-
-                _settings = new StoreSettings
+                if (File.Exists(_settingsPath))
                 {
-                    StoreName = "Sabra For Spare Parts",
-                    Address = "القاهرة - مصر",
-                    MainEmail = "info@sabra-spareparts.com",
-                    CommercialRegistrationNumber = "123456789",
-                    PhoneNumber = "01000000000",
-                    NumberOfDaysForDeadStock = 90
-                };
+                    _settings = JsonSerializer.Deserialize<StoreSettings>(
+                        File.ReadAllText(_settingsPath)) ?? CreateDefaultSettings();
+                }
+                else
+                {
+                    _settings = CreateDefaultSettings();
+                }
 
                 // -------------------------------------------------
                 // Fill Controls
@@ -205,17 +206,7 @@ namespace SabraForSpareParts.Screens
                         sabraNumericUpDownNumberOfDaysForDeadStock
                         .Value);
 
-                // -------------------------------------------------
-                // Save To Database
-                // -------------------------------------------------
-                //
-                // هنا حاليًا Mock.
-                //
-                // لاحقًا:
-                //
-                // SettingsService.Update(_settings);
-                //
-                // -------------------------------------------------
+                SaveSettingsToDisk();
 
                 MessageBox.Show(
                     "تم حفظ إعدادات المتجر بنجاح.",
@@ -232,6 +223,32 @@ namespace SabraForSpareParts.Screens
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
+        }
+
+        private static StoreSettings CreateDefaultSettings() => new()
+        {
+            StoreName = string.Empty,
+            Address = string.Empty,
+            MainEmail = string.Empty,
+            CommercialRegistrationNumber = string.Empty,
+            PhoneNumber = string.Empty,
+            NumberOfDaysForDeadStock = 90
+        };
+
+        private void SaveSettingsToDisk()
+        {
+            string directory = Path.GetDirectoryName(_settingsPath);
+            Directory.CreateDirectory(directory);
+            string temporaryPath = _settingsPath + ".tmp";
+            File.WriteAllText(temporaryPath, JsonSerializer.Serialize(_settings, new JsonSerializerOptions
+            {
+                WriteIndented = true
+            }));
+
+            if (File.Exists(_settingsPath))
+                File.Delete(_settingsPath);
+
+            File.Move(temporaryPath, _settingsPath);
         }
 
         // =========================================================

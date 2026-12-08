@@ -1,16 +1,8 @@
 ﻿using Microsoft.Data.SqlClient;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace Sabra.LogicLayer
 {
-
-    /// <summary>
-    /// أساس مشترك: تنفيذ آمن + ترجمة أخطاء SQL + التحقق من الجلسة والصلاحيات.
-    /// </summary>
     public abstract class clsBusinessBase
     {
         protected static OperationResult Execute(Func<OperationResult> action)
@@ -29,10 +21,6 @@ namespace Sabra.LogicLayer
             catch (Exception ex) { return OperationResult<T>.Fail("حدث خطأ غير متوقع: " + ex.Message); }
         }
 
-        /// <summary>
-        /// الـ SPs بترمي رسائل عربية واضحة عن طريق THROW/RAISERROR، فبنعرضها زي ما هي.
-        /// الأخطاء التقنية بس هي اللي بنترجمها لرسالة مفهومة للمستخدم.
-        /// </summary>
         protected static string Translate(SqlException ex)
         {
             switch (ex.Number)
@@ -50,11 +38,11 @@ namespace Sabra.LogicLayer
         }
 
         protected static OperationResult RequireLogin()
-            => clsAppSession.IsLoggedIn ? null : OperationResult.Fail("يجب تسجيل الدخول أولاً.");
+            => clsAppSession.IsLoggedIn ? OperationResult.Ok() : OperationResult.Fail("يجب تسجيل الدخول أولاً.");
 
         protected static OperationResult RequirePermission(Permission permission, string action)
             => clsAppSession.IsLoggedIn
-               ? (clsAppSession.Has(permission) ? null : OperationResult.Fail($"مالكش صلاحية {action}."))
+               ? (clsAppSession.Has(permission) ? OperationResult.Ok() : OperationResult.Fail($"مالكش صلاحية {action}."))
                : OperationResult.Fail("يجب تسجيل الدخول أولاً.");
     }
 

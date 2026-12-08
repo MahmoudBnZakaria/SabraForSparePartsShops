@@ -46,7 +46,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>delta موجب = إيداع، سالب = سحب. @UserID مطلوب في الـ SP.</summary>
         public bool AdjustBalance(int employeeID, decimal delta, int userID, string reason = null)
         {
             using (var conn = clsConnectionManager.GetConnection())

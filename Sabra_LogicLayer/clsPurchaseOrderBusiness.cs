@@ -33,7 +33,7 @@ namespace Sabra.LogicLayer
         public OperationResult CreatePO(PurchaseOrder po) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Purchases, "إنشاء أوامر شراء");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (po == null) return OperationResult.Fail("بيانات أمر الشراء غير صحيحة.");
             if (po.SupplierID <= 0) return OperationResult.Fail("يجب اختيار المورد.");
@@ -87,7 +87,7 @@ namespace Sabra.LogicLayer
         public OperationResult ReceiveGoods(int poID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Purchases, "استلام أوامر الشراء");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             var po = _poDAL.GetByID(poID);
             if (po == null) return OperationResult.Fail("أمر الشراء غير موجود.");
@@ -111,7 +111,7 @@ namespace Sabra.LogicLayer
         public OperationResult PaySupplier(int poID, decimal amount, int paymentMethodID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Purchases, "سداد الموردين");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (amount <= 0) return OperationResult.Fail("المبلغ يجب أن يكون أكبر من صفر.");
             if (!clsLookupCache.PaymentMethodExists(paymentMethodID))
@@ -135,7 +135,7 @@ namespace Sabra.LogicLayer
         public OperationResult CancelPO(int poID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Purchases, "إلغاء أوامر الشراء");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             var po = _poDAL.GetByID(poID);
             if (po == null) return OperationResult.Fail("أمر الشراء غير موجود.");

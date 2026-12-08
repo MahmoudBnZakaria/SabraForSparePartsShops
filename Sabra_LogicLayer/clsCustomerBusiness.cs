@@ -69,7 +69,7 @@ namespace Sabra.LogicLayer
         public OperationResult AdjustBalance(int customerID, decimal delta, string reason, bool isPayment = false) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Treasury, "تعديل أرصدة العملاء يدويًا");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (delta == 0) return OperationResult.Fail("قيمة التعديل لا يمكن أن تكون صفر.");
             if (string.IsNullOrWhiteSpace(reason)) return OperationResult.Fail("سبب التعديل مطلوب.");

@@ -13,19 +13,17 @@ namespace Sabra.LogicLayer
         private readonly clsLookupDAL _lookupDAL = new clsLookupDAL();
         private readonly clsUserDAL _userDAL = new clsUserDAL();
 
-        /// <summary>حركات المخزون.</summary>
         public OperationResult<List<AuditLog>> GetAll(int? partID = null, int? movementTypeID = null,
                                                       DateTime? from = null, DateTime? to = null,
                                                       int? userID = null) => Execute(()
             => OperationResult<List<AuditLog>>.Ok(_auditDAL.GetAll(partID, movementTypeID, from, to, userID)));
 
-        /// <summary>سجل التدقيق المالي (مين عمل إيه وإمتى على أي مستند).</summary>
         public OperationResult<List<FinancialAuditLog>> GetFinancialLog(string entityType = null, int? entityID = null,
                                                                         string actionType = null, int? userID = null,
                                                                         DateTime? from = null, DateTime? to = null) => Execute(() =>
                                                                         {
                                                                             var guard = RequirePermission(Permission.Reports, "عرض سجل التدقيق المالي");
-                                                                            if (guard != null) return OperationResult<List<FinancialAuditLog>>.Fail(guard.Message);
+                                                                                        if (!guard.Success) return OperationResult<List<FinancialAuditLog>>.Fail(guard.Message);
 
                                                                             return OperationResult<List<FinancialAuditLog>>.Ok(
                                                                                 _financialDAL.GetAll(entityType, entityID, actionType, userID, from, to));

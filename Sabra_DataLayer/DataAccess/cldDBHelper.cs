@@ -1,7 +1,5 @@
 ﻿using Microsoft.Data.SqlClient;
 using Sabra.DataLayer.Models;
-using System;
-using System.Collections.Generic;
 using System.Data;
 
 namespace Sabra.DataLayer
@@ -118,7 +116,7 @@ namespace Sabra.DataLayer
                 return p;
             }
 
-            // ── قراءة قيم الـ OUTPUT parameters بأمان ─────────────────────────────
+
             public static int GetInt(SqlParameter p) =>
                 p == null || p.Value == null || p.Value == DBNull.Value ? 0 : Convert.ToInt32(p.Value);
 
@@ -134,16 +132,12 @@ namespace Sabra.DataLayer
             public static bool GetBool(SqlParameter p) =>
                 p != null && p.Value != null && p.Value != DBNull.Value && Convert.ToBoolean(p.Value);
 
-            /// <summary>
-            /// بتنفّذ الأمر وترجع true لو العملية نجحت.
-            /// مهم: الـ SPs شغالة بـ SET NOCOUNT ON فبترجع -1، فالمقارنة الصح هي (!= 0)
-            /// مش (> 0). أي فشل حقيقي بيطلع كـ SqlException من THROW جوه الـ SP.
-            /// </summary>
+
+
             public static bool ExecuteBool(SqlCommand cmd) => cmd.ExecuteNonQuery() != 0;
 
-            // ── Table Valued Parameters ───────────────────────────────────────────
-            // مهم: ترتيب الأعمدة لازم يطابق ترتيب أعمدة الـ Table Type في الداتابيز،
-            // لأن SqlClient بيربط الأعمدة بالترتيب مش بالاسم.
+
+
             public static DataTable BuildInvoiceDetailTable(IEnumerable<InvoiceDetail> details)
             {
                 var table = new DataTable();

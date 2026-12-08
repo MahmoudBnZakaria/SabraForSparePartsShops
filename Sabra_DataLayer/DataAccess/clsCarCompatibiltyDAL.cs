@@ -2,10 +2,6 @@
 using Sabra.DataLayer.DataAccess;
 using Sabra.DataLayer.Models;
 using Sabra.DataLayer.ModelsAndSP;
-using System;
-using System.Collections.Generic;
-using System.Data;
-
 namespace Sabra.DataLayer
 {
 

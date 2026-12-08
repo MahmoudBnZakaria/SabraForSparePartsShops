@@ -62,7 +62,6 @@ namespace Sabra.DataLayer
             return list;
         }
 
-        /// <summary>بترجع الـ Supplier_ID الجديد.</summary>
         public int Add(Supplier sup)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -80,8 +79,7 @@ namespace Sabra.DataLayer
                 return clsDBHelper.GetInt(outId);
             }
         }
-
-        /// <summary>ملاحظة: الرصيد مش بيتعدّل من هنا — استخدم AdjustBalance.</summary>
+        
         public bool Update(Supplier sup)
         {
             using (var conn = clsConnectionManager.GetConnection())

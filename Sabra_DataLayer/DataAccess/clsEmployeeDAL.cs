@@ -65,7 +65,6 @@ public class clsEmployeeDAL
         return list;
     }
 
-    /// <summary>بترجع الـ Employee_ID الجديد.</summary>
     public int Add(Employee emp)
     {
         using (var conn = clsConnectionManager.GetConnection())

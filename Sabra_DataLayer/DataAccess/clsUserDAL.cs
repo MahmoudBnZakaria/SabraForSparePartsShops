@@ -73,7 +73,6 @@ namespace Sabra.DataLayer
             return list;
         }
 
-        /// <summary>بترجع الـ User_ID الجديد. الصلاحيات بتتبعت كـ Bitwise Int.</summary>
         public int Add(User user)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -104,7 +103,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>تعديل صلاحيات المستخدم (Bitwise) — كانت ناقصة.</summary>
         public bool UpdatePermissions(int userID, int permissions)
         {
             using (var conn = clsConnectionManager.GetConnection())

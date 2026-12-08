@@ -8,10 +8,7 @@ using System.Threading.Tasks;
 
 namespace Sabra.LogicLayer
 {
-    /// <summary>
-    /// بيحمّل الجداول المرجعية مرة واحدة ويحوّل الاسم لـ ID.
-    /// ده بيمنع تكرار الكود ويمنع نسيان التحقق من إن القيمة موجودة أصلًا.
-    /// </summary>
+
     public static class clsLookupCache
     {
         private static readonly clsLookupDAL _dal = new clsLookupDAL();
@@ -56,7 +53,6 @@ namespace Sabra.LogicLayer
         public static List<PaymentMethod> PaymentMethods
         { get { lock (_sync) { return _paymentMethods ?? (_paymentMethods = _dal.GetAllPaymentMethods()); } } }
 
-        // ── تحويل الاسم لـ ID (بترمي LookupMissingException لو مش موجود) ──────
         public static int TransactionTypeID(string name) =>
             Require(TransactionTypes.FirstOrDefault(t => t.TypeName == name)?.TransactionTypeID, "نوع الحركة", name);
 

@@ -37,7 +37,6 @@ namespace Sabra.DataLayer
             TransactionSource = r.GetStr("Transaction_Source")
         };
 
-        /// <summary>رصيد الخزنة الحالي من الـ Scalar Function.</summary>
         public decimal GetCurrentBalance()
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -68,11 +67,6 @@ namespace Sabra.DataLayer
             return list;
         }
 
-        /// <summary>
-        /// حركة خزنة يدوية. مهم: log.Amount لازم تكون بالإشارة الصح
-        /// (موجب = دخل / سالب = صرف) لأنها بتتبعت لـ @SignedAmount.
-        /// بترجع رقم الحركة والرصيد بعدها.
-        /// </summary>
         public (int NewTransactionID, decimal NewBalance) Add(TreasuryLog log)
         {
             using (var conn = clsConnectionManager.GetConnection())

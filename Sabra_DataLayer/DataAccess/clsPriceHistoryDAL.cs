@@ -32,7 +32,6 @@ namespace Sabra.DataLayer
             return list;
         }
 
-        /// <summary>بتفتح سجل سعر جديد (استخدمها بعد CloseCurrent).</summary>
         public bool AddRecord(int partID, decimal price, DateTime startDate)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -46,7 +45,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>بتقفل السجل المفتوح الحالي بتاريخ نهاية.</summary>
         public bool CloseCurrent(int partID, DateTime endDate)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -59,10 +57,7 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>
-        /// تغيير السعر الرسمي (بيقفل السجل القديم ويفتح جديد جوه SP واحدة).
-        /// موجودة هنا للتسهيل بس، والتنفيذ في clsInventoryDAL.
-        /// </summary>
+
         public bool UpdatePrice(int partID, decimal newPrice, int userID)
             => new clsInventoryDAL().UpdatePrice(partID, newPrice, userID);
     }

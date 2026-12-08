@@ -4,6 +4,8 @@ using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
@@ -11,6 +13,7 @@ namespace SabraForSpareParts.Screens
     {
         private readonly List<TreasuryTransaction> _transactions =
             new List<TreasuryTransaction>();
+        private readonly clsTreasuryBusiness _treasuryBusiness = new();
 
         public ucTreasury()
         {
@@ -30,7 +33,6 @@ namespace SabraForSpareParts.Screens
 
         private void InitializeTreasury()
         {
-            LoadMockData();
             SetupClassificationComboBox();
             SetupTreasuryGrid();
 
@@ -39,156 +41,6 @@ namespace SabraForSpareParts.Screens
 
             LoadTreasuryData();
         }
-
-        #region Mock Data
-
-        private void LoadMockData()
-        {
-            _transactions.Clear();
-
-            var random = new Random(12345);
-
-            string[] descriptions =
-            {
-                "بيع فاتورة",
-                "شراء بضاعة",
-                "دفع إيجار المحل",
-                "تحصيل مديونية عميل",
-                "دفع فاتورة كهرباء",
-                "مصاريف نقل",
-                "بيع قطع غيار",
-                "تحصيل نقدية",
-                "شراء قطع غيار",
-                "مصاريف صيانة",
-                "دفع رواتب",
-                "تحصيل حساب عميل",
-                "مصروفات تشغيل",
-                "مرتجع مشتريات",
-                "مرتجع مبيعات"
-            };
-
-            string[] employees =
-            {
-                "أحمد محمد",
-                "محمد علي",
-                "محمود حسن",
-                "عبدالله أحمد",
-                "إبراهيم محمد",
-                "خالد محمود"
-            };
-
-            DateTime startDate = DateTime.Today.AddDays(-60);
-
-            for (int i = 1; i <= 100; i++)
-            {
-                DateTime date = startDate.AddDays(random.Next(0, 61));
-
-                bool isDeposit = random.Next(0, 100) < 55;
-
-                decimal amount;
-
-                if (isDeposit)
-                {
-                    amount = random.Next(500, 15000);
-                }
-                else
-                {
-                    amount = random.Next(300, 10000);
-                }
-
-                string description;
-
-                if (isDeposit)
-                {
-                    string[] deposits =
-                    {
-                        "بيع فاتورة",
-                        "تحصيل مديونية عميل",
-                        "بيع قطع غيار",
-                        "تحصيل نقدية",
-                        "تحصيل حساب عميل",
-                        "مرتجع مشتريات"
-                    };
-
-                    description = deposits[random.Next(deposits.Length)];
-                }
-                else
-                {
-                    string[] withdrawals =
-                    {
-                        "شراء بضاعة",
-                        "دفع إيجار المحل",
-                        "دفع فاتورة كهرباء",
-                        "مصاريف نقل",
-                        "شراء قطع غيار",
-                        "مصاريف صيانة",
-                        "دفع رواتب",
-                        "مصروفات تشغيل",
-                        "مرتجع مبيعات"
-                    };
-
-                    description = withdrawals[random.Next(withdrawals.Length)];
-                }
-
-                _transactions.Add(new TreasuryTransaction
-                {
-                    Id = i,
-                    Date = date,
-                    Type = isDeposit ? TreasuryType.Deposit : TreasuryType.Withdrawal,
-                    Description = description,
-                    Amount = amount,
-                    Employee = employees[random.Next(employees.Length)],
-                    Reference = $"TR-{1000 + i}"
-                });
-            }
-
-            // بيانات ثابتة عشان نضمن أرقام واضحة في التجربة
-            _transactions.Add(new TreasuryTransaction
-            {
-                Id = 101,
-                Date = DateTime.Today,
-                Type = TreasuryType.Deposit,
-                Description = "بيع فاتورة",
-                Amount = 12000,
-                Employee = "أحمد محمد",
-                Reference = "INV-1084"
-            });
-
-            _transactions.Add(new TreasuryTransaction
-            {
-                Id = 102,
-                Date = DateTime.Today,
-                Type = TreasuryType.Withdrawal,
-                Description = "شراء بضاعة",
-                Amount = 7500,
-                Employee = "محمود حسن",
-                Reference = "PUR-542"
-            });
-
-            _transactions.Add(new TreasuryTransaction
-            {
-                Id = 103,
-                Date = DateTime.Today,
-                Type = TreasuryType.Deposit,
-                Description = "تحصيل مديونية عميل",
-                Amount = 8500,
-                Employee = "محمد علي",
-                Reference = "REC-321"
-            });
-
-            _transactions.Add(new TreasuryTransaction
-            {
-                Id = 104,
-                Date = DateTime.Today,
-                Type = TreasuryType.Withdrawal,
-                Description = "دفع إيجار المحل",
-                Amount = 4000,
-                Employee = "عبدالله أحمد",
-                Reference = "EXP-102"
-            });
-        }
-
-        #endregion
 
         #region ComboBox
 
@@ -307,6 +159,30 @@ namespace SabraForSpareParts.Screens
             DateTime fromDate = dtpFrom.Value.Date;
             DateTime toDate = dtpTo.Value.Date.AddDays(1).AddTicks(-1);
 
+            var loadResult = _treasuryBusiness.GetAll(to: toDate);
+            if (!loadResult.Success)
+            {
+                _transactions.Clear();
+                dgvTreasury.DataSource = null;
+                MessageBox.Show(loadResult.Message, "تعذر تحميل الخزنة",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            _transactions.Clear();
+            _transactions.AddRange((loadResult.Data ?? new List<TreasuryLog>()).Select(transaction =>
+                new TreasuryTransaction
+                {
+                    Id = transaction.TransactionID,
+                    Date = transaction.ActionDate,
+                    Type = transaction.Amount >= 0 ? TreasuryType.Deposit : TreasuryType.Withdrawal,
+                    Description = transaction.TransactionSource ?? transaction.TransactionType,
+                    Amount = Math.Abs(transaction.Amount),
+                    Employee = transaction.CreatedByName ?? transaction.RelatedEmployee ?? string.Empty,
+                    Reference = transaction.InvoiceID.HasValue ? $"INV-{transaction.InvoiceID}" :
+                        transaction.POID.HasValue ? $"PO-{transaction.POID}" : $"TR-{transaction.TransactionID}"
+                }));
+
             string classification =
                 smbxClassification.SelectedItem?.ToString()
                 ?? "كل الحركات";
@@ -370,8 +246,10 @@ namespace SabraForSpareParts.Screens
                             ? x.Amount
                             : -x.Amount);
 
-            decimal treasuryBalance =
-                previousBalance + netBalance;
+            var balanceResult = _treasuryBusiness.GetCurrentBalance();
+            decimal treasuryBalance = balanceResult.Success
+                ? balanceResult.Data
+                : previousBalance + netBalance;
 
             lblTotalDeposits.Text =
                 deposits.ToString("N2") + " ج";
@@ -410,21 +288,7 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnDeposit_Click(object sender, EventArgs e)
         {
-            AddMockTransaction(
-                TreasuryType.Deposit,
-                "إيداع نقدية",
-                5000,
-                "DEP-" + DateTime.Now.ToString("HHmmss")
-            );
-
-            LoadTreasuryData();
-
-            MessageBox.Show(
-                "تم تسجيل الإيداع بنجاح",
-                "الخزانة",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            CreateManualTransaction(isDeposit: true);
         }
 
         #endregion
@@ -433,48 +297,70 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnWithdrawal_Click(object sender, EventArgs e)
         {
-            AddMockTransaction(
-                TreasuryType.Withdrawal,
-                "سحب نقدية",
-                2500,
-                "WIT-" + DateTime.Now.ToString("HHmmss")
-            );
-
-            LoadTreasuryData();
-
-            MessageBox.Show(
-                "تم تسجيل السحب بنجاح",
-                "الخزانة",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            CreateManualTransaction(isDeposit: false);
         }
 
         #endregion
 
         #region Add Transaction
 
-        private void AddMockTransaction(
-            TreasuryType type,
-            string description,
-            decimal amount,
-            string reference)
+        private void CreateManualTransaction(bool isDeposit)
         {
-            int newId =
-                _transactions.Any()
-                    ? _transactions.Max(x => x.Id) + 1
-                    : 1;
-
-            _transactions.Add(new TreasuryTransaction
+            var methodsResult = _treasuryBusiness.GetPaymentMethods();
+            if (!methodsResult.Success || methodsResult.Data == null || methodsResult.Data.Count == 0)
             {
-                Id = newId,
-                Date = DateTime.Now,
-                Type = type,
-                Description = description,
-                Amount = amount,
-                Employee = "المستخدم الحالي",
-                Reference = reference
-            });
+                MessageBox.Show(methodsResult.Success ? "لا توجد طرق دفع معرفة." : methodsResult.Message,
+                    "تعذر تحميل طرق الدفع", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using var form = new Form
+            {
+                Text = isDeposit ? "إيداع يدوي" : "سحب يدوي",
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                Width = 430,
+                Height = 250,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 4 };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 70));
+            var amount = new NumericUpDown { Minimum = 0.01m, Maximum = 100000000m, DecimalPlaces = 2, Dock = DockStyle.Left };
+            var method = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, DataSource = methodsResult.Data, DisplayMember = "MethodName", ValueMember = "PaymentMethodID", Dock = DockStyle.Fill };
+            var notes = new TextBox { Dock = DockStyle.Fill };
+            var save = new Button { Text = "تأكيد", Width = 90 };
+            var cancel = new Button { Text = "إلغاء", Width = 90, DialogResult = DialogResult.Cancel };
+            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
+            buttons.Controls.Add(save);
+            buttons.Controls.Add(cancel);
+            layout.Controls.Add(new Label { Text = "المبلغ", AutoSize = true }, 0, 0);
+            layout.Controls.Add(amount, 1, 0);
+            layout.Controls.Add(new Label { Text = "طريقة الدفع", AutoSize = true }, 0, 1);
+            layout.Controls.Add(method, 1, 1);
+            layout.Controls.Add(new Label { Text = "السبب", AutoSize = true }, 0, 2);
+            layout.Controls.Add(notes, 1, 2);
+            layout.Controls.Add(buttons, 0, 3);
+            layout.SetColumnSpan(buttons, 2);
+            form.Controls.Add(layout);
+            form.CancelButton = cancel;
+
+            save.Click += (_, _) =>
+            {
+                if (!int.TryParse(method.SelectedValue?.ToString(), out int methodID)) return;
+                var result = isDeposit
+                    ? _treasuryBusiness.ManualDeposit(amount.Value, methodID, notes.Text)
+                    : _treasuryBusiness.ManualWithdraw(amount.Value, methodID, notes.Text);
+                MessageBox.Show(result.Message, result.Success ? "تمت العملية" : "تعذر التنفيذ",
+                    MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                if (result.Success) { form.DialogResult = DialogResult.OK; form.Close(); }
+            };
+
+            if (form.ShowDialog(this) == DialogResult.OK)
+                LoadTreasuryData();
         }
 
         #endregion

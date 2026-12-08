@@ -292,7 +292,6 @@ namespace Sabra.DataLayer
             return list;
         }
 
-        // ── تقارير جديدة (Views كانت موجودة في الداتابيز من غير SPs) ───────────
 
         public List<DeadStockView> GetDeadStock(int minDaysSinceLastSale = 90)
         {

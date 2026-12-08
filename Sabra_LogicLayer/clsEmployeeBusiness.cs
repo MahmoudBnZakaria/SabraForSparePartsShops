@@ -82,7 +82,7 @@ namespace Sabra.LogicLayer
         public OperationResult DeactivateEmployee(int employeeID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.UsersAdmin, "إيقاف الموظفين");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (employeeID == clsAppSession.EmployeeID)
                 return OperationResult.Fail("لا يمكنك إيقاف نفسك.");
@@ -101,7 +101,7 @@ namespace Sabra.LogicLayer
         public OperationResult ActivateEmployee(int employeeID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.UsersAdmin, "تفعيل الموظفين");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             var emp = _employeeDAL.GetByID(employeeID);
             if (emp == null) return OperationResult.Fail("الموظف غير موجود.");
@@ -147,7 +147,7 @@ namespace Sabra.LogicLayer
         public OperationResult AdjustWallet(int employeeID, decimal delta, string reason) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Payroll, "تعديل محافظ الموظفين");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (delta == 0) return OperationResult.Fail("قيمة التعديل لا يمكن أن تكون صفر.");
             if (string.IsNullOrWhiteSpace(reason)) return OperationResult.Fail("سبب التعديل مطلوب.");

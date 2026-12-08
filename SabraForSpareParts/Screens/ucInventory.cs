@@ -1,4 +1,5 @@
-﻿using Sabra.LogicLayer;
+﻿using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -12,7 +13,8 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucInventory : SabraUserControl
     {
-        private readonly List<SparePartMock> _allParts = new();
+        private readonly clsInventoryBusiness _inventoryBusiness = new();
+        private readonly List<InventoryItem> _allParts = new();
         private readonly BindingSource _bindingSource = new();
 
         private PrintDocument _printDocument;
@@ -27,11 +29,10 @@ namespace SabraForSpareParts.Screens
 
         private void ucInventory_Load(object sender, EventArgs e)
         {
-            SetupFilters();
-            LoadMockData();
             SetupGridColumns();
             SetupGrid();
-
+            LoadInventory();
+            SetupFilters();
             ApplyFilters();
         }
 
@@ -43,27 +44,23 @@ namespace SabraForSpareParts.Screens
             scbxBrand.Items.Clear();
             cmbInventoryStatus.Items.Clear();
 
-            scbxClassification.Items.AddRange(new object[]
-            {
-                "كل التصنيفات",
-                "فلاتر",
-                "بواجي",
-                "فرامل",
-                "تعليق",
-                "تيل وسوائل"
-            });
+            scbxClassification.Items.Add("كل التصنيفات");
+            scbxClassification.Items.AddRange(_allParts
+                .Select(part => part.CategoryName)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct()
+                .OrderBy(name => name)
+                .Cast<object>()
+                .ToArray());
 
-            scbxBrand.Items.AddRange(new object[]
-            {
-                "كل الماركات",
-                "Bosch",
-                "NGK",
-                "Mann",
-                "Denso",
-                "Ferodo",
-                "SKF",
-                "—"
-            });
+            scbxBrand.Items.Add("كل الماركات");
+            scbxBrand.Items.AddRange(_allParts
+                .Select(part => part.BrandName)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct()
+                .OrderBy(name => name)
+                .Cast<object>()
+                .ToArray());
 
             cmbInventoryStatus.Items.AddRange(new object[]
             {
@@ -110,15 +107,15 @@ namespace SabraForSpareParts.Screens
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
-                    "PartNumber",
-                    "PartNumber",
+                    "TechnicalNumber",
+                    "TechnicalNumber",
                     "الرقم الفني"));
 
             sabraDataGridView1.Columns.Add(
                 new DataGridViewTextBoxColumn
                 {
-                    Name = "Name",
-                    DataPropertyName = "Name",
+                    Name = "PartName",
+                    DataPropertyName = "PartName",
                     HeaderText = "اسم القطعة",
                     AutoSizeMode =
                         DataGridViewAutoSizeColumnMode.Fill
@@ -126,20 +123,20 @@ namespace SabraForSpareParts.Screens
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
-                    "Category",
-                    "Category",
+                    "CategoryName",
+                    "CategoryName",
                     "التصنيف"));
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
-                    "Brand",
-                    "Brand",
+                    "BrandName",
+                    "BrandName",
                     "الماركة"));
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
-                    "Quantity",
-                    "Quantity",
+                    "CurrentStock",
+                    "CurrentStock",
                     "الكمية"));
 
             sabraDataGridView1.Columns.Add(
@@ -150,15 +147,11 @@ namespace SabraForSpareParts.Screens
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
-                    "Price",
-                    "PriceString",
+                    "SellingPrice",
+                    "SellingPrice",
                     "سعر البيع"));
 
-            sabraDataGridView1.Columns.Add(
-                CreateTextColumn(
-                    "Shelf",
-                    "Shelf",
-                    "الرف"));
+            sabraDataGridView1.Columns["SellingPrice"].DefaultCellStyle.Format = "N2";
 
             sabraDataGridView1.Columns.Add(
                 CreateButtonColumn(
@@ -214,87 +207,20 @@ namespace SabraForSpareParts.Screens
 
         #region Data
 
-        private void LoadMockData()
+        private void LoadInventory()
         {
+            var result = _inventoryBusiness.GetAll();
+            if (!result.Success)
+            {
+                _allParts.Clear();
+                _bindingSource.DataSource = _allParts;
+                MessageBox.Show(result.Message, "تعذر تحميل المخزون",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             _allParts.Clear();
-
-            _allParts.Add(new SparePartMock
-            {
-                Barcode = "4001234001",
-                PartNumber = "OC90",
-                Name = "فلتر زيت تويوتا كورولا",
-                Category = "فلاتر",
-                Brand = "Mann",
-                Quantity = 2,
-                MinLimit = 10,
-                Price = 45,
-                Shelf = "A1-R3"
-            });
-
-            _allParts.Add(new SparePartMock
-            {
-                Barcode = "5003456002",
-                PartNumber = "BKR6E",
-                Name = "بوجية NGK كيا سيراتو",
-                Category = "بواجي",
-                Brand = "NGK",
-                Quantity = 0,
-                MinLimit = 20,
-                Price = 28,
-                Shelf = "B2-R1"
-            });
-
-            _allParts.Add(new SparePartMock
-            {
-                Barcode = "7008765003",
-                PartNumber = "DF47",
-                Name = "ديسك فرامل أمامي هيونداي اكسنت",
-                Category = "فرامل",
-                Brand = "Ferodo",
-                Quantity = 15,
-                MinLimit = 5,
-                Price = 220,
-                Shelf = "C3-R2"
-            });
-
-            _allParts.Add(new SparePartMock
-            {
-                Barcode = "3002345004",
-                PartNumber = "OF124",
-                Name = "فلتر هواء رينو لوجان",
-                Category = "فلاتر",
-                Brand = "Bosch",
-                Quantity = 4,
-                MinLimit = 8,
-                Price = 65,
-                Shelf = "A2-R1"
-            });
-
-            _allParts.Add(new SparePartMock
-            {
-                Barcode = "6004567005",
-                PartNumber = "TH22",
-                Name = "تيل هيدروليك فرامل",
-                Category = "تيل وسوائل",
-                Brand = "—",
-                Quantity = 3,
-                MinLimit = 2,
-                Price = 1085,
-                Shelf = "D1-R4"
-            });
-
-            _allParts.Add(new SparePartMock
-            {
-                Barcode = "9007890006",
-                PartNumber = "SK301",
-                Name = "طقم صدمات أمامي كيا ريو",
-                Category = "تعليق",
-                Brand = "SKF",
-                Quantity = 8,
-                MinLimit = 3,
-                Price = 450,
-                Shelf = "E2-R1"
-            });
+            _allParts.AddRange(result.Data ?? new List<InventoryItem>());
         }
 
         #endregion
@@ -303,16 +229,16 @@ namespace SabraForSpareParts.Screens
 
         private void ApplyFilters()
         {
-            IEnumerable<SparePartMock> filteredData = _allParts;
+            IEnumerable<InventoryItem> filteredData = _allParts;
 
             string searchText = stxbxSearch.Text.Trim();
 
             if (!string.IsNullOrWhiteSpace(searchText))
             {
                 filteredData = filteredData.Where(part =>
-                    ContainsText(part.Name, searchText) ||
+                    ContainsText(part.PartName, searchText) ||
                     ContainsText(part.Barcode, searchText) ||
-                    ContainsText(part.PartNumber, searchText));
+                    ContainsText(part.TechnicalNumber, searchText));
             }
 
             string selectedCategory =
@@ -322,7 +248,7 @@ namespace SabraForSpareParts.Screens
                 selectedCategory != "كل التصنيفات")
             {
                 filteredData = filteredData.Where(part =>
-                    part.Category == selectedCategory);
+                    part.CategoryName == selectedCategory);
             }
 
             string selectedBrand =
@@ -332,7 +258,7 @@ namespace SabraForSpareParts.Screens
                 selectedBrand != "كل الماركات")
             {
                 filteredData = filteredData.Where(part =>
-                    part.Brand == selectedBrand);
+                    part.BrandName == selectedBrand);
             }
 
             string selectedStatus =
@@ -341,16 +267,16 @@ namespace SabraForSpareParts.Screens
             filteredData = selectedStatus switch
             {
                 "نفد المخزون" =>
-                    filteredData.Where(part => part.Quantity == 0),
+                    filteredData.Where(part => part.CurrentStock == 0),
 
                 "مخزون منخفض" =>
                     filteredData.Where(part =>
-                        part.Quantity > 0 &&
-                        part.Quantity <= part.MinLimit),
+                        part.CurrentStock > 0 &&
+                        part.CurrentStock <= part.MinLimit),
 
                 "متوفر" =>
                     filteredData.Where(part =>
-                        part.Quantity > part.MinLimit),
+                        part.CurrentStock > part.MinLimit),
 
                 _ => filteredData
             };
@@ -457,7 +383,7 @@ namespace SabraForSpareParts.Screens
                 return;
 
             if (sabraDataGridView1.Rows[e.RowIndex].DataBoundItem
-                is not SparePartMock part)
+                is not InventoryItem part)
                 return;
 
             switch (columnName)
@@ -479,18 +405,21 @@ namespace SabraForSpareParts.Screens
             }
         }
 
-        private void ShowPartDetails(SparePartMock part)
+        private void ShowPartDetails(InventoryItem part)
         {
             MessageBox.Show(
-                $"اسم القطعة: {part.Name}\n" +
+                $"اسم القطعة: {part.PartName}\n" +
                 $"الباركود: {part.Barcode}\n" +
-                $"الرقم الفني: {part.PartNumber}\n" +
-                $"التصنيف: {part.Category}\n" +
-                $"الماركة: {part.Brand}\n" +
-                $"الكمية: {part.Quantity}\n" +
+                $"الرقم الفني: {part.TechnicalNumber}\n" +
+                $"التصنيف: {part.CategoryName}\n" +
+                $"الماركة: {part.BrandName}\n" +
+                $"المورد: {part.SupplierName}\n" +
+                $"الوحدة: {part.UnitName}\n" +
+                $"الكمية: {part.CurrentStock}\n" +
                 $"الحد الأدنى: {part.MinLimit}\n" +
-                $"السعر: {part.PriceString}\n" +
-                $"المكان: {part.Shelf}",
+                $"سعر الشراء: {part.PurchasePrice:N2}\n" +
+                $"سعر البيع: {part.SellingPrice:N2}\n" +
+                $"ملاحظات: {part.Notes}",
 
                 "تفاصيل القطعة",
 
@@ -498,33 +427,183 @@ namespace SabraForSpareParts.Screens
                 MessageBoxIcon.Information);
         }
 
-        private void EditPart(SparePartMock part)
+        private void EditPart(InventoryItem part)
         {
-            MessageBox.Show(
-                $"هنا هتفتح شاشة تعديل القطعة:\n{part.Name}",
+            using var form = new Form
+            {
+                Text = "تعديل بيانات القطعة",
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                Width = 440,
+                Height = 300,
+                RightToLeft = RightToLeft.Yes
+            };
 
-                "تعديل الصنف",
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(12),
+                ColumnCount = 2,
+                RowCount = 5
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 70));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
 
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            var nameBox = new TextBox { Text = part.PartName, Dock = DockStyle.Fill };
+            var barcodeBox = new TextBox { Text = part.Barcode, Dock = DockStyle.Fill };
+            var technicalBox = new TextBox { Text = part.TechnicalNumber, Dock = DockStyle.Fill };
+            var minLimitBox = new NumericUpDown
+            {
+                Minimum = 0,
+                Maximum = 1000000,
+                Value = Math.Min(part.MinLimit, 1000000),
+                Dock = DockStyle.Left
+            };
 
-            // بعدين بدل MessageBox:
-            // frmAddEditPart form = new frmAddEditPart(part);
-            // form.ShowDialog();
-            // ApplyFilters();
+            layout.Controls.Add(new Label { Text = "اسم القطعة", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+            layout.Controls.Add(nameBox, 1, 0);
+            layout.Controls.Add(new Label { Text = "الباركود", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+            layout.Controls.Add(barcodeBox, 1, 1);
+            layout.Controls.Add(new Label { Text = "الرقم الفني", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
+            layout.Controls.Add(technicalBox, 1, 2);
+            layout.Controls.Add(new Label { Text = "حد المخزون الأدنى", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 3);
+            layout.Controls.Add(minLimitBox, 1, 3);
+
+            var buttons = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.LeftToRight
+            };
+            var saveButton = new Button { Text = "حفظ", Width = 90, DialogResult = DialogResult.None };
+            var cancelButton = new Button { Text = "إلغاء", Width = 90, DialogResult = DialogResult.Cancel };
+            buttons.Controls.Add(saveButton);
+            buttons.Controls.Add(cancelButton);
+            layout.Controls.Add(buttons, 0, 4);
+            layout.SetColumnSpan(buttons, 2);
+            form.Controls.Add(layout);
+            form.CancelButton = cancelButton;
+
+            saveButton.Click += (_, _) =>
+            {
+                if (string.IsNullOrWhiteSpace(nameBox.Text))
+                {
+                    MessageBox.Show("اسم القطعة مطلوب.", "تنبيه",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                var latest = _inventoryBusiness.GetByID(part.PartID);
+                if (!latest.Success || latest.Data == null)
+                {
+                    MessageBox.Show(latest.Message, "خطأ",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                latest.Data.PartName = nameBox.Text.Trim();
+                latest.Data.Barcode = string.IsNullOrWhiteSpace(barcodeBox.Text) ? null : barcodeBox.Text.Trim();
+                latest.Data.TechnicalNumber = string.IsNullOrWhiteSpace(technicalBox.Text) ? null : technicalBox.Text.Trim();
+                latest.Data.MinLimit = (int)minLimitBox.Value;
+
+                var updateResult = _inventoryBusiness.UpdatePart(latest.Data);
+                if (!updateResult.Success)
+                {
+                    MessageBox.Show(updateResult.Message, "تعذر تحديث القطعة",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                form.DialogResult = DialogResult.OK;
+                form.Close();
+            };
+
+            if (form.ShowDialog(this) == DialogResult.OK)
+            {
+                LoadInventory();
+                ApplyFilters();
+            }
         }
 
-        private void ShowPartMovement(SparePartMock part)
+        private void ShowPartMovement(InventoryItem part)
         {
-            MessageBox.Show(
-                $"هنا هتفتح شاشة حركة المخزون للقطعة:\n{part.Name}",
+            using var form = new Form
+            {
+                Text = "تسوية المخزون",
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false,
+                MaximizeBox = false,
+                Width = 420,
+                Height = 220,
+                RightToLeft = RightToLeft.Yes
+            };
 
-                "حركة المخزون",
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(12),
+                ColumnCount = 2,
+                RowCount = 3
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 33));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 33));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 34));
 
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            var stockBox = new NumericUpDown
+            {
+                Minimum = 0,
+                Maximum = 1000000,
+                Value = Math.Min(part.CurrentStock, 1000000),
+                Dock = DockStyle.Left
+            };
+            var reasonBox = new TextBox { Dock = DockStyle.Fill };
+            var saveButton = new Button { Text = "حفظ التسوية", Width = 110 };
+            var cancelButton = new Button { Text = "إلغاء", Width = 90, DialogResult = DialogResult.Cancel };
+            var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
+            buttons.Controls.Add(saveButton);
+            buttons.Controls.Add(cancelButton);
 
-            // بعدين تفتح شاشة حركة المخزون
+            layout.Controls.Add(new Label { Text = "الرصيد الجديد", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+            layout.Controls.Add(stockBox, 1, 0);
+            layout.Controls.Add(new Label { Text = "سبب التسوية", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+            layout.Controls.Add(reasonBox, 1, 1);
+            layout.Controls.Add(buttons, 0, 2);
+            layout.SetColumnSpan(buttons, 2);
+            form.Controls.Add(layout);
+            form.CancelButton = cancelButton;
+
+            saveButton.Click += (_, _) =>
+            {
+                var result = _inventoryBusiness.AdjustStock(
+                    part.PartID, (int)stockBox.Value, reasonBox.Text);
+
+                if (!result.Success)
+                {
+                    MessageBox.Show(result.Message, "تعذر تسوية المخزون",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                MessageBox.Show(result.Message, "تمت التسوية",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                form.DialogResult = DialogResult.OK;
+                form.Close();
+            };
+
+            if (form.ShowDialog(this) == DialogResult.OK)
+            {
+                LoadInventory();
+                ApplyFilters();
+            }
         }
 
         #endregion
@@ -535,19 +614,17 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            MessageBox.Show(
-                "هنا هتفتح شاشة إضافة قطعة جديدة.",
-
-                "إضافة صنف",
-
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-
-            // بعدين:
-            // frmAddEditPart form = new frmAddEditPart();
-            // form.ShowDialog();
-            // LoadDataFromDatabase();
-            // ApplyFilters();
+            using var form = new Form
+            {
+                Text = "إضافة قطعة",
+                StartPosition = FormStartPosition.CenterParent,
+                WindowState = FormWindowState.Maximized
+            };
+            form.Controls.Add(new ucAddPart { Dock = DockStyle.Fill });
+            form.ShowDialog(this);
+            LoadInventory();
+            SetupFilters();
+            ApplyFilters();
         }
 
 
@@ -581,22 +658,4 @@ namespace SabraForSpareParts.Screens
         }
     }
 
-    public class SparePartMock
-    {
-        public string Barcode { get; set; }
-        public string PartNumber { get; set; }
-        public string Name { get; set; }
-        public string Category { get; set; }
-        public string Brand { get; set; }
-
-        public int Quantity { get; set; }
-        public int MinLimit { get; set; }
-
-        public decimal Price { get; set; }
-
-        public string Shelf { get; set; }
-
-        public string PriceString =>
-            $"{Price:N2} ج";
-    }
 }

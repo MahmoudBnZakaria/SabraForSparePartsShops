@@ -48,7 +48,7 @@ public class clsCustomerDAL
         }
     }
 
-    /// <summary>debtFilter: "hasDebt" أو "exceeded" أو null.</summary>
+    /// <summary>debtFilter: "hasDebt" or "exceeded" or null.</summary>
     public List<Customer> Search(string keyword = null, int? typeID = null, string debtFilter = null)
     {
         var list = new List<Customer>();
@@ -66,7 +66,7 @@ public class clsCustomerDAL
         return list;
     }
 
-    /// <summary>بترجع الـ Customer_ID الجديد.</summary>
+    /// <summary>return the new Customer_ID.</summary>
     public int Add(Customer cust)
     {
         using (var conn = clsConnectionManager.GetConnection())
@@ -99,10 +99,6 @@ public class clsCustomerDAL
         }
     }
 
-    /// <summary>
-    /// تعديل رصيد العميل. @UserID مطلوب في الـ SP (كان ناقص قبل كده).
-    /// isPayment = true يعني تحصيل (بيقلل المديونية).
-    /// </summary>
     public bool AdjustBalance(int customerID, decimal delta, int userID,
                               bool isPayment = false, bool enforceCreditLimit = true,
                               string reason = null)

@@ -56,10 +56,7 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>
-        /// صرف مرتب + تسجيله في الخزنة. payrollTransactionTypeID = الـ ID بتاع
-        /// "صرف مرتبات" في TRANSACTION_TYPES. بترجع الـ Payroll_ID الجديد.
-        /// </summary>
+
         public int Add(Payroll payroll, int paymentMethodID, int payrollTransactionTypeID, int userID)
         {
             using (var conn = clsConnectionManager.GetConnection())
@@ -83,7 +80,6 @@ namespace Sabra.DataLayer
             }
         }
 
-        /// <summary>بتستخدم الـ Scalar Function عشان صيغة الشهر تبقى زي اللي في الداتابيز.</summary>
         public string FormatMonthYear(DateTime date)
         {
             using (var conn = clsConnectionManager.GetConnection())

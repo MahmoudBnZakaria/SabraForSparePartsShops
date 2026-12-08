@@ -26,7 +26,7 @@ namespace Sabra.LogicLayer
         public OperationResult ProcessSalary(Payroll payroll, int paymentMethodID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Payroll, "صرف المرتبات");
-            if (guard != null) return guard;
+                        if (!guard.Success) return guard;
 
             if (payroll == null) return OperationResult.Fail("بيانات المرتب غير صحيحة.");
             if (payroll.EmployeeID <= 0) return OperationResult.Fail("يجب اختيار الموظف.");

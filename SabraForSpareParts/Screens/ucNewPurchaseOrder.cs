@@ -1,9 +1,12 @@
 ﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
@@ -11,19 +14,12 @@ namespace SabraForSpareParts.Screens
     {
         #region Models
 
-        private class PartCatalogItem
-        {
-            public string Barcode { get; set; }
-            public string Name { get; set; }
-            public decimal DefaultUnitPrice { get; set; }
-        }
-
         private class PurchaseOrderLine : INotifyPropertyChanged
         {
             private int requiredQuantity;
             private decimal unitPrice;
 
-            public string Barcode { get; set; }
+            public int PartID { get; set; }
 
             public string PartName { get; set; }
 
@@ -41,6 +37,7 @@ namespace SabraForSpareParts.Screens
                     OnPropertyChanged(nameof(RequiredQuantity));
                     OnPropertyChanged(nameof(LineTotal));
                 }
+
             }
 
             public decimal UnitPrice
@@ -76,72 +73,12 @@ namespace SabraForSpareParts.Screens
         #endregion
 
 
-        #region Mock Data
-
-        private readonly List<PartCatalogItem> _partsCatalog =
-            new List<PartCatalogItem>
-            {
-                new PartCatalogItem
-                {
-                    Barcode = "OC90-001",
-                    Name = "فلتر زيت تويوتا OC90",
-                    DefaultUnitPrice = 32m
-                },
-
-                new PartCatalogItem
-                {
-                    Barcode = "HY-i10-002",
-                    Name = "فلتر صالون هيونداي i10",
-                    DefaultUnitPrice = 38m
-                },
-
-                new PartCatalogItem
-                {
-                    Barcode = "BRK-003",
-                    Name = "تيل فرامل أمامي",
-                    DefaultUnitPrice = 145m
-                },
-
-                new PartCatalogItem
-                {
-                    Barcode = "SPK-004",
-                    Name = "بوجيهات NGK",
-                    DefaultUnitPrice = 65m
-                },
-
-                new PartCatalogItem
-                {
-                    Barcode = "AIR-005",
-                    Name = "فلتر هواء",
-                    DefaultUnitPrice = 55m
-                },
-
-                new PartCatalogItem
-                {
-                    Barcode = "BAT-006",
-                    Name = "بطارية 70 أمبير",
-                    DefaultUnitPrice = 2100m
-                }
-            };
-
-
-        private readonly List<string> _suppliers =
-            new List<string>
-            {
-                "شركة النصر لقطع الغيار",
-                "مؤسسة الأمانة للتوريدات",
-                "مصنع الدلتا للفلاتر",
-                "شركة المتحدة لقطع الغيار"
-            };
-
-
+        private readonly clsInventoryBusiness _inventoryBusiness = new();
+        private readonly clsSupplierBusiness _supplierBusiness = new();
+        private readonly clsPurchaseOrderBusiness _purchaseOrderBusiness = new();
+        private List<InventoryItem> _partsCatalog = new();
         private readonly BindingList<PurchaseOrderLine> _orderLines =
             new BindingList<PurchaseOrderLine>();
-
-
-        private const string ResponsibleEmployeeMock = "أحمد محمود";
-
-        #endregion
 
 
         #region Constructor
@@ -155,17 +92,16 @@ namespace SabraForSpareParts.Screens
             SetupGrid();
 
             SetupSupplierComboBox();
+            LoadPartsCatalog();
 
             GenerateNewOrderNumber();
 
             dtpPurchaseOrderDate.Value = DateTime.Now;
 
             slblResponsibleEmployee.Text =
-                ResponsibleEmployeeMock;
+                clsAppSession.CurrentEmployee?.FullName ?? "المستخدم الحالي";
 
             stbxNotes.Text = string.Empty;
-
-            LoadMockOrderData();
 
             RecalculateTotal();
         }
@@ -526,109 +462,6 @@ namespace SabraForSpareParts.Screens
         #endregion
 
 
-        #region Mock Table Data
-
-        private void LoadMockOrderData()
-        {
-            _orderLines.Clear();
-
-
-            // ============================================
-            // Mock rows
-            // ============================================
-
-            _orderLines.Add(
-                new PurchaseOrderLine
-                {
-                    Barcode = "OC90-001",
-
-                    PartName = "فلتر زيت تويوتا OC90",
-
-                    RequiredQuantity = 5,
-
-                    UnitPrice = 32m
-                }
-            );
-
-
-            _orderLines.Add(
-                new PurchaseOrderLine
-                {
-                    Barcode = "HY-i10-002",
-
-                    PartName = "فلتر صالون هيونداي i10",
-
-                    RequiredQuantity = 3,
-
-                    UnitPrice = 38m
-                }
-            );
-
-
-            _orderLines.Add(
-                new PurchaseOrderLine
-                {
-                    Barcode = "BRK-003",
-
-                    PartName = "تيل فرامل أمامي",
-
-                    RequiredQuantity = 4,
-
-                    UnitPrice = 145m
-                }
-            );
-
-
-            _orderLines.Add(
-                new PurchaseOrderLine
-                {
-                    Barcode = "SPK-004",
-
-                    PartName = "بوجيهات NGK",
-
-                    RequiredQuantity = 8,
-
-                    UnitPrice = 65m
-                }
-            );
-
-
-            _orderLines.Add(
-                new PurchaseOrderLine
-                {
-                    Barcode = "AIR-005",
-
-                    PartName = "فلتر هواء",
-
-                    RequiredQuantity = 6,
-
-                    UnitPrice = 55m
-                }
-            );
-
-
-            _orderLines.Add(
-                new PurchaseOrderLine
-                {
-                    Barcode = "BAT-006",
-
-                    PartName = "بطارية 70 أمبير",
-
-                    RequiredQuantity = 2,
-
-                    UnitPrice = 2100m
-                }
-            );
-
-
-            dgvPurchaseOrderDetails.Refresh();
-
-            RecalculateTotal();
-        }
-
-        #endregion
-
-
         #region Grid Events
 
         private void DgvPurchaseOrderDetails_CellValueChanged(
@@ -886,19 +719,24 @@ namespace SabraForSpareParts.Screens
             }
 
 
-            List<PartCatalogItem> matches =
+            List<InventoryItem> matches =
                 _partsCatalog
                     .Where(
                         p =>
-                            p.Name.Contains(
+                            p.PartName.Contains(
                                 searchTerm,
                                 StringComparison.OrdinalIgnoreCase
                             )
                             ||
-                            p.Barcode.Contains(
+                            (p.Barcode?.Contains(
                                 searchTerm,
                                 StringComparison.OrdinalIgnoreCase
-                            )
+                            ) ?? false)
+                            ||
+                            (p.TechnicalNumber?.Contains(
+                                searchTerm,
+                                StringComparison.OrdinalIgnoreCase
+                            ) ?? false)
                     )
                     .ToList();
 
@@ -916,7 +754,7 @@ namespace SabraForSpareParts.Screens
             }
 
 
-            PartCatalogItem selectedPart =
+            InventoryItem selectedPart =
                 matches.Count == 1
                     ? matches[0]
                     : PromptUserToChoosePart(matches);
@@ -935,8 +773,22 @@ namespace SabraForSpareParts.Screens
         }
 
 
-        private PartCatalogItem PromptUserToChoosePart(
-            List<PartCatalogItem> matches)
+        private void LoadPartsCatalog()
+        {
+            var result = _inventoryBusiness.GetAll();
+            if (!result.Success)
+            {
+                _partsCatalog.Clear();
+                MessageBox.Show(result.Message, "تعذر تحميل الأصناف",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            _partsCatalog = result.Data ?? new List<InventoryItem>();
+        }
+
+        private InventoryItem PromptUserToChoosePart(
+            List<InventoryItem> matches)
         {
             using Form form =
                 new Form
@@ -977,7 +829,7 @@ namespace SabraForSpareParts.Screens
                     ),
 
                     DisplayMember =
-                        nameof(PartCatalogItem.Name),
+                        nameof(InventoryItem.PartName),
 
                     DataSource = matches,
 
@@ -1038,17 +890,17 @@ namespace SabraForSpareParts.Screens
             return form.ShowDialog() ==
                    DialogResult.OK
                 ? listBox.SelectedItem
-                    as PartCatalogItem
+                    as InventoryItem
                 : null;
         }
 
 
         private void AddPartToOrder(
-            PartCatalogItem part)
+            InventoryItem part)
         {
             PurchaseOrderLine existingLine =
                 _orderLines.FirstOrDefault(
-                    l => l.Barcode == part.Barcode
+                    l => l.PartID == part.PartID
                 );
 
 
@@ -1063,17 +915,17 @@ namespace SabraForSpareParts.Screens
                 _orderLines.Add(
                     new PurchaseOrderLine
                     {
-                        Barcode =
-                            part.Barcode,
+                        PartID =
+                            part.PartID,
 
                         PartName =
-                            part.Name,
+                            part.PartName,
 
                         RequiredQuantity =
                             1,
 
                         UnitPrice =
-                            part.DefaultUnitPrice
+                            part.PurchasePrice
                     }
                 );
             }
@@ -1113,8 +965,7 @@ namespace SabraForSpareParts.Screens
 
         private void GenerateNewOrderNumber()
         {
-            string orderNumber =
-                $"PO-{DateTime.Now:yyyyMMdd}-{new Random().Next(100, 999)}";
+            const string orderNumber = "يُحدد بعد الحفظ";
 
 
             lblNewPurchaseOrderNumber.Text =
@@ -1191,17 +1042,19 @@ namespace SabraForSpareParts.Screens
 
         private void SetupSupplierComboBox()
         {
-            scbxSupplier.Items.Clear();
-
-            scbxSupplier.Items.AddRange(
-                _suppliers.ToArray()
-            );
-
-
-            if (scbxSupplier.Items.Count > 0)
+            var result = _supplierBusiness.GetAll();
+            if (!result.Success)
             {
-                scbxSupplier.SelectedIndex = 0;
+                scbxSupplier.DataSource = null;
+                MessageBox.Show(result.Message, "تعذر تحميل الموردين",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
+
+            scbxSupplier.DataSource = result.Data;
+            scbxSupplier.DisplayMember = "SupplierName";
+            scbxSupplier.ValueMember = "SupplierID";
+            scbxSupplier.SelectedIndex = result.Data?.Count > 0 ? 0 : -1;
         }
 
 
@@ -1234,39 +1087,19 @@ namespace SabraForSpareParts.Screens
                 newSupplierName.Trim();
 
 
-            if (
-                _suppliers.Any(
-                    s => string.Equals(
-                        s,
-                        newSupplierName,
-                        StringComparison.OrdinalIgnoreCase
-                    )
-                )
-            )
+            var addResult = _supplierBusiness.Add(new Supplier
             {
-                MessageBox.Show(
-                    "هذا المورد موجود بالفعل.",
-                    "تنبيه",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
-
+                SupplierName = newSupplierName
+            });
+            if (!addResult.Success)
+            {
+                MessageBox.Show(addResult.Message, "تعذر إضافة المورد",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-
-            _suppliers.Add(
-                newSupplierName
-            );
-
-
-            scbxSupplier.Items.Add(
-                newSupplierName
-            );
-
-
-            scbxSupplier.SelectedItem =
-                newSupplierName;
+            SetupSupplierComboBox();
+            scbxSupplier.SelectedValue = addResult.NewID;
         }
 
         #endregion
@@ -1276,13 +1109,8 @@ namespace SabraForSpareParts.Screens
 
         private bool ValidateOrderBeforeSave()
         {
-            if (
-                scbxSupplier.SelectedItem == null
-                &&
-                string.IsNullOrWhiteSpace(
-                    scbxSupplier.Text
-                )
-            )
+            if (scbxSupplier.SelectedValue == null ||
+                !int.TryParse(scbxSupplier.SelectedValue.ToString(), out int supplierID) || supplierID <= 0)
             {
                 MessageBox.Show(
                     "من فضلك اختر المورد أولاً.",
@@ -1293,6 +1121,13 @@ namespace SabraForSpareParts.Screens
 
                 scbxSupplier.Focus();
 
+                return false;
+            }
+
+            if (dtpPurchaseOrderDate.Value.Date > DateTime.Today)
+            {
+                MessageBox.Show("تاريخ أمر الشراء لا يمكن أن يكون في المستقبل.",
+                    "تاريخ غير صحيح", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
@@ -1354,28 +1189,7 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            if (!ValidateOrderBeforeSave())
-                return;
-
-
-            decimal total =
-                _orderLines.Sum(
-                    l => l.LineTotal
-                );
-
-
-            MessageBox.Show(
-                $"تم حفظ وإرسال أمر الشراء رقم " +
-                $"{lblNewPurchaseOrderNumber.Text} " +
-                $"إلى \"{scbxSupplier.Text}\" " +
-                $"بإجمالي {total:N2} ج.",
-
-                "تم الحفظ",
-
-                MessageBoxButtons.OK,
-
-                MessageBoxIcon.Information
-            );
+            SavePurchaseOrder();
         }
 
 
@@ -1384,16 +1198,10 @@ namespace SabraForSpareParts.Screens
             EventArgs e)
         {
             MessageBox.Show(
-                $"تم حفظ أمر الشراء رقم " +
-                $"{lblNewPurchaseOrderNumber.Text} " +
-                "كمسودة.",
-
-                "تم الحفظ كمسودة",
-
+                "حالة المسودة غير مدعومة في قاعدة البيانات الحالية. سيتم إنشاء أمر شراء مفتوح عند الحفظ.",
+                "تنبيه",
                 MessageBoxButtons.OK,
-
-                MessageBoxIcon.Information
-            );
+                MessageBoxIcon.Information);
         }
 
 
@@ -1466,6 +1274,48 @@ namespace SabraForSpareParts.Screens
             if (scbxSupplier.Items.Count > 0)
             {
                 scbxSupplier.SelectedIndex = 0;
+            }
+        }
+
+        private void SavePurchaseOrder()
+        {
+            dgvPurchaseOrderDetails.EndEdit();
+            if (!ValidateOrderBeforeSave())
+                return;
+
+            int supplierID = Convert.ToInt32(scbxSupplier.SelectedValue);
+            var order = new PurchaseOrder
+            {
+                SupplierID = supplierID,
+                OrderDate = dtpPurchaseOrderDate.Value.Date,
+                Notes = string.IsNullOrWhiteSpace(stbxNotes.Text) ? null : stbxNotes.Text.Trim(),
+                Details = _orderLines.Select(line => new PurchaseOrderDetail
+                {
+                    PartID = line.PartID,
+                    PartName = line.PartName,
+                    Quantity = line.RequiredQuantity,
+                    UnitPrice = line.UnitPrice
+                }).ToList()
+            };
+
+            var result = _purchaseOrderBusiness.CreatePO(order);
+            if (!result.Success)
+            {
+                MessageBox.Show(result.Message, "تعذر إنشاء أمر الشراء",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            lblNewPurchaseOrderNumber.Text = result.NewID.ToString();
+            lblNewPurchaseOrderNumber2.Text = result.NewID.ToString();
+            MessageBox.Show($"تم إنشاء أمر الشراء رقم {result.NewID} بنجاح.",
+                "تم الحفظ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            var host = FindForm();
+            if (host != null)
+            {
+                host.DialogResult = DialogResult.OK;
+                host.Close();
             }
         }
 
