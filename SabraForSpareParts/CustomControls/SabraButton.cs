@@ -91,6 +91,13 @@ namespace SabraForSpareParts
         private GraphicsPath GetFigurePath(Rectangle rect, int radius)
         {
             GraphicsPath path = new GraphicsPath();
+            if (rect.Width < 2 || rect.Height < 2)
+            {
+                path.AddRectangle(new Rectangle(rect.X, rect.Y, Math.Max(1, rect.Width), Math.Max(1, rect.Height)));
+                return path;
+            }
+            radius = Math.Max(1, Math.Min(radius, Math.Min(rect.Width, rect.Height) / 2));
+
             float curveSize = radius * 2F;
 
             path.StartFigure();
@@ -102,7 +109,8 @@ namespace SabraForSpareParts
             return path;
         }
 
-        // مسار الحواف بيتحسب مرة لكل مقاس بدل كل رسم.
+        // مسار الحواف بيتحسب مرة لكل (مقاس + نصف قطر). الكاش ملكنا: ممنوع Dispose له
+        // وهو لسه مستخدم، وبنبني الجديد الأول وبعدين نتخلص من القديم.
         private GraphicsPath _cachedPath;
         private Size _cachedPathSize;
         private int _cachedPathRadius;
@@ -114,64 +122,115 @@ namespace SabraForSpareParts
                 _cachedPathRadius == radius)
                 return _cachedPath;
 
-            _cachedPath?.Dispose();
+            GraphicsPath fresh = GetFigurePath(rect, radius);
+            if (fresh.PointCount == 0)
+            {
+                fresh.Dispose();
+                return null;
+            }
 
-            _cachedPath = GetFigurePath(rect, radius);
+            GraphicsPath old = _cachedPath;
+            _cachedPath = fresh;
             _cachedPathSize = rect.Size;
             _cachedPathRadius = radius;
+            old?.Dispose();
 
             return _cachedPath;
         }
 
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _cachedPath?.Dispose();
+                _cachedPath = null;
+            }
+            base.Dispose(disposing);
+        }
+
+        private void PaintFallback(Graphics g)
+        {
+            try
+            {
+                using (SolidBrush br = new SolidBrush(this.BackColor))
+                    g.FillRectangle(br, this.ClientRectangle);
+                TextRenderer.DrawText(g, this.Text, this.Font, this.ClientRectangle, this.ForeColor,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            }
+            catch { }
+        }
+
         protected override void OnPaint(PaintEventArgs pevent)
         {
-            base.OnPaint(pevent);
-            pevent.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-
-            Rectangle rectSurface = this.ClientRectangle;
-            Rectangle rectBorder = Rectangle.Inflate(rectSurface, -borderSize, -borderSize);
-            int smoothSize = 2;
-            if (borderSize > 0)
-                smoothSize = borderSize;
-
-            if (borderRadius > 2)
+            // OnPaint ممنوع يرمي استثناء أبداً: أي خطأ -> رسم بسيط.
+            try
             {
-                using (GraphicsPath pathSurface = GetCachedPath(rectSurface, borderRadius))
-                using (GraphicsPath pathBorder = GetFigurePath(rectBorder, borderRadius - borderSize))
-                {
-                    // حماية من NullReference لو الزرار مش موجود على Form لسه
-                    Color parentColor = this.Parent != null ? this.Parent.BackColor : this.BackColor;
+                base.OnPaint(pevent);
 
-                    using (Pen penSurface = new Pen(parentColor, smoothSize))
-                    using (Pen penBorder = new Pen(borderColor, borderSize))
+                Rectangle rectSurface = this.ClientRectangle;
+                if (this.Width < 2 || this.Height < 2)
+                {
+                    PaintFallback(pevent.Graphics);
+                    return;
+                }
+
+                pevent.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+                Rectangle rectBorder = Rectangle.Inflate(rectSurface, -borderSize, -borderSize);
+                int smoothSize = borderSize > 0 ? borderSize : 2;
+                int radius = Math.Min(borderRadius, Math.Min(this.Width, this.Height) / 2);
+
+                if (radius > 2 && rectBorder.Width >= 2 && rectBorder.Height >= 2)
+                {
+                    GraphicsPath pathSurface = GetCachedPath(rectSurface, radius);
+                    if (pathSurface == null)
                     {
-                        this.Region = new Region(pathSurface);
-                        pevent.Graphics.DrawPath(penSurface, pathSurface);
-                        if (borderSize >= 1)
-                            pevent.Graphics.DrawPath(penBorder, pathBorder);
+                        PaintFallback(pevent.Graphics);
+                        return;
+                    }
+
+                    using (GraphicsPath pathBorder = GetFigurePath(rectBorder, Math.Max(1, radius - borderSize)))
+                    {
+                        Color parentColor = this.Parent != null ? this.Parent.BackColor : this.BackColor;
+
+                        using (Pen penSurface = new Pen(parentColor, smoothSize))
+                        using (Pen penBorder = new Pen(borderColor, Math.Max(1, borderSize)))
+                        {
+                            Region previous = this.Region;
+                            this.Region = new Region(pathSurface);
+                            previous?.Dispose();
+
+                            pevent.Graphics.DrawPath(penSurface, pathSurface);
+                            if (borderSize >= 1)
+                                pevent.Graphics.DrawPath(penBorder, pathBorder);
+                        }
                     }
                 }
-            }
-            else
-            {
-                this.Region = new Region(rectSurface);
-                if (borderSize >= 1)
+                else
                 {
-                    using (Pen penBorder = new Pen(borderColor, borderSize))
+                    Region previous = this.Region;
+                    this.Region = new Region(rectSurface);
+                    previous?.Dispose();
+                    if (borderSize >= 1)
                     {
-                        penBorder.Alignment = PenAlignment.Inset;
-                        pevent.Graphics.DrawRectangle(penBorder, 0, 0, this.Width - 1, this.Height - 1);
+                        using (Pen penBorder = new Pen(borderColor, borderSize))
+                        {
+                            penBorder.Alignment = PenAlignment.Inset;
+                            pevent.Graphics.DrawRectangle(penBorder, 0, 0, this.Width - 1, this.Height - 1);
+                        }
                     }
                 }
+
+                if (Focused && ShowFocusCues)
+                {
+                    Rectangle focusRect = Rectangle.Inflate(rectSurface, -4, -4);
+                    if (focusRect.Width > 0 && focusRect.Height > 0)
+                        ControlPaint.DrawFocusRectangle(pevent.Graphics, focusRect, ForeColor, BackColor);
+                }
             }
-
-            // حالة التركيز بقت ظاهرة بنفسها (مستطيل منقّط) بدل ما نعتمد على تغيّر
-            // اللون بالماوس: الزرار لازم يبان مفهوم بالكيبورد ومع High Contrast.
-            if (Focused && ShowFocusCues)
+            catch (Exception)
             {
-                Rectangle focusRect = Rectangle.Inflate(rectSurface, -4, -4);
-
-                ControlPaint.DrawFocusRectangle(pevent.Graphics, focusRect, ForeColor, BackColor);
+                PaintFallback(pevent.Graphics);
             }
         }
     }
