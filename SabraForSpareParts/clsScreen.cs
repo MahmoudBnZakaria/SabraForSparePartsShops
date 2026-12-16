@@ -82,6 +82,7 @@ namespace SabraForSpareParts
 
                 int adjusted = 0;
                 int skipped = 0;
+                var details = new List<string>();
 
                 root.SuspendLayout();
 
@@ -110,6 +111,8 @@ namespace SabraForSpareParts
 
                             Release(children);
                             adjusted++;
+                            details.Add($"صف {i} [الجدول] ارتفاعه {(int)Math.Round(style.Height)} — " +
+                                        $"أبناء: {Names(children)}");
                             continue;
                         }
 
@@ -118,6 +121,8 @@ namespace SabraForSpareParts
                         if (style.SizeType == SizeType.Percent)
                         {
                             skipped++;
+                            details.Add($"صف {i} [نسبي {style.Height:0.#}%] مسيب زي التصميم — " +
+                                        $"أبناء: {Names(children)}");
                             continue;
                         }
 
@@ -127,6 +132,8 @@ namespace SabraForSpareParts
                         if (measured <= 0)
                         {
                             skipped++;
+                            details.Add($"صف {i} [مطلق] مسيب (مفيش قياس) ارتفاعه {(int)Math.Round(style.Height)} — " +
+                                        $"أبناء: {Names(children)}");
                             continue;
                         }
 
@@ -140,6 +147,8 @@ namespace SabraForSpareParts
                         if (target <= current)
                         {
                             skipped++;
+                            details.Add($"صف {i} [مطلق] سايب {current} (محتاج {measured} فمش أكبر منه) — " +
+                                        $"أبناء: {Names(children)}");
                             continue;
                         }
 
@@ -149,6 +158,8 @@ namespace SabraForSpareParts
                         // الحد الأدنى هو اللي كان بيقصّ المحتوى ويخفيه.
                         Ceiling(children, target);
                         adjusted++;
+                        details.Add($"صف {i} [مطلق] {current} → {target} (المحتاج {measured}) — " +
+                                    $"أبناء: {Names(children)}");
                     }
                 }
                 finally
@@ -158,7 +169,18 @@ namespace SabraForSpareParts
 
                 int visibleAfter = CountVisible(host);
 
-                if (visibleAfter < visibleBefore)
+                List<string> hidden = FindHidden(host, 20);
+
+                if (hidden.Count > 0)
+                {
+                    Sabra.DataLayer.clsLogger.Error(
+                        $"clsScreen {host.GetType().Name}: كنترولز ظاهرة بس مش باينة — " +
+                        string.Join(" | ", hidden),
+                        null,
+                        "layout");
+                }
+
+                if (hidden.Count > 0 || visibleAfter < visibleBefore)
                 {
                     // القاعدة المهمة: التخطيط ممنوع يخفّي أي كنترول.
                     root.SuspendLayout();
@@ -184,8 +206,8 @@ namespace SabraForSpareParts
                     }
 
                     Sabra.DataLayer.clsLogger.Warning(
-                        $"clsScreen {host.GetType().Name}: التعديل كان بيخفّي كنترولز " +
-                        $"({visibleBefore} → {visibleAfter}) — اترجّع زي التصميم",
+                        $"clsScreen {host.GetType().Name}: التعديل اترجّع زي التصميم " +
+                        $"(كنترولز ظاهرة {visibleBefore} → {visibleAfter}, مش باين {hidden.Count})",
                         "layout");
 
                     return;
@@ -193,7 +215,8 @@ namespace SabraForSpareParts
 
                 Sabra.DataLayer.clsLogger.Info(
                     $"clsScreen {host.GetType().Name}: صفوف معدّلة {adjusted} — متسابة زي التصميم {skipped} — " +
-                    $"كنترولز ظاهرة {visibleBefore} → {visibleAfter} — حاوية {root.Width}x{root.Height}",
+                    $"حاوية {root.Width}x{root.Height}" + Environment.NewLine +
+                    string.Join(Environment.NewLine, details),
                     "layout");
             }
             catch (Exception ex)
@@ -204,6 +227,48 @@ namespace SabraForSpareParts
                     ex,
                     "layout");
             }
+        }
+
+        /// <summary>أسماء أبناء الصف، عشان اللوج يقول صف إيه بالظبط.</summary>
+        private static string Names(List<Control> children)
+        {
+            return string.Join(", ", children.Select(c =>
+                $"{c.GetType().Name}:{c.Name}({c.Width}x{c.Height})"));
+        }
+
+        /// <summary>
+        /// أي كنترول ظاهر بس مش باين فعلاً: ارتفاع أو عرض صفر،
+        /// أو حدوده طالعة بره حدود أبوه.
+        /// </summary>
+        private static List<string> FindHidden(Control parent, int max)
+        {
+            var problems = new List<string>();
+
+            foreach (Control child in parent.Controls)
+            {
+                if (problems.Count >= max)
+                    break;
+
+                if (!child.Visible)
+                    continue;
+
+                if (child.Width <= 0 || child.Height <= 0)
+                {
+                    problems.Add($"{child.Name} مقاسه {child.Width}x{child.Height} جوّه {parent.Name}");
+                }
+                else if (parent.ClientSize.Width > 0 &&
+                         (child.Right > parent.ClientSize.Width + 2 ||
+                          child.Bottom > parent.ClientSize.Height + 2))
+                {
+                    problems.Add($"{child.Name} بره حدود {parent.Name} " +
+                                 $"({child.Right}x{child.Bottom} مقابل {parent.ClientSize.Width}x{parent.ClientSize.Height})");
+                }
+
+                if (child.HasChildren)
+                    problems.AddRange(FindHidden(child, max - problems.Count));
+            }
+
+            return problems;
         }
 
         /// <summary>حالة صف قبل التعديل.</summary>
