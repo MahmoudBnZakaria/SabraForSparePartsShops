@@ -506,11 +506,7 @@ namespace SabraForSpareParts.Screens
                 SetupBrandFilter();
                 ApplyFilters();
 
-                MessageBox.Show(
-                    result.Summary,
-                    "استيراد التوافق",
-                    MessageBoxButtons.OK,
-                    result.Skipped == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                SabraToast.Success(this, result.Summary);
             }
             catch (Exception ex)
             {
@@ -544,11 +540,7 @@ namespace SabraForSpareParts.Screens
             {
                 clsCompatibilityImport.SaveTemplate(dialog.FileName);
 
-                MessageBox.Show(
-                    "تم حفظ القالب. املا الأعمدة وارجع استورده.",
-                    "تم حفظ القالب",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                SabraToast.Success(this, "تم حفظ القالب. املا الأعمدة وارجع استورده.");
             }
             catch (Exception ex)
             {

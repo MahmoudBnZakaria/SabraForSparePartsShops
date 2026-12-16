@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows.Forms;
 using Sabra.LogicLayer;
 
@@ -33,7 +33,7 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            MessageBox.Show(result.Message, "تم", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            SabraToast.Success(this, result.Message);
 
             this.DialogResult = DialogResult.OK;
             this.Close();

@@ -543,13 +543,9 @@ namespace SabraForSpareParts.Screens
                 return;
 
             var receiveResult = _purchaseOrderBusiness.ReceiveGoods(_selectedOrder.POID);
-            MessageBox.Show(
-                receiveResult.Success
+            MessageBox.Show(receiveResult.Success
                     ? $"{receiveResult.Message}\nإجمالي الكمية المستلمة: {totalReceived}"
-                    : receiveResult.Message,
-                receiveResult.Success ? "تم الحفظ" : "تعذر الاستلام",
-                MessageBoxButtons.OK,
-                receiveResult.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                    : receiveResult.Message, "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             if (receiveResult.Success)
             {
@@ -583,11 +579,7 @@ namespace SabraForSpareParts.Screens
 
             LoadAvailablePurchaseOrders();
 
-            MessageBox.Show(
-                "تم إلغاء العملية وإعادة البيانات.",
-                "إلغاء",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            SabraToast.Success(this, "تم إلغاء العملية وإعادة البيانات.");
         }
 
         #endregion

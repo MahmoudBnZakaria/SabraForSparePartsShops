@@ -709,11 +709,7 @@ namespace SabraForSpareParts.Screens
 
             if (supplier.Debt <= 0)
             {
-                MessageBox.Show(
-                    "مفيش مديونية مستحقة للمورد ده.",
-                    "الدفع",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                SabraToast.Success(this, "مفيش مديونية مستحقة للمورد ده.");
 
                 return;
             }
@@ -756,11 +752,7 @@ namespace SabraForSpareParts.Screens
 
             LoadSuppliers();
 
-            MessageBox.Show(
-                $"تم تسجيل دفعة {input.Amount:N2} ج للمورد {supplier.Name}.",
-                "تم الدفع",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            SabraToast.Success(this, $"تم تسجيل دفعة {input.Amount:N2} ج للمورد {supplier.Name}.");
         }
 
         #endregion

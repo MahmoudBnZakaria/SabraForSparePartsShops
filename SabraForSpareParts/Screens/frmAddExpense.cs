@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer.Models;
+using Sabra.DataLayer.Models;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -121,11 +121,7 @@ namespace SabraForSpareParts.Screens
                     return;
                 }
 
-                MessageBox.Show(
-                    result.Message,
-                    "المصروفات",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                SabraToast.Success(this, result.Message);
 
                 this.DialogResult = DialogResult.OK;
                 this.Close();
@@ -151,11 +147,7 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            MessageBox.Show(
-                updateResult.Message,
-                "المصروفات",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            SabraToast.Success(this, updateResult.Message);
 
             this.DialogResult = DialogResult.OK;
             this.Close();

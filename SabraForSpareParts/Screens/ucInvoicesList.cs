@@ -514,13 +514,11 @@ namespace SabraForSpareParts.Screens
             var data = result.Data;
             string details = string.Join(Environment.NewLine, data.Details.Select(item =>
                 $"• {item.PartName}: {item.Quantity} × {item.UnitPrice:N2} = {item.LineTotal:N2}"));
-            MessageBox.Show(
-                $"الفاتورة: {invoice.InvoiceNumber}\nالتاريخ: {data.DateTime:yyyy-MM-dd HH:mm}\n" +
+            MessageBox.Show($"الفاتورة: {invoice.InvoiceNumber}\nالتاريخ: {data.DateTime:yyyy-MM-dd HH:mm}\n" +
                 $"العميل: {data.CustomerName ?? "عميل نقدي"}\nالموظف: {data.EmployeeName}\n" +
                 $"الإجمالي: {data.TotalAmount:N2}\nالخصم: {data.Discount:N2}\n" +
                 $"الصافي: {data.FinalAmount:N2}\nالمدفوع: {data.PaidAmount:N2}\n" +
-                $"المتبقي: {data.RemainingBalance:N2}\n\n{details}",
-                "تفاصيل الفاتورة", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                $"المتبقي: {data.RemainingBalance:N2}\n\n{details}", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void CollectInvoicePayment(InvoiceModel invoice)
@@ -572,8 +570,7 @@ namespace SabraForSpareParts.Screens
             {
                 if (!int.TryParse(method.SelectedValue?.ToString(), out int methodID)) return;
                 var result = _invoiceBusiness.CollectPayment(invoice.InvoiceID, amount.Value, methodID);
-                MessageBox.Show(result.Message, result.Success ? "تم التحصيل" : "تعذر التحصيل",
-                    MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                SabraToast.Success(this, result.Message);
                 if (result.Success) { form.DialogResult = DialogResult.OK; form.Close(); }
             };
 
@@ -662,8 +659,7 @@ namespace SabraForSpareParts.Screens
                     StatusID = statusID,
                     ReturnDate = DateTime.Today
                 });
-                MessageBox.Show(result.Message, result.Success ? "تم تسجيل المرتجع" : "تعذر تسجيل المرتجع",
-                    MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                SabraToast.Success(this, result.Message);
                 if (result.Success) { form.DialogResult = DialogResult.OK; form.Close(); }
             };
 

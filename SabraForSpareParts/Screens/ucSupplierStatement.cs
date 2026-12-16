@@ -116,8 +116,7 @@ namespace SabraForSpareParts.Screens
 
                 if (!all.Success || all.Data == null || all.Data.Count == 0)
                 {
-                    MessageBox.Show("مفيش موردين مسجلين.", "بحث", MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
+                    SabraToast.Success(this, "مفيش موردين مسجلين.");
                     return;
                 }
 
@@ -143,8 +142,7 @@ namespace SabraForSpareParts.Screens
 
             if (!result.Success || result.Data == null || result.Data.Count == 0)
             {
-                MessageBox.Show($"مفيش مورد اسمه فيه «{keyword}».", "بحث",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SabraToast.Success(this, $"مفيش مورد اسمه فيه «{keyword}».");
                 return;
             }
 
@@ -846,17 +844,13 @@ namespace SabraForSpareParts.Screens
             if (order == null)
                 return;
 
-            MessageBox.Show(
-                $"أمر الشراء: PO-{order.POID:0000}\n\n" +
+            MessageBox.Show($"أمر الشراء: PO-{order.POID:0000}\n\n" +
                 $"المورد: {_supplierName}\n\n" +
                 $"التاريخ: {order.OrderDate:d/M/yyyy}\n\n" +
                 $"الإجمالي: {order.TotalAmount:N2} ج\n\n" +
                 $"المدفوع: {order.PaidAmount:N2} ج\n\n" +
                 $"المتبقي: {order.Remaining:N2} ج\n\n" +
-                $"الحالة: {order.POStatus}",
-                "تفاصيل أمر الشراء",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+                $"الحالة: {order.POStatus}", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         #endregion
@@ -875,8 +869,7 @@ namespace SabraForSpareParts.Screens
 
             if (order.Remaining <= 0)
             {
-                MessageBox.Show("أمر الشراء ده مسدد بالكامل.", "الدفع",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SabraToast.Success(this, "أمر الشراء ده مسدد بالكامل.");
                 return;
             }
 
@@ -920,11 +913,7 @@ namespace SabraForSpareParts.Screens
 
             LoadSupplier(_supplierID);
 
-            MessageBox.Show(
-                $"تم تسجيل دفعة {input.Amount:N2} ج على أمر الشراء PO-{order.POID:0000}.",
-                "تم الدفع",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            SabraToast.Success(this, $"تم تسجيل دفعة {input.Amount:N2} ج على أمر الشراء PO-{order.POID:0000}.");
         }
 
         #endregion
@@ -940,11 +929,7 @@ namespace SabraForSpareParts.Screens
         {
             if (_supplierID <= 0)
             {
-                MessageBox.Show(
-                    "اختار مورد الأول عشان تعمل أمر شراء.",
-                    "أمر شراء جديد",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                SabraToast.Success(this, "اختار مورد الأول عشان تعمل أمر شراء.");
                 return;
             }
 

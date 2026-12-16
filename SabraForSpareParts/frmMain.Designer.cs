@@ -38,7 +38,7 @@
             // ucMenue1
             // 
             ucMenue1.AutoScroll = true;
-            ucMenue1.AutoScrollMinSize = new Size(0, 0);
+            ucMenue1.AutoScrollMinSize = new Size(280, 0);
             ucMenue1.BackColor = Color.FromArgb(15, 23, 42);
             ucMenue1.BorderColor = Color.Transparent;
             ucMenue1.Dock = DockStyle.Right;

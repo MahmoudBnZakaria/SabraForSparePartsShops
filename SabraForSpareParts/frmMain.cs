@@ -23,7 +23,7 @@ namespace SabraForSpareParts
         // شريط التابات بيتعمل بالكود بالكامل، مش TabControl، عشان الشكل والاتجاه
         // يبقوا تحت السيطرة في واجهة عربية RTL.
         private Panel _tabBar;
-        private FlowLayoutPanel _tabFlow;
+        private Panel _tabStrip;
         private Panel _screenHost;
 
         private readonly List<OpenTab> _openTabs = new List<OpenTab>();
@@ -55,6 +55,15 @@ namespace SabraForSpareParts
         public frmMain()
         {
             InitializeComponent();
+
+            Icon = clsAppIcon.Load();
+
+            // القائمة الجانبية معمولة بـAutoScaleMode.Font ومقاسها في الديزاينر ٣١١،
+            // لكن بعد ما خط Cairo بقى بيتحمّل فعلاً (بدل خط ويندوز البديل) إعادة
+            // الحساب بتصغّرها لحوالي ٢٤٠، فعناصرها اللي عرضها ٢٣٧ بتطلع برة الحد
+            // وبتتقص. بنثبّت عرضها على مقاس التصميم عشان تفضل مرصوصة صح.
+            if (ucMenue1 != null)
+                ucMenue1.Width = 311;
 
             InitializeNavigation();
         }
@@ -117,18 +126,19 @@ namespace SabraForSpareParts
                 Padding = new Padding(0)
             };
 
-            _tabFlow = new FlowLayoutPanel
+            // شريط عادي مش FlowLayoutPanel: إحنا اللي بنحسب إحداثي X لكل تاب
+            // عشان الترتيب من اليمين للشمال يبقى مضمون مش معتمد على اتجاه الفلو.
+            _tabStrip = new Panel
             {
                 Dock = DockStyle.Fill,
-                FlowDirection = FlowDirection.RightToLeft,
-                WrapContents = false,
-                AutoScroll = true,
-                RightToLeft = RightToLeft.Yes,
-                Padding = new Padding(6, 0, 6, 0),
-                Margin = new Padding(0)
+                AutoScroll = false,
+                Margin = new Padding(0),
+                Padding = new Padding(0)
             };
 
-            _tabBar.Controls.Add(_tabFlow);
+            _tabStrip.Resize += (_, _) => LayoutTabs();
+
+            _tabBar.Controls.Add(_tabStrip);
 
             _screenHost = new Panel
             {
@@ -156,6 +166,35 @@ namespace SabraForSpareParts
             layout.Controls.Add(_screenHost, 0, 1);
 
             pnlContent.Controls.Add(layout);
+        }
+
+        /// <summary>
+        /// توزيع التابات من اليمين للشمال:
+        /// أول تاب X = عرض الشريط − ٦ بكسل − عرضه، وكل تاب بعده
+        /// X = X التاب اللي قبله − عرضه − ٦. يعني أول تاب ملزوق في حد اليمين
+        /// وكل تاب جديد بيتحط على شمال اللي قبله.
+        /// </summary>
+        private void LayoutTabs()
+        {
+            if (_tabStrip == null)
+                return;
+
+            const int rightPadding = 6;
+            const int gap = 6;
+
+            int x = _tabStrip.ClientSize.Width - rightPadding;
+
+            foreach (OpenTab tab in _openTabs)
+            {
+                if (tab.Header == null)
+                    continue;
+
+                x -= tab.Header.Width;
+
+                tab.Header.Location = new Point(Math.Max(x, 0), 6);
+
+                x -= gap;
+            }
         }
 
         /// <summary>
@@ -305,9 +344,11 @@ namespace SabraForSpareParts
 
             if (tab.Header != null)
             {
-                _tabFlow.Controls.Remove(tab.Header);
+                _tabStrip.Controls.Remove(tab.Header);
                 tab.Header.Dispose();
             }
+
+            LayoutTabs();
 
             if (_screenHost.Controls.Contains(tab.Content))
                 _screenHost.Controls.Remove(tab.Content);
@@ -855,11 +896,7 @@ namespace SabraForSpareParts
              * حسب تصميم الشاشة عندك.
              */
 
-            MessageBox.Show(
-                $"فتح دفعة للعميل رقم {customerID}",
-                "دفعة العميل",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            SabraToast.Success(this, $"فتح دفعة للعميل رقم {customerID}");
         }
 
 
@@ -875,11 +912,7 @@ namespace SabraForSpareParts
              * تأخذ CustomerID.
              */
 
-            MessageBox.Show(
-                $"تعديل بيانات العميل رقم {customerID}",
-                "تعديل العميل",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            SabraToast.Success(this, $"تعديل بيانات العميل رقم {customerID}");
         }
 
         #endregion
@@ -893,7 +926,7 @@ namespace SabraForSpareParts
         /// </summary>
         private void ShowScreen(MenuScreen menuScreen, SabraUserControl screen)
         {
-            if (screen == null || _tabFlow == null)
+            if (screen == null || _tabStrip == null)
                 return;
 
             if (!_tabsByScreen.TryGetValue(menuScreen, out OpenTab tab))
@@ -905,7 +938,9 @@ namespace SabraForSpareParts
                 _tabsByScreen[menuScreen] = tab;
                 _openTabs.Add(tab);
 
-                _tabFlow.Controls.Add(header);
+                _tabStrip.Controls.Add(header);
+
+                LayoutTabs();
             }
             else
             {

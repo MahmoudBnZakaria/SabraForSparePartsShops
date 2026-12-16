@@ -754,12 +754,7 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            MessageBox.Show(
-                $"إجمالي المستخدمين: {_users.Count:N0}",
-                "المستخدمون",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            SabraToast.Success(this, $"إجمالي المستخدمين: {_users.Count:N0}");
         }
 
         #endregion
@@ -823,8 +818,7 @@ namespace SabraForSpareParts.Screens
                 .ToList();
             if (availableEmployees.Count == 0)
             {
-                MessageBox.Show("لا يوجد موظفون نشطون بدون حساب مستخدم.", "إضافة مستخدم",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SabraToast.Success(this, "لا يوجد موظفون نشطون بدون حساب مستخدم.");
                 return;
             }
 
@@ -878,8 +872,7 @@ namespace SabraForSpareParts.Screens
                 if (!int.TryParse(employee.SelectedValue?.ToString(), out int employeeID)) return;
                 var result = _userBusiness.CreateUser(employeeID, username.Text, password.Text,
                     confirmPassword.Text, ReadPermissions(permissions));
-                MessageBox.Show(result.Message, result.Success ? "تم إنشاء المستخدم" : "تعذر إنشاء المستخدم",
-                    MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                SabraToast.Success(this, result.Message);
                 if (result.Success) { form.DialogResult = DialogResult.OK; form.Close(); }
             };
 
@@ -990,8 +983,7 @@ namespace SabraForSpareParts.Screens
                 return;
 
             var result = _userBusiness.UpdatePermissions(user.Id, permissions);
-            MessageBox.Show(result.Message, result.Success ? "تم تحديث الصلاحيات" : "تعذر التحديث",
-                MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            SabraToast.Success(this, result.Message);
             if (result.Success) LoadUsers();
         }
 
@@ -1041,8 +1033,7 @@ namespace SabraForSpareParts.Screens
             save.Click += (_, _) =>
             {
                 var result = _authBusiness.ResetPassword(user.Id, password.Text, confirm.Text);
-                MessageBox.Show(result.Message, result.Success ? "تم تغيير كلمة المرور" : "تعذر التغيير",
-                    MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                SabraToast.Success(this, result.Message);
                 if (result.Success) { form.DialogResult = DialogResult.OK; form.Close(); }
             };
             form.ShowDialog(this);
@@ -1062,11 +1053,9 @@ namespace SabraForSpareParts.Screens
             if (card.Tag is not UserModel user)
                 return;
 
-            MessageBox.Show(
-                $"الاسم: {user.Name}\nالوظيفة: {user.Role}\nاسم المستخدم: {user.Username}\n" +
+            MessageBox.Show($"الاسم: {user.Name}\nالوظيفة: {user.Role}\nاسم المستخدم: {user.Username}\n" +
                 $"الهاتف: {user.Phone}\nالحالة: {(user.IsActive ? "نشط" : "غير نشط")}\n" +
-                $"تاريخ الإنشاء: {user.CreatedDate:yyyy-MM-dd}",
-                "بيانات المستخدم", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                $"تاريخ الإنشاء: {user.CreatedDate:yyyy-MM-dd}", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         #endregion

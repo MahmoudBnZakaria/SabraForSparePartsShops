@@ -459,11 +459,7 @@ namespace SabraForSpareParts.Screens
             }
 
 
-            MessageBox.Show(
-                result.Message,
-                "تم",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            SabraToast.Success(this, result.Message);
 
 
             LoadEmployees();
@@ -523,11 +519,7 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            MessageBox.Show(
-                $"عدد الموظفين الحالي:\n\n{_employees.Count:N0}",
-                "الموظفين",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            MessageBox.Show($"عدد الموظفين الحالي:\n\n{_employees.Count:N0}", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         #endregion

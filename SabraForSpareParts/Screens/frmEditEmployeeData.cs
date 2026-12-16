@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer.Models;
+using Sabra.DataLayer.Models;
 using Sabra.LogicLayer;
 using System;
 using System.Collections.Generic;
@@ -87,7 +87,7 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            MessageBox.Show(result.Message, "تم", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            SabraToast.Success(this, result.Message);
 
             this.DialogResult = DialogResult.OK;
             this.Close();

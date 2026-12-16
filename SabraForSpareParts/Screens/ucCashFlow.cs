@@ -841,11 +841,7 @@ namespace SabraForSpareParts.Screens
             string title,
             decimal amount)
         {
-            MessageBox.Show(
-                $"{title}\n\n{amount:N0} ج",
-                title,
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            MessageBox.Show($"{title}\n\n{amount:N0} ج", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         #endregion

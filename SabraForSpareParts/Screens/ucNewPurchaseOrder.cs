@@ -706,12 +706,7 @@ namespace SabraForSpareParts.Screens
 
             if (string.IsNullOrWhiteSpace(searchTerm))
             {
-                MessageBox.Show(
-                    "من فضلك اكتب اسم القطعة أو الباركود للبحث.",
-                    "بحث",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
+                SabraToast.Success(this, "من فضلك اكتب اسم القطعة أو الباركود للبحث.");
 
                 stbxAddPart.Focus();
 
@@ -1212,11 +1207,7 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            MessageBox.Show(
-                "حالة المسودة غير مدعومة في قاعدة البيانات الحالية. سيتم إنشاء أمر شراء مفتوح عند الحفظ.",
-                "تنبيه",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            SabraToast.Success(this, "حالة المسودة غير مدعومة في قاعدة البيانات الحالية. سيتم إنشاء أمر شراء مفتوح عند الحفظ.");
         }
 
 
@@ -1323,8 +1314,7 @@ namespace SabraForSpareParts.Screens
 
             lblNewPurchaseOrderNumber.Text = result.NewID.ToString();
             lblNewPurchaseOrderNumber2.Text = result.NewID.ToString();
-            MessageBox.Show($"تم إنشاء أمر الشراء رقم {result.NewID} بنجاح.",
-                "تم الحفظ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            SabraToast.Success(this, $"تم إنشاء أمر الشراء رقم {result.NewID} بنجاح.");
 
             // ممنوع نقفل الشاشة الأب: FindForm() بترجع frmMain نفسها، لأن الشاشة
             // معروضة جوه pnlContent. ده كان بيقفل البرنامج كله بعد حفظ أمر الشراء.

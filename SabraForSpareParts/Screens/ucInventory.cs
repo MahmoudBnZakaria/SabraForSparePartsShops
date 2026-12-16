@@ -504,8 +504,7 @@ namespace SabraForSpareParts.Screens
 
         private void ShowPartDetails(InventoryItem part)
         {
-            MessageBox.Show(
-                $"اسم القطعة: {part.PartName}\n" +
+            MessageBox.Show($"اسم القطعة: {part.PartName}\n" +
                 $"الباركود: {part.Barcode}\n" +
                 $"الرقم الفني: {part.TechnicalNumber}\n" +
                 $"التصنيف: {part.CategoryName}\n" +
@@ -516,12 +515,7 @@ namespace SabraForSpareParts.Screens
                 $"الحد الأدنى: {part.MinLimit}\n" +
                 $"سعر الشراء: {part.PurchasePrice:N2}\n" +
                 $"سعر البيع: {part.SellingPrice:N2}\n" +
-                $"ملاحظات: {part.Notes}",
-
-                "تفاصيل القطعة",
-
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+                $"ملاحظات: {part.Notes}", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void EditPart(InventoryItem part)
@@ -690,8 +684,7 @@ namespace SabraForSpareParts.Screens
                     return;
                 }
 
-                MessageBox.Show(result.Message, "تمت التسوية",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SabraToast.Success(this, result.Message);
                 form.DialogResult = DialogResult.OK;
                 form.Close();
             };

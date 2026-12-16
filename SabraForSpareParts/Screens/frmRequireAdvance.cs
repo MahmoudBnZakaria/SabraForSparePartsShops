@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer.Models;
+using Sabra.DataLayer.Models;
 using Sabra.LogicLayer;
 using System;
 using System.Collections.Generic;
@@ -366,11 +366,7 @@ namespace SabraForSpareParts.Screens
             // Success
             // -------------------------
 
-            MessageBox.Show(
-                "تم إدخال بيانات السلفة بنجاح.",
-                "نجاح",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            SabraToast.Success(this, "تم إدخال بيانات السلفة بنجاح.");
 
             DialogResult =
                 DialogResult.OK;

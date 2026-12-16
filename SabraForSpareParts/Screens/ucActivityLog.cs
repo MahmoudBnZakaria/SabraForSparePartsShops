@@ -569,11 +569,7 @@ namespace SabraForSpareParts.Screens
                 "\n\nالتغيير بالكمية: " + quantityChange +
                 "\n\nملاحظات: " + (string.IsNullOrWhiteSpace(remarks) ? "—" : remarks);
 
-            MessageBox.Show(
-                message,
-                "تفاصيل الحركة",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            SabraToast.Success(this, message);
         }
 
         // =========================================================

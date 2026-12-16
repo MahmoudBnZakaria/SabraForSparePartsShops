@@ -71,17 +71,21 @@ static class Program
     /// </summary>
     private static void EnsureArabicFont()
     {
-        const string fontFamily = "Cairo";
+        const string fontFamily = clsAppFonts.FamilyName;
 
         try
         {
-            using var installed = new System.Drawing.Text.InstalledFontCollection();
+            // الخط بييجي مع البرنامج في مجلد Fonts وبيتحمّل للعملية نفسها،
+            // فمش محتاجين تسطيب في ويندوز ولا صلاحيات أدمن.
+            clsAppFonts.EnsureLoaded();
 
-            bool found = installed.Families.Any(family =>
-                string.Equals(family.Name, fontFamily, StringComparison.OrdinalIgnoreCase));
+            if (clsAppFonts.IsAvailable(fontFamily) || clsAppFonts.LoadedCount > 0)
+            {
+                if (!clsAppFonts.IsInstalled(fontFamily))
+                    clsLogger.Info("خط Cairo بيتحمّل من مجلد البرنامج (مش متسطب في ويندوز) — ده طبيعي.", "fonts");
 
-            if (found)
                 return;
+            }
 
             clsLogger.Warning(
                 $"خط {fontFamily} مش متسطب على الجهاز — الشاشات هتظهر بخط بديل وممكن تتكسر.",

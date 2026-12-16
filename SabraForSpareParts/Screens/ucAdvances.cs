@@ -411,11 +411,7 @@ namespace SabraForSpareParts.Screens
                 $"الموافق: {approver}\n\n" +
                 $"تاريخ الإنشاء: {advance.CreatedAt:dd/MM/yyyy HH:mm}";
 
-            MessageBox.Show(
-                message,
-                "تفاصيل السلفة",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            SabraToast.Success(this, message);
         }
 
         #endregion
@@ -623,11 +619,7 @@ namespace SabraForSpareParts.Screens
 
                     if (result.Success)
                     {
-                        MessageBox.Show(
-                            $"تمت الموافقة وصرف السلفة رقم {_selectedAdvance.AdvanceID} بنجاح.",
-                            "تمت العملية",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information);
+                        SabraToast.Success(this, $"تمت الموافقة وصرف السلفة رقم {_selectedAdvance.AdvanceID} بنجاح.");
 
                         LoadAdvances();
                     }
@@ -720,11 +712,7 @@ namespace SabraForSpareParts.Screens
 
             if (cancelResult.Success)
             {
-                MessageBox.Show(
-                    $"تم إلغاء طلب السلفة رقم {_selectedAdvance.AdvanceID} بنجاح.",
-                    "تم الإلغاء",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                SabraToast.Success(this, $"تم إلغاء طلب السلفة رقم {_selectedAdvance.AdvanceID} بنجاح.");
 
                 LoadAdvances();
             }

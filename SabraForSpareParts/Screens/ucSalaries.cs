@@ -199,8 +199,7 @@ namespace SabraForSpareParts.Screens
 
             if (row.IsPaid)
             {
-                MessageBox.Show($"مرتب {row.Name} لشهر {_monthYear} اتصرف قبل كده.",
-                    "المرتب مصروف", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SabraToast.Success(this, $"مرتب {row.Name} لشهر {_monthYear} اتصرف قبل كده.");
                 return;
             }
 
@@ -270,8 +269,7 @@ namespace SabraForSpareParts.Screens
 
             LoadSalaries();
 
-            MessageBox.Show(result.Message, "تم صرف المرتب",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            SabraToast.Success(this, result.Message);
         }
 
         /// <summary>بيقفل السلف الموافق عليها للموظف كمسددة بعد خصمها من المرتب.</summary>

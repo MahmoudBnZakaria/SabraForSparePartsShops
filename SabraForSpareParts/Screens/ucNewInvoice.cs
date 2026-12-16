@@ -759,11 +759,7 @@ namespace SabraForSpareParts.Screens
 
             if (customer != null)
             {
-                MessageBox.Show(
-                    $"العميل: {customer.Name}\nالتليفون: {customer.Phone}\nالحد الائتماني: {FormatCurrency(customer.CreditLimit)}",
-                    "بيانات العميل",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                MessageBox.Show($"العميل: {customer.Name}\nالتليفون: {customer.Phone}\nالحد الائتماني: {FormatCurrency(customer.CreditLimit)}", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -978,8 +974,7 @@ namespace SabraForSpareParts.Screens
             }
             else
             {
-                MessageBox.Show($"تم حفظ الفاتورة رقم {result.NewID} بنجاح.",
-                    "تم الحفظ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SabraToast.Success(this, $"تم حفظ الفاتورة رقم {result.NewID} بنجاح.");
             }
 
             StartNewInvoice();

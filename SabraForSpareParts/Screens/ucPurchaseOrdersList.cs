@@ -148,8 +148,7 @@ namespace SabraForSpareParts.Screens
                         return;
 
                     var result = _purchaseOrderBusiness.ReceiveGoods(order.POID);
-                    MessageBox.Show(result.Message, result.Success ? "تم الاستلام" : "تعذر الاستلام",
-                        MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                    SabraToast.Success(this, result.Message);
                     if (result.Success) LoadPurchaseOrders();
                 }
                 else if (colName == "btnPay" && order.Remaining > 0)
@@ -202,12 +201,10 @@ namespace SabraForSpareParts.Screens
             string lines = string.Join(Environment.NewLine, details.Details.Select(item =>
                 $"• {item.PartName}: {item.Quantity} × {item.UnitPrice:N2} = {item.LineTotal:N2}"));
 
-            MessageBox.Show(
-                $"أمر الشراء: {details.POID}\nالمورد: {details.SupplierName}\n" +
+            MessageBox.Show($"أمر الشراء: {details.POID}\nالمورد: {details.SupplierName}\n" +
                 $"التاريخ: {details.OrderDate:yyyy-MM-dd}\nالحالة: {details.StatusName}\n" +
                 $"الإجمالي: {details.TotalAmount:N2}\nالمدفوع: {details.PaidAmount:N2}\n" +
-                $"المتبقي: {details.Remaining:N2}\n\n{lines}",
-                "تفاصيل أمر الشراء", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                $"المتبقي: {details.Remaining:N2}\n\n{lines}", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void PaySupplier(PurchaseOrder order)
@@ -263,8 +260,7 @@ namespace SabraForSpareParts.Screens
                 if (method.SelectedValue == null || !int.TryParse(method.SelectedValue.ToString(), out int methodID))
                     return;
                 var result = _purchaseOrderBusiness.PaySupplier(order.POID, amount.Value, methodID);
-                MessageBox.Show(result.Message, result.Success ? "تم السداد" : "تعذر السداد",
-                    MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                SabraToast.Success(this, result.Message);
                 if (result.Success)
                 {
                     form.DialogResult = DialogResult.OK;

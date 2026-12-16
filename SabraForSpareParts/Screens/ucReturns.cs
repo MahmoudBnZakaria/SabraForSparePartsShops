@@ -224,8 +224,7 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnAddNewReturn_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("سجّل المرتجع من قائمة الفواتير باختيار الفاتورة ثم زر (مرتجع)، لضمان ربطه بتفاصيل البيع الأصلية.",
-                "إضافة مرتجع", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            SabraToast.Success(this, "سجّل المرتجع من قائمة الفواتير باختيار الفاتورة ثم زر (مرتجع)، لضمان ربطه بتفاصيل البيع الأصلية.");
         }
 
         private void sdgvReturns_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -236,15 +235,12 @@ namespace SabraForSpareParts.Screens
             var ret = row.Tag as ReturnModel;
             if (ret == null) return;
 
-            MessageBox.Show(
-                "مرتجع رقم " + ret.ReturnNumber +
+            MessageBox.Show("مرتجع رقم " + ret.ReturnNumber +
                 "\nالفاتورة: " + ret.InvoiceNumber +
                 "\nالعميل: " + ret.CustomerName +
                 "\nالقطعة: " + ret.PartName + " (الكمية: " + ret.Quantity + ")" +
                 "\nالسبب: " + ret.Reason +
-                "\nحالة القطعة: " + GetStatusText(ret.Status),
-                "تفاصيل المرتجع",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+                "\nحالة القطعة: " + GetStatusText(ret.Status), "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         #endregion

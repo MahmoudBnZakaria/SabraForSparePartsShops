@@ -450,11 +450,8 @@ namespace SabraForSpareParts
 
                 workbook.SaveAs(saveFileDialog.FileName);
 
-                MessageBox.Show(
-                    "تم تصدير البيانات إلى Excel بنجاح.",
-                    "تم التصدير",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                // clsGlobalClass كلاس ثابت مفيش فيه this، فبنستخدم الفورم النشط.
+                SabraToast.Success(Form.ActiveForm, "تم تصدير البيانات إلى Excel بنجاح.");
 
                 Process.Start(new ProcessStartInfo
                 {

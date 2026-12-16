@@ -44,6 +44,8 @@ namespace SabraForSpareParts
         {
             InitializeComponent();
 
+            Icon = clsAppIcon.Load();
+
             // ممنوع تعبئة بيانات دخول جاهزة: أي حد يفتح البرنامج كان بيدخل بحساب المدير.
 
             // تخزين المواضع الأصلية لكل Label خاص بالأخطاء

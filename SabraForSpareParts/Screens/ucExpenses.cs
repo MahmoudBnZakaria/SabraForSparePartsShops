@@ -773,11 +773,7 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            MessageBox.Show(
-                deleteResult.Message,
-                "المصروفات",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            SabraToast.Success(this, deleteResult.Message);
 
             LoadExpenses();
         }

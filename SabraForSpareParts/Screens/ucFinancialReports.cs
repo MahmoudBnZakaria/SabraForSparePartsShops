@@ -302,13 +302,8 @@ namespace SabraForSpareParts.Screens
             if (sender is not ucItemsRow row)
                 return;
 
-            MessageBox.Show(
-                $"الصنف: {row.ItemName}\n" +
-                $"عدد الوحدات المباعة: {row.SoldUnits:N0} وحدة",
-                "تفاصيل الصنف",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            MessageBox.Show($"الصنف: {row.ItemName}\n" +
+                $"عدد الوحدات المباعة: {row.SoldUnits:N0} وحدة", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         #endregion
@@ -373,12 +368,7 @@ namespace SabraForSpareParts.Screens
                     $"Financial Reports - {lblMonthAndYear.Text}"
                 );
 
-                MessageBox.Show(
-                    "تم تصدير التقرير إلى Excel بنجاح.",
-                    "تم",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
+                SabraToast.Success(this, "تم تصدير التقرير إلى Excel بنجاح.");
             }
             catch (Exception ex)
             {

@@ -364,8 +364,7 @@ namespace SabraForSpareParts.Screens
                 var result = isDeposit
                     ? _treasuryBusiness.ManualDeposit(amount.Value, methodID, notes.Text)
                     : _treasuryBusiness.ManualWithdraw(amount.Value, methodID, notes.Text);
-                MessageBox.Show(result.Message, result.Success ? "تمت العملية" : "تعذر التنفيذ",
-                    MessageBoxButtons.OK, result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                SabraToast.Success(this, result.Message);
                 if (result.Success) { form.DialogResult = DialogResult.OK; form.Close(); }
             };
 

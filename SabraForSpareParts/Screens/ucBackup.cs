@@ -315,12 +315,7 @@ namespace SabraForSpareParts.Screens
 
                 ConfigureBackupTimer();
 
-                MessageBox.Show(
-                    "تم حفظ الإعدادات بنجاح.",
-                    "تم الحفظ",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
+                SabraToast.Success(this, "تم حفظ الإعدادات بنجاح.");
             }
             catch (Exception ex)
             {
@@ -529,11 +524,7 @@ namespace SabraForSpareParts.Screens
 
                 CleanupOldBackups();
 
-                MessageBox.Show(
-                    "تم إنشاء النسخة الاحتياطية وفحصها بنجاح.\n\n" + backupFile,
-                    "تم النسخ الاحتياطي",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                MessageBox.Show("تم إنشاء النسخة الاحتياطية وفحصها بنجاح.\n\n" + backupFile, "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
@@ -607,14 +598,9 @@ namespace SabraForSpareParts.Screens
 
                 await SaveSettingsAsync(_settings);
 
-                MessageBox.Show(
-                    "تم إنشاء نسخة احتياطية حقيقية في مجلد Google Drive على الجهاز،\n" +
+                MessageBox.Show("تم إنشاء نسخة احتياطية حقيقية في مجلد Google Drive على الجهاز،\n" +
                     "وهو المجلد اللي تطبيق Google Drive بيرفعه للسحابة.\n\n" +
-                    backupFile,
-                    "تم النسخ الاحتياطي",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
+                    backupFile, "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
@@ -1066,13 +1052,8 @@ namespace SabraForSpareParts.Screens
                             _settings
                         );
 
-                        MessageBox.Show(
-                            "تم استرجاع النسخة الاحتياطية بنجاح.\n\n" +
-                            "اقفل البرنامج وافتحه تاني قبل ما تكمل شغل.",
-                            "تم الاسترجاع",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information
-                        );
+                        MessageBox.Show("تم استرجاع النسخة الاحتياطية بنجاح.\n\n" +
+                            "اقفل البرنامج وافتحه تاني قبل ما تكمل شغل.", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                 }
             }

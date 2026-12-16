@@ -194,11 +194,7 @@ namespace SabraForSpareParts.Screens
                     return;
                 }
 
-                MessageBox.Show(
-                    "تم حفظ إعدادات المتجر بنجاح.\nالبيانات دي هتظهر في ترويسة كل تقرير مطبوع.",
-                    "تم الحفظ",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                MessageBox.Show("تم حفظ إعدادات المتجر بنجاح.\nالبيانات دي هتظهر في ترويسة كل تقرير مطبوع.", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
