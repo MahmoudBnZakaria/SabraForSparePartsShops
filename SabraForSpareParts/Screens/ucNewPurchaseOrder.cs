@@ -650,7 +650,8 @@ namespace SabraForSpareParts.Screens
                     $"هل تريد حذف \"{line.PartName}\" من أمر الشراء؟",
                     "تأكيد الحذف",
                     MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2
                 );
 
 
@@ -807,12 +808,13 @@ namespace SabraForSpareParts.Screens
             // اقتراحات أسماء القطع من الداتابيز (قايمة مرسومة بشكل البرنامج).
             if (stbxAddPart != null)
             {
+                // البحث في الداتابيز (أول ٢٠ نتيجة) بدل فلترة الكتالوج كله في الذاكرة.
                 clsSuggestPopup.Attach(
                     stbxAddPart,
-                    text => _partsCatalog
+                    text => (_inventoryBusiness.Search(text).Data ?? new List<InventoryItem>())
                         .Select(p => p.PartName)
-                        .Where(name => name != null &&
-                            name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0));
+                        .Where(name => !string.IsNullOrWhiteSpace(name))
+                        .Take(20));
             }
         }
 
@@ -1137,6 +1139,18 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
+            // اختيار المورد كان معالجه فاضي؛ بقى بيعرض بيانات المورد المختار.
+            if (scbxSupplier?.SelectedItem is Supplier supplier)
+            {
+                string phone = string.IsNullOrWhiteSpace(supplier.PhoneNumber)
+                    ? "بدون رقم"
+                    : supplier.PhoneNumber.Trim();
+
+                SabraToast.Info(this,
+                    $"{supplier.SupplierName} — {phone} — رصيد المورد: {supplier.SupplierBalance:N2} ج");
+            }
+
+            RecalculateTotal();
         }
 
 
@@ -1279,7 +1293,9 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            SabraToast.Success(this, "حالة المسودة غير مدعومة في قاعدة البيانات الحالية. سيتم إنشاء أمر شراء مفتوح عند الحفظ.");
+            // مفيش حالة «مسودة» في الداتابيز، فالمسودة هنا = أمر شراء بحالة «مفتوح»
+            // (يعني محفوظ ومش مستلم). الزرار بيحفظ فعلًا بدل ما يقول إنه مش مدعوم.
+            SavePurchaseOrder();
         }
 
 
@@ -1295,7 +1311,8 @@ namespace SabraForSpareParts.Screens
 
                     MessageBoxButtons.YesNo,
 
-                    MessageBoxIcon.Question
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2
                 );
 
 
@@ -1323,7 +1340,8 @@ namespace SabraForSpareParts.Screens
 
                     MessageBoxButtons.YesNo,
 
-                    MessageBoxIcon.Warning
+                    MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2
                 );
 
 

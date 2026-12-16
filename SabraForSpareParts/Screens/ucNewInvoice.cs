@@ -139,12 +139,13 @@ namespace SabraForSpareParts.Screens
             // اقتراحات أسماء العملاء من الداتابيز (قايمة مرسومة بشكل البرنامج).
             if (stxbCustomer != null)
             {
+                // البحث في الداتابيز نفسها (أول ٢٠ نتيجة) بدل فلترة كل العملاء في الذاكرة.
                 clsSuggestPopup.Attach(
                     stxbCustomer,
-                    text => _customers
-                        .Select(c => c.Name)
-                        .Where(name => name != null &&
-                            name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0));
+                    text => (_customerBusiness.Search(text).Data ?? new List<Customer>())
+                        .Select(c => c.CustomerName)
+                        .Where(name => !string.IsNullOrWhiteSpace(name))
+                        .Take(20));
             }
             lblInvoiceNumber.Text = "رقم الفاتورة: يظهر بعد الحفظ";
             sabraDateTimePicker1.Value = DateTime.Today;
@@ -153,7 +154,8 @@ namespace SabraForSpareParts.Screens
             sabraNumericUpDownPrice.Value = 0;
             sabraNumericUpDownِAmountPaid.Value = 0;
 
-            PaymentMethod_Click(btnTransfer, EventArgs.Empty);
+            // الافتراضي نقدي — «تحويل» كانت بتتحدد لوحدها أول ما الشاشة تفتح.
+            PaymentMethod_Click(btnCash, EventArgs.Empty);
 
             RecalculateTotals();
         }
@@ -402,6 +404,7 @@ namespace SabraForSpareParts.Screens
             string colName = dgvInvoice.Columns[e.ColumnIndex].Name;
 
             if (colName == COL_QUANTITY ||
+                colName == COL_UNIT_PRICE ||
                 colName == COL_DISCOUNT)
             {
                 RecalculateRow(e.RowIndex);
@@ -469,7 +472,8 @@ namespace SabraForSpareParts.Screens
                 $"هل تريد حذف \"{partName}\" من الفاتورة؟",
                 "تأكيد الحذف",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+                MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
 
             if (confirm != DialogResult.Yes)
                 return;
@@ -880,7 +884,8 @@ namespace SabraForSpareParts.Screens
         {
             DialogResult confirm = MessageBox.Show(
                 "هل تريد إلغاء الفاتورة الحالية؟ لن يتم حفظ أي بيانات.",
-                "تأكيد الإلغاء", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                "تأكيد الإلغاء", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
 
             if (confirm == DialogResult.Yes)
             {
@@ -894,7 +899,8 @@ namespace SabraForSpareParts.Screens
 
             DialogResult confirm = MessageBox.Show(
                 "هل تريد مسح كل القطع من الفاتورة؟",
-                "تأكيد المسح", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                "تأكيد المسح", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
 
             if (confirm == DialogResult.Yes)
             {
@@ -984,7 +990,8 @@ namespace SabraForSpareParts.Screens
             sabraNumericUpDownAmount.Value = 1;
             sabraNumericUpDownPrice.Value = 0;
 
-            PaymentMethod_Click(btnTransfer, EventArgs.Empty);
+            // الافتراضي نقدي — «تحويل» كانت بتتحدد لوحدها أول ما الشاشة تفتح.
+            PaymentMethod_Click(btnCash, EventArgs.Empty);
             RecalculateTotals();
         }
 

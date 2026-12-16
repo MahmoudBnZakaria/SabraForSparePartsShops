@@ -109,6 +109,20 @@ namespace SabraForSpareParts.Screens
 
         private void LoadInvoices()
         {
+            clsBusy.Begin(this);
+
+            try
+            {
+                LoadInvoicesCore();
+            }
+            finally
+            {
+                clsBusy.End(this);
+            }
+        }
+
+        private void LoadInvoicesCore()
+        {
             var result = _invoiceBusiness.GetAll();
             if (!result.Success)
             {
@@ -521,7 +535,8 @@ namespace SabraForSpareParts.Screens
                 {
                     var confirm = MessageBox.Show(
                         "هل أنت متأكد من عمل مرتجع للفاتورة رقم " + invoice.InvoiceNumber + "؟",
-                        "تأكيد المرتجع", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                        "تأكيد المرتجع", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
 
                     if (confirm == DialogResult.Yes)
                         ProcessInvoiceReturn(invoice);

@@ -58,6 +58,9 @@ namespace Sabra.LogicLayer {
             public const string MethodCash = "نقدي";
             public const string MethodDeferred = "آجل";
             public const string MethodWallet = "محفظة إلكترونية";
+            // رسائل الدخول — ثابتة في مكان واحد، والطبقتين بيقارنوا بيها بدل نص مكتوب مرتين.
+            public const string AuthUserNotFound = "اسم المستخدم غير موجود";
+            public const string AuthWrongPassword = "كلمة المرور غير صحيحة.";
         }
 
         [Flags]

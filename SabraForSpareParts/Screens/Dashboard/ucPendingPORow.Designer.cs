@@ -69,7 +69,7 @@
             lblAmount.Name = "lblAmount";
             lblAmount.Size = new Size(80, 30);
             lblAmount.TabIndex = 1;
-            lblAmount.Text = "15,200 ج";
+            lblAmount.Text = "—";
             lblAmount.TextAlign = ContentAlignment.MiddleLeft;
 
             // 

@@ -340,7 +340,7 @@ namespace SabraForSpareParts.Screens
             lblTotalPurchases.RightToLeft = RightToLeft.Yes;
             lblTotalPurchases.Size = new Size(266, 50);
             lblTotalPurchases.TabIndex = 2;
-            lblTotalPurchases.Text = "1";
+            lblTotalPurchases.Text = "—";
             lblTotalPurchases.TextAlign = ContentAlignment.MiddleRight;
             // 
             // sabraPanel2
@@ -394,7 +394,7 @@ namespace SabraForSpareParts.Screens
             lblNumberOfInvoices.RightToLeft = RightToLeft.Yes;
             lblNumberOfInvoices.Size = new Size(278, 54);
             lblNumberOfInvoices.TabIndex = 2;
-            lblNumberOfInvoices.Text = "22";
+            lblNumberOfInvoices.Text = "—";
             lblNumberOfInvoices.TextAlign = ContentAlignment.MiddleRight;
             // 
             // pnlLowStock
@@ -448,7 +448,7 @@ namespace SabraForSpareParts.Screens
             lblTotalPaid.RightToLeft = RightToLeft.Yes;
             lblTotalPaid.Size = new Size(280, 54);
             lblTotalPaid.TabIndex = 2;
-            lblTotalPaid.Text = "22";
+            lblTotalPaid.Text = "—";
             lblTotalPaid.TextAlign = ContentAlignment.MiddleRight;
             // 
             // pnlNetProfit
@@ -502,7 +502,7 @@ namespace SabraForSpareParts.Screens
             lblDebitBalance.RightToLeft = RightToLeft.Yes;
             lblDebitBalance.Size = new Size(277, 50);
             lblDebitBalance.TabIndex = 4;
-            lblDebitBalance.Text = "22";
+            lblDebitBalance.Text = "—";
             lblDebitBalance.TextAlign = ContentAlignment.MiddleRight;
             // 
             // dgvCustomerStatement

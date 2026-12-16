@@ -214,7 +214,7 @@ namespace SabraForSpareParts.Screens
             lblTotalSalaries.RightToLeft = RightToLeft.Yes;
             lblTotalSalaries.Size = new Size(277, 50);
             lblTotalSalaries.TabIndex = 5;
-            lblTotalSalaries.Text = "22";
+            lblTotalSalaries.Text = "—";
             lblTotalSalaries.TextAlign = ContentAlignment.MiddleRight;
             // 
             // lblUnpaidInvoicesDisc
@@ -268,7 +268,7 @@ namespace SabraForSpareParts.Screens
             lblNumberOfEmployees.RightToLeft = RightToLeft.Yes;
             lblNumberOfEmployees.Size = new Size(277, 50);
             lblNumberOfEmployees.TabIndex = 7;
-            lblNumberOfEmployees.Text = "22";
+            lblNumberOfEmployees.Text = "—";
             lblNumberOfEmployees.TextAlign = ContentAlignment.MiddleRight;
             // 
             // sabraLabel1
@@ -321,7 +321,7 @@ namespace SabraForSpareParts.Screens
             lblTotalAdvances.RightToLeft = RightToLeft.Yes;
             lblTotalAdvances.Size = new Size(277, 50);
             lblTotalAdvances.TabIndex = 6;
-            lblTotalAdvances.Text = "22";
+            lblTotalAdvances.Text = "—";
             lblTotalAdvances.TextAlign = ContentAlignment.MiddleRight;
             // 
             // lblLowStockPartsDisc
@@ -391,7 +391,7 @@ namespace SabraForSpareParts.Screens
             lblNetPaid.RightToLeft = RightToLeft.Yes;
             lblNetPaid.Size = new Size(277, 50);
             lblNetPaid.TabIndex = 4;
-            lblNetPaid.Text = "22";
+            lblNetPaid.Text = "—";
             lblNetPaid.TextAlign = ContentAlignment.MiddleRight;
             // 
             // sabraFlowLayoutPanelContainerOfCards

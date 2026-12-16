@@ -479,7 +479,7 @@ namespace SabraForSpareParts.Screens
             lblTotalExpenses.RightToLeft = RightToLeft.Yes;
             lblTotalExpenses.Size = new Size(168, 37);
             lblTotalExpenses.TabIndex = 2;
-            lblTotalExpenses.Text = "1";
+            lblTotalExpenses.Text = "—";
             lblTotalExpenses.TextAlign = ContentAlignment.MiddleRight;
             lblTotalExpenses.Click += lblTotalExpenses_Click;
             // 
@@ -535,7 +535,7 @@ namespace SabraForSpareParts.Screens
             lblReleaseFees.RightToLeft = RightToLeft.Yes;
             lblReleaseFees.Size = new Size(164, 37);
             lblReleaseFees.TabIndex = 2;
-            lblReleaseFees.Text = "22";
+            lblReleaseFees.Text = "—";
             lblReleaseFees.TextAlign = ContentAlignment.MiddleRight;
             lblReleaseFees.Click += lblReleaseFees_Click;
             // 
@@ -608,7 +608,7 @@ namespace SabraForSpareParts.Screens
             lblElectricityAndWater.RightToLeft = RightToLeft.Yes;
             lblElectricityAndWater.Size = new Size(157, 37);
             lblElectricityAndWater.TabIndex = 4;
-            lblElectricityAndWater.Text = "22";
+            lblElectricityAndWater.Text = "—";
             lblElectricityAndWater.TextAlign = ContentAlignment.MiddleRight;
             lblElectricityAndWater.Click += lblElectricity_Click;
             // 
@@ -681,7 +681,7 @@ namespace SabraForSpareParts.Screens
             lblOtherExpenses.RightToLeft = RightToLeft.Yes;
             lblOtherExpenses.Size = new Size(142, 37);
             lblOtherExpenses.TabIndex = 2;
-            lblOtherExpenses.Text = "22";
+            lblOtherExpenses.Text = "—";
             lblOtherExpenses.TextAlign = ContentAlignment.MiddleRight;
             lblOtherExpenses.Click += lblOtherExpenses_Click;
             // 

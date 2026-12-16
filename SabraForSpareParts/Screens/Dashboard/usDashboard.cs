@@ -23,7 +23,17 @@ namespace SabraForSpareParts.Screens
         /// </summary>
         public override void OnScreenActivated()
         {
-            LoadDashboardData();
+            // التحميل متزامن على خيط الواجهة، فبنعرض مؤشر انتظار بدل ما البرنامج يبان معلّق.
+            clsBusy.Begin(this, "جارٍ تحميل بيانات اللوحة...");
+
+            try
+            {
+                LoadDashboardData();
+            }
+            finally
+            {
+                clsBusy.End(this);
+            }
         }
 
         private clsReportsBusiness _reportsBusiness = new clsReportsBusiness();

@@ -449,7 +449,7 @@
             lblNetBalance.RightToLeft = RightToLeft.Yes;
             lblNetBalance.Size = new Size(93, 37);
             lblNetBalance.TabIndex = 37;
-            lblNetBalance.Text = "46,200 ج";
+            lblNetBalance.Text = "—";
             lblNetBalance.TextAlign = ContentAlignment.MiddleRight;
             lblNetBalance.Click += lblNetBalance_Click;
             // 
@@ -464,7 +464,7 @@
             TotalWithdrawals.RightToLeft = RightToLeft.Yes;
             TotalWithdrawals.Size = new Size(93, 37);
             TotalWithdrawals.TabIndex = 36;
-            TotalWithdrawals.Text = "43,200 ج";
+            TotalWithdrawals.Text = "—";
             TotalWithdrawals.TextAlign = ContentAlignment.MiddleRight;
             TotalWithdrawals.Click += TotalWithdrawals_Click;
             // 
@@ -479,7 +479,7 @@
             lblTotalDeposits.RightToLeft = RightToLeft.Yes;
             lblTotalDeposits.Size = new Size(93, 37);
             lblTotalDeposits.TabIndex = 35;
-            lblTotalDeposits.Text = "89,400 ج";
+            lblTotalDeposits.Text = "—";
             lblTotalDeposits.TextAlign = ContentAlignment.MiddleRight;
             lblTotalDeposits.Click += lblTotalDeposits_Click;
             // 
@@ -594,7 +594,7 @@
             lblTreasuryBalance.RightToLeft = RightToLeft.Yes;
             lblTreasuryBalance.Size = new Size(330, 56);
             lblTreasuryBalance.TabIndex = 18;
-            lblTreasuryBalance.Text = "127,450 ج";
+            lblTreasuryBalance.Text = "—";
             lblTreasuryBalance.TextAlign = ContentAlignment.MiddleCenter;
             lblTreasuryBalance.Click += lblTreasuryBalance_Click;
             // 

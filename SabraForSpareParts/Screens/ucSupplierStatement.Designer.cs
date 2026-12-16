@@ -340,7 +340,7 @@ namespace SabraForSpareParts.Screens
             lblTotalPurchases.RightToLeft = RightToLeft.Yes;
             lblTotalPurchases.Size = new Size(266, 50);
             lblTotalPurchases.TabIndex = 2;
-            lblTotalPurchases.Text = "1";
+            lblTotalPurchases.Text = "—";
             lblTotalPurchases.TextAlign = ContentAlignment.MiddleRight;
             lblTotalPurchases.Click += lblTotalPurchases_Click;
             // 
@@ -396,7 +396,7 @@ namespace SabraForSpareParts.Screens
             lblNumberOfOrdars.RightToLeft = RightToLeft.Yes;
             lblNumberOfOrdars.Size = new Size(278, 54);
             lblNumberOfOrdars.TabIndex = 2;
-            lblNumberOfOrdars.Text = "22";
+            lblNumberOfOrdars.Text = "—";
             lblNumberOfOrdars.TextAlign = ContentAlignment.MiddleRight;
             lblNumberOfOrdars.Click += lblNumberOfOrdars_Click;
             // 
@@ -451,7 +451,7 @@ namespace SabraForSpareParts.Screens
             lblTotalPaid.RightToLeft = RightToLeft.Yes;
             lblTotalPaid.Size = new Size(280, 54);
             lblTotalPaid.TabIndex = 2;
-            lblTotalPaid.Text = "22";
+            lblTotalPaid.Text = "—";
             lblTotalPaid.TextAlign = ContentAlignment.MiddleRight;
             lblTotalPaid.Click += lblTotalPaid_Click;
             // 
@@ -506,7 +506,7 @@ namespace SabraForSpareParts.Screens
             lblDebitBalance.RightToLeft = RightToLeft.Yes;
             lblDebitBalance.Size = new Size(277, 50);
             lblDebitBalance.TabIndex = 4;
-            lblDebitBalance.Text = "22";
+            lblDebitBalance.Text = "—";
             lblDebitBalance.TextAlign = ContentAlignment.MiddleRight;
             lblDebitBalance.Click += lblDebitBalance_Click;
             // 

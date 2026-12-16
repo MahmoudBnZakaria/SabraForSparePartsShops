@@ -116,6 +116,14 @@ namespace SabraForSpareParts
         /// </summary>
         public virtual bool RequestSave() => false;
 
+        /// <summary>طلب تنقل لشاشة تانية من جوه شاشة (زي «مرتجع جديد» ← قائمة الفواتير).</summary>
+        public event EventHandler<MenuScreen> NavigationRequested;
+
+        protected void RequestNavigation(MenuScreen screen)
+        {
+            NavigationRequested?.Invoke(this, screen);
+        }
+
         #endregion
 
 

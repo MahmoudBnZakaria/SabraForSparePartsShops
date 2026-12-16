@@ -24,6 +24,53 @@ namespace SabraForSpareParts.Screens
         {
             LoadReturns();
             BindGrid(_allReturns);
+
+            BuildSearchBox();
+        }
+
+        /// <summary>
+        /// الشاشة مكانش فيها بحث خالص. الخانة بتتحط في مساحة فاضية في كارت العنوان
+        /// (بين الأزرار على الشمال والعنوان على اليمين) وبتفلتر القايمة وانت بتكتب.
+        /// </summary>
+        private void BuildSearchBox()
+        {
+            if (sabraPanel1 == null || _searchBox != null)
+                return;
+
+            _searchBox = new SabraTextBox
+            {
+                Location = new Point(560, 33),
+                Size = new Size(560, 46),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                PlaceholderText = "ابحث برقم المرتجع / الفاتورة / العميل / القطعة",
+                TabIndex = 0
+            };
+
+            _searchBox.TextChanged += (_, _) => ApplySearch();
+
+            sabraPanel1.Controls.Add(_searchBox);
+            _searchBox.BringToFront();
+        }
+
+        private void ApplySearch()
+        {
+            string term = _searchBox?.Text?.Trim();
+
+            if (string.IsNullOrWhiteSpace(term))
+            {
+                BindGrid(_allReturns);
+                return;
+            }
+
+            var filtered = _allReturns.Where(r =>
+                    (r.ReturnNumber ?? string.Empty).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (r.InvoiceNumber ?? string.Empty).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (r.CustomerName ?? string.Empty).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (r.PartName ?? string.Empty).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (r.Reason ?? string.Empty).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
+                .ToList();
+
+            BindGrid(filtered);
         }
 
         #region Models & Enums
@@ -52,6 +99,8 @@ namespace SabraForSpareParts.Screens
 
         // المرتجعات بتتحمّل من الداتابيز عن طريق clsReturnsBusiness (مفيش بيانات وهمية).
         private List<ReturnModel> _allReturns = new();
+
+        private SabraTextBox _searchBox;
         private readonly clsReturnsBusiness _returnsBusiness = new();
 
         #endregion
@@ -73,6 +122,20 @@ namespace SabraForSpareParts.Screens
         }
 
         private void LoadReturns()
+        {
+            clsBusy.Begin(this);
+
+            try
+            {
+                LoadReturnsCore();
+            }
+            finally
+            {
+                clsBusy.End(this);
+            }
+        }
+
+        private void LoadReturnsCore()
         {
             var result = _returnsBusiness.GetAll();
             if (!result.Success)
@@ -227,7 +290,10 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnAddNewReturn_Click(object sender, EventArgs e)
         {
-            SabraToast.Success(this, "سجّل المرتجع من قائمة الفواتير باختيار الفاتورة ثم زر (مرتجع)، لضمان ربطه بتفاصيل البيع الأصلية.");
+            // الزرار كان بيقول رسالة بس. دلوقتي بينقل المستخدم على قائمة الفواتير
+            // اللي منها بيتسجل المرتجع (مربوط بفاتورة أصلية).
+            SabraToast.Info(this, "اختار الفاتورة من قائمة الفواتير واضغط (مرتجع) لتسجيل المرتجع.");
+            RequestNavigation(MenuScreen.InvoicesList);
         }
 
         private void sdgvReturns_CellContentClick(object sender, DataGridViewCellEventArgs e)

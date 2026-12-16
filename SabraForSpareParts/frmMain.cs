@@ -489,10 +489,8 @@ namespace SabraForSpareParts
             if (!_tabsByScreen.TryGetValue(menuScreen, out OpenTab tab))
                 return;
 
-            // شاشات إدخال ممكن يكون فيها شغل مش محفوظ.
-            if (menuScreen == MenuScreen.NewInvoice ||
-                menuScreen == MenuScreen.NewPurchaseOrder ||
-                menuScreen == MenuScreen.AddPart)
+            // أي شاشة فيها إدخال غير محفوظ بتسأل — مش لستة ثابتة.
+            if (clsUnsavedState.HasUnsavedInput(tab.Content))
             {
                 DialogResult confirm = MessageBox.Show(
                     "هل تريد قفل التاب؟ أي بيانات مكتوبة فيه ومش محفوظة هتتفقد.",
@@ -682,6 +680,30 @@ namespace SabraForSpareParts
 
         #region اختصارات الكيبورد وشاشة كاملة
 
+        /// <summary>Esc: يلغي تحديد الجدول اللي عليه التركيز بدل ما يقفل الشاشة.</summary>
+        private void Screen_NavigationRequested(object sender, MenuScreen target)
+        {
+            LoadScreen(target);
+        }
+
+        private bool ClearActiveSelection()
+        {
+            Control focused = ActiveControl;
+
+            while (focused != null && !(focused is DataGridView) && focused.Controls.Count > 0)
+                focused = focused is ContainerControl container && container.ActiveControl != null
+                    ? container.ActiveControl
+                    : focused.Controls[0];
+
+            if (focused is DataGridView grid && grid.SelectedCells.Count > 0)
+            {
+                grid.ClearSelection();
+                return true;
+            }
+
+            return false;
+        }
+
         private bool _isFullScreen;
         private FormBorderStyle _borderStyleBeforeFullScreen;
         private FormWindowState _windowStateBeforeFullScreen;
@@ -695,8 +717,8 @@ namespace SabraForSpareParts
                     return true;
 
                 case Keys.Escape:
-                    CloseActiveTab();
-                    return true;
+                    // Esc مايقفلش التاب — بيلغي التحديد بس (وقفل الحوارات بيتصرف في clsKeyboard).
+                    return ClearActiveSelection();
 
                 case Keys.Control | Keys.Tab:
                     CycleTab(1);
@@ -856,6 +878,9 @@ namespace SabraForSpareParts
             {
                 clsKeyboard.FixTabOrder(newScreen);
                 clsKeyboard.FocusFirstInput(newScreen);
+
+                // لقطة لقيم الكومبو/التاريخ/الأرقام عشان نعرف لو المستخدم غيّرها.
+                clsUnsavedState.CaptureBaseline(newScreen);
             };
 
             WireScreenEvents(newScreen);
@@ -964,6 +989,10 @@ namespace SabraForSpareParts
         {
             if (screen == null)
                 return;
+
+            // أي شاشة تطلب تنقل لشاشة تانية.
+            screen.NavigationRequested -= Screen_NavigationRequested;
+            screen.NavigationRequested += Screen_NavigationRequested;
 
             // ==============================
             // Inventory Alerts

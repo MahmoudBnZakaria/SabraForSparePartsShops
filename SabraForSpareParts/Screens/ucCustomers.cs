@@ -277,6 +277,20 @@ namespace SabraForSpareParts.Screens
         #region Load Customers
         private void LoadCustomers()
         {
+            clsBusy.Begin(this);
+
+            try
+            {
+                LoadCustomersCore();
+            }
+            finally
+            {
+                clsBusy.End(this);
+            }
+        }
+
+        private void LoadCustomersCore()
+        {
             if (_isLoading)
                 return;
 

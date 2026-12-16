@@ -26,9 +26,13 @@ namespace SabraForSpareParts.Screens
         private PurchaseOrder _selectedOrder;
         private bool _isSaved = false;
 
+        private SabraDateTimePicker _receiptDatePicker;
+
         public ucGoodsReceipt()
         {
             InitializeComponent();
+
+            BuildReceiptDatePicker();
 
             // مهم حتى لا يتكرر تحميل الصفحة أكثر من مرة
             this.Load += ucGoodsReceipt_Load;
@@ -333,6 +337,36 @@ namespace SabraForSpareParts.Screens
             CalculateReceiptSummary();
         }
 
+        /// <summary>
+        /// تاريخ الاستلام كان ليبل ثابت على النهارده. بقى بيكر (SabraDateTimePicker)
+        /// في نفس مكانه، وقيمته هي اللي بتتبعت للداتابيز.
+        /// </summary>
+        private void BuildReceiptDatePicker()
+        {
+            if (sabraPanel2 == null || _receiptDatePicker != null)
+                return;
+
+            _receiptDatePicker = new SabraDateTimePicker
+            {
+                Location = new Point(74, 143),
+                Size = new Size(268, 40),
+                Font = new Font("Cairo", 12F),
+                Value = DateTime.Today,
+                RightToLeft = RightToLeft.Yes,
+                TabIndex = 0
+            };
+
+            sabraPanel2.Controls.Add(_receiptDatePicker);
+            _receiptDatePicker.BringToFront();
+
+            // الليبل القديم كان بيعرض النهارده ثابت — بنخفيه عشان مفيش رقمين متعارضين.
+            if (lblNewPurchaseOrderReciveDate != null)
+                lblNewPurchaseOrderReciveDate.Visible = false;
+
+            _receiptDatePicker.ValueChanged += (_, _) =>
+                lblNewPurchaseOrderReciveDate.Text = _receiptDatePicker.Value.ToString("yyyy-MM-dd");
+        }
+
         #region Buttons
 
         private void SetupButtons()
@@ -537,12 +571,39 @@ namespace SabraForSpareParts.Screens
                 "هل أنت متأكد من حفظ عملية استلام البضاعة؟",
                 "تأكيد الاستلام",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+                MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
 
             if (result != DialogResult.Yes)
                 return;
 
-            var receiveResult = _purchaseOrderBusiness.ReceiveGoods(_selectedOrder.POID);
+            // بنبعت الكمية اللي المستخدم كتبها لكل سطر، والتاريخ اللي اختاره.
+            var lines = _receiptItems
+                .Where(item => item.ReceivedToday > 0)
+                .Select(item => (item.ItemId, item.ReceivedToday))
+                .ToList();
+
+            DateTime? receivedAt = _receiptDatePicker?.Value.Date;
+
+            var (receiveResult, missingProcedure) =
+                _purchaseOrderBusiness.ReceiveGoodsPartial(_selectedOrder.POID, lines, receivedAt);
+
+            // لو سكربت 08 مش متشغّل على الداتابيز، بنرجع للسلوك القديم بدل ما نرمي استثناء.
+            if (missingProcedure)
+            {
+                DialogResult fallback = MessageBox.Show(
+                    receiveResult.Message + "\n\nهل تريد الاستلام بالطريقة القديمة (استلام الأمر بالكامل)؟",
+                    "الاستلام الجزئي غير متاح",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2);
+
+                if (fallback != DialogResult.Yes)
+                    return;
+
+                receiveResult = _purchaseOrderBusiness.ReceiveGoods(_selectedOrder.POID);
+            }
+
             MessageBox.Show(receiveResult.Success
                     ? $"{receiveResult.Message}\nإجمالي الكمية المستلمة: {totalReceived}"
                     : receiveResult.Message, "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -565,7 +626,8 @@ namespace SabraForSpareParts.Screens
                 "سيتم تجاهل التعديلات الحالية.",
                 "إلغاء الاستلام",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+                MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
 
             if (result != DialogResult.Yes)
                 return;
@@ -593,7 +655,8 @@ namespace SabraForSpareParts.Screens
                 "سيتم فقد أي تعديلات غير محفوظة.",
                 "عملية استلام جديدة",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+                MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
 
             if (result != DialogResult.Yes)
                 return;

@@ -46,6 +46,10 @@ namespace Sabra.LogicLayer
                                         categoryID, brandID, stockFilter)));
 
         /// <summary>بحث بصفحات — بيرجع الصفحة وعدد النتائج الكلي.</summary>
+        /// <summary>ملخص المخزون: إجمالي / منخفض / صفر في استعلام واحد.</summary>
+        public OperationResult<(int Total, int Low, int Zero)> GetStockSummary() => Execute(() =>
+            OperationResult<(int, int, int)>.Ok(_inventoryDAL.GetStockSummary()));
+
         public OperationResult<(List<InventoryItem> Items, int TotalCount)> SearchPaged(
             string keyword = null, int? categoryID = null, int? brandID = null,
             string stockFilter = null, int pageNumber = 1, int pageSize = 50) => Execute(() =>

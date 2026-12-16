@@ -449,6 +449,20 @@ namespace SabraForSpareParts.Screens
 
         private void LoadExpenses()
         {
+            clsBusy.Begin(this);
+
+            try
+            {
+                LoadExpensesCore();
+            }
+            finally
+            {
+                clsBusy.End(this);
+            }
+        }
+
+        private void LoadExpensesCore()
+        {
             DateTime from =
                 dtpFrom.Value.Date;
 
@@ -766,7 +780,8 @@ namespace SabraForSpareParts.Screens
                 confirmMessage,
                 "تأكيد الحذف",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning);
+                MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2);
 
             if (result != DialogResult.Yes)
                 return;

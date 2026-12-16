@@ -22,11 +22,17 @@ namespace Sabra.LogicLayer
 
             var user = _userDAL.GetByUsername(username.Trim());
 
-            if (user == null || !PasswordHelper.Verify(password, user.PasswordHash))
+            if (user == null)
+            {
+                clsLogger.Warning($"محاولة دخول باسم مستخدم غير موجود: {username.Trim()}", "login");
+                return OperationResult<User>.Fail(clsSystemNames.AuthUserNotFound);
+            }
+
+            if (!PasswordHelper.Verify(password, user.PasswordHash))
             {
                 // بنسجل اسم المستخدم بس — أبداً كلمة المرور.
                 clsLogger.Warning($"محاولة دخول فاشلة باسم: {username.Trim()}", "login");
-                return OperationResult<User>.Fail("اسم المستخدم أو كلمة المرور غير صحيحة.");
+                return OperationResult<User>.Fail(clsSystemNames.AuthWrongPassword);
             }
 
             if (!user.IsActive)

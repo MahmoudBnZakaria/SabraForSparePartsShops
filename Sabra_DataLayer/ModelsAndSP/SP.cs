@@ -106,6 +106,7 @@ namespace Sabra.DataLayer.ModelsAndSP
         public const string PurchaseOrder_GetAll = "sp_PurchaseOrder_GetAll";
         public const string PurchaseOrder_GetByID = "sp_PurchaseOrder_GetByID";
         public const string PurchaseOrder_Receive = "sp_PurchaseOrder_Receive";
+        public const string PurchaseOrder_ReceivePartial = "sp_PurchaseOrder_ReceivePartial";
         public const string PurchaseOrder_UpdatePayment = "sp_PurchaseOrder_UpdatePayment";
         public const string PurchaseOrder_UpdateStatus = "sp_PurchaseOrder_UpdateStatus";
 

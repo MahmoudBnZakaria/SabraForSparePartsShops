@@ -78,6 +78,30 @@ namespace Sabra.DataLayer
         /// بحث في الداتابيز بصفحات. بيرجع صفحة واحدة وعدد النتائج الكلي في totalCount،
         /// فالشاشة مش محتاجة تحمّل كل الأصناف عشان تفلتر.
         /// </summary>
+        /// <summary>
+        /// ملخص المخزون (الإجمالي / منخفض / صفر) باستعلام واحد بدل ٣ رحلات للداتابيز.
+        /// </summary>
+        public (int Total, int Low, int Zero) GetStockSummary()
+        {
+            const string sql = @"
+SELECT COUNT(*)                                                        AS Total,
+       ISNULL(SUM(CASE WHEN Current_Stock <= Min_Limit AND Current_Stock > 0 THEN 1 ELSE 0 END), 0) AS Low,
+       ISNULL(SUM(CASE WHEN Current_Stock = 0 THEN 1 ELSE 0 END), 0)    AS Zero
+FROM dbo.INVENTORY;";
+
+            using var conn = clsConnectionManager.GetConnection();
+            using var cmd = clsDBHelper.CreateTextCommand(conn, sql);
+
+            conn.Open();
+
+            using var r = cmd.ExecuteReader();
+
+            if (!r.Read())
+                return (0, 0, 0);
+
+            return (Convert.ToInt32(r["Total"]), Convert.ToInt32(r["Low"]), Convert.ToInt32(r["Zero"]));
+        }
+
         public List<InventoryItem> SearchPaged(string keyword, int? categoryID, int? brandID,
                                               string stockFilter, int pageNumber, int pageSize,
                                               out int totalCount)

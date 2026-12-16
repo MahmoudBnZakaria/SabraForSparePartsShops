@@ -298,7 +298,7 @@ namespace SabraForSpareParts.Screens
             lblTotalInflows.RightToLeft = RightToLeft.Yes;
             lblTotalInflows.Size = new Size(266, 50);
             lblTotalInflows.TabIndex = 2;
-            lblTotalInflows.Text = "847,230";
+            lblTotalInflows.Text = "—";
             lblTotalInflows.TextAlign = ContentAlignment.MiddleRight;
             lblTotalInflows.Click += lblTotalInflows_Click;
             // 
@@ -353,7 +353,7 @@ namespace SabraForSpareParts.Screens
             lblCurrentBalance.RightToLeft = RightToLeft.Yes;
             lblCurrentBalance.Size = new Size(278, 54);
             lblCurrentBalance.TabIndex = 2;
-            lblCurrentBalance.Text = "22";
+            lblCurrentBalance.Text = "—";
             lblCurrentBalance.TextAlign = ContentAlignment.MiddleRight;
             lblCurrentBalance.Click += lblCurrentBalance_Click;
             // 
@@ -408,7 +408,7 @@ namespace SabraForSpareParts.Screens
             lblTotalOutflows.RightToLeft = RightToLeft.Yes;
             lblTotalOutflows.Size = new Size(280, 54);
             lblTotalOutflows.TabIndex = 2;
-            lblTotalOutflows.Text = "22";
+            lblTotalOutflows.Text = "—";
             lblTotalOutflows.TextAlign = ContentAlignment.MiddleRight;
             lblTotalOutflows.Click += lblTotalOutflows_Click;
             // 
@@ -463,7 +463,7 @@ namespace SabraForSpareParts.Screens
             lblMonthlyNet.RightToLeft = RightToLeft.Yes;
             lblMonthlyNet.Size = new Size(277, 50);
             lblMonthlyNet.TabIndex = 4;
-            lblMonthlyNet.Text = "22";
+            lblMonthlyNet.Text = "—";
             lblMonthlyNet.TextAlign = ContentAlignment.MiddleRight;
             lblMonthlyNet.Click += lblMonthlyNet_Click;
             // 

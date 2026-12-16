@@ -38,7 +38,6 @@ namespace SabraForSpareParts.Screens
             LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultTooltip skDefaultTooltip4 = new LiveChartsCore.SkiaSharpView.SKCharts.SKDefaultTooltip();
             LiveChartsCore.Drawing.Padding padding8 = new LiveChartsCore.Drawing.Padding();
             spnlTopPanel = new SabraPanel();
-            sabraButton2 = new SabraButton();
             sbtnRefresh = new SabraButton();
             lblLastRefresh = new SabraLabel();
             lblDate = new SabraLabel();
@@ -98,7 +97,6 @@ namespace SabraForSpareParts.Screens
             spnlTopPanel.BorderColor = Color.LightGray;
             spnlTopPanel.BorderRadius = 15;
             spnlTopPanel.BorderSize = 0;
-            spnlTopPanel.Controls.Add(sabraButton2);
             spnlTopPanel.Controls.Add(sbtnRefresh);
             spnlTopPanel.Controls.Add(lblLastRefresh);
             spnlTopPanel.Controls.Add(lblDate);
@@ -116,28 +114,6 @@ namespace SabraForSpareParts.Screens
             spnlTopPanel.Name = "spnlTopPanel";
             spnlTopPanel.Size = new Size(1502, 97);
             spnlTopPanel.TabIndex = 0;
-            // 
-            // sabraButton2
-            // 
-            sabraButton2.BackColor = Color.RoyalBlue;
-            sabraButton2.BorderColor = Color.DodgerBlue;
-            sabraButton2.BorderRadius = 8;
-            sabraButton2.BorderSize = 0;
-            sabraButton2.FlatAppearance.BorderSize = 0;
-            sabraButton2.FlatStyle = FlatStyle.Flat;
-            sabraButton2.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sabraButton2.ForeColor = Color.White;
-            sabraButton2.HoverColor = Color.CornflowerBlue;
-            sabraButton2.IconChar = FontAwesome.Sharp.IconChar.None;
-            sabraButton2.IconColor = Color.Black;
-            sabraButton2.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            sabraButton2.Location = new Point(219, 73);
-            sabraButton2.Name = "sabraButton2";
-            sabraButton2.NormalColor = Color.RoyalBlue;
-            sabraButton2.Size = new Size(8, 8);
-            sabraButton2.TabIndex = 4;
-            sabraButton2.Text = "sabraButton2";
-            sabraButton2.UseVisualStyleBackColor = false;
             // 
             // sbtnRefresh
             // 
@@ -263,7 +239,7 @@ namespace SabraForSpareParts.Screens
             lblSales.RightToLeft = RightToLeft.Yes;
             lblSales.Size = new Size(72, 37);
             lblSales.TabIndex = 2;
-            lblSales.Text = "20000";
+            lblSales.Text = "—";
             lblSales.TextAlign = ContentAlignment.MiddleRight;
             // 
             // icSales
@@ -332,7 +308,7 @@ namespace SabraForSpareParts.Screens
             lblNetProfit.RightToLeft = RightToLeft.Yes;
             lblNetProfit.Size = new Size(50, 37);
             lblNetProfit.TabIndex = 2;
-            lblNetProfit.Text = "310";
+            lblNetProfit.Text = "—";
             lblNetProfit.TextAlign = ContentAlignment.MiddleRight;
             // 
             // iconPictureBox1
@@ -401,7 +377,7 @@ namespace SabraForSpareParts.Screens
             lblUnpaidInvoices.RightToLeft = RightToLeft.Yes;
             lblUnpaidInvoices.Size = new Size(28, 37);
             lblUnpaidInvoices.TabIndex = 2;
-            lblUnpaidInvoices.Text = "1";
+            lblUnpaidInvoices.Text = "—";
             lblUnpaidInvoices.TextAlign = ContentAlignment.MiddleRight;
             // 
             // icnUnpaidInvoices
@@ -471,7 +447,7 @@ namespace SabraForSpareParts.Screens
             lblLowStockCount.RightToLeft = RightToLeft.Yes;
             lblLowStockCount.Size = new Size(39, 37);
             lblLowStockCount.TabIndex = 2;
-            lblLowStockCount.Text = "22";
+            lblLowStockCount.Text = "—";
             lblLowStockCount.TextAlign = ContentAlignment.MiddleRight;
             // 
             // icnDecreasedParts
@@ -881,7 +857,6 @@ namespace SabraForSpareParts.Screens
         private SabraPanel spnlTopPanel;
         private SabraLabel slblTitleOfTopPanel;
         private SabraLabel lblDate;
-        private SabraButton sabraButton2;
         private SabraButton sbtnRefresh;
         private SabraLabel lblLastRefresh;
         private SabraPanel pnlSales;

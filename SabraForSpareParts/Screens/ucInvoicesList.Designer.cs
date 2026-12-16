@@ -498,7 +498,7 @@ namespace SabraForSpareParts.Screens
             lblTotalInvoice.RightToLeft = RightToLeft.Yes;
             lblTotalInvoice.Size = new Size(168, 37);
             lblTotalInvoice.TabIndex = 2;
-            lblTotalInvoice.Text = "1";
+            lblTotalInvoice.Text = "—";
             lblTotalInvoice.TextAlign = ContentAlignment.MiddleRight;
             lblTotalInvoice.Click += lblTotalInvoice_Click;
             // 
@@ -554,7 +554,7 @@ namespace SabraForSpareParts.Screens
             lblTotalSales.RightToLeft = RightToLeft.Yes;
             lblTotalSales.Size = new Size(164, 37);
             lblTotalSales.TabIndex = 2;
-            lblTotalSales.Text = "22";
+            lblTotalSales.Text = "—";
             lblTotalSales.TextAlign = ContentAlignment.MiddleRight;
             lblTotalSales.Click += lblTotalSales_Click;
             // 
@@ -627,7 +627,7 @@ namespace SabraForSpareParts.Screens
             lblCollected.RightToLeft = RightToLeft.Yes;
             lblCollected.Size = new Size(157, 37);
             lblCollected.TabIndex = 4;
-            lblCollected.Text = "22";
+            lblCollected.Text = "—";
             lblCollected.TextAlign = ContentAlignment.MiddleRight;
             lblCollected.Click += lblCollected_Click;
             // 
@@ -700,7 +700,7 @@ namespace SabraForSpareParts.Screens
             lblOutstandingDebts.RightToLeft = RightToLeft.Yes;
             lblOutstandingDebts.Size = new Size(142, 37);
             lblOutstandingDebts.TabIndex = 2;
-            lblOutstandingDebts.Text = "22";
+            lblOutstandingDebts.Text = "—";
             lblOutstandingDebts.TextAlign = ContentAlignment.MiddleRight;
             lblOutstandingDebts.Click += lblOutstandingDebts_Click;
             // 

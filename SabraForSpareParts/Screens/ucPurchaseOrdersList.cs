@@ -144,7 +144,8 @@ namespace SabraForSpareParts.Screens
                 else if (colName == "btnReceive" && order.StatusName != "مستلم بالكامل")
                 {
                     if (MessageBox.Show($"تأكيد استلام أمر الشراء رقم {order.POID} بالكامل؟",
-                        "استلام البضاعة", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                        "استلام البضاعة", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                         return;
 
                     var result = _purchaseOrderBusiness.ReceiveGoods(order.POID);

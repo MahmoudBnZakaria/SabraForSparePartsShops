@@ -1027,7 +1027,8 @@ namespace SabraForSpareParts.Screens
                             "العملية مش قابلة للتراجع بعد ما تبدأ.",
                             "تأكيد الاسترجاع",
                             MessageBoxButtons.YesNo,
-                            MessageBoxIcon.Warning
+                            MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2
                         );
 
                     if (result != DialogResult.Yes)

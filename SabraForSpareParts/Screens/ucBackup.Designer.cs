@@ -104,7 +104,7 @@
             lblDateTimeAndSizeOfTheLastSuccBackUp.RightToLeft = RightToLeft.Yes;
             lblDateTimeAndSizeOfTheLastSuccBackUp.Size = new Size(329, 32);
             lblDateTimeAndSizeOfTheLastSuccBackUp.TabIndex = 16;
-            lblDateTimeAndSizeOfTheLastSuccBackUp.Text = "15 يناير 2025 — 08:00 صباحاً | الحجم: 45 MB";
+            lblDateTimeAndSizeOfTheLastSuccBackUp.Text = "—";
             lblDateTimeAndSizeOfTheLastSuccBackUp.TextAlign = ContentAlignment.MiddleRight;
             // 
             // slblCustomerNameAndCreditLimit
@@ -585,7 +585,7 @@
             sabraTextBox1.Location = new Point(266, 175);
             sabraTextBox1.Name = "sabraTextBox1";
             sabraTextBox1.Padding = new Padding(10, 7, 25, 7);
-            sabraTextBox1.PlaceholderText = "fd";
+            sabraTextBox1.PlaceholderText = @"مثال: D:\Backups\Sabra";
             sabraTextBox1.RightToLeft = RightToLeft.Yes;
             sabraTextBox1.SelectedText = "";
             sabraTextBox1.SelectionLength = 0;

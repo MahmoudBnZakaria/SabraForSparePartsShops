@@ -107,6 +107,57 @@ namespace Sabra.LogicLayer
                       : OperationResult.Fail("لم يتم تسجيل الاستلام.");
         });
 
+        /// <summary>
+        /// استلام الكميات اللي المستخدم كتبها لكل سطر (استلام جزئي أو كامل).
+        /// لو سكربت 08 مش متشغّل، بترجع MissingProcedure = true والواجهة ترجع للاستلام الكامل.
+        /// </summary>
+        public (OperationResult Result, bool MissingProcedure) ReceiveGoodsPartial(
+            int poID, IEnumerable<(int PartID, int Quantity)> lines, DateTime? receivedAt = null)
+        {
+            var guard = RequirePermission(Permission.Purchases, "استلام أوامر الشراء");
+            if (!guard.Success)
+                return (guard, false);
+
+            var receivedLines = (lines ?? Enumerable.Empty<(int PartID, int Quantity)>())
+                .Where(l => l.Quantity > 0)
+                .ToList();
+
+            if (receivedLines.Count == 0)
+                return (OperationResult.Fail("مفيش أي كمية للاستلام."), false);
+
+            var po = _poDAL.GetByID(poID);
+            if (po == null)
+                return (OperationResult.Fail("أمر الشراء غير موجود."), false);
+
+            int receivedStatusID = clsLookupCache.POStatusID(clsSystemNames.POFullyReceived);
+            int partialStatusID = clsLookupCache.POStatusID(clsSystemNames.POPartiallyReceived);
+
+            if (po.StatusID == receivedStatusID)
+                return (OperationResult.Fail("تم استلام هذا الأمر بالكامل مسبقاً."), false);
+
+            if (po.StatusID == clsLookupCache.POStatusID(clsSystemNames.POCancelled))
+                return (OperationResult.Fail("أمر الشراء ده ملغي."), false);
+
+            string linesJson = System.Text.Json.JsonSerializer.Serialize(
+                receivedLines.Select(l => new { PartID = l.PartID, Quantity = l.Quantity }));
+
+            var result = _poDAL.ReceivePartial(
+                poID,
+                partialStatusID,
+                receivedStatusID,
+                clsLookupCache.MovementTypeID(clsSystemNames.MovPurchase),
+                clsAppSession.UserID,
+                linesJson,
+                receivedAt);
+
+            if (result.MissingProcedure)
+                return (OperationResult.Fail(result.Message), true);
+
+            return result.Success
+                ? (OperationResult.Ok("تم تسجيل الاستلام وتحديث المخزون بنجاح."), false)
+                : (OperationResult.Fail(result.Message), false);
+        }
+
         /// <summary>سداد دفعة لمورد (بتحدّث الأمر + رصيد المورد + الخزنة جوه SP واحدة).</summary>
         public OperationResult PaySupplier(int poID, decimal amount, int paymentMethodID) => Execute(() =>
         {

@@ -31,6 +31,7 @@ namespace Sabra.LogicLayer
             return ((Permission)CurrentUser.Permissions & permission) == permission;
         }
 
+
         public static void SetSession(User user, Employee employee)
         {
             CurrentUser = user;

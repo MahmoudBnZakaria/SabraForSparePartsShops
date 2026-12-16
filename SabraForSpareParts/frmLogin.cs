@@ -11,6 +11,9 @@ namespace SabraForSpareParts
 
         private System.Windows.Forms.Timer _titleTimer;
         private int _animationIndex;
+        /// <summary>كلمة المرور الافتراضية اللي بتتحط أول تنصيب.</summary>
+        private const string DefaultPassword = "Sabra@2026";
+
         private int _animationPhase;
         private const int PHASE_SABRA = 0;
         private const int PHASE_SPARE = 1;
@@ -325,6 +328,17 @@ namespace SabraForSpareParts
 
             if (CurrentUser.Success)
             {
+                // تحذير إن الحساب لسه بكلمة المرور الافتراضية.
+                if (password == DefaultPassword)
+                {
+                    MessageBox.Show(
+                        "الحساب ده لسه بكلمة المرور الافتراضية.\n" +
+                        "غيّرها من شاشة الإعدادات أو من إدارة المستخدمين في أقرب وقت.",
+                        "تحذير أمان",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+
                 stbxPassowrd.Clear();
 
                 this.Hide();
@@ -359,12 +373,12 @@ namespace SabraForSpareParts
             {
                 // فشل – عرض الخطأ المناسب
                 string errorMsg = CurrentUser.Message;
-                if (errorMsg == "اسم المستخدم غير موجود")
+                if (errorMsg == clsSystemNames.AuthUserNotFound)
                 {
                     ShowError(slblUserIsNotExist, errorMsg);
                     stbxUserName.Focus();
                 }
-                else if (errorMsg == "كلمة المرور غير صحيحة.")
+                else if (errorMsg == clsSystemNames.AuthWrongPassword)
                 {
                     ShowError(slblWrongPassword, errorMsg);
                     stbxPassowrd.Focus();

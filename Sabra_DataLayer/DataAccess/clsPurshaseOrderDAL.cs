@@ -120,7 +120,8 @@ namespace Sabra.DataLayer
             }
         }
 
-        public bool Receive(int poID, int receivedStatusID, int purchaseMovementTypeID, int userID)
+        public bool Receive(int poID, int receivedStatusID, int purchaseMovementTypeID, int userID,
+                            DateTime? receivedAt = null)
         {
             using (var conn = clsConnectionManager.GetConnection())
             using (var cmd = clsDBHelper.CreateSpCommand(conn, SP.PurchaseOrder_Receive))
@@ -129,8 +130,57 @@ namespace Sabra.DataLayer
                 clsDBHelper.AddParam(cmd, "@ReceivedStatusID", receivedStatusID);
                 clsDBHelper.AddParam(cmd, "@PurchaseMovementTypeID", purchaseMovementTypeID);
                 clsDBHelper.AddParam(cmd, "@UserID", userID);
+
+                if (receivedAt.HasValue)
+                    clsDBHelper.AddParam(cmd, "@ReceivedAt", receivedAt.Value);
+
                 conn.Open();
                 return clsDBHelper.ExecuteBool(cmd);
+            }
+        }
+
+        /// <summary>
+        /// استلام جزئي: كمية لكل سطر. محتاج sp_PurchaseOrder_ReceivePartial (سكربت 08).
+        /// لو الـSP مش موجودة بترجع MissingProcedure = true عشان الواجهة ترجع للسلوك القديم.
+        /// </summary>
+        public (bool Success, bool MissingProcedure, string Message) ReceivePartial(
+            int poID,
+            int partialStatusID,
+            int receivedStatusID,
+            int purchaseMovementTypeID,
+            int userID,
+            string linesJson,
+            DateTime? receivedAt = null)
+        {
+            try
+            {
+                using (var conn = clsConnectionManager.GetConnection())
+                using (var cmd = clsDBHelper.CreateSpCommand(conn, SP.PurchaseOrder_ReceivePartial))
+                {
+                    clsDBHelper.AddParam(cmd, "@POID", poID);
+                    clsDBHelper.AddParam(cmd, "@PartialStatusID", partialStatusID);
+                    clsDBHelper.AddParam(cmd, "@ReceivedStatusID", receivedStatusID);
+                    clsDBHelper.AddParam(cmd, "@PurchaseMovementTypeID", purchaseMovementTypeID);
+                    clsDBHelper.AddParam(cmd, "@UserID", userID);
+                    clsDBHelper.AddParam(cmd, "@Lines", linesJson);
+
+                    if (receivedAt.HasValue)
+                        clsDBHelper.AddParam(cmd, "@ReceivedAt", receivedAt.Value);
+
+                    conn.Open();
+                    clsDBHelper.ExecuteBool(cmd);
+
+                    return (true, false, string.Empty);
+                }
+            }
+            catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 2812)
+            {
+                // 2812 = Could not find stored procedure
+                return (false, true, "الاستلام الجزئي محتاج تشغيل سكربت 08_partial_receipt.sql على قاعدة البيانات.");
+            }
+            catch (Exception ex)
+            {
+                return (false, false, ex.Message);
             }
         }
 

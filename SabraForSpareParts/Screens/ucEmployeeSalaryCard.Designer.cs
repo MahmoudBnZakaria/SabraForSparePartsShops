@@ -63,7 +63,7 @@
             lblBasicSalary.RightToLeft = RightToLeft.Yes;
             lblBasicSalary.Size = new Size(93, 37);
             lblBasicSalary.TabIndex = 37;
-            lblBasicSalary.Text = "89,400 ج";
+            lblBasicSalary.Text = "—";
             lblBasicSalary.TextAlign = ContentAlignment.MiddleRight;
             // 
             // sabraLabel7
@@ -91,7 +91,7 @@
             lblAdvances.RightToLeft = RightToLeft.Yes;
             lblAdvances.Size = new Size(93, 37);
             lblAdvances.TabIndex = 39;
-            lblAdvances.Text = "89,400 ج";
+            lblAdvances.Text = "—";
             lblAdvances.TextAlign = ContentAlignment.MiddleRight;
             // 
             // sabraLabel2
@@ -120,7 +120,7 @@
             lblNetSalary.RightToLeft = RightToLeft.Yes;
             lblNetSalary.Size = new Size(93, 37);
             lblNetSalary.TabIndex = 41;
-            lblNetSalary.Text = "89,400 ج";
+            lblNetSalary.Text = "—";
             lblNetSalary.TextAlign = ContentAlignment.MiddleRight;
             // 
             // sabraLabel4

@@ -701,7 +701,8 @@ namespace SabraForSpareParts.Screens
                 $"{_selectedAdvance.AdvanceID}؟",
                 "تأكيد إلغاء الطلب",
                 MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+                MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
 
             if (confirm != DialogResult.Yes)
                 return;

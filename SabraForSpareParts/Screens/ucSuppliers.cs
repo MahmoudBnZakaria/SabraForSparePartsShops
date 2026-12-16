@@ -394,6 +394,20 @@ namespace SabraForSpareParts.Screens
         /// </summary>
         private void LoadSuppliers()
         {
+            clsBusy.Begin(this);
+
+            try
+            {
+                LoadSuppliersCore();
+            }
+            finally
+            {
+                clsBusy.End(this);
+            }
+        }
+
+        private void LoadSuppliersCore()
+        {
             try
             {
                 var allResult = _supplierBusiness.GetAll();

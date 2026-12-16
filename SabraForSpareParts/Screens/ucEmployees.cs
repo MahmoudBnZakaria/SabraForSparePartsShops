@@ -235,6 +235,20 @@ namespace SabraForSpareParts.Screens
 
         private void LoadEmployees()
         {
+            clsBusy.Begin(this);
+
+            try
+            {
+                LoadEmployeesCore();
+            }
+            finally
+            {
+                clsBusy.End(this);
+            }
+        }
+
+        private void LoadEmployeesCore()
+        {
             var result =
                 _employeeBusiness.GetAll(false);
 
@@ -420,7 +434,8 @@ namespace SabraForSpareParts.Screens
                     message,
                     "تأكيد",
                     MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
 
 
             if (confirmation !=

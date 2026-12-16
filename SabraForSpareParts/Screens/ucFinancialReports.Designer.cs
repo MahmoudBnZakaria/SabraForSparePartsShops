@@ -299,7 +299,7 @@
             lblTotalSales.RightToLeft = RightToLeft.Yes;
             lblTotalSales.Size = new Size(266, 50);
             lblTotalSales.TabIndex = 2;
-            lblTotalSales.Text = "847,230";
+            lblTotalSales.Text = "—";
             lblTotalSales.TextAlign = ContentAlignment.MiddleRight;
             lblTotalSales.Click += lblTotalSales_Click;
             // 
@@ -354,7 +354,7 @@
             lblNetProfit.RightToLeft = RightToLeft.Yes;
             lblNetProfit.Size = new Size(278, 54);
             lblNetProfit.TabIndex = 2;
-            lblNetProfit.Text = "22";
+            lblNetProfit.Text = "—";
             lblNetProfit.TextAlign = ContentAlignment.MiddleRight;
             lblNetProfit.Click += lblNetProfit_Click;
             // 
@@ -409,7 +409,7 @@
             lblGrossProfit.RightToLeft = RightToLeft.Yes;
             lblGrossProfit.Size = new Size(280, 54);
             lblGrossProfit.TabIndex = 2;
-            lblGrossProfit.Text = "22";
+            lblGrossProfit.Text = "—";
             lblGrossProfit.TextAlign = ContentAlignment.MiddleRight;
             lblGrossProfit.Click += lblGrossProfit_Click;
             // 
@@ -464,7 +464,7 @@
             lblTotalExpenses.RightToLeft = RightToLeft.Yes;
             lblTotalExpenses.Size = new Size(277, 50);
             lblTotalExpenses.TabIndex = 4;
-            lblTotalExpenses.Text = "22";
+            lblTotalExpenses.Text = "—";
             lblTotalExpenses.TextAlign = ContentAlignment.MiddleRight;
             lblTotalExpenses.Click += lblTotalExpenses_Click;
             // 

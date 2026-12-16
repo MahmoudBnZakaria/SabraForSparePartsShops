@@ -438,7 +438,7 @@ namespace SabraForSpareParts.Screens
             lblTotalParts.RightToLeft = RightToLeft.Yes;
             lblTotalParts.Size = new Size(28, 37);
             lblTotalParts.TabIndex = 2;
-            lblTotalParts.Text = "1";
+            lblTotalParts.Text = "—";
             lblTotalParts.TextAlign = ContentAlignment.MiddleRight;
             // 
             // icnUnpaidInvoices
@@ -510,7 +510,7 @@ namespace SabraForSpareParts.Screens
             lblLowStock.RightToLeft = RightToLeft.Yes;
             lblLowStock.Size = new Size(72, 37);
             lblLowStock.TabIndex = 2;
-            lblLowStock.Text = "20000";
+            lblLowStock.Text = "—";
             lblLowStock.TextAlign = ContentAlignment.MiddleRight;
             // 
             // iconPictureBox2
@@ -580,7 +580,7 @@ namespace SabraForSpareParts.Screens
             lblZeroStock.RightToLeft = RightToLeft.Yes;
             lblZeroStock.Size = new Size(39, 37);
             lblZeroStock.TabIndex = 2;
-            lblZeroStock.Text = "22";
+            lblZeroStock.Text = "—";
             lblZeroStock.TextAlign = ContentAlignment.MiddleRight;
             // 
             // icnDecreasedParts
@@ -651,7 +651,7 @@ namespace SabraForSpareParts.Screens
             lblDiedStock.RightToLeft = RightToLeft.Yes;
             lblDiedStock.Size = new Size(50, 37);
             lblDiedStock.TabIndex = 2;
-            lblDiedStock.Text = "310";
+            lblDiedStock.Text = "—";
             lblDiedStock.TextAlign = ContentAlignment.MiddleRight;
             // 
             // iconPictureBox1
@@ -721,7 +721,7 @@ namespace SabraForSpareParts.Screens
             lblInventoryValue.RightToLeft = RightToLeft.Yes;
             lblInventoryValue.Size = new Size(72, 37);
             lblInventoryValue.TabIndex = 2;
-            lblInventoryValue.Text = "20000";
+            lblInventoryValue.Text = "—";
             lblInventoryValue.TextAlign = ContentAlignment.MiddleRight;
             // 
             // icSales

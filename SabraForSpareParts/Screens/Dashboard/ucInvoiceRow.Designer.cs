@@ -60,7 +60,7 @@
             lblAmount.RightToLeft = RightToLeft.Yes;
             lblAmount.Size = new Size(61, 29);
             lblAmount.TabIndex = 1;
-            lblAmount.Text = "3,200 ج";
+            lblAmount.Text = "—";
             lblAmount.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblInvoiceID
@@ -76,7 +76,7 @@
             lblInvoiceID.RightToLeft = RightToLeft.Yes;
             lblInvoiceID.Size = new Size(55, 28);
             lblInvoiceID.TabIndex = 2;
-            lblInvoiceID.Text = "1084";
+            lblInvoiceID.Text = "—";
             lblInvoiceID.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // lblStatus

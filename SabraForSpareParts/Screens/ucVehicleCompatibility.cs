@@ -533,7 +533,8 @@ namespace SabraForSpareParts.Screens
                 "الأعمدة: اسم القطعة / باركود / شركة السيارة / الموديل / السنوات",
                 "استيراد توافق من Excel",
                 MessageBoxButtons.YesNoCancel,
-                MessageBoxIcon.Question);
+                MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
 
             if (choice == DialogResult.Cancel)
                 return;

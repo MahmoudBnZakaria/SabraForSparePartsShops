@@ -32,6 +32,10 @@ namespace SabraForSpareParts.Screens
 
         /// <summary>عدد الأصناف المطابقة في الداتابيز (مش عدد المعروض على الشاشة).</summary>
         private int _totalMatchingParts;
+
+        // صفحات المخزون: الشاشة بتحمّل صفحة صفحة، والسكرول لآخر الجدول بيجيب اللي بعدها.
+        private int _currentPage = 1;
+        private bool _loadingNextPage;
         private readonly BindingSource _bindingSource = new();
 
         // بحث في الداتابيز بعد ما المستخدم يبطّل كتابة، بدل ما يفضل يفلتر
@@ -119,6 +123,9 @@ namespace SabraForSpareParts.Screens
             sabraDataGridView1.DataSource = _bindingSource;
 
             sabraDataGridView1.AllowUserToAddRows = false;
+
+            // أول ما المستخدم ينزل لآخر الجدول بنجيب الصفحة اللي بعدها.
+            sabraDataGridView1.Scroll += (_, _) => LoadNextPageIfNeeded();
             sabraDataGridView1.AllowUserToDeleteRows = false;
             sabraDataGridView1.ReadOnly = true;
             sabraDataGridView1.SelectionMode =
@@ -247,6 +254,20 @@ namespace SabraForSpareParts.Screens
 
         private void LoadInventory()
         {
+            clsBusy.Begin(this);
+
+            try
+            {
+                LoadInventoryCore();
+            }
+            finally
+            {
+                clsBusy.End(this);
+            }
+        }
+
+        private void LoadInventoryCore()
+        {
             // أول صفحة بس: الشاشة مش بتحمّل كل المخزون في الذاكرة.
             var result = _inventoryBusiness.SearchPaged(pageNumber: 1, pageSize: PageSize);
 
@@ -262,8 +283,44 @@ namespace SabraForSpareParts.Screens
 
             _allParts.AddRange(result.Data.Items);
             _totalMatchingParts = result.Data.TotalCount;
+            _currentPage = 1;
 
             RefreshSummaryCards();
+        }
+
+        /// <summary>بيجيب الصفحة اللي بعدها لما المستخدم يوصل لآخر الجدول.</summary>
+        private void LoadNextPageIfNeeded()
+        {
+            if (_loadingNextPage || _allParts.Count >= _totalMatchingParts)
+                return;
+
+            if (sabraDataGridView1.Rows.Count == 0)
+                return;
+
+            int lastVisible = sabraDataGridView1.FirstDisplayedScrollingRowIndex +
+                              sabraDataGridView1.DisplayedRowCount(false);
+
+            if (lastVisible < sabraDataGridView1.Rows.Count - 3)
+                return;
+
+            _loadingNextPage = true;
+
+            try
+            {
+                var result = _inventoryBusiness.SearchPaged(
+                    pageNumber: _currentPage + 1, pageSize: PageSize);
+
+                if (!result.Success || result.Data.Items.Count == 0)
+                    return;
+
+                _currentPage++;
+                _allParts.AddRange(result.Data.Items);
+                _bindingSource.ResetBindings(false);
+            }
+            finally
+            {
+                _loadingNextPage = false;
+            }
         }
 
         /// <summary>
@@ -272,17 +329,19 @@ namespace SabraForSpareParts.Screens
         /// </summary>
         private void RefreshSummaryCards()
         {
-            var low = _inventoryBusiness.SearchPaged(stockFilter: "low", pageNumber: 1, pageSize: 1);
-            var zero = _inventoryBusiness.SearchPaged(stockFilter: "zero", pageNumber: 1, pageSize: 1);
+            // استعلام واحد للثلاث أرقام بدل ٣ رحلات للداتابيز مع كل فتح أو بحث.
+            var summary = _inventoryBusiness.GetStockSummary();
 
             if (lblTotalParts != null)
-                lblTotalParts.Text = _totalMatchingParts.ToString("N0");
+                lblTotalParts.Text = summary.Success
+                    ? summary.Data.Total.ToString("N0")
+                    : _totalMatchingParts.ToString("N0");
 
             if (lblLowStock != null)
-                lblLowStock.Text = low.Success ? low.Data.TotalCount.ToString("N0") : "-";
+                lblLowStock.Text = summary.Success ? summary.Data.Low.ToString("N0") : "-";
 
             if (lblZeroStock != null)
-                lblZeroStock.Text = zero.Success ? zero.Data.TotalCount.ToString("N0") : "-";
+                lblZeroStock.Text = summary.Success ? summary.Data.Zero.ToString("N0") : "-";
         }
 
         /// <summary>
