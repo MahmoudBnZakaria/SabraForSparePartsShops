@@ -38,7 +38,7 @@
             // lblUser
             // 
             lblUser.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            lblUser.Font = new Font("Segoe UI", 16.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblUser.Font = new Font("Cairo", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblUser.ForeColor = Color.FromArgb(92, 115, 134);
             lblUser.Location = new Point(1176, 0);
             lblUser.Name = "lblUser";
@@ -50,7 +50,7 @@
             // lblCurrentScreenName
             // 
             lblCurrentScreenName.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            lblCurrentScreenName.Font = new Font("Segoe UI", 16.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblCurrentScreenName.Font = new Font("Cairo", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblCurrentScreenName.ForeColor = Color.FromArgb(92, 115, 134);
             lblCurrentScreenName.Location = new Point(608, 0);
             lblCurrentScreenName.Name = "lblCurrentScreenName";

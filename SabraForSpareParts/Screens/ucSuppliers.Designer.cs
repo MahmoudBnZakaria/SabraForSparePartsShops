@@ -108,7 +108,7 @@
             sbtnAddSupplier.NormalColor = Color.RoyalBlue;
             sbtnAddSupplier.Size = new Size(151, 64);
             sbtnAddSupplier.TabIndex = 19;
-            sbtnAddSupplier.Text = "إضافة مرود";
+            sbtnAddSupplier.Text = "إضافة مورد";
             sbtnAddSupplier.TextAlign = ContentAlignment.MiddleLeft;
             sbtnAddSupplier.UseVisualStyleBackColor = false;
             sbtnAddSupplier.Click += sbtnAddSupplier_Click;

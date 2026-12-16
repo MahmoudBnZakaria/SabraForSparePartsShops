@@ -936,9 +936,9 @@ namespace SabraForSpareParts.Screens
 
                 var latest = files.FirstOrDefault();
 
-                if (slblCustomerNameAndCreditLimit != null)
+                if (slblLastBackupInfo != null)
                 {
-                    slblCustomerNameAndCreditLimit.Text = latest == null
+                    slblLastBackupInfo.Text = latest == null
                         ? "مفيش نسخة احتياطية بعد"
                         : "آخر نسخة احتياطية";
                 }

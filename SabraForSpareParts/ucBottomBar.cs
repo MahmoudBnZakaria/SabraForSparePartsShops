@@ -115,7 +115,7 @@ namespace SabraForSpareParts
                 ForeColor = Color.White,
                 BackColor = Color.FromArgb(30, 41, 59),
                 Font = new Font("Cairo", 10F, FontStyle.Bold),
-                TabStop = false,
+                TabStop = true,
                 Margin = new Padding(2, 0, 2, 0)
             };
         }
@@ -139,6 +139,15 @@ namespace SabraForSpareParts
 
             _zoomTimer?.Start();
         }
+
+        /// <summary>زووم أكبر — بيتنادى من Ctrl+= أو زرار +.</summary>
+        public void ZoomIn() => NudgeZoom(10);
+
+        /// <summary>زووم أصغر — Ctrl+-.</summary>
+        public void ZoomOut() => NudgeZoom(-10);
+
+        /// <summary>رجوع ١٠٠٪ — Ctrl+0.</summary>
+        public void ZoomReset() => NudgeZoom(100 - ZoomPercent, immediate: true);
 
         /// <summary>بترجع النسبة المحفوظة للمستخدم من غير ما تطلق حدث.</summary>
         public void SetZoom(int percent)
@@ -189,7 +198,7 @@ namespace SabraForSpareParts
         {
             if (lblTime != null)
             {
-                lblTime.Text = DateTime.Now.ToString("dd/MM/yyyy  |  hh:mm:ss tt");
+                lblTime.Text = DateTime.Now.ToString("HH:mm");
             }
         }
 

@@ -95,7 +95,10 @@ namespace SabraForSpareParts
             // سايبينه فاضي عشان منطقة السكرول تتحدد من حجم الكنترولز الفعلي.
             AutoScrollMinSize = Size.Empty;
             MinimumSize = new Size(900, 600);
-            Size = new Size(1502, 1045);
+
+            // من غير مقاس ثابت: الشاشة بتاخد حجم الحاوية بتاعتها (Dock=Fill عند العرض)،
+            // فمفيش سكرول أفقي على شاشة 1366.
+            Dock = DockStyle.Fill;
         }
 
         #endregion

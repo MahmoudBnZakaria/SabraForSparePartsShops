@@ -33,6 +33,8 @@ namespace SabraForSpareParts
 
         private bool _suppress;
 
+        private bool _hasMore;
+
         private clsSuggestPopup(SabraTextBox box, Func<string, IEnumerable<string>> provider)
         {
             _box = box;
@@ -88,6 +90,23 @@ namespace SabraForSpareParts
             };
 
             box.InnerKeyDown += OnBoxKeyDown;
+
+            // لو الحقل فقد التركيز (كليك برة) القايمة تتقفل بعد لحظة عشان الكليك على عنصر يلحق.
+            box.Leave += (_, _) =>
+            {
+                var closer = new System.Windows.Forms.Timer { Interval = 200 };
+
+                closer.Tick += (_, _) =>
+                {
+                    closer.Stop();
+                    closer.Dispose();
+
+                    if (!_dropDown.Focused)
+                        Hide();
+                };
+
+                closer.Start();
+            };
 
             // لو اتقفلت بأي طريقة (كليك برة أو Esc) بنصفّر العلم.
             _dropDown.Closed += (_, _) => AnyOpen = false;
@@ -157,11 +176,19 @@ namespace SabraForSpareParts
                 return;
             }
 
-            var matches = _provider(text)?
+            var all = _provider(text)?
                 .Where(item => !string.IsNullOrWhiteSpace(item))
                 .Distinct()
-                .Take(200)
                 .ToList() ?? new List<string>();
+
+            // اللي بيبدأ بكلمة البحث الأول، وبعده اللي فيه الكلمة في النص.
+            var matches = all
+                .OrderByDescending(item => item.StartsWith(text, StringComparison.OrdinalIgnoreCase))
+                .ThenBy(item => item.Length)
+                .Take(200)
+                .ToList();
+
+            _hasMore = all.Count > matches.Count;
 
             if (matches.Count == 0)
             {
@@ -200,7 +227,8 @@ namespace SabraForSpareParts
             if (y + _dropDown.Height > area.Bottom)
                 y = _box.PointToScreen(Point.Empty).Y - _dropDown.Height - 2;
 
-            int x = below.X;
+            // في RTL القايمة بتتحاذى مع حد الحقل اليمين مش الشمال.
+            int x = _box.PointToScreen(new Point(_box.Width, 0)).X - _dropDown.Width;
 
             if (x + _dropDown.Width > area.Right)
                 x = area.Right - _dropDown.Width;

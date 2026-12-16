@@ -130,6 +130,19 @@ namespace SabraForSpareParts
             if (btnNewInvoice != null) btnNewInvoice.TabIndex = 3;
             if (AddNewPart != null) AddNewPart.TabIndex = 4;
             if (fwPbxUserAvatar != null) fwPbxUserAvatar.TabIndex = 5;
+
+            // تلميحات على أزرار الأيقونات — الأيقونة لوحدها مش واضحة لكل مستخدم.
+            var tips = new ToolTip
+            {
+                InitialDelay = 400,
+                ReshowDelay = 200,
+                AutoPopDelay = 8000
+            };
+
+            if (AddNewPart != null) tips.SetToolTip(AddNewPart, "إضافة قطعة جديدة للمخزون");
+            if (btnNewInvoice != null) tips.SetToolTip(btnNewInvoice, "فاتورة بيع جديدة");
+            if (btnInverntoryAlerts != null) tips.SetToolTip(btnInverntoryAlerts, "تنبيهات المخزون المنخفض");
+            if (fwPbxUserAvatar != null) tips.SetToolTip(fwPbxUserAvatar, "قائمة المستخدم: الإعدادات وتسجيل الخروج");
         }
 
         public void SetBarData()

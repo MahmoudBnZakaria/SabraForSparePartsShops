@@ -88,13 +88,13 @@
             sbtnAddNewReturn.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnAddNewReturn.IconSize = 30;
             sbtnAddNewReturn.ImageAlign = ContentAlignment.MiddleRight;
-            sbtnAddNewReturn.Location = new Point(47, 20);
+            sbtnAddNewReturn.Location = new Point(47, 35);
             sbtnAddNewReturn.Name = "sbtnAddNewReturn";
             sbtnAddNewReturn.NormalColor = Color.RoyalBlue;
-            sbtnAddNewReturn.Size = new Size(151, 70);
+            sbtnAddNewReturn.Size = new Size(151, 41);
             sbtnAddNewReturn.TabIndex = 19;
             sbtnAddNewReturn.Text = "مرتجع جديد";
-            sbtnAddNewReturn.TextAlign = ContentAlignment.MiddleLeft;
+            sbtnAddNewReturn.TextAlign = ContentAlignment.MiddleRight;
             sbtnAddNewReturn.UseVisualStyleBackColor = false;
             sbtnAddNewReturn.Click += sbtnAddNewReturn_Click;
             // 
@@ -121,7 +121,7 @@
             sbtnPrint.Size = new Size(127, 41);
             sbtnPrint.TabIndex = 18;
             sbtnPrint.Text = "طباعة";
-            sbtnPrint.TextAlign = ContentAlignment.MiddleLeft;
+            sbtnPrint.TextAlign = ContentAlignment.MiddleRight;
             sbtnPrint.UseVisualStyleBackColor = false;
             sbtnPrint.Click += sbtnPrint_Click;
             // 
@@ -148,7 +148,7 @@
             sbtnExportAsExcel.Size = new Size(157, 41);
             sbtnExportAsExcel.TabIndex = 17;
             sbtnExportAsExcel.Text = "تصدير Excel";
-            sbtnExportAsExcel.TextAlign = ContentAlignment.MiddleLeft;
+            sbtnExportAsExcel.TextAlign = ContentAlignment.MiddleRight;
             sbtnExportAsExcel.UseVisualStyleBackColor = false;
             sbtnExportAsExcel.Click += sbtnExportAsExcel_Click;
             // 

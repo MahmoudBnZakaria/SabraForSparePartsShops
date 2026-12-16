@@ -26,6 +26,11 @@ namespace SabraForSpareParts.Screens
             BindGrid(_allReturns);
 
             BuildSearchBox();
+
+            // مفيش أعمدة أزرار في الجدول، فحدث CellContentClick مكانش بيتنادى أصلاً.
+            // التفاصيل بقت على الدبل كليك.
+            sdgvReturns.CellDoubleClick -= sdgvReturns_CellContentClick;
+            sdgvReturns.CellDoubleClick += sdgvReturns_CellContentClick;
         }
 
         /// <summary>

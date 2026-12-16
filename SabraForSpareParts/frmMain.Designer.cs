@@ -48,7 +48,7 @@
             ucMenue1.Margin = new Padding(0);
             ucMenue1.Name = "ucMenue1";
             ucMenue1.Padding = new Padding(0, 0, 10, 0);
-            ucMenue1.RightToLeft = RightToLeft.No;
+            ucMenue1.RightToLeft = RightToLeft.Yes;
             ucMenue1.Size = new Size(311, 922);
             ucMenue1.TabIndex = 0;
             // 

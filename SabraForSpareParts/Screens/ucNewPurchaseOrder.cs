@@ -104,7 +104,7 @@ namespace SabraForSpareParts.Screens
                 sabraPanel3.Layout += (_, _) => EnsureGridStartsBelowInputRow();
 
             // الهيدر فوق وبعده الكروت بالترتيب، كله Dock مش إحداثيات.
-            clsScreenLayout.Stack(this, sabraPanel2,
+            clsScreenLayout.StackScrollable(this, sabraPanel2,
                 sabraPanel1, sabraPanel3, pnlNotesPanel, spnlLastPanel);
 
             ConfigureScreen();

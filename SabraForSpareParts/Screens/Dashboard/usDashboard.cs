@@ -29,6 +29,15 @@ namespace SabraForSpareParts.Screens
             try
             {
                 LoadDashboardData();
+
+            // «آخر تحديث» كان بيتحط مرة واحدة وبيفضل ثابت — بقى بيتحدث كل دقيقة.
+            _refreshTimer = new System.Windows.Forms.Timer { Interval = 60_000 };
+            _refreshTimer.Tick += (_, _) =>
+            {
+                if (lblLastRefresh != null)
+                    lblLastRefresh.Text = "آخر تحديث " + DateTime.Now.ToString("HH:mm");
+            };
+            _refreshTimer.Start();
             }
             finally
             {
@@ -45,6 +54,8 @@ namespace SabraForSpareParts.Screens
             InitializeComponent();
             LoadDashboardData();
         }
+
+        private System.Windows.Forms.Timer _refreshTimer;
 
         private void LoadDashboardData()
         {
@@ -72,7 +83,7 @@ namespace SabraForSpareParts.Screens
 
             lblDate.Text = DateTime.Now.ToString("dddd d MMMM yyyy", culture);
 
-            lblLastRefresh.Text = "آخر تحديث " + DateTime.Now.ToString("hh:mm tt", culture);
+            lblLastRefresh.Text = "آخر تحديث " + DateTime.Now.ToString("HH:mm");
         }
 
 
@@ -238,23 +249,23 @@ namespace SabraForSpareParts.Screens
 
             if (Info == null || !Info.Success || Info.Data == null)
             {
-                if (canSeeProfit) lblNetProfit.Text = "-";
-                lblSales.Text = "-";
+                if (canSeeProfit) lblNetProfit.Text = "—";
+                lblSales.Text = "—";
                 lblLowStockCount.Text = "-";
                 lblUnpaidInvoices.Text = "-";
                 return;
             }
 
-            lblSales.Text = Info.Data.TodaySales.ToString();
-            lblLowStockCount.Text = Info.Data.LowStockCount.ToString();
-            lblUnpaidInvoices.Text = Info.Data.TodayInvoiceCount.ToString();
+            lblSales.Text = clsFormat.Money(Info.Data.TodaySales);
+            lblLowStockCount.Text = clsFormat.Quantity(Info.Data.LowStockCount);
+            lblUnpaidInvoices.Text = clsFormat.Quantity(Info.Data.TodayInvoiceCount);
 
             // كارت «ربح اليوم» بيتشال بالكامل لحساب الكاشير بدل ما يفضل فاضي أو صفر.
             if (pnlNetProfit != null)
                 pnlNetProfit.Visible = canSeeProfit;
 
             if (canSeeProfit)
-                lblNetProfit.Text = Info.Data.TodayNetProfit.ToString();
+                lblNetProfit.Text = clsFormat.Money(Info.Data.TodayNetProfit);
         }
 
         /// <summary>

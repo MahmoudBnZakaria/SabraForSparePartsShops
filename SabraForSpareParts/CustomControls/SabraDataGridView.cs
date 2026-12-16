@@ -298,7 +298,8 @@ namespace SabraForSpareParts
 
             // كليكة واحدة على خانة قابلة للتعديل تدخلك على طول في وضع الكتابة،
             // بدل ما تحتاج دبل كليك أو F2 عشان تلاحظ إنها أصلاً قابلة للتعديل.
-            EditMode = DataGridViewEditMode.EditOnEnter;
+            // Enter في خانة قابلة للتعديل كان بيمسح القيمة المكتوبة.
+            EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2;
 
             AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
 
@@ -323,6 +324,10 @@ namespace SabraForSpareParts
 
             ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
 
+            // عنوان العمود بنفس محاذاة محتواه.
+            ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+
+            // Both لكن الشريط الأفقي بيختفي تلقائيًا لو مش محتاج (سلوك DataGridView).
             ScrollBars = ScrollBars.Both;
 
             ShowCellToolTips = true;
@@ -381,7 +386,8 @@ namespace SabraForSpareParts
             DefaultCellStyle.BackColor = _rowBackColor;
             DefaultCellStyle.ForeColor = _rowForeColor;
             DefaultCellStyle.Font = _regularFont;
-            DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            // النص يمين، والأرقام والتواريخ بتتحاذى مع اتجاهها من عمودها.
+            DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             DefaultCellStyle.SelectionBackColor = _selectionBackColor;
             DefaultCellStyle.SelectionForeColor = _selectionForeColor;
             DefaultCellStyle.Padding = new Padding(8, 0, 8, 0);

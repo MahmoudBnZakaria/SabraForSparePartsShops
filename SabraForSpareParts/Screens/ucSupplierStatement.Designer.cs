@@ -137,7 +137,7 @@ namespace SabraForSpareParts.Screens
             stbxSearchForCustomer.SelectionStart = 0;
             stbxSearchForCustomer.Size = new Size(444, 62);
             stbxSearchForCustomer.TabIndex = 21;
-            stbxSearchForCustomer.Texts = "بحث عن مرود ...";
+            stbxSearchForCustomer.Texts = "بحث عن مورد ...";
             // 
             // sbtnPurchaseOrder
             // 

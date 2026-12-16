@@ -31,7 +31,7 @@
         {
             sabraPanel1 = new SabraPanel();
             lblDateTimeAndSizeOfTheLastSuccBackUp = new SabraLabel();
-            slblCustomerNameAndCreditLimit = new SabraLabel();
+            slblLastBackupInfo = new SabraLabel();
             panel1 = new Panel();
             slblBasicInfoTitle = new SabraLabel();
             sabraPanel2 = new SabraPanel();
@@ -75,7 +75,7 @@
             sabraPanel1.BorderRadius = 15;
             sabraPanel1.BorderSize = 1;
             sabraPanel1.Controls.Add(lblDateTimeAndSizeOfTheLastSuccBackUp);
-            sabraPanel1.Controls.Add(slblCustomerNameAndCreditLimit);
+            sabraPanel1.Controls.Add(slblLastBackupInfo);
             sabraPanel1.Controls.Add(panel1);
             sabraPanel1.Controls.Add(slblBasicInfoTitle);
             sabraPanel1.EnableHover = true;
@@ -107,23 +107,23 @@
             lblDateTimeAndSizeOfTheLastSuccBackUp.Text = "—";
             lblDateTimeAndSizeOfTheLastSuccBackUp.TextAlign = ContentAlignment.MiddleRight;
             // 
-            // slblCustomerNameAndCreditLimit
+            // slblLastBackupInfo
             // 
-            slblCustomerNameAndCreditLimit.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            slblCustomerNameAndCreditLimit.AutoSize = true;
-            slblCustomerNameAndCreditLimit.BackColor = Color.FromArgb(240, 253, 244);
-            slblCustomerNameAndCreditLimit.BorderColor = Color.Green;
-            slblCustomerNameAndCreditLimit.BorderRadius = 20;
-            slblCustomerNameAndCreditLimit.BorderSize = 1;
-            slblCustomerNameAndCreditLimit.Font = new Font("Cairo", 15F);
-            slblCustomerNameAndCreditLimit.ForeColor = Color.Green;
-            slblCustomerNameAndCreditLimit.Location = new Point(1199, 80);
-            slblCustomerNameAndCreditLimit.Name = "slblCustomerNameAndCreditLimit";
-            slblCustomerNameAndCreditLimit.RightToLeft = RightToLeft.Yes;
-            slblCustomerNameAndCreditLimit.Size = new Size(226, 47);
-            slblCustomerNameAndCreditLimit.TabIndex = 15;
-            slblCustomerNameAndCreditLimit.Text = "نسخة احتياطية ناجحة";
-            slblCustomerNameAndCreditLimit.TextAlign = ContentAlignment.MiddleCenter;
+            slblLastBackupInfo.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
+            slblLastBackupInfo.AutoSize = true;
+            slblLastBackupInfo.BackColor = Color.FromArgb(240, 253, 244);
+            slblLastBackupInfo.BorderColor = Color.Green;
+            slblLastBackupInfo.BorderRadius = 20;
+            slblLastBackupInfo.BorderSize = 1;
+            slblLastBackupInfo.Font = new Font("Cairo", 15F);
+            slblLastBackupInfo.ForeColor = Color.Green;
+            slblLastBackupInfo.Location = new Point(1199, 80);
+            slblLastBackupInfo.Name = "slblLastBackupInfo";
+            slblLastBackupInfo.RightToLeft = RightToLeft.Yes;
+            slblLastBackupInfo.Size = new Size(226, 47);
+            slblLastBackupInfo.TabIndex = 15;
+            slblLastBackupInfo.Text = "نسخة احتياطية ناجحة";
+            slblLastBackupInfo.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // panel1
             // 
@@ -669,7 +669,7 @@
         private SabraPanel sabraPanel2;
         private SabraLabel slblTitleOfTopPanel;
         private SabraLabel lblDateTimeAndSizeOfTheLastSuccBackUp;
-        private SabraLabel slblCustomerNameAndCreditLimit;
+        private SabraLabel slblLastBackupInfo;
         private SabraPanel sabraPanel3;
         private SabraButton btnOpenLocationInComputer;
         private SabraLabel sabraLabel1;

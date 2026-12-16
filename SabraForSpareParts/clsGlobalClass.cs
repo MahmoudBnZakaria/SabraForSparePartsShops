@@ -342,6 +342,10 @@ namespace SabraForSpareParts
             string fileNamePrefix,
             string worksheetName)
         {
+            // اسم الملف: عربي + تاريخ بدل أسماء إنجليزي زي ReturnsList.
+            if (!string.IsNullOrWhiteSpace(worksheetName))
+                fileNamePrefix = worksheetName + "_" + DateTime.Now.ToString("yyyy-MM-dd");
+
             ExportToExcel(
                 new List<PrintableTable> { new PrintableTable(dataGridView, worksheetName) },
                 fileNamePrefix,

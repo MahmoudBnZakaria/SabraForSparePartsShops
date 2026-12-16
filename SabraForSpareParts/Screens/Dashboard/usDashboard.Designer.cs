@@ -223,7 +223,7 @@ namespace SabraForSpareParts.Screens
             lblSalesDisc.RightToLeft = RightToLeft.Yes;
             lblSalesDisc.Size = new Size(143, 32);
             lblSalesDisc.TabIndex = 2;
-            lblSalesDisc.Text = "مبيعات اليوم(جنية)";
+            lblSalesDisc.Text = "مبيعات اليوم (ج.م)";
             lblSalesDisc.TextAlign = ContentAlignment.MiddleRight;
             // 
             // lblSales
@@ -292,7 +292,7 @@ namespace SabraForSpareParts.Screens
             sabraLabel2.RightToLeft = RightToLeft.Yes;
             sabraLabel2.Size = new Size(117, 32);
             sabraLabel2.TabIndex = 2;
-            sabraLabel2.Text = "ربح اليوم (جنية)";
+            sabraLabel2.Text = "ربح اليوم (ج.م)";
             sabraLabel2.TextAlign = ContentAlignment.MiddleRight;
             // 
             // lblNetProfit

@@ -20,6 +20,12 @@ namespace SabraForSpareParts
 
         private ContextMenuStrip _userMenu;
 
+        // ألوان التابات من هوية البرنامج.
+        private static readonly Color TabActiveColor = Color.FromArgb(37, 99, 235);
+        private static readonly Color TabInactiveColor = Color.FromArgb(30, 41, 59);
+
+        private readonly ToolTip _tabToolTip = new ToolTip();
+
         // زووم الشاشة المفتوحة (لكل مستخدم، ومحفوظ على الجهاز).
         private int _zoomPercent = 100;
         private string _zoomLoadedFor;
@@ -282,30 +288,50 @@ namespace SabraForSpareParts
             var titleFont = new Font("Cairo", 9.5F, FontStyle.Bold);
 
             int textWidth = TextRenderer.MeasureText(title, titleFont).Width;
-            int width = Math.Min(Math.Max(textWidth + 48, 120), 240);
+
+            // التاب بياخد عرض النص كامل (بحد أقصى أوسع) عشان الأسماء الطويلة زي
+            // «كشف حساب المورد» متتقصّش.
+            int width = Math.Min(Math.Max(textWidth + 56, 130), 320);
 
             var header = new Panel
             {
                 Width = width,
                 Height = 32,
                 Margin = new Padding(0, 6, 6, 0),
-                BackColor = Color.Gainsboro,
+                BackColor = TabInactiveColor,
                 Cursor = Cursors.Hand
             };
+
+            _tabToolTip.SetToolTip(header, title);
 
             var close = new Label
             {
                 Text = "✕",
-                Font = new Font("Cairo", 8.5F, FontStyle.Bold),
+                Font = new Font("Cairo", 10F, FontStyle.Bold),
                 Left = 4,
-                Top = 0,
-                Width = 20,
-                Height = 32,
+                Top = 2,
+                Width = 28,
+                Height = 28,
                 TextAlign = ContentAlignment.MiddleCenter,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(90, 90, 90),
+                ForeColor = Color.FromArgb(203, 213, 225),
                 Cursor = Cursors.Hand
             };
+
+            // هوفر على زر الإغلاق: خلفية حمراء فاتحة ونص أحمر.
+            close.MouseEnter += (_, _) =>
+            {
+                close.BackColor = Color.FromArgb(254, 226, 226);
+                close.ForeColor = Color.FromArgb(190, 35, 35);
+            };
+
+            close.MouseLeave += (_, _) =>
+            {
+                close.BackColor = Color.Transparent;
+                close.ForeColor = Color.FromArgb(203, 213, 225);
+            };
+
+            _tabToolTip.SetToolTip(close, "قفل التاب");
 
             var label = new Label
             {
@@ -319,7 +345,7 @@ namespace SabraForSpareParts
                 RightToLeft = RightToLeft.Yes,
                 AutoEllipsis = true,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(60, 60, 60),
+                ForeColor = Color.FromArgb(203, 213, 225),
                 Cursor = Cursors.Hand
             };
 
@@ -359,9 +385,10 @@ namespace SabraForSpareParts
                 bool active = _currentScreen != null &&
                               ReferenceEquals(_currentScreen, tab.Content);
 
-                tab.Header.BackColor = active ? Color.CornflowerBlue : Color.Gainsboro;
-                tab.Title.ForeColor = active ? Color.White : Color.FromArgb(60, 60, 60);
-                tab.Close.ForeColor = active ? Color.White : Color.FromArgb(90, 90, 90);
+                tab.Header.BackColor = active ? TabActiveColor : TabInactiveColor;
+                // الخلفية غامقة في الحالتين، فالنص فاتح دايماً.
+                tab.Title.ForeColor = active ? Color.White : Color.FromArgb(203, 213, 225);
+                tab.Close.ForeColor = active ? Color.White : Color.FromArgb(203, 213, 225);
             }
         }
 
@@ -734,6 +761,21 @@ namespace SabraForSpareParts
 
                 case Keys.Control | Keys.S:
                     SaveActiveScreen();
+                    return true;
+
+                // زووم بالكيبورد زي البراوزر.
+                case Keys.Control | Keys.Oemplus:
+                case Keys.Control | Keys.Add:
+                    ucBottomBar1?.ZoomIn();
+                    return true;
+
+                case Keys.Control | Keys.OemMinus:
+                case Keys.Control | Keys.Subtract:
+                    ucBottomBar1?.ZoomOut();
+                    return true;
+
+                case Keys.Control | Keys.D0:
+                    ucBottomBar1?.ZoomReset();
                     return true;
             }
 

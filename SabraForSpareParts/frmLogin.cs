@@ -14,6 +14,10 @@ namespace SabraForSpareParts
         /// <summary>كلمة المرور الافتراضية اللي بتتحط أول تنصيب.</summary>
         private const string DefaultPassword = "Sabra@2026";
 
+        // نصوص العنوان — بدون كشيدة (الكشيدة كانت بتطلع مقطوعة في الأنيميشن).
+        private const string SabraTitleText = "صبره";
+        private const string SpareTitleText = "لقطع غيار السيارات";
+
         private int _animationPhase;
         private const int PHASE_SABRA = 0;
         private const int PHASE_SPARE = 1;
@@ -21,8 +25,8 @@ namespace SabraForSpareParts
         private const int PHASE_ENGLISH = 3;
         private const int PHASE_VERSION = 4;
         private const int PHASE_PAUSE = 5;
-        private const string ArabicSabra = "صبـــــــــــــــــــــره";
-        private const string ArabicSpare = "لقطع";
+        private const string ArabicSabra = "صبره";
+        private const string ArabicSpare = "لقطع غيار السيارات";
         private const string ArabicCarParts = "غيار السيـــــــــــارات";
         private const string EnglishTitle = "Sabra For Car Spare Parts";
         // رقم الإصدار الحقيقي من الملف التنفيذي بدل "V.0" المكتوبة في الكود.
@@ -94,11 +98,16 @@ namespace SabraForSpareParts
 
         private void StartTitleAnimation()
         {
-            _animationPhase = PHASE_SABRA;
-            _animationIndex = 0;
+            // العنوان بقى ثابت — الأنيميشن حرف حرف كان بيلفت النظر في كل فتحة.
             ClearTitles();
-            _titleTimer.Interval = 75;
-            _titleTimer.Start();
+            SetFullTitles();
+        }
+
+        /// <summary>بيحط العنوان كامل مرة واحدة.</summary>
+        private void SetFullTitles()
+        {
+            if (slblTitleSabra != null) slblTitleSabra.Text = SabraTitleText;
+            if (slblTitleForSpare != null) slblTitleForSpare.Text = SpareTitleText;
         }
 
         private void StopTitleAnimation()
