@@ -1,4 +1,4 @@
-﻿using LiveChartsCore;
+using LiveChartsCore;
 using LiveChartsCore.Measure;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
@@ -16,6 +16,16 @@ namespace SabraForSpareParts.Screens
 {
     public partial class usDashboard : SabraUserControl
     {
+
+        /// <summary>
+        /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
+        /// عشان البيانات ماتفضلش قديمة من أول ما اتفتحت الشاشة.
+        /// </summary>
+        public override void OnScreenActivated()
+        {
+            LoadDashboardData();
+        }
+
         private clsReportsBusiness _reportsBusiness = new clsReportsBusiness();
         private clsSalesInvoiceBusiness _salesInvoiceBusiness = new clsSalesInvoiceBusiness();
         private clsPurchaseOrderBusiness _purchaseOrderBusiness = new clsPurchaseOrderBusiness();

@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer.Models;
+using Sabra.DataLayer.Models;
 using Sabra.LogicLayer;
 using System;
 using System.Collections.Generic;
@@ -10,6 +10,16 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucEmployees : SabraUserControl
     {
+
+        /// <summary>
+        /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
+        /// عشان البيانات ماتفضلش قديمة من أول ما اتفتحت الشاشة.
+        /// </summary>
+        public override void OnScreenActivated()
+        {
+            LoadEmployees();
+        }
+
         #region Fields
 
         private readonly clsEmployeeBusiness _employeeBusiness =

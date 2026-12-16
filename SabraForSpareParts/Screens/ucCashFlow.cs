@@ -1,4 +1,4 @@
-﻿using LiveChartsCore;
+using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using LiveChartsCore.SkiaSharpView.WinForms;
@@ -18,6 +18,16 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucCashFlow : SabraUserControl
     {
+
+        /// <summary>
+        /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
+        /// عشان البيانات ماتفضلش قديمة من أول ما اتفتحت الشاشة.
+        /// </summary>
+        public override void OnScreenActivated()
+        {
+            LoadSelectedPeriod();
+        }
+
         #region Fields
 
         private readonly clsReportsBusiness _reports =

@@ -13,6 +13,17 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucInventory : SabraUserControl
     {
+
+        /// <summary>
+        /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
+        /// عشان البيانات ماتفضلش قديمة من أول ما اتفتحت الشاشة.
+        /// </summary>
+        public override void OnScreenActivated()
+        {
+            LoadInventory();
+            ApplyFilters();
+        }
+
         private readonly clsInventoryBusiness _inventoryBusiness = new();
         private readonly List<InventoryItem> _allParts = new();
 

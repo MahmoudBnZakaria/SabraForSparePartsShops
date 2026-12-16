@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer;
+using Sabra.DataLayer;
 using Sabra.DataLayer.DataAccess;
 using Sabra.DataLayer.Models;
 using System;
@@ -17,10 +17,14 @@ namespace Sabra.LogicLayer
         private readonly clsEmployeeDAL _employeeDAL = new clsEmployeeDAL();
 
         public OperationResult<List<User>> GetAll() => Execute(()
-            => OperationResult<List<User>>.Ok(_userDAL.GetAll()));
+            => PermissionFailure<List<User>>(Permission.UsersAdmin, "قائمة المستخدمين")
+               ?? OperationResult<List<User>>.Ok(_userDAL.GetAll()));
 
         public OperationResult<User> GetByID(int userID) => Execute(() =>
         {
+            var denied = PermissionFailure<User>(Permission.UsersAdmin, "بيانات المستخدمين");
+            if (denied != null) return denied;
+
             var user = _userDAL.GetByID(userID);
             return user == null
                 ? OperationResult<User>.Fail("المستخدم غير موجود.")

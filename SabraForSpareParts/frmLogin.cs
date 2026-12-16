@@ -317,20 +317,41 @@ namespace SabraForSpareParts
                 return;
             }
 
-            // محاولة تسجيل الدخول
+            // محاولة تسجيل الدخول (Login نفسه هو اللي بيفتح الجلسة بعد ما يتأكد من الموظف)
             clsAuthBusiness authBusiness = new clsAuthBusiness();
             var CurrentUser = authBusiness.Login(username, password);
 
-            clsEmployeeBusiness employeeBusiness = new clsEmployeeBusiness();
             if (CurrentUser.Success)
             {
-                var CurrentEmployee = employeeBusiness.GetByID(CurrentUser.Data.EmployeeID);
-                this.Hide();
-                frmMain main = new frmMain();
-                main.ShowDialog();
-                this.Close();
-                clsAppSession.SetSession(CurrentUser.Data, CurrentEmployee.Data); // Assuming User has an Employee property
+                stbxPassowrd.Clear();
 
+                this.Hide();
+
+                bool logoutRequested;
+
+                using (var main = new frmMain())
+                {
+                    main.ShowDialog();
+                    logoutRequested = main.LogoutRequested;
+                }
+
+                authBusiness.Logout();
+
+                stbxUserName.Clear();
+                stbxPassowrd.Clear();
+                HideAllErrors();
+
+                // المستخدم قفل البرنامج بنفسه: نقفل شاشة الدخول كمان.
+                if (!logoutRequested)
+                {
+                    Close();
+                    return;
+                }
+
+                // تسجيل خروج: بنرجّع شاشة الدخول بدل ما البرنامج كله يقفل
+                // ويحتاج يتفتح من الأول مع كل وردية.
+                Show();
+                stbxUserName.Focus();
             }
             else
             {
@@ -404,10 +425,5 @@ namespace SabraForSpareParts
         }
 
         #endregion
-
-        private void stbxUserName_Load(object sender, EventArgs e)
-        {
-
-        }
     }
 }

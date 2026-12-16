@@ -98,16 +98,37 @@ namespace Sabra.LogicLayer
             if (item.CrossRefID.HasValue && item.CrossRefID.Value == item.PartID)
                 return OperationResult.Fail("لا يمكن ربط القطعة ببديل هو نفسها.");
 
-            // تغيير سعر البيع بيتم من خلال UpdatePrice عشان يتسجل في تاريخ الأسعار
-            bool priceChanged = item.SellingPrice != existing.SellingPrice;
+            // سعر البيع ليه مسار خاص (UpdatePrice) عشان يتسجل في تاريخ الأسعار.
+            // لازم نحتفظ بالسعر الجديد في متغير قبل ما نرجّع القديم مكانه،
+            // وإلا التعديل بيتم تجاهله بصمت والفاتورة بتطلع بالسعر القديم.
+            decimal requestedPrice = item.SellingPrice;
+            bool priceChanged = requestedPrice != existing.SellingPrice;
+
+            if (priceChanged)
+            {
+                // تغيير السعر صلاحية لوحده غير تعديل بيانات الصنف.
+                var priceGuard = RequirePermission(Permission.Inventory, "تغيير الأسعار");
+                if (!priceGuard.Success) return priceGuard;
+
+                if (requestedPrice <= 0)
+                    return OperationResult.Fail("سعر البيع يجب أن يكون أكبر من الصفر.");
+
+                if (requestedPrice < item.PurchasePrice)
+                    return OperationResult.Fail(
+                        $"سعر البيع ({requestedPrice:N2}) أقل من سعر الشراء ({item.PurchasePrice:N2}) — بيع بخسارة.");
+            }
+
+            // Update مش بتلمس السعر: بنكتب القديم فيها وبنحدّث السعر لوحده بعدها.
             item.SellingPrice = existing.SellingPrice;
 
             _inventoryDAL.Update(item);
 
             if (priceChanged)
-                _inventoryDAL.UpdatePrice(item.PartID, item.SellingPrice, clsAppSession.UserID);
+                _inventoryDAL.UpdatePrice(item.PartID, requestedPrice, clsAppSession.UserID);
 
-            return OperationResult.Ok("تم تحديث بيانات القطعة.");
+            return OperationResult.Ok(priceChanged
+                ? $"تم تحديث بيانات القطعة، وسعر البيع بقى {requestedPrice:N2}."
+                : "تم تحديث بيانات القطعة.");
         });
 
         /// <summary>تغيير سعر البيع (بيقفل السعر القديم ويفتح سطر جديد في تاريخ الأسعار).</summary>

@@ -15,6 +15,13 @@ namespace Sabra.LogicLayer
     {
         private readonly clsBackupDAL _dal = new clsBackupDAL();
 
+        /// <summary>
+        /// النسخ الاحتياطي والاسترجاع صلاحية إدارية. إخفاء الشاشة من القائمة مش حماية:
+        /// أي مسار تنقّل بيفتحها لازم يعدّي من الفحص ده، خصوصًا الاسترجاع لأنه بيمسح الداتابيز الحالية.
+        /// </summary>
+        private static OperationResult RequireBackupAdmin()
+            => RequirePermission(Permission.UsersAdmin, "النسخ الاحتياطي والاسترجاع");
+
         /// <summary>مجلد النسخ الافتراضي: تحت LOCALAPPDATA، مضمون إن البرنامج يقدر يكتب فيه.</summary>
         public string GetDefaultBackupFolder()
             => Path.Combine(clsConnectionManager.LocalAppDataFolder, "Backups");
@@ -31,7 +38,7 @@ namespace Sabra.LogicLayer
         /// </summary>
         public OperationResult<clsBackupResult> CreateBackup(string folder, Action<int> progress = null) => Execute(() =>
         {
-            var guard = RequireLogin();
+            var guard = RequireBackupAdmin();
             if (!guard.Success) return OperationResult<clsBackupResult>.Fail(guard.Message);
 
             if (string.IsNullOrWhiteSpace(folder))
@@ -69,7 +76,7 @@ namespace Sabra.LogicLayer
 
         public OperationResult<bool> VerifyBackup(string backupFilePath) => Execute(() =>
         {
-            var guard = RequireLogin();
+            var guard = RequireBackupAdmin();
             if (!guard.Success) return OperationResult<bool>.Fail(guard.Message);
 
             if (!File.Exists(backupFilePath))
@@ -87,7 +94,7 @@ namespace Sabra.LogicLayer
         /// </summary>
         public OperationResult RestoreBackup(string backupFilePath, Action<string> progress = null) => Execute(() =>
         {
-            var guard = RequireLogin();
+            var guard = RequireBackupAdmin();
             if (!guard.Success) return guard;
 
             if (string.IsNullOrWhiteSpace(backupFilePath) || !File.Exists(backupFilePath))
@@ -111,6 +118,9 @@ namespace Sabra.LogicLayer
 
         public OperationResult<List<clsBackupFileItem>> ListBackups(string folder) => Execute(() =>
         {
+            var guard = RequireBackupAdmin();
+            if (!guard.Success) return OperationResult<List<clsBackupFileItem>>.Fail(guard.Message);
+
             var items = _dal.ListBackupFiles(folder);
             return OperationResult<List<clsBackupFileItem>>.Ok(items);
         });
@@ -118,6 +128,9 @@ namespace Sabra.LogicLayer
         /// <summary>بيسيب أحدث <paramref name="keepCount"/> نسخة ويمسح الباقي.</summary>
         public OperationResult<int> CleanupOldBackups(string folder, int keepCount) => Execute(() =>
         {
+            var guard = RequireBackupAdmin();
+            if (!guard.Success) return OperationResult<int>.Fail(guard.Message);
+
             var deleted = _dal.CleanupOldBackups(folder, keepCount);
             return OperationResult<int>.Ok(deleted);
         });

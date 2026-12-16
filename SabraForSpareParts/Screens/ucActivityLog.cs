@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer;
+using Sabra.DataLayer;
 using Sabra.DataLayer.Models;
 using Sabra.LogicLayer;
 using System;
@@ -11,6 +11,16 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucActivityLog : SabraUserControl
     {
+
+        /// <summary>
+        /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
+        /// عشان البيانات ماتفضلش قديمة من أول ما اتفتحت الشاشة.
+        /// </summary>
+        public override void OnScreenActivated()
+        {
+            ApplyFilters();
+        }
+
 
         private const string AllUsersLabel = "كل المستخدمين";
         private const string AllOperationsLabel = "كل العمليات";

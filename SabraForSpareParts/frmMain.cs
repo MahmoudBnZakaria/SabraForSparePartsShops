@@ -19,6 +19,14 @@ namespace SabraForSpareParts
         private readonly Dictionary<MenuScreen, SabraUserControl> _screenCache
             = new Dictionary<MenuScreen, SabraUserControl>();
 
+        private ContextMenuStrip _userMenu;
+
+        /// <summary>
+        /// true لو القفل ده كان تسجيل خروج. عشان شاشة الدخول تفرّق بين
+        /// "سجّل خروج" و"قفل البرنامج"، مايظهرش شاشة دخول لحد عايز يقفل خالص.
+        /// </summary>
+        public bool LogoutRequested { get; private set; }
+
         #endregion
 
 
@@ -116,7 +124,74 @@ namespace SabraForSpareParts
             object sender,
             EventArgs e)
         {
-            LoadScreen(MenuScreen.Settings);
+            ShowUserMenu();
+        }
+
+        /// <summary>
+        /// قائمة المستخدم: الإعدادات وتسجيل الخروج.
+        /// قبل كده الضغط على الأفاتار كان بيفتح الإعدادات بس، ومكانش فيه تسجيل خروج خالص.
+        /// </summary>
+        private void ShowUserMenu()
+        {
+            if (_userMenu == null)
+            {
+                _userMenu = new ContextMenuStrip { RightToLeft = System.Windows.Forms.RightToLeft.Yes };
+
+                var settingsItem = new ToolStripMenuItem("الإعدادات");
+                settingsItem.Click += (_, _) => LoadScreen(MenuScreen.Settings);
+
+                var logoutItem = new ToolStripMenuItem("تسجيل خروج");
+                logoutItem.Click += (_, _) => RequestLogout();
+
+                _userMenu.Items.Add(settingsItem);
+                _userMenu.Items.Add(logoutItem);
+            }
+
+            var anchor = ucTopBar1 ?? (Control)this;
+
+            _userMenu.Show(
+                anchor,
+                new System.Drawing.Point(Math.Max(anchor.Width - 40, 0), anchor.Height));
+        }
+
+        /// <summary>
+        /// تسجيل خروج: بنقفل الشاشة الرئيسية بس، وشاشة الدخول بتظهر تاني
+        /// بدل ما البرنامج كله يتقفل ويحتاج يتفتح من الأول.
+        /// </summary>
+        public void RequestLogout()
+        {
+            var confirm = MessageBox.Show(
+                "هل تريد تسجيل الخروج؟\nأي شغل مش محفوظ هيتفقد.",
+                "تسجيل الخروج",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2);
+
+            if (confirm != DialogResult.Yes)
+                return;
+
+            LogoutRequested = true;
+            Close();
+        }
+
+        /// <summary>
+        /// تحديث شاشة موجودة في الكاش. أي خطأ في التحديث بيتسجل ومش بيوقف التنقّل.
+        /// </summary>
+        private void RefreshScreen(SabraUserControl screen)
+        {
+            if (screen == null)
+                return;
+
+            try
+            {
+                screen.OnScreenActivated();
+            }
+            catch (Exception ex)
+            {
+                Sabra.DataLayer.clsLogger.Warning(
+                    $"تعذر تحديث الشاشة {screen.GetType().Name}: {ex.Message}",
+                    "navigation");
+            }
         }
 
         #endregion
@@ -139,6 +214,8 @@ namespace SabraForSpareParts
                 return;
             }
 
+            bool alreadyCached = _screenCache.ContainsKey(screen);
+
             SabraUserControl userControl = GetOrCreateScreen(screen);
 
             if (userControl == null)
@@ -149,6 +226,11 @@ namespace SabraForSpareParts
             UpdateNavigationState(screen);
 
             userControl.Focus();
+
+            // الشاشة كانت متخزنة في الكاش، يعني اللي عليها من أرقام ممكن يكون قديم.
+            // بنخليها تعيد تحميل بياناتها بدل ما المستخدم يضطر يقفل البرنامج.
+            if (alreadyCached)
+                RefreshScreen(userControl);
         }
 
         private SabraUserControl GetOrCreateScreen(MenuScreen screen)
@@ -685,6 +767,12 @@ namespace SabraForSpareParts
             _screenCache.Clear();
 
             _currentScreen = null;
+
+            if (_userMenu != null)
+            {
+                _userMenu.Dispose();
+                _userMenu = null;
+            }
 
             base.OnFormClosed(e);
         }

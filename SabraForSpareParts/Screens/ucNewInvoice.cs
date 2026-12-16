@@ -50,7 +50,15 @@ namespace SabraForSpareParts.Screens
 
         #region متغيرات الحالة
 
-        private string _selectedPaymentMethod = "تحويل";
+        /// <summary>أنواع الدفع اللي الشاشة بتدعمها. النص اللي على الزرار مش مرجع لأي منطق.</summary>
+        private enum PaymentKind
+        {
+            Cash,
+            Transfer,
+            Credit
+        }
+
+        private PaymentKind _selectedPaymentKind = PaymentKind.Transfer;
         private bool _isUpdatingTotals = false;
         private decimal _currentNetTotal = 0;
         private readonly clsInventoryBusiness _inventoryBusiness = new();
@@ -76,6 +84,10 @@ namespace SabraForSpareParts.Screens
             btnTransfer.Click += PaymentMethod_Click;
             btnCredit.Click += PaymentMethod_Click;
             btnMixed.Click += PaymentMethod_Click;
+
+            // الدفع المختلط مش مدعوم في طبقة الأعمال (فاتورة = طريقة دفع واحدة)،
+            // فبنخفي الزرار بدل ما المستخدم يختاره ويتفاجئ برسالة رفض بعد الحفظ.
+            btnMixed.Visible = false;
 
             SetupInvoiceGrid();
             LoadCatalogs();
@@ -544,6 +556,17 @@ namespace SabraForSpareParts.Screens
             if (sender is not SabraButton clickedButton)
                 return;
 
+            PaymentKind kind;
+
+            if (ReferenceEquals(clickedButton, btnCash))
+                kind = PaymentKind.Cash;
+            else if (ReferenceEquals(clickedButton, btnTransfer))
+                kind = PaymentKind.Transfer;
+            else if (ReferenceEquals(clickedButton, btnCredit))
+                kind = PaymentKind.Credit;
+            else
+                return;
+
             ResetPaymentButtonStyles(btnCash);
             ResetPaymentButtonStyles(btnTransfer);
             ResetPaymentButtonStyles(btnCredit);
@@ -551,9 +574,9 @@ namespace SabraForSpareParts.Screens
 
             SetSelectedPaymentButtonStyle(clickedButton);
 
-            _selectedPaymentMethod = clickedButton.Text;
+            _selectedPaymentKind = kind;
 
-            bool isCredit = _selectedPaymentMethod == "آجل";
+            bool isCredit = kind == PaymentKind.Credit;
 
             sabraNumericUpDownِAmountPaid.Enabled = !isCredit;
 
@@ -565,6 +588,40 @@ namespace SabraForSpareParts.Screens
             }
 
             RecalculateTotals();
+        }
+
+        /// <summary>
+        /// نوع الدفع ← طريقة الدفع المسجلة في الداتابيز. مفيش مطابقة بالنص،
+        /// ولو الطريقة مش موجودة في البيانات المرجعية بنرجع null عشان الشاشة توقف برسالة واضحة.
+        /// </summary>
+        private static int? ResolvePaymentMethodID(PaymentKind kind)
+        {
+            var methods = clsLookupCache.PaymentMethods;
+
+            if (methods == null || methods.Count == 0)
+                return null;
+
+            // الفاتورة الآجلة بتتسجل بـ"نقدي" لأن المدفوع صفر والخزنة مبتتلمسش أصلًا،
+            // والـ Stored Procedure بتستخدم طريقة الدفع للمبلغ المحصّل بس.
+            string wanted = kind switch
+            {
+                PaymentKind.Cash => clsSystemNames.MethodCash,
+                PaymentKind.Transfer => "تحويل بنكي",
+                _ => clsSystemNames.MethodCash
+            };
+
+            var exact = methods.FirstOrDefault(m =>
+                string.Equals((m.MethodName ?? string.Empty).Trim(), wanted, StringComparison.OrdinalIgnoreCase));
+
+            if (exact != null)
+                return exact.PaymentMethodID;
+
+            string keyword = wanted.Split(' ')[0];
+
+            var partial = methods.FirstOrDefault(m =>
+                (m.MethodName ?? string.Empty).IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0);
+
+            return partial?.PaymentMethodID;
         }
 
         private void ResetPaymentButtonStyles(SabraButton btn)
@@ -611,8 +668,8 @@ namespace SabraForSpareParts.Screens
             lblDiscount.Text = FormatCurrency(globalDiscount);
             slblNetTotal.Text = FormatCurrency(netTotal);
 
-            // لو طريقة الدفع مش "أجل"، هنعتبر افتراضياً إن العميل بيدفع الصافي بالكامل
-            if (_selectedPaymentMethod != "أجل")
+            // لو طريقة الدفع مش آجلة، هنعتبر افتراضياً إن العميل بيدفع الصافي بالكامل
+            if (_selectedPaymentKind != PaymentKind.Credit)
             {
                 _isUpdatingTotals = true;
                 decimal maxAllowed = sabraNumericUpDownِAmountPaid.Maximum;
@@ -837,6 +894,10 @@ namespace SabraForSpareParts.Screens
 
         private void StartNewInvoice()
         {
+            // المخزون والأسعار بيتغيروا بعد كل حفظ، فلازم نعيد تحميلهم
+            // وإلا الفاتورة الجديدة بتتحقق على أرصدة قديمة.
+            LoadCatalogs();
+
             dgvInvoice.Rows.Clear();
 
             lblInvoiceNumber.Text = "رقم الفاتورة: يظهر بعد الحفظ";
@@ -865,25 +926,12 @@ namespace SabraForSpareParts.Screens
             if (!ValidateInvoiceBeforeSave())
                 return;
 
-            if (_selectedPaymentMethod == "مختلط" || _selectedPaymentMethod == "متعدد")
-            {
-                MessageBox.Show("الدفع المختلط غير مدعوم في طبقة الأعمال الحالية. اختر طريقة دفع واحدة.",
-                    "طريقة دفع غير مدعومة", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            int? paymentMethodID = ResolvePaymentMethodID(_selectedPaymentKind);
 
-            var paymentMethods = clsLookupCache.PaymentMethods;
-            var paymentMethod = paymentMethods.FirstOrDefault(method =>
-                _selectedPaymentMethod.Contains("تحويل", StringComparison.OrdinalIgnoreCase)
-                    ? method.MethodName.Contains("تحويل", StringComparison.OrdinalIgnoreCase)
-                    : _selectedPaymentMethod.Contains("نقد", StringComparison.OrdinalIgnoreCase) || _selectedPaymentMethod.Contains("كاش", StringComparison.OrdinalIgnoreCase)
-                        ? method.MethodName.Contains("نقد", StringComparison.OrdinalIgnoreCase) || method.MethodName.Contains("كاش", StringComparison.OrdinalIgnoreCase)
-                        : true) ?? paymentMethods.FirstOrDefault();
-
-            if (paymentMethod == null)
+            if (paymentMethodID == null)
             {
-                MessageBox.Show("لا توجد طريقة دفع معرفة في قاعدة البيانات.", "تنبيه",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("طريقة الدفع المختارة مش معرّفة في قاعدة البيانات. راجع البيانات المرجعية (طرق الدفع).",
+                    "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -908,7 +956,7 @@ namespace SabraForSpareParts.Screens
                 Details = details
             };
 
-            var result = _invoiceBusiness.CreateInvoice(invoice, paymentMethod.PaymentMethodID);
+            var result = _invoiceBusiness.CreateInvoice(invoice, paymentMethodID.Value);
             if (!result.Success)
             {
                 MessageBox.Show(result.Message, "تعذر حفظ الفاتورة",
@@ -921,19 +969,12 @@ namespace SabraForSpareParts.Screens
             MessageBox.Show($"تم حفظ الفاتورة رقم {result.NewID} بنجاح.",
                 "تم الحفظ", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-            if (closeAfterSave)
-            {
-                var host = FindForm();
-                if (host != null)
-                {
-                    host.DialogResult = DialogResult.OK;
-                    host.Close();
-                }
-            }
-            else
-            {
-                StartNewInvoice();
-            }
+            // ممنوع نقفل الشاشة الأب: FindForm() بترجع frmMain نفسها، لأن الفاتورة
+            // معروضة جوه pnlContent. ده كان بيقفل البرنامج كله بعد حفظ الفاتورة.
+            // بنفضّي الشاشة لفاتورة جديدة بدل كده.
+            // (closeAfterSave هيتحوّل لإغلاق التاب في مرحلة التابات.)
+            _ = closeAfterSave;
+            StartNewInvoice();
         }
 
         #endregion

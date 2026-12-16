@@ -10,6 +10,17 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucVehicleCompatibility : SabraUserControl
     {
+
+        /// <summary>
+        /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
+        /// عشان البيانات ماتفضلش قديمة من أول ما اتفتحت الشاشة.
+        /// </summary>
+        public override void OnScreenActivated()
+        {
+            LoadCompatibilities();
+            ApplyFilters();
+        }
+
         private readonly List<CompatibilityRow> _allCompatibilities = new();
         private readonly BindingSource _bindingSource = new();
 

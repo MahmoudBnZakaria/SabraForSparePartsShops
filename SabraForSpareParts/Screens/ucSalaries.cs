@@ -10,6 +10,7 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucSalaries : SabraUserControl
     {
+
         private readonly List<EmployeeSalary> _employees =
             new List<EmployeeSalary>();
 

@@ -1326,12 +1326,10 @@ namespace SabraForSpareParts.Screens
             MessageBox.Show($"تم إنشاء أمر الشراء رقم {result.NewID} بنجاح.",
                 "تم الحفظ", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-            var host = FindForm();
-            if (host != null)
-            {
-                host.DialogResult = DialogResult.OK;
-                host.Close();
-            }
+            // ممنوع نقفل الشاشة الأب: FindForm() بترجع frmMain نفسها، لأن الشاشة
+            // معروضة جوه pnlContent. ده كان بيقفل البرنامج كله بعد حفظ أمر الشراء.
+            // بنفضّي الشاشة لأمر شراء جديد بدل كده.
+            ClearOrder();
         }
 
         #endregion

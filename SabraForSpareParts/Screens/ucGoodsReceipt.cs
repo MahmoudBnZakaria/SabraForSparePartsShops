@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -11,6 +11,16 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucGoodsReceipt : SabraUserControl
     {
+
+        /// <summary>
+        /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
+        /// عشان البيانات ماتفضلش قديمة من أول ما اتفتحت الشاشة.
+        /// </summary>
+        public override void OnScreenActivated()
+        {
+            LoadAvailablePurchaseOrders();
+        }
+
         private BindingList<ReceiptItemModel> _receiptItems;
         private readonly clsPurchaseOrderBusiness _purchaseOrderBusiness = new();
         private PurchaseOrder _selectedOrder;

@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer;
+using Sabra.DataLayer;
 using Sabra.DataLayer.DataAccess;
 using Sabra.DataLayer.Models;
 using System;
@@ -9,31 +9,54 @@ using System.Threading.Tasks;
 
 namespace Sabra.LogicLayer
 {
-
+    /// <summary>
+    /// قراءات التقارير.
+    ///
+    /// كل تقرير مالي أو مخزون بيتطلب نفس الصلاحية اللي الشاشة بتاعته بتتطلب،
+    /// عشان الشاشة والمنطق يتفقوا على قاعدة واحدة (زي ما README بيقول).
+    ///
+    /// استثناء مقصود: الأرقام اللي شاشة الرئيسية بتعرضها مفتوحة لأي مستخدم داخل،
+    /// لأن شاشة الرئيسية نفسها مفتوحة للكل في MenuPermissions. لو صاحب المحل
+    /// عايز يخبّي الأرباح عن الكاشير، لازم تتغير شاشة الرئيسية كمان مش المنطق لوحده.
+    /// </summary>
     public class clsReportsBusiness : clsBusinessBase
     {
         private readonly clsReportsDAL _reportsDAL = new clsReportsDAL();
         private readonly clsDashboardDAL _dashboardDAL = new clsDashboardDAL();
 
+        private const string ReportsAction = "التقارير المالية";
+        private const string SalesAction = "كشوف حساب العملاء";
+        private const string PurchasesAction = "كشوف حساب الموردين";
+        private const string TreasuryAction = "تقارير الخزنة";
+
         // ── الأرباح ─────────────────────────────────────────────
         public OperationResult<List<InvoiceProfitView>> GetInvoiceProfits(DateTime? from = null, DateTime? to = null) => Execute(()
-            => OperationResult<List<InvoiceProfitView>>.Ok(_reportsDAL.GetInvoiceProfits(from, to)));
+            => PermissionFailure<List<InvoiceProfitView>>(Permission.Reports, ReportsAction)
+               ?? OperationResult<List<InvoiceProfitView>>.Ok(_reportsDAL.GetInvoiceProfits(from, to)));
 
+        /// <summary>بيستخدمها تقرير الأرباح ولوحة التحكم — عشان كده محتاجة تسجيل دخول بس.</summary>
         public OperationResult<List<DailyProfitView>> GetDailyProfits(DateTime? from = null, DateTime? to = null) => Execute(()
-            => OperationResult<List<DailyProfitView>>.Ok(_reportsDAL.GetDailyProfits(from, to)));
+            => PermissionFailure<List<DailyProfitView>>(Permission.None, "الأرباح اليومية")
+               ?? OperationResult<List<DailyProfitView>>.Ok(_reportsDAL.GetDailyProfits(from, to)));
 
         public OperationResult<List<MonthlyProfitView>> GetMonthlyProfits(int? year = null) => Execute(()
-            => OperationResult<List<MonthlyProfitView>>.Ok(_reportsDAL.GetMonthlyProfits(year)));
+            => PermissionFailure<List<MonthlyProfitView>>(Permission.Reports, ReportsAction)
+               ?? OperationResult<List<MonthlyProfitView>>.Ok(_reportsDAL.GetMonthlyProfits(year)));
 
         public OperationResult<List<ProfitLossSummaryView>> GetProfitLoss(int? year = null) => Execute(()
-            => OperationResult<List<ProfitLossSummaryView>>.Ok(_reportsDAL.GetProfitLoss(year)));
+            => PermissionFailure<List<ProfitLossSummaryView>>(Permission.Reports, ReportsAction)
+               ?? OperationResult<List<ProfitLossSummaryView>>.Ok(_reportsDAL.GetProfitLoss(year)));
 
         // ── الخزنة ──────────────────────────────────────────────
         public OperationResult<List<DailyCashFlowView>> GetDailyCashFlow(DateTime? from = null, DateTime? to = null) => Execute(()
-            => OperationResult<List<DailyCashFlowView>>.Ok(_reportsDAL.GetDailyCashFlow(from, to)));
+            => PermissionFailure<List<DailyCashFlowView>>(Permission.Treasury, TreasuryAction)
+               ?? OperationResult<List<DailyCashFlowView>>.Ok(_reportsDAL.GetDailyCashFlow(from, to)));
 
         public OperationResult<TreasuryBalanceView> GetCurrentTreasuryBalance() => Execute(() =>
         {
+            var denied = PermissionFailure<TreasuryBalanceView>(Permission.Treasury, TreasuryAction);
+            if (denied != null) return denied;
+
             var balance = _reportsDAL.GetCurrentTreasuryBalance();
             return balance == null
                 ? OperationResult<TreasuryBalanceView>.Fail("لا توجد حركات في الخزنة بعد.")
@@ -41,46 +64,61 @@ namespace Sabra.LogicLayer
         });
 
         // ── المخزون ─────────────────────────────────────────────
+        /// <summary>بتستخدمها شاشة تنبيهات المخزون ولوحة التحكم — تسجيل دخول بس.</summary>
         public OperationResult<List<LowStockView>> GetLowStockSuggestions() => Execute(()
-            => OperationResult<List<LowStockView>>.Ok(_reportsDAL.GetLowStockSuggestions()));
+            => PermissionFailure<List<LowStockView>>(Permission.None, "تنبيهات المخزون")
+               ?? OperationResult<List<LowStockView>>.Ok(_reportsDAL.GetLowStockSuggestions()));
 
+        /// <summary>بتستخدمها شاشة التقارير ولوحة التحكم — تسجيل دخول بس.</summary>
         public OperationResult<List<TopSellingPartView>> GetTopSellingParts(int top = 10) => Execute(()
-            => OperationResult<List<TopSellingPartView>>.Ok(_reportsDAL.GetTopSellingParts(top <= 0 ? 10 : top)));
+            => PermissionFailure<List<TopSellingPartView>>(Permission.None, "الأصناف الأكثر بيعًا")
+               ?? OperationResult<List<TopSellingPartView>>.Ok(_reportsDAL.GetTopSellingParts(top <= 0 ? 10 : top)));
 
         public OperationResult<List<InventoryValuationView>> GetInventoryValuation() => Execute(()
-            => OperationResult<List<InventoryValuationView>>.Ok(_reportsDAL.GetInventoryValuation()));
+            => PermissionFailure<List<InventoryValuationView>>(Permission.Reports, ReportsAction)
+               ?? OperationResult<List<InventoryValuationView>>.Ok(_reportsDAL.GetInventoryValuation()));
 
         public OperationResult<List<DeadStockView>> GetDeadStock(int minDays = 90) => Execute(()
-            => OperationResult<List<DeadStockView>>.Ok(_reportsDAL.GetDeadStock(minDays <= 0 ? 90 : minDays)));
+            => PermissionFailure<List<DeadStockView>>(Permission.Reports, ReportsAction)
+               ?? OperationResult<List<DeadStockView>>.Ok(_reportsDAL.GetDeadStock(minDays <= 0 ? 90 : minDays)));
 
         public OperationResult<List<FastMovingStockView>> GetFastMovingStock() => Execute(()
-            => OperationResult<List<FastMovingStockView>>.Ok(_reportsDAL.GetFastMovingStock()));
+            => PermissionFailure<List<FastMovingStockView>>(Permission.Reports, ReportsAction)
+               ?? OperationResult<List<FastMovingStockView>>.Ok(_reportsDAL.GetFastMovingStock()));
 
         // ── العملاء والموردون ───────────────────────────────────
         public OperationResult<List<TopCustomerView>> GetTopCustomers(int top = 20) => Execute(()
-            => OperationResult<List<TopCustomerView>>.Ok(_reportsDAL.GetTopCustomers(top <= 0 ? 20 : top)));
+            => PermissionFailure<List<TopCustomerView>>(Permission.Reports, ReportsAction)
+               ?? OperationResult<List<TopCustomerView>>.Ok(_reportsDAL.GetTopCustomers(top <= 0 ? 20 : top)));
 
         public OperationResult<List<CustomersWithDebtView>> GetCustomersWithDebt() => Execute(()
-            => OperationResult<List<CustomersWithDebtView>>.Ok(_reportsDAL.GetCustomersWithDebt()));
+            => PermissionFailure<List<CustomersWithDebtView>>(Permission.Reports, ReportsAction)
+               ?? OperationResult<List<CustomersWithDebtView>>.Ok(_reportsDAL.GetCustomersWithDebt()));
 
         public OperationResult<List<CustomerStatementView>> GetCustomerStatement(int customerID, DateTime? from = null, DateTime? to = null) => Execute(()
-            => OperationResult<List<CustomerStatementView>>.Ok(_reportsDAL.GetCustomerStatement(customerID, from, to)));
+            => PermissionFailure<List<CustomerStatementView>>(Permission.Sales, SalesAction)
+               ?? OperationResult<List<CustomerStatementView>>.Ok(_reportsDAL.GetCustomerStatement(customerID, from, to)));
 
         public OperationResult<List<SupplierStatementView>> GetSupplierStatement(int supplierID) => Execute(()
-            => OperationResult<List<SupplierStatementView>>.Ok(_reportsDAL.GetSupplierStatement(supplierID)));
+            => PermissionFailure<List<SupplierStatementView>>(Permission.Purchases, PurchasesAction)
+               ?? OperationResult<List<SupplierStatementView>>.Ok(_reportsDAL.GetSupplierStatement(supplierID)));
 
         public OperationResult<List<SupplierPerformanceView>> GetSupplierPerformance() => Execute(()
-            => OperationResult<List<SupplierPerformanceView>>.Ok(_reportsDAL.GetSupplierPerformance()));
+            => PermissionFailure<List<SupplierPerformanceView>>(Permission.Reports, ReportsAction)
+               ?? OperationResult<List<SupplierPerformanceView>>.Ok(_reportsDAL.GetSupplierPerformance()));
 
         // ── الموظفون ────────────────────────────────────────────
         public OperationResult<List<EmployeePerformanceView>> GetEmployeePerformance() => Execute(()
-            => OperationResult<List<EmployeePerformanceView>>.Ok(_reportsDAL.GetEmployeePerformance()));
+            => PermissionFailure<List<EmployeePerformanceView>>(Permission.Reports, ReportsAction)
+               ?? OperationResult<List<EmployeePerformanceView>>.Ok(_reportsDAL.GetEmployeePerformance()));
 
         public OperationResult<List<EmployeeFinancialSummaryView>> GetEmployeeFinancialSummary(int? employeeID = null) => Execute(()
-            => OperationResult<List<EmployeeFinancialSummaryView>>.Ok(_reportsDAL.GetEmployeeFinancialSummary(employeeID)));
+            => PermissionFailure<List<EmployeeFinancialSummaryView>>(Permission.Reports, ReportsAction)
+               ?? OperationResult<List<EmployeeFinancialSummaryView>>.Ok(_reportsDAL.GetEmployeeFinancialSummary(employeeID)));
 
         // ── لوحة التحكم ─────────────────────────────────────────
         public OperationResult<DashboardSummary> GetDashboardSummary(int topPartsCount = 5) => Execute(()
-            => OperationResult<DashboardSummary>.Ok(_dashboardDAL.GetSummary(topPartsCount <= 0 ? 5 : topPartsCount)));
+            => PermissionFailure<DashboardSummary>(Permission.None, "لوحة التحكم")
+               ?? OperationResult<DashboardSummary>.Ok(_dashboardDAL.GetSummary(topPartsCount <= 0 ? 5 : topPartsCount)));
     }
 }

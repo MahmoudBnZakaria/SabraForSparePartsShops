@@ -69,6 +69,16 @@ namespace Sabra.LogicLayer
             => clsAppSession.IsLoggedIn
                ? (clsAppSession.Has(permission) ? OperationResult.Ok() : OperationResult.Fail($"مالكش صلاحية {action}."))
                : OperationResult.Fail("يجب تسجيل الدخول أولاً.");
+
+        /// <summary>
+        /// حراسة للقراءات اللي بترجع نتيجة: بترجع نتيجة فاشلة لو المستخدم مش داخل
+        /// أو مش عنده الصلاحية، وبترجع null لو مسموح — عشان تتكتب في سطر واحد مع ??.
+        /// </summary>
+        protected static OperationResult<T> PermissionFailure<T>(Permission permission, string action)
+        {
+            var guard = RequirePermission(permission, action);
+            return guard.Success ? null : OperationResult<T>.Fail(guard.Message);
+        }
     }
 
 }

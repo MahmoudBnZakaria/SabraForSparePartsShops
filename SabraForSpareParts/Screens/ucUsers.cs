@@ -1,4 +1,4 @@
-﻿using FontAwesome.Sharp;
+using FontAwesome.Sharp;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -12,6 +12,16 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucUsers : SabraUserControl
     {
+
+        /// <summary>
+        /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
+        /// عشان البيانات ماتفضلش قديمة من أول ما اتفتحت الشاشة.
+        /// </summary>
+        public override void OnScreenActivated()
+        {
+            LoadUsers();
+        }
+
         #region Fields
 
         private readonly List<UserModel> _users = new();
@@ -826,7 +836,7 @@ namespace SabraForSpareParts.Screens
                 MinimizeBox = false,
                 MaximizeBox = false,
                 Width = 480,
-                Height = 440,
+                Height = 500,
                 RightToLeft = RightToLeft.Yes
             };
             var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 6 };
@@ -854,9 +864,11 @@ namespace SabraForSpareParts.Screens
             layout.Controls.Add(username, 1, 1);
             layout.Controls.Add(new Label { Text = "كلمة المرور", AutoSize = true }, 0, 2);
             layout.Controls.Add(password, 1, 2);
-            layout.Controls.Add(new Label { Text = "الصلاحيات", AutoSize = true }, 0, 3);
-            layout.Controls.Add(permissions, 1, 3);
-            layout.Controls.Add(buttons, 0, 4);
+            layout.Controls.Add(new Label { Text = "تأكيد كلمة المرور", AutoSize = true }, 0, 3);
+            layout.Controls.Add(confirmPassword, 1, 3);
+            layout.Controls.Add(new Label { Text = "الصلاحيات", AutoSize = true }, 0, 4);
+            layout.Controls.Add(permissions, 1, 4);
+            layout.Controls.Add(buttons, 0, 5);
             layout.SetColumnSpan(buttons, 2);
             form.Controls.Add(layout);
             form.CancelButton = cancel;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -10,6 +10,16 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucPurchaseOrdersList : SabraUserControl // تأكد من وراثة الكنترول الصحيح لمشروعك
     {
+
+        /// <summary>
+        /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
+        /// عشان البيانات ماتفضلش قديمة من أول ما اتفتحت الشاشة.
+        /// </summary>
+        public override void OnScreenActivated()
+        {
+            LoadPurchaseOrders();
+        }
+
         private readonly clsPurchaseOrderBusiness _purchaseOrderBusiness = new();
         private List<PurchaseOrder> _purchaseOrders = new();
 

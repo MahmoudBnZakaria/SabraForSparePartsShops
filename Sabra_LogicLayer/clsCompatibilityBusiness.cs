@@ -12,14 +12,21 @@ namespace Sabra.LogicLayer
     {
         private readonly clsCarCompatibilityDAL _dal = new clsCarCompatibilityDAL();
 
+        private const string InventoryAction = "توافق السيارات";
+
         public OperationResult<List<CarCompatibility>> GetAll() => Execute(()
-            => OperationResult<List<CarCompatibility>>.Ok(_dal.GetAll()));
+            => PermissionFailure<List<CarCompatibility>>(Permission.Inventory, InventoryAction)
+               ?? OperationResult<List<CarCompatibility>>.Ok(_dal.GetAll()));
 
         public OperationResult<List<CarCompatibility>> GetByPart(int partID) => Execute(()
-            => OperationResult<List<CarCompatibility>>.Ok(_dal.GetByPart(partID)));
+            => PermissionFailure<List<CarCompatibility>>(Permission.Inventory, InventoryAction)
+               ?? OperationResult<List<CarCompatibility>>.Ok(_dal.GetByPart(partID)));
 
         public OperationResult<List<CarCompatibility>> SearchByCar(string make, string model, string year = null) => Execute(() =>
         {
+            var denied = PermissionFailure<List<CarCompatibility>>(Permission.Inventory, InventoryAction);
+            if (denied != null) return denied;
+
             if (string.IsNullOrWhiteSpace(make) || string.IsNullOrWhiteSpace(model))
                 return OperationResult<List<CarCompatibility>>.Fail("يجب إدخال الشركة والموديل.");
 
@@ -29,6 +36,9 @@ namespace Sabra.LogicLayer
 
         public OperationResult Add(CarCompatibility cc) => Execute(() =>
         {
+            var guard = RequirePermission(Permission.Inventory, "تعديل توافق السيارات");
+            if (!guard.Success) return guard;
+
             if (cc == null) return OperationResult.Fail("بيانات التوافق غير صحيحة.");
             if (cc.PartID <= 0) return OperationResult.Fail("يجب اختيار قطعة.");
             if (string.IsNullOrWhiteSpace(cc.CarMake) || string.IsNullOrWhiteSpace(cc.CarModel))
@@ -50,6 +60,9 @@ namespace Sabra.LogicLayer
 
         public OperationResult Delete(int compatibilityID) => Execute(() =>
         {
+            var guard = RequirePermission(Permission.Inventory, "تعديل توافق السيارات");
+            if (!guard.Success) return guard;
+
             if (compatibilityID <= 0) return OperationResult.Fail("رقم التوافق غير صحيح.");
             _dal.Delete(compatibilityID);
             return OperationResult.Ok("تم حذف التوافق.");

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
@@ -93,6 +93,19 @@ namespace SabraForSpareParts
         }
 
         #endregion
+
+        #region دورة حياة الشاشة
+
+        /// <summary>
+        /// بتتنادى كل مرة الشاشة ترجع تظهر للمستخدم، والشاشات اللي بتعرض بيانات
+        /// بتعيد تحميلها هنا عشان الأرقام ماتفضلش قديمة من أول فتحة.
+        /// </summary>
+        public virtual void OnScreenActivated()
+        {
+        }
+
+        #endregion
+
 
         #region RTL
 

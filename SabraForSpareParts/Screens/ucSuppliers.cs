@@ -11,6 +11,16 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucSuppliers : SabraUserControl
     {
+
+        /// <summary>
+        /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
+        /// عشان البيانات ماتفضلش قديمة من أول ما اتفتحت الشاشة.
+        /// </summary>
+        public override void OnScreenActivated()
+        {
+            LoadSuppliers();
+        }
+
         #region Models
 
         /// <summary>صف واحد في القائمة: بيانات المورد + إجمالياته من التقارير.</summary>

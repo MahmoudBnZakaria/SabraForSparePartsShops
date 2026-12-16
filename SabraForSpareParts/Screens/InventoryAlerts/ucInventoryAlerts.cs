@@ -1,4 +1,4 @@
-﻿using Sabra.LogicLayer;
+using Sabra.LogicLayer;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -8,6 +8,16 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
 {
     public partial class ucInventoryAlerts : SabraUserControl
     {
+
+        /// <summary>
+        /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
+        /// عشان البيانات ماتفضلش قديمة من أول ما اتفتحت الشاشة.
+        /// </summary>
+        public override void OnScreenActivated()
+        {
+            LoadData();
+        }
+
         private int _alertCount = 0;
         private readonly clsReportsBusiness _Reports = new clsReportsBusiness();
         public event EventHandler CreatePurchaseOrderRequested;
