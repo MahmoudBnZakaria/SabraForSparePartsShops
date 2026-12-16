@@ -87,6 +87,10 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            // الهيدر فوق وبعده الكروت بالترتيب، كله Dock مش إحداثيات.
+            clsScreenLayout.Stack(this, sabraPanel2,
+                sabraPanel1, sabraPanel3, pnlNotesPanel, spnlLastPanel);
+
             ConfigureScreen();
 
             SetupGrid();
@@ -1194,6 +1198,13 @@ namespace SabraForSpareParts.Screens
             return true;
         }
 
+
+        /// <summary>Ctrl+S: بيحفظ أمر الشراء زي زرار الحفظ.</summary>
+        public override bool RequestSave()
+        {
+            SavePurchaseOrder();
+            return true;
+        }
 
         private void btnSaveAndSent_Click(
             object sender,

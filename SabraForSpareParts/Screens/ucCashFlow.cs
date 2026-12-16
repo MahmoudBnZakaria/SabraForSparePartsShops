@@ -51,6 +51,8 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblMonthAndYear);
+
             ConfigurePeriodComboBox();
 
             LoadSelectedPeriod();

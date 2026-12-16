@@ -40,6 +40,9 @@ namespace SabraForSpareParts.Screens
         public ucActivityLog()
         {
             InitializeComponent();
+
+            // العنوان والتعليق كانوا فوق بعض في نفس المكان.
+            clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, label);
         }
 
         // =========================================================

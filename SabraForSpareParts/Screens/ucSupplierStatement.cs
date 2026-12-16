@@ -30,6 +30,8 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblSupplierName);
+
             ConfigureGrid();
 
             LoadOrders();

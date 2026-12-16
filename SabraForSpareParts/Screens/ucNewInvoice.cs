@@ -67,6 +67,17 @@ namespace SabraForSpareParts.Screens
         public ucNewInvoice()
         {
             InitializeComponent();
+
+            // كومبو الماركة كان مرسوم فوق خانة العميل بالظبط ومش مستخدم في الشاشة
+            // خالص، فكان بيغطي الخانة وياخد الكليك بدل منها.
+            if (scbxBrand != null)
+            {
+                spnlCustomer.Controls.Remove(scbxBrand);
+                scbxBrand.Dispose();
+            }
+
+            // العنوان وتعليقه كانوا فوق بعض.
+            clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblInvoiceNumber);
         }
 
         #region تحميل الشاشة (Load)
@@ -793,6 +804,16 @@ namespace SabraForSpareParts.Screens
         #endregion
 
         #region حفظ / إلغاء / مسح الفاتورة
+
+        /// <summary>Ctrl+S: بيحفظ الفاتورة زي زرار «حفظ الفاتورة».</summary>
+        public override bool RequestSave()
+        {
+            if (sbtnSave == null)
+                return false;
+
+            sbtnSave.PerformClick();
+            return true;
+        }
 
         private void sbtnSave_Click(object sender, EventArgs e)
         {

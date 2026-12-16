@@ -18,7 +18,70 @@ namespace SabraForSpareParts
         public ucTopBar()
         {
             InitializeComponent();
+
+            BuildLayout();
+
             ConfigureTopBar();
+        }
+
+        /// <summary>
+        /// الشريط العلوي كله تخطيط مش إحداثيات: جدول صف واحد بسبع خانات،
+        /// أول خانة على اليمين عنوان البرنامج، بعدها مساحة مرنة، وبعدها
+        /// أزرار الإجراءات وصورة المستخدم واسمه على الشمال.
+        /// كل كنترول Dock = Fill والمسافات من Margin، فالشريط بيتمدد
+        /// ويتقلص مع النافذة من غير تراكب.
+        /// </summary>
+        private void BuildLayout()
+        {
+            var root = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 7,
+                RowCount = 1,
+                Margin = new Padding(0),
+                Padding = new Padding(8, 4, 8, 4),
+                BackColor = Color.Transparent
+            };
+
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 300F)); // عنوان البرنامج
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));  // مساحة مرنة
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 64F));  // إضافة قطعة
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 64F));  // فاتورة جديدة
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 64F));  // تنبيهات المخزون
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58F));  // صورة المستخدم
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190F)); // اسم المستخدم
+
+            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            var ordered = new Control[]
+            {
+                lblProgramName,
+                null,               // الخانة المرنة
+                AddNewPart,
+                btnNewInvoice,
+                btnInverntoryAlerts,
+                fwPbxUserAvatar,
+                slblUsername
+            };
+
+            // نفك الكنترولز من الشريط ونرجع نحطها في الجدول
+            Controls.Clear();
+
+            for (int column = 0; column < ordered.Length; column++)
+            {
+                Control control = ordered[column];
+
+                if (control == null)
+                    continue;
+
+                control.Anchor = AnchorStyles.None;
+                control.Dock = DockStyle.Fill;
+                control.Margin = new Padding(4, 2, 4, 2);
+
+                root.Controls.Add(control, column, 0);
+            }
+
+            Controls.Add(root);
         }
 
 

@@ -39,6 +39,11 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            // الكروت بتترتب تحت الهيدر بالترتيب بدل إحداثيات ثابتة، فالشاشة
+            // بتتمدد وتتقلص مع النافذة من غير قص.
+            clsScreenLayout.Stack(this, sabraPanel2,
+                sabraPanel1, sabraPanel3, sabraPanel5, sabraPanel6);
+
             _settingsDirectory = Path.Combine(
                 Environment.GetFolderPath(
                     Environment.SpecialFolder.LocalApplicationData),

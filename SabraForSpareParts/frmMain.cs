@@ -547,6 +547,119 @@ namespace SabraForSpareParts
         #endregion
 
 
+        #region اختصارات الكيبورد وشاشة كاملة
+
+        private bool _isFullScreen;
+        private FormBorderStyle _borderStyleBeforeFullScreen;
+        private FormWindowState _windowStateBeforeFullScreen;
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            switch (keyData)
+            {
+                case Keys.F11:
+                    ToggleFullScreen();
+                    return true;
+
+                case Keys.Escape:
+                    CloseActiveTab();
+                    return true;
+
+                case Keys.Control | Keys.Tab:
+                    CycleTab(1);
+                    return true;
+
+                case Keys.Control | Keys.Shift | Keys.Tab:
+                    CycleTab(-1);
+                    return true;
+
+                case Keys.F5:
+                    RefreshActiveScreen();
+                    return true;
+
+                case Keys.Control | Keys.S:
+                    SaveActiveScreen();
+                    return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        /// <summary>F11: شاشة كاملة والعودة بنفس المفتاح.</summary>
+        private void ToggleFullScreen()
+        {
+            if (!_isFullScreen)
+            {
+                _borderStyleBeforeFullScreen = FormBorderStyle;
+                _windowStateBeforeFullScreen = WindowState;
+
+                FormBorderStyle = FormBorderStyle.None;
+                WindowState = FormWindowState.Normal;
+                WindowState = FormWindowState.Maximized;
+
+                _isFullScreen = true;
+            }
+            else
+            {
+                FormBorderStyle = _borderStyleBeforeFullScreen;
+                WindowState = _windowStateBeforeFullScreen;
+
+                _isFullScreen = false;
+            }
+        }
+
+        /// <summary>Esc: يقفل التاب المفتوح دلوقتي (بيسأل لو فيه شغل مش محفوظ).</summary>
+        private void CloseActiveTab()
+        {
+            if (_currentScreen == null)
+                return;
+
+            foreach (var pair in _tabsByScreen)
+            {
+                if (ReferenceEquals(pair.Value.Content, _currentScreen))
+                {
+                    CloseTab(pair.Key);
+                    return;
+                }
+            }
+        }
+
+        /// <summary>Ctrl+Tab و Ctrl+Shift+Tab: تنقّل بين التابات.</summary>
+        private void CycleTab(int step)
+        {
+            if (_openTabs.Count < 2)
+                return;
+
+            int current = _openTabs.FindIndex(tab => ReferenceEquals(tab.Content, _currentScreen));
+            int next = current < 0 ? 0 : (current + step + _openTabs.Count) % _openTabs.Count;
+
+            ActivateTab(_openTabs[next]);
+        }
+
+        /// <summary>F5: يعيد تحميل الشاشة الحالية.</summary>
+        private void RefreshActiveScreen()
+        {
+            if (_currentScreen == null)
+                return;
+
+            RefreshScreen(_currentScreen);
+        }
+
+        /// <summary>Ctrl+S: يحفظ في الشاشة الحالية لو بتدعم الحفظ.</summary>
+        private void SaveActiveScreen()
+        {
+            if (_currentScreen == null)
+                return;
+
+            if (!_currentScreen.RequestSave())
+            {
+                SabraToast.Info(this, "الشاشة الحالية مالهاش حفظ.");
+            }
+        }
+
+        #endregion
+
+
         #region Screen Navigation
 
         private void LoadScreen(MenuScreen screen)

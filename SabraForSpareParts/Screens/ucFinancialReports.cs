@@ -35,6 +35,8 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblMonthAndYear);
+
             // لا نحمل البيانات داخل Constructor
             // حتى لا يسبب مشاكل مع WinForms Designer
         }

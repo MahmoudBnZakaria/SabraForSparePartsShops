@@ -25,6 +25,13 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            // كروت الأرقام: الرقم والتعليق كانوا فوق بعض في كل كارت.
+            clsCardLayout.StackPair(pnlUnpaidInvoices, lblTotalSalaries, lblUnpaidInvoicesDisc);
+            clsCardLayout.StackPair(sabraPanel2, lblNumberOfEmployees, sabraLabel1);
+            clsCardLayout.StackPair(pnlLowStock, lblTotalAdvances, lblLowStockPartsDisc);
+            clsCardLayout.StackPair(pnlNetProfit, sabraLabel2, lblNetPaid);
+            clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblMonthAndYear);
+
             Load += ucSalaries_Load;
         }
 

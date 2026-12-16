@@ -50,6 +50,9 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            // التعليقين كانوا فوق بعض في كارت المخزون المنخفض.
+            clsCardLayout.StackPair(pnlLowStock, lblLowStockPartsDisc, lblReleaseFees);
+
             Load += ucExpenses_Load;
 
             btnSearch.Click +=

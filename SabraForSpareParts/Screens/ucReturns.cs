@@ -59,6 +59,9 @@ namespace SabraForSpareParts.Screens
         public ucReturns()
         {
             InitializeComponent();
+
+            // العنوان والتعليق كانوا فوق بعض في نفس المكان.
+            clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lbl);
             this.Load += ucReturns_Load;
         }
 

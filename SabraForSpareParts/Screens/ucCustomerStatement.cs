@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer.Models;
+using Sabra.DataLayer.Models;
 using Sabra.LogicLayer;
 using System;
 using System.Collections.Generic;
@@ -101,6 +101,8 @@ namespace SabraForSpareParts.Screens
         public ucCustomerStatement()
         {
             InitializeComponent();
+
+            clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblCustomerName);
 
             this.Load += ucCustomerStatement_Load;
         }

@@ -107,6 +107,12 @@ namespace SabraForSpareParts
         {
         }
 
+        /// <summary>
+        /// Ctrl+S: الشاشات اللي فيها حفظ بتعمل override وترجع true،
+        /// وغيرها بيرجع false فالمفتاح بيتجاهل.
+        /// </summary>
+        public virtual bool RequestSave() => false;
+
         #endregion
 
 
