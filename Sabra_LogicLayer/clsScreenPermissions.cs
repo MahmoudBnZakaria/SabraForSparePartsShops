@@ -55,10 +55,25 @@ namespace Sabra.LogicLayer
         /// <summary>كل الصلاحيات الدقيقة (٠x7FFFFFF) زي ما اتفق في سكربت الترحيل.</summary>
         public const int AllScreens = (1 << 27) - 1;
 
-        public static bool IsGranular(int stored) => (stored & GranularMarker) != 0;
+        /// <summary>
+        /// القيم القديمة (الثمانية وحدات) كلها ≤ 255. أي قيمة فيها بت فوق الثمانية
+        /// يبقى مش من النظام القديم، فبنعتبرها بالشكل الجديد.
+        /// </summary>
+        public static bool IsGranular(int stored) =>
+            (stored & GranularMarker) != 0 || (stored & ~0xFF) != 0;
 
+        /// <summary>البتات المعروفة بس (الـ٢٧ صلاحية)، وأي بت تاني بيتشال.</summary>
         public static int Normalize(int stored) =>
-            IsGranular(stored) ? (stored & ~GranularMarker) : FromLegacy(stored);
+            IsGranular(stored)
+                ? (stored & AllScreens)
+                : FromLegacy(stored);
+
+        /// <summary>
+        /// true لو القيمة المخزنة فيها بتات مش من الـ٢٧ صلاحية المعروفة
+        /// (زي 2147483647 أو 2111 اللي طلعوا في بيانات محمود).
+        /// </summary>
+        public static bool HasUnknownBits(int stored) =>
+            (stored & ~AllScreens & ~GranularMarker) != 0;
 
         /// <summary>بيحول قيمة الصلاحيات القديمة لاتحاد الشاشات المقابل ليها.</summary>
         public static int FromLegacy(int legacy)

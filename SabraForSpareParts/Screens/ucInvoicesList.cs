@@ -15,6 +15,8 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucInvoicesList : SabraUserControl
     {
+        private Font _boldFont;
+
 
         /// <summary>
         /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
@@ -241,7 +243,11 @@ namespace SabraForSpareParts.Screens
             else if (text == "آجل")
                 e.CellStyle.ForeColor = Color.FromArgb(211, 47, 47);   // أحمر
 
-            e.CellStyle.Font = new Font(dgvInvoicesList.Font, FontStyle.Bold);
+            // الخط بيتخزن مرة واحدة — new Font جوه CellFormatting بيعمل خط جديد لكل خلية في كل رسم.
+            if (_boldFont == null || _boldFont.FontFamily != dgvInvoicesList.Font.FontFamily || _boldFont.Size != dgvInvoicesList.Font.Size)
+                _boldFont = new Font(dgvInvoicesList.Font, FontStyle.Bold);
+
+            e.CellStyle.Font = _boldFont;
         }
 
         private void BindGrid(List<InvoiceModel> invoices)

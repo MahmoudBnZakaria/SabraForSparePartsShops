@@ -140,7 +140,7 @@ namespace SabraForSpareParts
 
                 if (_options.ShowDate)
                 {
-                    string dateText = $"تاريخ الطباعة: {DateTime.Now:yyyy-MM-dd HH:mm}";
+                    string dateText = $"تاريخ الطباعة: {DateTime.Now.ToString("dd/MM/yyyy HH:mm")}";
                     e.Graphics.DrawString(dateText, footerFont, Brushes.Black, topRowRect, leftFormat);
                 }
 
@@ -282,7 +282,11 @@ namespace SabraForSpareParts
 
             if (_options.ShowPageNumbers)
             {
-                string pageText = $"صفحة {_currentPage}";
+                string storeName = clsStoreSettings.Current?.DisplayName ?? string.Empty;
+
+                string pageText = (string.IsNullOrWhiteSpace(storeName) ? string.Empty : storeName + " — ")
+                    + $"صفحة {_currentPage}"
+                    + $" — طُبعت في {DateTime.Now.ToString("dd/MM/yyyy HH:mm")}";
                 SizeF pageSize = e.Graphics.MeasureString(pageText, footerFont);
 
                 e.Graphics.DrawString(

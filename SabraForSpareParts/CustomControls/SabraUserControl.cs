@@ -78,7 +78,8 @@ namespace SabraForSpareParts
             ForeColor = Color.FromArgb(40, 40, 40);
 
             Margin = new Padding(0);
-            Padding = new Padding(10);
+            // التخطيط الداخلي (clsScreenLayout) بيضيف ٢٨ من كل ناحية، فكان الإجمالي ٣٨.
+            Padding = new Padding(0);
 
             //Dock = DockStyle.Fill;
 

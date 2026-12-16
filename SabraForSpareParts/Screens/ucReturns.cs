@@ -15,6 +15,8 @@ namespace SabraForSpareParts.Screens
 {
     public partial class ucReturns : SabraUserControl
     {
+        private Font _boldFont;
+
 
         /// <summary>
         /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
@@ -241,7 +243,11 @@ namespace SabraForSpareParts.Screens
             else if (text == "تالفة")
                 e.CellStyle.ForeColor = Color.FromArgb(211, 47, 47);   // أحمر
 
-            e.CellStyle.Font = new Font(sdgvReturns.Font, FontStyle.Bold);
+            // الخط بيتخزن مرة واحدة — new Font جوه CellFormatting بيعمل خط جديد لكل خلية في كل رسم.
+            if (_boldFont == null || _boldFont.FontFamily != sdgvReturns.Font.FontFamily || _boldFont.Size != sdgvReturns.Font.Size)
+                _boldFont = new Font(sdgvReturns.Font, FontStyle.Bold);
+
+            e.CellStyle.Font = _boldFont;
         }
 
         private void BindGrid(List<ReturnModel> returns)

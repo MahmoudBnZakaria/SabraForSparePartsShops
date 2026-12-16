@@ -949,6 +949,23 @@ namespace SabraForSpareParts.Screens
                 RightToLeft = RightToLeft.Yes
             };
             var panel = CreatePermissionsPanel(current);
+
+            // القيمة المخزنة ممكن تكون فيها بتات من نظام قديم غريب (زي 2111 أو int.MaxValue).
+            // بنقولها للمستخدم صريح ونقترح إعادة الضبط على الصلاحيات المختارة.
+            if (clsScreenPermissions.HasUnknownBits(current))
+            {
+                panel.Controls.Add(new Label
+                {
+                    Text = $"الصلاحيات المخزنة ({current}) فيها قيم قديمة غير معروفة. " +
+                           "اللي معروض تحت هو الصلاحيات المعروفة بس — احفظ لإعادة ضبطها على المختار.",
+                    AutoSize = false,
+                    Width = 380,
+                    Height = 60,
+                    ForeColor = Color.FromArgb(190, 35, 35),
+                    Font = new Font("Cairo", 9F, FontStyle.Bold)
+                });
+            }
+
             var save = new Button { Text = "حفظ", Width = 90 };
             var cancel = new Button { Text = "إلغاء", Width = 90, DialogResult = DialogResult.Cancel };
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 45 };
