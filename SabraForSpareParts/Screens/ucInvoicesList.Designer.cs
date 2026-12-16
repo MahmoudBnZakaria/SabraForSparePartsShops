@@ -737,10 +737,11 @@ namespace SabraForSpareParts.Screens
             tableLayoutPanel1.Margin = new Padding(30);
             tableLayoutPanel1.Name = "tableLayoutPanel1";
             tableLayoutPanel1.Padding = new Padding(20, 0, 0, 0);
-            tableLayoutPanel1.RowCount = 2;
-            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            tableLayoutPanel1.Size = new Size(1608, 128);
+            tableLayoutPanel1.RowCount = 1;
+            // صف الكروت بارتفاع ثابت يكفي الأيقونة والرقم والوصف،
+            // مش نسبة من المساحة (كان بينضغط لما النافذة تقصر).
+            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 96F));
+            tableLayoutPanel1.Size = new Size(1608, 96);
             tableLayoutPanel1.TabIndex = 3;
             // 
             // dgvInvoicesList
