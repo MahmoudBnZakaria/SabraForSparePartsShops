@@ -122,7 +122,6 @@ namespace SabraForSpareParts.Screens
             sabraTableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 96F));
             sabraTableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             sabraTableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            sabraTableLayoutPanel1.Rows = 8;
             sabraTableLayoutPanel1.Size = new Size(1608, 1025);
             sabraTableLayoutPanel1.TabIndex = 0;
             // 
@@ -360,7 +359,6 @@ namespace SabraForSpareParts.Screens
             sabraDataGridView1.RowHeadersVisible = false;
             sabraDataGridView1.RowHeadersWidth = 51;
             sabraDataGridView1.RowHeight = 40;
-            sabraTableLayoutPanel1.SetRowSpan(sabraDataGridView1, 5);
             sabraDataGridView1.RowTemplate.Height = 40;
             sabraDataGridView1.SelectionBackColor = clsTheme.PrimaryDark;
             sabraDataGridView1.SelectionForeColor = clsTheme.Surface;

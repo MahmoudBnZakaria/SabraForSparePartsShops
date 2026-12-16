@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -29,7 +29,12 @@ namespace SabraForSpareParts
                 if (value <= 0) return;
 
                 columns = value;
-                BuildColumns();
+
+                // مش بنعيد بناء الستايلات هنا: المصمم بيكتب Columns/ColumnCount
+                // وبعدها بيضيف ColumnStyles بنفسه، فإعادة البناء كانت بتضاعف
+                // عدد الستايلات (2N لـN أعمدة) وتخلي ستايلات المصمم هي اللي تتطبق غلط.
+                // بنظبط العدد بس، والستايلات بتتظبط في NormalizeStyles.
+                ColumnCount = value;
             }
         }
 
@@ -43,7 +48,9 @@ namespace SabraForSpareParts
                 if (value <= 0) return;
 
                 rows = value;
-                BuildRows();
+
+                // نفس السبب: العدد بس، والستايلات بتتظبط في NormalizeStyles.
+                RowCount = value;
             }
         }
 
@@ -86,6 +93,55 @@ namespace SabraForSpareParts
             BuildRows();
 
             ResumeLayout(false);
+        }
+
+        #endregion
+
+        #region Layout
+
+        protected override void OnLayout(LayoutEventArgs levent)
+        {
+            NormalizeStyles();
+            base.OnLayout(levent);
+        }
+
+        /// <summary>
+        /// بتخلي عدد الستايلات = RowCount/ColumnCount دايماً.
+        /// لو فيه زيادة (ستايلات مبدئية + ستايلات المصمم) بنشيل الزيادة من الأول
+        /// عشان ستايلات المصمم هي اللي تتطبق. ولو فيه نقص بنكمّل بنسب متساوية.
+        /// </summary>
+        private void NormalizeStyles()
+        {
+            TrimRows(RowCount);
+            TrimColumns(ColumnCount);
+        }
+
+        private void TrimRows(int count)
+        {
+            if (count <= 0)
+                return;
+
+            while (RowStyles.Count > count)
+                RowStyles.RemoveAt(0);
+
+            float percent = 100F / count;
+
+            while (RowStyles.Count < count)
+                RowStyles.Add(new RowStyle(SizeType.Percent, percent));
+        }
+
+        private void TrimColumns(int count)
+        {
+            if (count <= 0)
+                return;
+
+            while (ColumnStyles.Count > count)
+                ColumnStyles.RemoveAt(0);
+
+            float percent = 100F / count;
+
+            while (ColumnStyles.Count < count)
+                ColumnStyles.Add(new ColumnStyle(SizeType.Percent, percent));
         }
 
         #endregion

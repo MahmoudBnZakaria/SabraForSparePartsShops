@@ -509,9 +509,22 @@ namespace SabraForSpareParts.Screens
             Panel strip = clsActiveFilters.CreateStrip();
             strip.Dock = DockStyle.Fill;
 
-            // بنزقّ صف جديد للشريط بين صف الفلاتر والجدول.
-            sabraTableLayoutPanel1.RowCount += 1;
-            sabraTableLayoutPanel1.RowStyles.Insert(2, new RowStyle(SizeType.Absolute, 34F));
+            // الصفوف بتتبني هنا بشكل محدد ومش معتمدة على ستايلات المصمم:
+            // كروت (Absolute) / فلاتر (AutoSize) / شيبس (34) / جدول (الباقي).
+            float cardsHeight = sabraTableLayoutPanel1.RowStyles.Count > 0
+                ? sabraTableLayoutPanel1.RowStyles[0].Height
+                : 0;
+
+            if (cardsHeight <= 0)
+                cardsHeight = clsMetrics.StatCardRow;
+
+            sabraTableLayoutPanel1.RowCount = 4;
+            sabraTableLayoutPanel1.RowStyles.Clear();
+            sabraTableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, cardsHeight));
+            sabraTableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            sabraTableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));
+            sabraTableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
             sabraTableLayoutPanel1.SetRow(sabraDataGridView1, 3);
             // الإسبان بياخد عدد الأعمدة من الحاوية نفسها مش رقم ثابت.
             sabraTableLayoutPanel1.SetColumnSpan(
