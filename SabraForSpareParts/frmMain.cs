@@ -72,24 +72,16 @@ namespace SabraForSpareParts
                 if (ucMenue1 == null)
                     return;
 
-                int items = ucMenue1.Controls.Count;
+                int total = 0;
+                int visible = 0;
+                string firstButton = "مفيش";
 
-                int firstChildWidth = 0;
-
-                foreach (Control child in ucMenue1.Controls)
-                {
-                    if (child.Controls.Count > 0)
-                    {
-                        firstChildWidth = child.Controls[0].Width;
-                        items = child.Controls.Count;
-                        break;
-                    }
-                }
+                CollectMenuButtons(ucMenue1, ref total, ref visible, ref firstButton);
 
                 Sabra.DataLayer.clsLogger.Info(
                     $"تخطيط: نافذة {Width}x{Height} — سايدبار {ucMenue1.Width}x{ucMenue1.Height} " +
-                    $"— عناصر {items} أول عنصر عرضه {firstChildWidth} — " +
-                    $"خط الفورم {Font.Name} {Font.SizeInPoints:0.#}pt ارتفاع {Font.Height}",
+                    $"خلفيته {Describe(ucMenue1.BackColor)} — زراير {total} ظاهر منها {visible} — " +
+                    $"أول زرار: {firstButton} — خط الفورم {Font.Name} {Font.SizeInPoints:0.#}pt ارتفاع {Font.Height}",
                     "layout");
             }
             catch
@@ -97,6 +89,40 @@ namespace SabraForSpareParts
                 // القياسات معلوماتية بس
             }
         }
+
+        /// <summary>
+        /// أول زرار في القائمة وأرقامه: الاسم، طول النص، الظهور، وألوان الخلفية والنص.
+        /// كده لو الشريط باين فاضي من غير سكرين شوت، اللوج بيقول إذا كانت المشكلة
+        /// لون (نص بلون الخلفية) ولا نص فاضي ولا زرار مخفي.
+        /// </summary>
+        private static void CollectMenuButtons(Control parent, ref int total, ref int visible, ref string firstButton)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                if (child.GetType().Name == "SabraButton")
+                {
+                    total++;
+
+                    if (child.Visible)
+                        visible++;
+
+                    if (firstButton == "مفيش")
+                    {
+                        string text = child.Text ?? string.Empty;
+
+                        firstButton = $"[{child.Name}] نص {text.Length} حرف " +
+                                      $"خلفية {Describe(child.BackColor)} نص {Describe(child.ForeColor)} " +
+                                      $"مقاس {child.Width}x{child.Height} ظاهر {(child.Visible ? "أيوه" : "لأ")}";
+                    }
+                }
+
+                if (child.Controls.Count > 0)
+                    CollectMenuButtons(child, ref total, ref visible, ref firstButton);
+            }
+        }
+
+        private static string Describe(Color color)
+            => $"{color.R},{color.G},{color.B}";
 
         #endregion
 

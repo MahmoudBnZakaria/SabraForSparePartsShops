@@ -25,6 +25,123 @@ namespace SabraForSpareParts.Screens
         public ucSettings()
         {
             InitializeComponent();
+
+            BuildLayout();
+        }
+
+        /// <summary>
+        /// الشاشة كلها تخطيط مش إحداثيات: جدول جذري بثلاث صفوف
+        /// (هيدر / بيانات المحل / شريط الأزرار)، وبيانات المحل في جدول
+        /// بعمودين (الليبل والحقل). مفيش أي رقم بكسل في الترتيب،
+        /// فالشاشة بتتظبط لوحدها على أي مقاس نافذة.
+        /// </summary>
+        private void BuildLayout()
+        {
+            var fields = new (Control Label, Control Input)[]
+            {
+                (sabraLabel2, stbxTheNameOfStore),
+                (sabraLabel4, sabraTextBoxCommercialregistrationnumber),
+                (sabraLabel5, stbxAddressOfStore),
+                (sabraLabel6, stbxPhoneNumber),
+                (sabraLabel8, stbxMainEmail)
+            };
+
+            // نفك الحقول من البانل القديم ونعيد ترتيبها في جدول
+            sabraPanel1.Controls.Clear();
+
+            var form = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2,
+                Padding = new Padding(20, 16, 20, 16),
+                Margin = new Padding(0),
+                BackColor = Color.Transparent
+            };
+
+            form.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 200F));
+            form.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
+            int row = 0;
+
+            if (slblBasicInfoTitle != null)
+            {
+                slblBasicInfoTitle.Dock = DockStyle.Fill;
+                slblBasicInfoTitle.TextAlign = ContentAlignment.MiddleRight;
+                slblBasicInfoTitle.Margin = new Padding(0, 0, 0, 10);
+                slblBasicInfoTitle.Height = 36;
+
+                form.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                form.Controls.Add(slblBasicInfoTitle, 0, row);
+                form.SetColumnSpan(slblBasicInfoTitle, 2);
+                row++;
+            }
+
+            foreach (var field in fields)
+            {
+                if (field.Label != null)
+                {
+                    field.Label.Dock = DockStyle.Fill;
+                    field.Label.Margin = new Padding(8, 6, 8, 6);
+                    field.Label.Height = 40;
+
+                    if (field.Label is Label labelText)
+                        labelText.TextAlign = ContentAlignment.MiddleRight;
+                }
+
+                if (field.Input != null)
+                {
+                    field.Input.Dock = DockStyle.Fill;
+                    field.Input.Margin = new Padding(8, 6, 8, 6);
+                    field.Input.Height = 40;
+                }
+
+                form.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+                if (field.Label != null)
+                    form.Controls.Add(field.Label, 0, row);
+
+                if (field.Input != null)
+                    form.Controls.Add(field.Input, 1, row);
+
+                row++;
+            }
+
+            form.RowCount = row;
+
+            // بانل بيانات المحل بقى حاوية للجدول وبيملأ المساحة المتاحة
+            sabraPanel1.Dock = DockStyle.Fill;
+            sabraPanel1.Controls.Add(form);
+
+            // الجذر: هيدر / المحتوى / شريط الأزرار
+            var root = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                Margin = new Padding(0),
+                Padding = new Padding(0),
+                BackColor = Color.Transparent
+            };
+
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            Controls.Remove(sabraPanel2);
+            Controls.Remove(sabraPanel1);
+            Controls.Remove(sabraPanel3);
+
+            sabraPanel2.Dock = DockStyle.Fill;
+            sabraPanel3.Dock = DockStyle.Fill;
+
+            root.Controls.Add(sabraPanel2, 0, 0);
+            root.Controls.Add(sabraPanel1, 0, 1);
+            root.Controls.Add(sabraPanel3, 0, 2);
+
+            Controls.Add(root);
         }
 
         // =========================================================

@@ -17,9 +17,6 @@ namespace SabraForSpareParts
 
         private Dictionary<SabraLabel, SabraButton[]> _sectionMap;
 
-        // Buckup of the original RowStyles to restore when making rows visible again
-        private RowStyle[] _originalRowStyles;
-
         private SabraButton _activeButton;
 
         /// <summary>
@@ -31,6 +28,9 @@ namespace SabraForSpareParts
         public ucMenue()
         {
             InitializeComponent();
+
+            BuildLayout();
+
             BuildMaps();
             ApplyPermissions(MenuPermissions.AllowedScreens());
             SetActiveButton(MenuScreen.Main);   // Set the default active button to Main
@@ -80,10 +80,123 @@ namespace SabraForSpareParts
                 { lblSystem, new[] { btnEmployeesScreen, btnUsersScreen, btnSettingsScreen, btnBackupScreen, btnActvityScreenScreen } },
             };
 
-            _originalRowStyles = sabraTableLayoutPanel1.RowStyles
-                .Cast<RowStyle>()
-                .Select(rs => new RowStyle(rs.SizeType, rs.Height))
-                .ToArray();
+        }
+
+        /// <summary>
+        /// القائمة كلها تخطيط مش إحداثيات: بانل جذري بيملأ الأب، جواه جدول عمود واحد
+        /// صفوفه AutoSize، وكل زرار Dock=Fill فبياخد عرض القائمة تلقائي.
+        /// السكرول على البانل الأب مش على الجدول.
+        /// </summary>
+        private void BuildLayout()
+        {
+            var ordered = new Control[]
+            {
+                lblGeneral, btnMainScreen,
+                lblInventory, btnInventoryListScreen, btnAddPartScreen, btnInventroyAlertsScreen,
+                btnCarCompatibilityScreen, btnInventoryTransactionScreen,
+                lblSales, btnNewInvoice, btnInvoicesListScreen, btnReturnsScreen,
+                lblPurchases, btnNewPurchaseOrderScreen, btnPurchaseOrdersListScreen, btnReceiveGoodsScreen,
+                lblSuppliersAndCustomers, btnCustomersScreen, btnCustomerStatementScreen,
+                btnSuppliersScreen, btnSupplierStatementScreen,
+                lblFinancial, btnTreasury, btnExpensesScreen, btnSalariesScreen, btnAdvancesScreen,
+                btnReportesScreen, btnCashFlowScreen,
+                lblSystem, btnEmployeesScreen, btnUsersScreen, btnSettingsScreen, btnBackupScreen,
+                btnActvityScreenScreen
+            };
+
+            // نشيل الجدول القديم بعد ما نفك الكنترولز منه
+            var oldTable = sabraTableLayoutPanel1;
+
+            if (oldTable != null)
+            {
+                oldTable.Controls.Clear();
+                Controls.Remove(oldTable);
+                oldTable.Dispose();
+                sabraTableLayoutPanel1 = null;
+            }
+
+            var scroll = new Panel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                Margin = new Padding(0),
+                Padding = new Padding(0),
+                BackColor = Color.Transparent
+            };
+
+            var table = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                Margin = new Padding(0),
+                Padding = new Padding(0, 8, 0, 8),
+                BackColor = Color.Transparent
+            };
+
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
+            int row = 0;
+
+            foreach (Control control in ordered)
+            {
+                if (control == null)
+                    continue;
+
+                bool isHeader = control is SabraLabel;
+
+                control.Dock = DockStyle.Fill;
+                control.Margin = isHeader
+                    ? new Padding(12, 16, 12, 6)
+                    : new Padding(8, 3, 8, 3);
+
+                control.Height = isHeader ? 28 : 44;
+
+                table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                table.Controls.Add(control, 0, row);
+
+                row++;
+            }
+
+            table.RowCount = row;
+
+            scroll.Controls.Add(table);
+
+            // الفوتر (رقم الإصدار) بيتثبت تحت ومش بيسكرول مع القائمة.
+            var footer = new Panel
+            {
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0),
+                Padding = new Padding(0),
+                BackColor = Color.Transparent
+            };
+
+            if (lblVersion != null)
+            {
+                lblVersion.Dock = DockStyle.Fill;
+                lblVersion.Margin = new Padding(0);
+                footer.Controls.Add(lblVersion);
+            }
+
+            var root = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                Margin = new Padding(0),
+                Padding = new Padding(0),
+                BackColor = Color.Transparent
+            };
+
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+
+            root.Controls.Add(scroll, 0, 0);
+            root.Controls.Add(footer, 0, 1);
+
+            Controls.Add(root);
         }
 
 
@@ -104,37 +217,15 @@ namespace SabraForSpareParts
             UpdateRowsVisibility();
         }
 
+        /// <summary>
+        /// الصفوف AutoSize، فالكنترول المخفي صفه بيتقفل لوحده. مش محتاجين نلمس
+        /// ارتفاعات الصفوف زي الأول، بس بنعيد التخطيط.
+        /// </summary>
         private void UpdateRowsVisibility()
         {
-            sabraTableLayoutPanel1.SuspendLayout();
-
-            foreach (var kvp in _screenButtons)
-                SetRowVisible(kvp.Value, kvp.Value.Visible);
-
-            foreach (var section in _sectionMap)
-                SetRowVisible(section.Key, section.Key.Visible);
-
-            sabraTableLayoutPanel1.ResumeLayout(true);
-        }
-
-        private void SetRowVisible(Control control, bool visible)
-        {
-            int row = sabraTableLayoutPanel1.GetRow(control);
-            if (row < 0 || row >= sabraTableLayoutPanel1.RowStyles.Count)
-                return;
-
-            var style = sabraTableLayoutPanel1.RowStyles[row];
-
-            if (visible)
-            {
-                style.SizeType = _originalRowStyles[row].SizeType;
-                style.Height = _originalRowStyles[row].Height;
-            }
-            else
-            {
-                style.SizeType = SizeType.Absolute;
-                style.Height = 0;
-            }
+            SuspendLayout();
+            PerformLayout();
+            ResumeLayout(true);
         }
 
 
