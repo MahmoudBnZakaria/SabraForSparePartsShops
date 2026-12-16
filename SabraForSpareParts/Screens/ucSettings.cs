@@ -352,51 +352,21 @@ namespace SabraForSpareParts.Screens
         // Store Name
         // =========================================================
 
-        private void stbxTheNameOfStore_Load(
-            object sender,
-            EventArgs e)
-        {
-        }
-
         // =========================================================
         // Store Address
         // =========================================================
-
-        private void stbxAddressOfStore_Load(
-            object sender,
-            EventArgs e)
-        {
-        }
 
         // =========================================================
         // Main Email
         // =========================================================
 
-        private void stbxMainEmail_Load(
-            object sender,
-            EventArgs e)
-        {
-        }
-
         // =========================================================
         // Commercial Registration Number
         // =========================================================
 
-        private void sabraTextBoxCommercialregistrationnumber_Load(
-            object sender,
-            EventArgs e)
-        {
-        }
-
         // =========================================================
         // Phone Number
         // =========================================================
-
-        private void stbxPhoneNumber_Load(
-            object sender,
-            EventArgs e)
-        {
-        }
 
         // =========================================================
         // Dead Stock Days
@@ -421,20 +391,8 @@ namespace SabraForSpareParts.Screens
         // Panel Paint
         // =========================================================
 
-        private void sabraPanel1_Paint(
-            object sender,
-            PaintEventArgs e)
-        {
-        }
-
         // =========================================================
         // Label Click
         // =========================================================
-
-        private void sabraLabel1_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
     }
 }

@@ -85,7 +85,6 @@
             lblNumberOfSuppliers.TabIndex = 20;
             lblNumberOfSuppliers.Text = "24 مورد مسجل";
             lblNumberOfSuppliers.TextAlign = ContentAlignment.MiddleRight;
-            lblNumberOfSuppliers.Click += lblNumberOfSuppliers_Click;
             // 
             // sbtnAddSupplier
             // 

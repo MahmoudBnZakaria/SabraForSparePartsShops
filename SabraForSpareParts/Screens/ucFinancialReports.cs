@@ -438,12 +438,6 @@ namespace SabraForSpareParts.Screens
 
         #region Existing Events
 
-        private void sabraFlowLayoutPanelBestSellingItems_Paint(
-            object sender,
-            PaintEventArgs e)
-        {
-        }
-
         private void pieChart1_Load(
             object sender,
             EventArgs e)
@@ -456,36 +450,6 @@ namespace SabraForSpareParts.Screens
             EventArgs e)
         {
             // البيانات يتم تحميلها من InitializeReport
-        }
-
-        private void lblTotalSales_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-        private void lblGrossProfit_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-        private void lblTotalExpenses_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-        private void lblNetProfit_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-        private void lblMonthAndYear_Click(
-            object sender,
-            EventArgs e)
-        {
         }
 
         #endregion

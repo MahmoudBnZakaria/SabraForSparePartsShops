@@ -354,7 +354,7 @@ namespace SabraForSpareParts
                 close.ForeColor = Color.FromArgb(203, 213, 225);
             };
 
-            _tabToolTip.SetToolTip(close, "قفل التاب");
+            _tabToolTip.SetToolTip(close, "قفل الشاشة");
 
             var label = new Label
             {
@@ -552,8 +552,8 @@ namespace SabraForSpareParts
             if (clsUnsavedState.HasUnsavedInput(tab.Content))
             {
                 DialogResult confirm = MessageBox.Show(
-                    "هل تريد قفل التاب؟ أي بيانات مكتوبة فيه ومش محفوظة هتتفقد.",
-                    "قفل التاب",
+                    "هل تريد قفل الشاشة؟ أي بيانات مكتوبة فيها ومش محفوظة هتتفقد.",
+                    "قفل الشاشة",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question,
                     MessageBoxDefaultButton.Button2);
@@ -963,6 +963,9 @@ namespace SabraForSpareParts
 
             // كروت الأرقام بتاخد ارتفاعها من محتواها بدل ٩٦ ثابتة.
             newScreen.Load += (_, _) => clsStatCard.FixAll(newScreen);
+
+            // حالة فاضية لكل جدول في الشاشة.
+            newScreen.Load += (_, _) => clsEmptyState.AttachAll(newScreen);
 
             // ترتيب Tab منطقي + التركيز على أول حقل لما الشاشة تفتح.
             newScreen.Load += (_, _) =>

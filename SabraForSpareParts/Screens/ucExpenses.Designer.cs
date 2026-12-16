@@ -110,7 +110,6 @@ namespace SabraForSpareParts.Screens
             sabraPanel1.Name = "sabraPanel1";
             sabraPanel1.Size = new Size(1608, 111);
             sabraPanel1.TabIndex = 3;
-            sabraPanel1.Paint += sabraPanel1_Paint;
             // 
             // sbtnAddNewExpense
             // 
@@ -237,7 +236,6 @@ namespace SabraForSpareParts.Screens
             lblNameOfTheMonthAndYear.TabIndex = 16;
             lblNameOfTheMonthAndYear.Text = "يناير 2025";
             lblNameOfTheMonthAndYear.TextAlign = ContentAlignment.MiddleRight;
-            lblNameOfTheMonthAndYear.Click += lblNameOfTheMonthAndYear_Click;
             // 
             // spnlDataGridViewOPtions
             // 
@@ -339,7 +337,6 @@ namespace SabraForSpareParts.Screens
             dtpTo.TabIndex = 19;
             dtpTo.TextColor = Color.FromArgb(45, 45, 45);
             dtpTo.Value = new DateTime(2026, 8, 30, 0, 0, 0, 0);
-            dtpTo.Load += dtpTo_Load;
             // 
             // dtpFrom
             // 
@@ -362,7 +359,6 @@ namespace SabraForSpareParts.Screens
             dtpFrom.TabIndex = 15;
             dtpFrom.TextColor = Color.FromArgb(45, 45, 45);
             dtpFrom.Value = new DateTime(2026, 8, 30, 0, 0, 0, 0);
-            dtpFrom.Load += dtpFrom_Load;
             // 
             // btnSearch
             // 
@@ -481,7 +477,6 @@ namespace SabraForSpareParts.Screens
             lblTotalExpenses.TabIndex = 2;
             lblTotalExpenses.Text = "—";
             lblTotalExpenses.TextAlign = ContentAlignment.MiddleRight;
-            lblTotalExpenses.Click += lblTotalExpenses_Click;
             // 
             // pnlLowStock
             // 
@@ -537,7 +532,6 @@ namespace SabraForSpareParts.Screens
             lblReleaseFees.TabIndex = 2;
             lblReleaseFees.Text = "—";
             lblReleaseFees.TextAlign = ContentAlignment.MiddleRight;
-            lblReleaseFees.Click += lblReleaseFees_Click;
             // 
             // iconPictureBox1
             // 
@@ -610,7 +604,6 @@ namespace SabraForSpareParts.Screens
             lblElectricityAndWater.TabIndex = 4;
             lblElectricityAndWater.Text = "—";
             lblElectricityAndWater.TextAlign = ContentAlignment.MiddleRight;
-            lblElectricityAndWater.Click += lblElectricity_Click;
             // 
             // iconPictureBox3
             // 
@@ -683,7 +676,6 @@ namespace SabraForSpareParts.Screens
             lblOtherExpenses.TabIndex = 2;
             lblOtherExpenses.Text = "—";
             lblOtherExpenses.TextAlign = ContentAlignment.MiddleRight;
-            lblOtherExpenses.Click += lblOtherExpenses_Click;
             // 
             // iconPictureBox2
             // 

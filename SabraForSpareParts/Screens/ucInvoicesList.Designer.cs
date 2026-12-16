@@ -233,7 +233,6 @@ namespace SabraForSpareParts.Screens
             lblNumberOfInvoices.TabIndex = 16;
             lblNumberOfInvoices.Text = "إجمالي 1084 فاتورة";
             lblNumberOfInvoices.TextAlign = ContentAlignment.MiddleRight;
-            lblNumberOfInvoices.Click += lblNumberOfInvoices_Click;
             // 
             // spnlDataGridViewOPtions
             // 
@@ -336,7 +335,6 @@ namespace SabraForSpareParts.Screens
             dtpTo.TabIndex = 19;
             dtpTo.TextColor = Color.FromArgb(45, 45, 45);
             dtpTo.Value = new DateTime(2026, 8, 30, 0, 0, 0, 0);
-            dtpTo.Load += dtpTo_Load;
             // 
             // dtpFrom
             // 
@@ -359,7 +357,6 @@ namespace SabraForSpareParts.Screens
             dtpFrom.TabIndex = 15;
             dtpFrom.TextColor = Color.FromArgb(45, 45, 45);
             dtpFrom.Value = new DateTime(2026, 8, 30, 0, 0, 0, 0);
-            dtpFrom.Load += dtpFrom_Load;
             // 
             // btnSearch
             // 

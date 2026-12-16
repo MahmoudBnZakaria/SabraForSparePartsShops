@@ -108,7 +108,6 @@
             sabraPanel1.Name = "sabraPanel1";
             sabraPanel1.Size = new Size(1579, 209);
             sabraPanel1.TabIndex = 4;
-            sabraPanel1.Paint += sabraPanel1_Paint;
             // 
             // sabraLabel3
             // 
@@ -181,7 +180,6 @@
             lblNewPurchaseOrderNumber2.TabIndex = 24;
             lblNewPurchaseOrderNumber2.Text = "PO-0046 ";
             lblNewPurchaseOrderNumber2.TextAlign = ContentAlignment.MiddleCenter;
-            lblNewPurchaseOrderNumber2.Click += lblNewPurchaseOrderNumber2_Click;
             // 
             // addSupplier
             // 
@@ -442,7 +440,6 @@
             lblNewPurchaseOrderNumber.TabIndex = 16;
             lblNewPurchaseOrderNumber.Text = "PO-0046 : رقم";
             lblNewPurchaseOrderNumber.TextAlign = ContentAlignment.MiddleRight;
-            lblNewPurchaseOrderNumber.Click += lblNewPurchaseOrderNumber_Click;
             // 
             // sabraPanel3
             // 
@@ -508,7 +505,6 @@
             stbxAmount.TabIndex = 23;
             stbxAmount.TextAlign = HorizontalAlignment.Center;
             stbxAmount.Texts = "";
-            stbxAmount.Load += stbxAmount_Load;
             // 
             // dgvPurchaseOrderDetails
             // 
@@ -595,7 +591,6 @@
             lblTotalPriceOfPurchaseOrders.TabIndex = 21;
             lblTotalPriceOfPurchaseOrders.Text = "الإجمالي: 1,720 ج";
             lblTotalPriceOfPurchaseOrders.TextAlign = ContentAlignment.MiddleRight;
-            lblTotalPriceOfPurchaseOrders.Click += lblTotalPriceOfPurchaseOrders_Click;
             // 
             // btnSearch
             // 

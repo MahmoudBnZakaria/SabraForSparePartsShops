@@ -574,12 +574,6 @@ namespace SabraForSpareParts.Screens
 
         #region Control Events
 
-        private void slblTitleOfTopPanel_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
         private void smbxAllUsers_SelectedIndexChanged(
             object sender,
             EventArgs e)
@@ -675,10 +669,5 @@ namespace SabraForSpareParts.Screens
         }
 
         #endregion
-
-        private void sabraPanel1_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
     }
 }

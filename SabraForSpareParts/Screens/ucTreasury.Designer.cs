@@ -277,7 +277,6 @@
             sabraPanel2.Name = "sabraPanel2";
             sabraPanel2.Size = new Size(1106, 98);
             sabraPanel2.TabIndex = 30;
-            sabraPanel2.Paint += sabraPanel2_Paint;
             // 
             // sbtnSearch
             // 
@@ -359,7 +358,6 @@
             dtpTo.TabIndex = 24;
             dtpTo.TextColor = Color.FromArgb(45, 45, 45);
             dtpTo.Value = new DateTime(2026, 8, 30, 0, 0, 0, 0);
-            dtpTo.Load += dtpTo_Load;
             // 
             // dtpFrom
             // 
@@ -382,7 +380,6 @@
             dtpFrom.TabIndex = 22;
             dtpFrom.TextColor = Color.FromArgb(45, 45, 45);
             dtpFrom.Value = new DateTime(2026, 8, 30, 0, 0, 0, 0);
-            dtpFrom.Load += dtpFrom_Load;
             // 
             // smbxClassification
             // 
@@ -451,7 +448,6 @@
             lblNetBalance.TabIndex = 37;
             lblNetBalance.Text = "—";
             lblNetBalance.TextAlign = ContentAlignment.MiddleRight;
-            lblNetBalance.Click += lblNetBalance_Click;
             // 
             // TotalWithdrawals
             // 
@@ -466,7 +462,6 @@
             TotalWithdrawals.TabIndex = 36;
             TotalWithdrawals.Text = "—";
             TotalWithdrawals.TextAlign = ContentAlignment.MiddleRight;
-            TotalWithdrawals.Click += TotalWithdrawals_Click;
             // 
             // lblTotalDeposits
             // 
@@ -481,7 +476,6 @@
             lblTotalDeposits.TabIndex = 35;
             lblTotalDeposits.Text = "—";
             lblTotalDeposits.TextAlign = ContentAlignment.MiddleRight;
-            lblTotalDeposits.Click += lblTotalDeposits_Click;
             // 
             // sabraLabel6
             // 
@@ -596,7 +590,6 @@
             lblTreasuryBalance.TabIndex = 18;
             lblTreasuryBalance.Text = "—";
             lblTreasuryBalance.TextAlign = ContentAlignment.MiddleCenter;
-            lblTreasuryBalance.Click += lblTreasuryBalance_Click;
             // 
             // sabraLabel1
             // 

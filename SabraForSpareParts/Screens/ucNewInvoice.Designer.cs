@@ -118,7 +118,6 @@
             sabraPanel1.Name = "sabraPanel1";
             sabraPanel1.Size = new Size(1502, 111);
             sabraPanel1.TabIndex = 3;
-            sabraPanel1.Paint += sabraPanel1_Paint;
             // 
             // scbtnDeleteInvoice
             // 
@@ -625,7 +624,6 @@
             sabraPanel3.Name = "sabraPanel3";
             sabraPanel3.Size = new Size(440, 799);
             sabraPanel3.TabIndex = 28;
-            sabraPanel3.Paint += sabraPanel3_Paint;
             // 
             // panel4
             // 
@@ -773,7 +771,6 @@
             lblDiscount.TabIndex = 44;
             lblDiscount.Text = ": إجمالي القطع";
             lblDiscount.TextAlign = ContentAlignment.MiddleRight;
-            lblDiscount.Click += lblDiscount_Click;
             // 
             // lblItemsTotal
             // 
@@ -789,7 +786,6 @@
             lblItemsTotal.TabIndex = 43;
             lblItemsTotal.Text = "ج 50";
             lblItemsTotal.TextAlign = ContentAlignment.MiddleRight;
-            lblItemsTotal.Click += lblItemsTotal_Click;
             // 
             // sbtnCancelSaving
             // 
@@ -916,7 +912,6 @@
             lblRemaing.TabIndex = 34;
             lblRemaing.Text = "المتبقي:   ج";
             lblRemaing.TextAlign = ContentAlignment.MiddleCenter;
-            lblRemaing.Click += lblRemaing_Click;
             // 
             // panel2
             // 

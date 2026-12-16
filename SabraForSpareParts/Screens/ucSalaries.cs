@@ -310,7 +310,7 @@ namespace SabraForSpareParts.Screens
 
             if (methods == null || methods.Count == 0)
             {
-                MessageBox.Show("مفيش طرق دفع معرّفة في الداتابيز.", "طرق الدفع",
+                MessageBox.Show("مفيش طرق دفع معرّفة في قاعدة البيانات.", "طرق الدفع",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return 0;
             }

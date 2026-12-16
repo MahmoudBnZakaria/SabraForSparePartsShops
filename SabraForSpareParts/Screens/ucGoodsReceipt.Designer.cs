@@ -331,7 +331,6 @@
             lblNewPurchaseOrderReciveDate.TabIndex = 27;
             lblNewPurchaseOrderReciveDate.Text = "PO-0046 ";
             lblNewPurchaseOrderReciveDate.TextAlign = ContentAlignment.MiddleCenter;
-            lblNewPurchaseOrderReciveDate.Click += lblNewPurchaseOrderReciveDate_Click;
             // 
             // lblNewPurchaseOrderSupplier
             // 
@@ -348,7 +347,6 @@
             lblNewPurchaseOrderSupplier.TabIndex = 26;
             lblNewPurchaseOrderSupplier.Text = "PO-0046 ";
             lblNewPurchaseOrderSupplier.TextAlign = ContentAlignment.MiddleCenter;
-            lblNewPurchaseOrderSupplier.Click += lblNewPurchaseOrderSupplier_Click;
             // 
             // lblNewPurchaseOrderNumber
             // 
@@ -365,7 +363,6 @@
             lblNewPurchaseOrderNumber.TabIndex = 25;
             lblNewPurchaseOrderNumber.Text = "PO-0046 ";
             lblNewPurchaseOrderNumber.TextAlign = ContentAlignment.MiddleCenter;
-            lblNewPurchaseOrderNumber.Click += lblNewPurchaseOrderNumber_Click;
             // 
             // sabraLabel3
             // 

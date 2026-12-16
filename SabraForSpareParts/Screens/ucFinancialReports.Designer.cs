@@ -221,7 +221,6 @@
             lblMonthAndYear.TabIndex = 16;
             lblMonthAndYear.Text = "يناير 2025";
             lblMonthAndYear.TextAlign = ContentAlignment.MiddleRight;
-            lblMonthAndYear.Click += lblMonthAndYear_Click;
             // 
             // tableLayoutPanel1
             // 
@@ -301,7 +300,6 @@
             lblTotalSales.TabIndex = 2;
             lblTotalSales.Text = "—";
             lblTotalSales.TextAlign = ContentAlignment.MiddleRight;
-            lblTotalSales.Click += lblTotalSales_Click;
             // 
             // sabraPanel2
             // 
@@ -356,7 +354,6 @@
             lblNetProfit.TabIndex = 2;
             lblNetProfit.Text = "—";
             lblNetProfit.TextAlign = ContentAlignment.MiddleRight;
-            lblNetProfit.Click += lblNetProfit_Click;
             // 
             // pnlLowStock
             // 
@@ -411,7 +408,6 @@
             lblGrossProfit.TabIndex = 2;
             lblGrossProfit.Text = "—";
             lblGrossProfit.TextAlign = ContentAlignment.MiddleRight;
-            lblGrossProfit.Click += lblGrossProfit_Click;
             // 
             // pnlNetProfit
             // 
@@ -466,7 +462,6 @@
             lblTotalExpenses.TabIndex = 4;
             lblTotalExpenses.Text = "—";
             lblTotalExpenses.TextAlign = ContentAlignment.MiddleRight;
-            lblTotalExpenses.Click += lblTotalExpenses_Click;
             // 
             // spnlWeeklySales
             // 
@@ -667,7 +662,6 @@
             sabraFlowLayoutPanelBestSellingItems.Name = "sabraFlowLayoutPanelBestSellingItems";
             sabraFlowLayoutPanelBestSellingItems.Size = new Size(278, 411);
             sabraFlowLayoutPanelBestSellingItems.TabIndex = 8;
-            sabraFlowLayoutPanelBestSellingItems.Paint += sabraFlowLayoutPanelBestSellingItems_Paint;
             // 
             // sabraLabel5
             // 

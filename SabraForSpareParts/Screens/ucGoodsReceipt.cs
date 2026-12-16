@@ -69,7 +69,7 @@ namespace SabraForSpareParts.Screens
 
             lblNewPurchaseOrderNumber.Text = _selectedOrder.POID.ToString();
             lblNewPurchaseOrderSupplier.Text = _selectedOrder.SupplierName;
-            lblNewPurchaseOrderReciveDate.Text = DateTime.Today.ToString("yyyy-MM-dd");
+            lblNewPurchaseOrderReciveDate.Text = DateTime.Today.ToString(clsFormat.DatePattern);
             lblNumberAndtheSupplierOfTheOrder.Text =
                 $"أمر شراء رقم {_selectedOrder.POID} — {_selectedOrder.SupplierName}";
         }
@@ -364,7 +364,7 @@ namespace SabraForSpareParts.Screens
                 lblNewPurchaseOrderReciveDate.Visible = false;
 
             _receiptDatePicker.ValueChanged += (_, _) =>
-                lblNewPurchaseOrderReciveDate.Text = _receiptDatePicker.Value.ToString("yyyy-MM-dd");
+                lblNewPurchaseOrderReciveDate.Text = _receiptDatePicker.Value.ToString(clsFormat.DatePattern);
         }
 
         #region Buttons
@@ -755,24 +755,6 @@ namespace SabraForSpareParts.Screens
             EventArgs e)
         {
             LoadAvailablePurchaseOrders();
-        }
-
-        private void lblNewPurchaseOrderNumber_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-        private void lblNewPurchaseOrderSupplier_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-        private void lblNewPurchaseOrderReciveDate_Click(
-            object sender,
-            EventArgs e)
-        {
         }
 
         private void dgvPurchaseOrderDetails_CellContentClick(

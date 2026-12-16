@@ -590,10 +590,6 @@ namespace SabraForSpareParts.Screens
 
         #region Supplier Count Click
 
-        private void lblNumberOfSuppliers_Click(object sender, EventArgs e)
-        {
-        }
-
         #endregion
 
 

@@ -1013,13 +1013,6 @@ namespace SabraForSpareParts.Screens
                 $"الإجمالي: {total:N2} ج";
         }
 
-
-        private void lblTotalPriceOfPurchaseOrders_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
         #endregion
 
 
@@ -1036,20 +1029,6 @@ namespace SabraForSpareParts.Screens
 
             lblNewPurchaseOrderNumber2.Text =
                 orderNumber;
-        }
-
-
-        private void lblNewPurchaseOrderNumber_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-
-        private void lblNewPurchaseOrderNumber2_Click(
-            object sender,
-            EventArgs e)
-        {
         }
 
 
@@ -1088,13 +1067,6 @@ namespace SabraForSpareParts.Screens
         {
             stbxNotes.Text =
                 string.Empty;
-        }
-
-
-        private void sabraPanel1_Paint(
-            object sender,
-            PaintEventArgs e)
-        {
         }
 
         #endregion
@@ -1624,12 +1596,6 @@ namespace SabraForSpareParts.Screens
 
 
         #region Designer Events
-
-        private void stbxAmount_Load(
-            object sender,
-            EventArgs e)
-        {
-        }
 
         #endregion
 

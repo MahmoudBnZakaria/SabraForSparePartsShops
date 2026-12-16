@@ -125,7 +125,6 @@ namespace SabraForSpareParts.Screens
             sabraTableLayoutPanel1.Rows = 8;
             sabraTableLayoutPanel1.Size = new Size(1608, 1025);
             sabraTableLayoutPanel1.TabIndex = 0;
-            sabraTableLayoutPanel1.Paint += sabraTableLayoutPanel1_Paint;
             // 
             // spnlDataGridViewOPtions
             // 

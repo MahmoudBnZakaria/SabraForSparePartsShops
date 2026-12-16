@@ -589,50 +589,10 @@ namespace SabraForSpareParts.Screens
 
         #region Labels
 
-        private void lblTotalPurchases_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-
-        private void lblTotalPaid_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-
-        private void lblDebitBalance_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-
-        private void lblNumberOfOrdars_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-
-        private void lblSupplierName_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
         #endregion
 
 
         #region Panel Paint
-
-        private void sabraPanel2_Paint(
-            object sender,
-            PaintEventArgs e)
-        {
-        }
 
         #endregion
 

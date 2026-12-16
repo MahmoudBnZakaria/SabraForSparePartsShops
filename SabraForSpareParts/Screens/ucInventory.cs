@@ -791,14 +791,6 @@ namespace SabraForSpareParts.Screens
                 sabraDataGridView1,
                 "تقرير المخزون");
         }
-
-
-        private void sabraTableLayoutPanel1_Paint(
-            object sender,
-            PaintEventArgs e)
-        {
-
-        }
         private void sbtnExportAsExcel_Click(
     object sender,
     EventArgs e)

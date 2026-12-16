@@ -274,7 +274,7 @@ namespace SabraForSpareParts.Screens
                     dgvEmployee.Rows.Add(
                         employee.FullName,
                         GetPositionName(employee.PositionID),
-                        employee.HireDate.ToString("d/M/yyyy"),
+                        employee.HireDate.ToString(clsFormat.DatePattern),
                         $"{employee.BasicSalary:N0} ج",
                         employee.PhoneNumber,
                         employee.IsActive

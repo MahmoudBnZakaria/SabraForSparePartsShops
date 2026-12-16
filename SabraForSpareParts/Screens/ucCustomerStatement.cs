@@ -688,7 +688,7 @@ namespace SabraForSpareParts.Screens
         }
         private string FormatMoney(decimal amount)
         {
-            return amount.ToString("N2");
+            return clsFormat.Amount(amount);
         }
 
         #endregion

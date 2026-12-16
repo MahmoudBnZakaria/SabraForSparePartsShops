@@ -89,7 +89,6 @@
             sabraPanel1.Name = "sabraPanel1";
             sabraPanel1.Size = new Size(1445, 369);
             sabraPanel1.TabIndex = 4;
-            sabraPanel1.Paint += sabraPanel1_Paint;
             // 
             // sabraLabel8
             // 
@@ -123,7 +122,6 @@
             stbxMainEmail.Size = new Size(1018, 47);
             stbxMainEmail.TabIndex = 27;
             stbxMainEmail.Texts = "";
-            stbxMainEmail.Load += stbxMainEmail_Load;
             // 
             // sabraLabel6
             // 
@@ -158,7 +156,6 @@
             stbxPhoneNumber.Size = new Size(357, 47);
             stbxPhoneNumber.TabIndex = 25;
             stbxPhoneNumber.Texts = "";
-            stbxPhoneNumber.Load += stbxPhoneNumber_Load;
             // 
             // sabraLabel5
             // 
@@ -192,7 +189,6 @@
             stbxAddressOfStore.Size = new Size(1018, 47);
             stbxAddressOfStore.TabIndex = 23;
             stbxAddressOfStore.Texts = "اوسيم ";
-            stbxAddressOfStore.Load += stbxAddressOfStore_Load;
             // 
             // sabraLabel4
             // 
@@ -226,7 +222,6 @@
             sabraTextBoxCommercialregistrationnumber.Size = new Size(357, 47);
             sabraTextBoxCommercialregistrationnumber.TabIndex = 21;
             sabraTextBoxCommercialregistrationnumber.Texts = "";
-            sabraTextBoxCommercialregistrationnumber.Load += sabraTextBoxCommercialregistrationnumber_Load;
             // 
             // sabraLabel2
             // 
@@ -261,7 +256,6 @@
             stbxTheNameOfStore.Size = new Size(1018, 47);
             stbxTheNameOfStore.TabIndex = 19;
             stbxTheNameOfStore.Texts = "صبره 2 لقطع غيار السيارات";
-            stbxTheNameOfStore.Load += stbxTheNameOfStore_Load;
             // 
             // panel1
             // 
@@ -402,7 +396,6 @@
             sabraLabel1.TabIndex = 18;
             sabraLabel1.Text = "المخزون الميت بعد (يوم)";
             sabraLabel1.TextAlign = ContentAlignment.MiddleRight;
-            sabraLabel1.Click += sabraLabel1_Click;
             // 
             // panel2
             // 

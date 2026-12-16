@@ -379,27 +379,9 @@ namespace SabraForSpareParts.Screens
 
         #region Events
 
-        private void sabraPanel2_Paint(
-            object sender,
-            PaintEventArgs e)
-        {
-        }
-
         private void dgvTreasury_CellContentClick(
             object sender,
             DataGridViewCellEventArgs e)
-        {
-        }
-
-        private void dtpTo_Load(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-        private void dtpFrom_Load(
-            object sender,
-            EventArgs e)
         {
         }
 
@@ -422,30 +404,6 @@ namespace SabraForSpareParts.Screens
                 "",
                 "Treasury Report"
             );
-        }
-
-        private void lblTreasuryBalance_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-        private void lblTotalDeposits_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-        private void TotalWithdrawals_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-        private void lblNetBalance_Click(
-            object sender,
-            EventArgs e)
-        {
         }
 
         #endregion

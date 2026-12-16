@@ -421,10 +421,6 @@ namespace SabraForSpareParts.Screens
 
         #region Event Handlers
 
-        private void lblNumberOfInvoices_Click(object sender, EventArgs e)
-        {
-        }
-
         private void sbtnPrint_Click(object sender, EventArgs e)
         {
             clsGlobalClass.PrintDataGridView(
@@ -497,14 +493,6 @@ namespace SabraForSpareParts.Screens
             var period = (PeriodFilter)smbxPeriod.SelectedIndex;
             ApplyPeriodToDatePickers(period);
             ApplyFilters();
-        }
-
-        private void dtpFrom_Load(object sender, EventArgs e)
-        {
-        }
-
-        private void dtpTo_Load(object sender, EventArgs e)
-        {
         }
 
         private void cmbPaymentStatus_SelectedIndexChanged(object sender, EventArgs e)

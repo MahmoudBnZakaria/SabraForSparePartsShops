@@ -20,6 +20,50 @@ namespace SabraForSpareParts
         private SabraButton _activeButton;
 
         /// <summary>
+        /// بتخفي أزرار الشاشات اللي مش مطابقة لكلمة البحث، والعناوين اللي مبقى تحتها حاجة ظاهرة.
+        /// </summary>
+        private void FilterMenu(string term, TableLayoutPanel table)
+        {
+            if (table == null)
+                return;
+
+            bool filtering = !string.IsNullOrWhiteSpace(term);
+
+            var controls = table.Controls.Cast<Control>().ToList();
+
+            foreach (Control control in controls)
+            {
+                if (control is SabraLabel)
+                    continue;
+
+                bool matches = !filtering ||
+                    (control.Text ?? string.Empty).IndexOf(term.Trim(), StringComparison.OrdinalIgnoreCase) >= 0;
+
+                control.Visible = matches;
+            }
+
+            // العنوان يظهر بس لو تحته زرار ظاهر.
+            for (int i = 0; i < controls.Count; i++)
+            {
+                if (!(controls[i] is SabraLabel header))
+                    continue;
+
+                bool anyVisible = false;
+
+                for (int j = i + 1; j < controls.Count && !(controls[j] is SabraLabel); j++)
+                {
+                    if (controls[j].Visible)
+                    {
+                        anyVisible = true;
+                        break;
+                    }
+                }
+
+                header.Visible = !filtering || anyVisible;
+            }
+        }
+
+        /// <summary>
         /// Event that's raised when a menu screen is selected.
         /// The parent form (frmMain) listens to this event and decides which screen to open.
         /// </summary>
@@ -161,7 +205,30 @@ namespace SabraForSpareParts
 
             table.RowCount = row;
 
+            // خانة بحث فوق القايمة: ٢٧ زرار + ٧ عناوين = قايمة طويلة، فالبحث بيوصل بسرعة.
+            var search = new SabraTextBox
+            {
+                Dock = DockStyle.Top,
+                Height = 42,
+                Margin = new Padding(8, 8, 8, 8),
+                PlaceholderText = "ابحث عن شاشة...",
+                TabIndex = 0
+            };
+
+            search.TextChanged += (_, _) => FilterMenu(search.Text, table);
+
+            var searchHost = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 56,
+                Padding = new Padding(8, 6, 8, 6),
+                BackColor = Color.Transparent
+            };
+
+            searchHost.Controls.Add(search);
+
             scroll.Controls.Add(table);
+            scroll.Controls.Add(searchHost);
 
             // الفوتر (رقم الإصدار) بيتثبت تحت ومش بيسكرول مع القائمة.
             var footer = new Panel

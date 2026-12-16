@@ -78,7 +78,6 @@ namespace SabraForSpareParts.Screens
             sabraPanel1.Name = "sabraPanel1";
             sabraPanel1.Size = new Size(1502, 111);
             sabraPanel1.TabIndex = 2;
-            sabraPanel1.Paint += sabraPanel1_Paint;
             // 
             // sbtnPrint
             // 
@@ -165,7 +164,6 @@ namespace SabraForSpareParts.Screens
             slblTitleOfTopPanel.TabIndex = 15;
             slblTitleOfTopPanel.Text = "سجل حركة المخزون";
             slblTitleOfTopPanel.TextAlign = ContentAlignment.MiddleRight;
-            slblTitleOfTopPanel.Click += slblTitleOfTopPanel_Click;
             // 
             // lblAlertsCount
             // 

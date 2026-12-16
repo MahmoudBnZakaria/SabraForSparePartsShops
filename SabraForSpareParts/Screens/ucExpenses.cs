@@ -621,7 +621,7 @@ namespace SabraForSpareParts.Screens
             if (period == "اليوم")
             {
                 return DateTime.Today
-                    .ToString("dd/MM/yyyy");
+                    .ToString(clsFormat.DatePattern);
             }
 
 
@@ -640,12 +640,12 @@ namespace SabraForSpareParts.Screens
 
             return
                 dtpFrom.Value
-                    .ToString("dd/MM/yyyy")
+                    .ToString(clsFormat.DatePattern)
                 +
                 " - "
                 +
                 dtpTo.Value
-                    .ToString("dd/MM/yyyy");
+                    .ToString(clsFormat.DatePattern);
         }
 
         #endregion
@@ -917,61 +917,6 @@ namespace SabraForSpareParts.Screens
 
 
         #region Existing Designer Events
-
-        private void lblNameOfTheMonthAndYear_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-
-        private void lblTotalExpenses_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-
-        private void lblReleaseFees_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-
-        private void lblElectricity_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-
-        private void lblOtherExpenses_Click(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-
-        private void sabraPanel1_Paint(
-            object sender,
-            PaintEventArgs e)
-        {
-        }
-
-
-        private void dtpFrom_Load(
-            object sender,
-            EventArgs e)
-        {
-        }
-
-
-        private void dtpTo_Load(
-            object sender,
-            EventArgs e)
-        {
-        }
 
         #endregion
 

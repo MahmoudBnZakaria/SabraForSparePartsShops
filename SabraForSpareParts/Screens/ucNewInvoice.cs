@@ -771,7 +771,8 @@ namespace SabraForSpareParts.Screens
 
         private static string FormatCurrency(decimal value)
         {
-            return value.ToString("N0", CultureInfo.InvariantCulture) + " ج";
+            // مبلغ مالي: رقمين عشريين + رمز العملة الموحد.
+            return clsFormat.Money(value);
         }
 
         private static decimal ParseDecimal(object value)
@@ -1100,13 +1101,7 @@ namespace SabraForSpareParts.Screens
         #endregion
 
         #region أحداث غير مستخدمة حالياً (تظل فاضية عمداً)
-
-        private void sabraPanel3_Paint(object sender, PaintEventArgs e) { }
-        private void sabraPanel1_Paint(object sender, PaintEventArgs e) { }
-        private void lblItemsTotal_Click(object sender, EventArgs e) { }
-        private void lblDiscount_Click(object sender, EventArgs e) { }
         private void slblNetTotal_Click(object sender, EventArgs e) { }
-        private void lblRemaing_Click(object sender, EventArgs e) { }
 
         private void lblInvoiceNumber_Click(object sender, EventArgs e)
         {

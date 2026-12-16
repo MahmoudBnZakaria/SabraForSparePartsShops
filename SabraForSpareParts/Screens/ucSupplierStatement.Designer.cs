@@ -264,7 +264,6 @@ namespace SabraForSpareParts.Screens
             lblSupplierName.TabIndex = 16;
             lblSupplierName.Text = "ورشة النيل";
             lblSupplierName.TextAlign = ContentAlignment.MiddleRight;
-            lblSupplierName.Click += lblSupplierName_Click;
             // 
             // tableLayoutPanel1
             // 
@@ -342,7 +341,6 @@ namespace SabraForSpareParts.Screens
             lblTotalPurchases.TabIndex = 2;
             lblTotalPurchases.Text = "—";
             lblTotalPurchases.TextAlign = ContentAlignment.MiddleRight;
-            lblTotalPurchases.Click += lblTotalPurchases_Click;
             // 
             // sabraPanel2
             // 
@@ -365,7 +363,6 @@ namespace SabraForSpareParts.Screens
             sabraPanel2.Name = "sabraPanel2";
             sabraPanel2.Size = new Size(312, 97);
             sabraPanel2.TabIndex = 18;
-            sabraPanel2.Paint += sabraPanel2_Paint;
             // 
             // sabraLabel1
             // 
@@ -398,7 +395,6 @@ namespace SabraForSpareParts.Screens
             lblNumberOfOrdars.TabIndex = 2;
             lblNumberOfOrdars.Text = "—";
             lblNumberOfOrdars.TextAlign = ContentAlignment.MiddleRight;
-            lblNumberOfOrdars.Click += lblNumberOfOrdars_Click;
             // 
             // pnlLowStock
             // 
@@ -453,7 +449,6 @@ namespace SabraForSpareParts.Screens
             lblTotalPaid.TabIndex = 2;
             lblTotalPaid.Text = "—";
             lblTotalPaid.TextAlign = ContentAlignment.MiddleRight;
-            lblTotalPaid.Click += lblTotalPaid_Click;
             // 
             // pnlNetProfit
             // 
@@ -508,7 +503,6 @@ namespace SabraForSpareParts.Screens
             lblDebitBalance.TabIndex = 4;
             lblDebitBalance.Text = "—";
             lblDebitBalance.TextAlign = ContentAlignment.MiddleRight;
-            lblDebitBalance.Click += lblDebitBalance_Click;
             // 
             // dgvSupplierStatement
             // 
