@@ -102,6 +102,27 @@ namespace SabraForSpareParts
             return path;
         }
 
+        // مسار الحواف بيتحسب مرة لكل مقاس بدل كل رسم.
+        private GraphicsPath _cachedPath;
+        private Size _cachedPathSize;
+        private int _cachedPathRadius;
+
+        private GraphicsPath GetCachedPath(Rectangle rect, int radius)
+        {
+            if (_cachedPath != null &&
+                _cachedPathSize == rect.Size &&
+                _cachedPathRadius == radius)
+                return _cachedPath;
+
+            _cachedPath?.Dispose();
+
+            _cachedPath = GetFigurePath(rect, radius);
+            _cachedPathSize = rect.Size;
+            _cachedPathRadius = radius;
+
+            return _cachedPath;
+        }
+
         protected override void OnPaint(PaintEventArgs pevent)
         {
             base.OnPaint(pevent);
@@ -115,7 +136,7 @@ namespace SabraForSpareParts
 
             if (borderRadius > 2)
             {
-                using (GraphicsPath pathSurface = GetFigurePath(rectSurface, borderRadius))
+                using (GraphicsPath pathSurface = GetCachedPath(rectSurface, borderRadius))
                 using (GraphicsPath pathBorder = GetFigurePath(rectBorder, borderRadius - borderSize))
                 {
                     // حماية من NullReference لو الزرار مش موجود على Form لسه
@@ -142,6 +163,15 @@ namespace SabraForSpareParts
                         pevent.Graphics.DrawRectangle(penBorder, 0, 0, this.Width - 1, this.Height - 1);
                     }
                 }
+            }
+
+            // حالة التركيز بقت ظاهرة بنفسها (مستطيل منقّط) بدل ما نعتمد على تغيّر
+            // اللون بالماوس: الزرار لازم يبان مفهوم بالكيبورد ومع High Contrast.
+            if (Focused && ShowFocusCues)
+            {
+                Rectangle focusRect = Rectangle.Inflate(rectSurface, -4, -4);
+
+                ControlPaint.DrawFocusRectangle(pevent.Graphics, focusRect, ForeColor, BackColor);
             }
         }
     }

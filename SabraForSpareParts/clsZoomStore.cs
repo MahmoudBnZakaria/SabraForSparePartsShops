@@ -40,15 +40,26 @@ namespace SabraForSpareParts
 
                 Directory.CreateDirectory(FolderPath);
 
+                // كتابة ذرّية: ملف مؤقت ثم استبدال، فملف الزووم ما يتلفش لو الكتابة اتقطعت.
+                string tempPath = FilePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+
                 File.WriteAllText(
-                    FilePath,
+                    tempPath,
                     JsonSerializer.Serialize(
                         values,
                         new JsonSerializerOptions { WriteIndented = true }));
+
+                if (File.Exists(FilePath))
+                    File.Replace(tempPath, FilePath, FilePath + ".bak", true);
+                else
+                    File.Move(tempPath, FilePath);
             }
-            catch
+            catch (Exception ex)
             {
-                // الزووم راحة عين، مش بيانات — لو الملف مش قابل للكتابة مفيش داعي نزعّل المستخدم.
+                // الزووم راحة عين، مش بيانات، فمش بنزعّل المستخدم — بس بنسجّل
+                // إن الحفظ فشل بدل ما يبان كأن الإعداد اتحفظ.
+                Sabra.DataLayer.clsLogger.Warning(
+                    "تعذر حفظ نسبة الزووم: " + ex.Message, "zoom");
             }
         }
 
@@ -61,8 +72,14 @@ namespace SabraForSpareParts
 
                 string text = File.ReadAllText(FilePath);
 
-                return JsonSerializer.Deserialize<Dictionary<string, int>>(text)
-                       ?? new Dictionary<string, int>();
+                var values = JsonSerializer.Deserialize<Dictionary<string, int>>(text)
+                             ?? new Dictionary<string, int>();
+
+                // قراءة بتتحقق من النطاق: قيمة قديمة أو بايظة ما تخرجش عن Min/Max.
+                foreach (string key in values.Keys.ToList())
+                    values[key] = Math.Clamp(values[key], Min, Max);
+
+                return values;
             }
             catch
             {

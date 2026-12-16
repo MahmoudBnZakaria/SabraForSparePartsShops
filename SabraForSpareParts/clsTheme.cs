@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Drawing;
 
 namespace SabraForSpareParts
@@ -209,16 +210,54 @@ namespace SabraForSpareParts
         }
 
         /// <summary>الخط الأساسي بحجم من السلم.</summary>
+        // كاش الخطوط: كل استدعاء كان بيعمل Font جديد (مورد GDI) وبيتساب للـGC،
+        // وده كان بيكلف مع كل إعادة بناء للشيبس/الكروت. المفتاح = العائلة + المقاس + الستايل.
+        private static readonly Dictionary<string, Font> _fontCache =
+            new Dictionary<string, Font>(StringComparer.Ordinal);
+
+        private static bool IsDisposed(this Font font)
+        {
+            try
+            {
+                // Font مالوش IsDisposed عام؛ بنلمسه في try: لو اتم عمل Dispose بيرمي.
+                _ = font.Height;
+                return false;
+            }
+            catch
+            {
+                return true;
+            }
+        }
+
+        private static Font CachedFont(string family, float size, FontStyle style)
+        {
+            float snapped = SnapSize(size);
+
+            string key = $"{family}|{snapped:0.##}|{(int)style}";
+
+            lock (_fontCache)
+            {
+                if (_fontCache.TryGetValue(key, out var cached) && !cached.IsDisposed())
+                    return cached;
+
+                var font = new Font(family, snapped, style, GraphicsUnit.Point, 0);
+
+                _fontCache[key] = font;
+
+                return font;
+            }
+        }
+
         public static Font Font(float size, FontStyle style = FontStyle.Regular)
-            => new Font(Family, SnapSize(size), style, GraphicsUnit.Point, 0);
+            => CachedFont(Family, size, style);
 
         /// <summary>وزن متوسط.</summary>
         public static Font FontMedium(float size, FontStyle style = FontStyle.Bold)
-            => new Font("Cairo Medium", SnapSize(size), style, GraphicsUnit.Point, 0);
+            => CachedFont("Cairo Medium", size, style);
 
         /// <summary>وزن تقيل للعناوين الكبيرة.</summary>
         public static Font FontBlack(float size, FontStyle style = FontStyle.Bold)
-            => new Font("Cairo Black", SnapSize(size), style, GraphicsUnit.Point, 0);
+            => CachedFont("Cairo Black", size, style);
 
         #endregion
     }

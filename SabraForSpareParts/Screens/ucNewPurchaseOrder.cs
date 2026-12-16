@@ -765,30 +765,45 @@ namespace SabraForSpareParts.Screens
         }
 
 
-        private void LoadPartsCatalog()
+        /// <summary>
+        /// كتالوج الأصناف بيتحمّل في الخلفية، فالشاشة بتفتح على طول.
+        /// والاقتراحات بتيجي من السيرفر بحد أقصى ٢٠ نتيجة بترتيب ثابت،
+        /// مش بعد ما كل المطابقات ترجع للذاكرة.
+        /// </summary>
+        private async void LoadPartsCatalog()
         {
-            var result = _inventoryBusiness.GetAll();
-            if (!result.Success)
+            // اقتراحات أسماء القطع من الداتابيز (قايمة مرسومة بشكل البرنامج).
+            if (stbxAddPart != null)
+            {
+                clsSuggestPopup.Attach(
+                    stbxAddPart,
+                    text => (_inventoryBusiness.SearchPaged(keyword: text, pageNumber: 1, pageSize: 20).Data.Items
+                                ?? new List<InventoryItem>())
+                        .Select(p => p.PartName)
+                        .Where(name => !string.IsNullOrWhiteSpace(name)));
+            }
+
+            OperationResult<List<InventoryItem>> result = null;
+
+            try
+            {
+                result = await Task.Run(() => _inventoryBusiness.GetAll());
+            }
+            catch (Exception ex)
+            {
+                Sabra.DataLayer.clsLogger.Error(ex, "ucNewPurchaseOrder.LoadPartsCatalog");
+            }
+
+            if (result == null || !result.Success)
             {
                 _partsCatalog.Clear();
-                MessageBox.Show(result.Message, "تعذر تحميل الأصناف",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                SabraToast.Warning(this, "تعذر تحميل الأصناف: " + (result?.Message ?? "خطأ غير معروف"));
+
                 return;
             }
 
             _partsCatalog = result.Data ?? new List<InventoryItem>();
-
-            // اقتراحات أسماء القطع من الداتابيز (قايمة مرسومة بشكل البرنامج).
-            if (stbxAddPart != null)
-            {
-                // البحث في الداتابيز (أول ٢٠ نتيجة) بدل فلترة الكتالوج كله في الذاكرة.
-                clsSuggestPopup.Attach(
-                    stbxAddPart,
-                    text => (_inventoryBusiness.Search(text).Data ?? new List<InventoryItem>())
-                        .Select(p => p.PartName)
-                        .Where(name => !string.IsNullOrWhiteSpace(name))
-                        .Take(20));
-            }
         }
 
         private InventoryItem PromptUserToChoosePart(
@@ -1044,14 +1059,31 @@ namespace SabraForSpareParts.Screens
 
         #region Supplier
 
-        private void SetupSupplierComboBox()
+        /// <summary>
+        /// قايمة الموردين بتتجاب في الخلفية كمان، ففتح الشاشة مش بيستنى الداتابيز.
+        /// </summary>
+        private async void SetupSupplierComboBox()
         {
-            var result = _supplierBusiness.GetAll();
-            if (!result.Success)
+            OperationResult<List<Supplier>> result = null;
+
+            try
+            {
+                result = await Task.Run(() => _supplierBusiness.GetAll());
+            }
+            catch (Exception ex)
+            {
+                Sabra.DataLayer.clsLogger.Error(ex, "ucNewPurchaseOrder.SetupSupplierComboBox");
+            }
+
+            if (IsDisposed)
+                return;
+
+            if (result == null || !result.Success)
             {
                 scbxSupplier.DataSource = null;
-                MessageBox.Show(result.Message, "تعذر تحميل الموردين",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                SabraToast.Warning(this, "تعذر تحميل الموردين: " + (result?.Message ?? "خطأ غير معروف"));
+
                 return;
             }
 

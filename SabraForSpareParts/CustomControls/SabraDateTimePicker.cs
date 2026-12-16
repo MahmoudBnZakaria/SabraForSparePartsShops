@@ -417,6 +417,12 @@ namespace SabraForSpareParts
         {
             base.OnMouseWheel(e);
 
+            // العجلة كانت بتغيّر اليوم لمجرد إن المؤشر فوق الحقل أثناء سكرول الشاشة.
+            // دلوقتي التاريخ بيتغير بالعجلة بس لو الحقل هو اللي عليه التركيز،
+            // والسكرول العادي بيروح للحاوية زي أي كنترول تاني.
+            if (!Focused)
+                return;
+
             if (showCheckBox && !isChecked)
                 return;
 

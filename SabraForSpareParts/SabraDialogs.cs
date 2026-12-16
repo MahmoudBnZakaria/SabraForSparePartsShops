@@ -42,7 +42,7 @@ namespace SabraForSpareParts
             form.CancelButton = btnCancel;
             form.ActiveControl = txtValue;
 
-            return form.ShowDialog() == DialogResult.OK ? txtValue.Text.Trim() : null;
+            return form.ShowDialog(ActiveOwner()) == DialogResult.OK ? txtValue.Text.Trim() : null;
         }
 
         /// <summary>سؤال مبلغ. بيرجع null لو المستخدم لغى أو كتب قيمة مش رقم.</summary>
@@ -85,7 +85,7 @@ namespace SabraForSpareParts
             form.CancelButton = btnCancel;
             form.ActiveControl = numAmount;
 
-            return form.ShowDialog() == DialogResult.OK ? numAmount.Value : null;
+            return form.ShowDialog(ActiveOwner()) == DialogResult.OK ? numAmount.Value : null;
         }
 
         /// <summary>مبلغ + سبب، لعمليات الخزنة وتسوية الأرصدة. بيرجع null لو المستخدم لغى.</summary>
@@ -160,7 +160,7 @@ namespace SabraForSpareParts
             form.CancelButton = btnCancel;
             form.ActiveControl = numAmount;
 
-            if (form.ShowDialog() != DialogResult.OK)
+            if (form.ShowDialog(ActiveOwner()) != DialogResult.OK)
                 return null;
 
             return new AmountReasonInput(numAmount.Value, txtReason.Text.Trim());
@@ -214,7 +214,7 @@ namespace SabraForSpareParts
             form.CancelButton = btnCancel;
             form.ActiveControl = list;
 
-            return form.ShowDialog() == DialogResult.OK
+            return form.ShowDialog(ActiveOwner()) == DialogResult.OK
                 ? list.SelectedItem?.ToString()
                 : null;
         }
@@ -258,7 +258,7 @@ namespace SabraForSpareParts
             form.CancelButton = btnCancel;
             form.ActiveControl = danger ? btnCancel : btnConfirm;
 
-            return form.ShowDialog() == DialogResult.OK;
+            return form.ShowDialog(ActiveOwner()) == DialogResult.OK;
         }
 
         public sealed class AmountReasonInput
@@ -291,10 +291,21 @@ namespace SabraForSpareParts
             KeyPreview = true
         };
 
+        /// <summary>
+        /// المالك: النافذة النشطة الحالية. قبل كده الحوارات كانت بتفتح بـShowDialog() من غير مالك،
+        /// فمكانها وترتيبها فوق البرنامج مش مضمونين.
+        /// </summary>
+        private static Form? ActiveOwner()
+        {
+            return Form.ActiveForm
+                   ?? Application.OpenForms.Cast<Form>()
+                       .LastOrDefault(form => form.Visible && !form.IsDisposed);
+        }
+
         private static Label CreateLabel(string text, float size, FontStyle style) => new()
         {
             Text = text,
-            Font = new Font(CairoFontName, size, style, GraphicsUnit.Point, 0),
+            Font = clsTheme.Font(size, style),
             ForeColor = clsTheme.SurfaceSoft,
             BackColor = Color.Transparent,
             AutoSize = false

@@ -11,7 +11,6 @@ using System.Windows.Forms;
 using Sabra.DataLayer.Models;
 using Sabra.DataLayer;
 using Sabra.LogicLayer;
-using Timer = System.Windows.Forms.Timer;
 
 namespace SabraForSpareParts.Screens
 {
@@ -19,11 +18,9 @@ namespace SabraForSpareParts.Screens
     {
         #region Fields
 
-        private readonly Timer _backupTimer;
-
         private readonly clsBackupBusiness _backupBusiness = new clsBackupBusiness();
 
-        private SettingsData _settings;
+        private clsBackupSettings _settings;
 
         private bool _isLoadingSettings;
         private bool _isBackingUp;
@@ -59,12 +56,12 @@ namespace SabraForSpareParts.Screens
                 "settings.json"
             );
 
-            _backupTimer = new Timer
-            {
-                Interval = 60 * 1000
-            };
+            // الجدولة بقت في عامل مستقل (clsBackupScheduler) بيعيش مع التطبيق،
+            // فالشاشة بتعرض حالته بس ومش بتشيل التايمر.
+            clsBackupScheduler.StatusChanged += OnBackupSchedulerStatusChanged;
 
-            _backupTimer.Tick += BackupTimer_Tick;
+            this.Disposed += (s, e) =>
+                clsBackupScheduler.StatusChanged -= OnBackupSchedulerStatusChanged;
         }
 
         #endregion
@@ -109,121 +106,35 @@ namespace SabraForSpareParts.Screens
 
         #region Settings
 
-        private async Task<SettingsData> LoadSettingsAsync()
+        private Task<clsBackupSettings> LoadSettingsAsync()
         {
-            try
+            // الإعدادات بتتقري من نفس الملف القديم، بس من موديل مشترك مع العامل المستقل.
+            if (!File.Exists(_settingsFilePath))
             {
-                if (!File.Exists(_settingsFilePath))
-                {
-                    var defaultSettings = CreateDefaultSettings();
+                var defaultSettings = CreateDefaultSettings();
 
-                    await SaveSettingsAsync(defaultSettings);
+                defaultSettings.Save(out _, _settingsFilePath);
 
-                    return defaultSettings;
-                }
-
-                string json = await File.ReadAllTextAsync(
-                    _settingsFilePath,
-                    Encoding.UTF8
-                );
-
-                var settings = JsonSerializer.Deserialize<SettingsData>(
-                    json,
-                    new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    }
-                );
-
-                return settings ?? CreateDefaultSettings();
+                return Task.FromResult(defaultSettings);
             }
-            catch
-            {
-                return CreateDefaultSettings();
-            }
+
+            return Task.FromResult(clsBackupSettings.Load(_settingsFilePath));
         }
 
-        private SettingsData CreateDefaultSettings()
+        private clsBackupSettings CreateDefaultSettings()
         {
-            string defaultBackupPath = Path.Combine(
-                Environment.GetFolderPath(
-                    Environment.SpecialFolder.MyDocuments),
-                "SabraForSpareParts",
-                "Backups"
-            );
-
-            return new SettingsData
-            {
-                BackupLocation = defaultBackupPath,
-
-                AutomaticBackupEnabled = true,
-
-                BackupRepetition = "يومي",
-
-                BackupTime = new TimeSpan(
-                    23,
-                    0,
-                    0
-                ),
-
-                LastBackupDate = null,
-
-                LastBackupFile = null,
-
-                LastRestoreDate = null,
-
-                LastRestoreFile = null,
-
-                GoogleDriveEnabled = false,
-
-                GoogleDrivePath = "",
-
-                CreateBackupBeforeRestore = true,
-
-                KeepBackupHistory = true,
-
-                MaxBackupFiles = 30
-            };
+            return clsBackupSettings.CreateDefault();
         }
 
-        private async Task SaveSettingsAsync(SettingsData settings)
+        private Task SaveSettingsAsync(clsBackupSettings settings)
         {
-            try
-            {
-               //CreateRequiredDirectories();
-
-                var options = new JsonSerializerOptions
-                {
-                    WriteIndented = true
-                };
-
-                string json = JsonSerializer.Serialize(
-                    settings,
-                    options
-                );
-
-                string tempFile = _settingsFilePath + ".tmp";
-
-                await File.WriteAllTextAsync(
-                    tempFile,
-                    json,
-                    Encoding.UTF8
-                );
-
-                if (File.Exists(_settingsFilePath))
-                    File.Delete(_settingsFilePath);
-
-                File.Move(
-                    tempFile,
-                    _settingsFilePath
-                );
-            }
-            catch (Exception ex)
+            if (!settings.Save(out string? error, _settingsFilePath))
             {
                 throw new Exception(
-                    "تعذر حفظ ملف الإعدادات.\n" + ex.Message
-                );
+                    "تعذر حفظ ملف الإعدادات.\n" + error);
             }
+
+            return Task.CompletedTask;
         }
 
         #endregion
@@ -705,13 +616,10 @@ namespace SabraForSpareParts.Screens
             if (TimePicker != null)
                 TimePicker.Enabled = enabled;
 
+            // العامل المستقل بيقرا الحالة المحفوظة، فالإيقاف الفعلي بيحصل بعد الحفظ.
             if (enabled)
             {
                 ConfigureBackupTimer();
-            }
-            else
-            {
-                _backupTimer.Stop();
             }
         }
 
@@ -737,141 +645,96 @@ namespace SabraForSpareParts.Screens
 
         private void StartAutomaticBackupTimer()
         {
-            ConfigureBackupTimer();
+            // العامل المستقل هو اللي بيشغّل النسخة التلقائية، مش الشاشة.
+            clsBackupScheduler.Start();
 
-            _backupTimer.Start();
+            RefreshSchedulerStatus();
         }
 
         private void ConfigureBackupTimer()
         {
-            if (_settings == null)
-                return;
-
-            if (checkBoxActiveAutomaticBackup == null)
-                return;
-
-            if (!checkBoxActiveAutomaticBackup.Checked)
-            {
-                _backupTimer.Stop();
-                return;
-            }
-
-            _backupTimer.Interval =
-                60 * 1000;
-
-            _backupTimer.Start();
+            // أي تغيير في الإعدادات بيتبعت للعامل فورًا بدل ما يستنى الفحص الجاي.
+            clsBackupScheduler.Start();
+            clsBackupScheduler.NotifySettingsChanged();
         }
 
-        private async void BackupTimer_Tick(
-            object sender,
-            EventArgs e)
+        private void OnBackupSchedulerStatusChanged(object? sender, EventArgs e)
         {
-            if (_isBackingUp)
+            if (IsDisposed || Disposing)
                 return;
 
-            if (_settings == null)
+            if (InvokeRequired)
+            {
+                try
+                {
+                    BeginInvoke(new Action(RefreshSchedulerStatus));
+                }
+                catch (InvalidOperationException)
+                {
+                    // الشاشة اتقفلت في نفس اللحظة.
+                }
+
                 return;
+            }
 
-            if (!checkBoxActiveAutomaticBackup.Checked)
-                return;
-
-            if (cmbxRepition?.SelectedItem == null)
-                return;
-
-            DateTime now =
-                DateTime.Now;
-
-            DateTime backupTime =
-                DateTime.Today.Add(
-                    TimePicker.Value.TimeOfDay
-                );
-
-            if (now < backupTime)
-                return;
-
-            if (!ShouldRunAutomaticBackup(now))
-                return;
-
-            await RunAutomaticBackupAsync();
+            RefreshSchedulerStatus();
         }
 
-        private bool ShouldRunAutomaticBackup(
-            DateTime now)
+        /// <summary>
+        /// بيضيف على ملصق الحالة آخر محاولة ونتيجتها وأي خطأ، وتنبيه لو الميعاد فات.
+        /// </summary>
+        private void RefreshSchedulerStatus()
         {
-            if (!_settings.LastBackupDate.HasValue)
-                return true;
-
-            DateTime last =
-                _settings.LastBackupDate.Value;
-
-            string repetition =
-                cmbxRepition.SelectedItem.ToString();
-
-            if (repetition == "يومي")
-            {
-                return now.Date >
-                       last.Date;
-            }
-
-            if (repetition == "أسبوعي")
-            {
-                return now >= last.AddDays(7);
-            }
-
-            if (repetition == "شهري")
-            {
-                return now >= last.AddMonths(1);
-            }
-
-            return false;
-        }
-
-        private async Task RunAutomaticBackupAsync()
-        {
-            if (_isBackingUp)
+            if (lblDateTimeAndSizeOfTheLastSuccBackUp == null)
                 return;
 
             try
             {
-                _isBackingUp = true;
+                var status = clsBackupScheduler.GetStatus();
 
-                string path =
-                    stbxSaveLocationPath.Text.Trim();
-
-                if (string.IsNullOrWhiteSpace(path))
-                    return;
-
-                Directory.CreateDirectory(path);
-
-                string backupFile =
-                    await CreateDatabaseBackupAsync(
-                        path
-                    );
-
-                if (string.IsNullOrWhiteSpace(
-                    backupFile))
+                var lines = new List<string>
                 {
-                    return;
+                    lblDateTimeAndSizeOfTheLastSuccBackUp.Text
+                };
+
+                // شيل السطور اللي بيضيفها هو نفسه في كل تحديث.
+                lines = lines[0]
+                    .Split('\n')
+                    .Where(l => !l.StartsWith("آخر محاولة:", StringComparison.Ordinal)
+                                && !l.StartsWith("آخر فحص للنسخة:", StringComparison.Ordinal)
+                                && !l.StartsWith("تنبيه:", StringComparison.Ordinal))
+                    .ToList();
+
+                if (status.LastAttemptDate.HasValue)
+                {
+                    lines.Add(status.LastAttemptSucceeded
+                        ? $"آخر محاولة: {status.LastAttemptDate:dd MMM yyyy - hh:mm tt} (نجحت)"
+                        : $"آخر محاولة: {status.LastAttemptDate:dd MMM yyyy - hh:mm tt} (فشلت)");
                 }
 
-                _settings.LastBackupDate =
-                    DateTime.Now;
+                if (!status.LastAttemptSucceeded &&
+                    !string.IsNullOrWhiteSpace(status.LastAttemptError))
+                {
+                    lines.Add($"تنبيه: {status.LastAttemptError}");
+                }
 
-                _settings.LastBackupFile =
-                    backupFile;
+                if (status.LastVerifyDate.HasValue)
+                {
+                    lines.Add(status.LastVerifyOk
+                        ? $"آخر فحص للنسخة: {status.LastVerifyDate:dd MMM yyyy} — النسخة قابلة للاسترجاع"
+                        : $"آخر فحص للنسخة: {status.LastVerifyDate:dd MMM yyyy} — النسخة مش متأكد إنها سليمة");
+                }
 
-                await SaveSettingsAsync(_settings);
+                if (status.IsOverdue)
+                {
+                    lines.Add("تنبيه: ميعاد النسخة التلقائية فات ومافيش نسخة ناجحة بعده.");
+                }
 
-                CleanupOldBackups();
+                lblDateTimeAndSizeOfTheLastSuccBackUp.Text = string.Join("\n", lines);
             }
-            catch
+            catch (Exception ex)
             {
-                // Automatic backup should never
-                // crash the application.
-            }
-            finally
-            {
-                _isBackingUp = false;
+                Sabra.DataLayer.clsLogger.Error(ex, "ucBackup.RefreshSchedulerStatus");
             }
         }
 
@@ -941,6 +804,9 @@ namespace SabraForSpareParts.Screens
 
                     lblDateTimeAndSizeOfTheLastSuccBackUp.Text =
                         $"{latestText}\nالداتابيز: {info.DatabaseName} — {info.DataSizeMb:0.0} ميجا";
+
+                    // سطور حالة العامل (آخر محاولة / آخر فحص / تنبيه) بتتضاف فوق النص ده.
+                    RefreshSchedulerStatus();
                 }
             }
             catch
@@ -1250,37 +1116,6 @@ namespace SabraForSpareParts.Screens
 
         #endregion
 
-        #region Settings Model
 
-        private class SettingsData
-        {
-            public string BackupLocation { get; set; }
-
-            public bool AutomaticBackupEnabled { get; set; }
-
-            public string BackupRepetition { get; set; }
-
-            public TimeSpan BackupTime { get; set; }
-
-            public DateTime? LastBackupDate { get; set; }
-
-            public string LastBackupFile { get; set; }
-
-            public DateTime? LastRestoreDate { get; set; }
-
-            public string LastRestoreFile { get; set; }
-
-            public bool GoogleDriveEnabled { get; set; }
-
-            public string GoogleDrivePath { get; set; }
-
-            public bool CreateBackupBeforeRestore { get; set; }
-
-            public bool KeepBackupHistory { get; set; }
-
-            public int MaxBackupFiles { get; set; }
-        }
-
-        #endregion
     }
 }

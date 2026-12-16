@@ -121,13 +121,19 @@ namespace Sabra.DataLayer
             return list;
         }
 
-        public List<TopSellingPartView> GetTopSellingParts(int top = 10)
+        /// <summary>
+        /// الأكثر مبيعًا. لو الفترة اتبعتت بيتحسب جواها بس، ولو من غير فترة بيرجع الإجمالي كله
+        /// (زي لوحة التحكم) — نفس نطاق التاريخ اللي باقي التقرير بيستخدمه.
+        /// </summary>
+        public List<TopSellingPartView> GetTopSellingParts(int top = 10, DateTime? from = null, DateTime? to = null)
         {
             var list = new List<TopSellingPartView>();
             using (var conn = clsConnectionManager.GetConnection())
             using (var cmd = clsDBHelper.CreateSpCommand(conn, SP.Report_TopSellingParts))
             {
                 clsDBHelper.AddParam(cmd, "@Top", top);
+                clsDBHelper.AddParam(cmd, "@From", from?.Date);
+                clsDBHelper.AddParam(cmd, "@To", to?.Date);
                 conn.Open();
                 using (var r = cmd.ExecuteReader())
                     while (r.Read())

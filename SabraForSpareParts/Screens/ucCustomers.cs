@@ -28,6 +28,11 @@ namespace SabraForSpareParts.Screens
         private readonly clsCustomerBusiness _customerBusiness =
             new clsCustomerBusiness();
 
+        // مؤقت البحث: بيمنع طلب للداتابيز مع كل حرف.
+        private readonly System.Windows.Forms.Timer _searchTimer = new System.Windows.Forms.Timer { Interval = 400 };
+
+        private readonly BindingSource _customerSource = new BindingSource();
+
         private List<Customer> _customers =
             new List<Customer>();
 
@@ -76,7 +81,15 @@ namespace SabraForSpareParts.Screens
                 {
                     if (e.KeyCode != Keys.Enter) return;
                     e.SuppressKeyPress = true;
+                    _searchTimer.Stop();
                     sbtnSearch?.PerformClick();
+                };
+
+                // البحث في الداتابيز بعد ما الكتابة تهدى، مش مع كل حرف.
+                stbxSearchForCustomer.TextChanged += (_, _) =>
+                {
+                    _searchTimer.Stop();
+                    _searchTimer.Start();
                 };
             }
         }
@@ -90,6 +103,12 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
+            _searchTimer.Tick += (_, _) =>
+            {
+                _searchTimer.Stop();
+                LoadCustomers();
+            };
+
             LoadCustomers();
         }
 
@@ -458,10 +477,30 @@ namespace SabraForSpareParts.Screens
 
         private void BindCustomers()
         {
-            dgvCustomers.DataSource = null;
+            // بنحفظ العميل المختار ونرجّعه بعد التحديث، وبيربط على مصدر واحد
+            // بدل ما الجدول يتبني من الأول مع كل بحث.
+            int? selectedID = null;
 
-            dgvCustomers.DataSource =
-                _customers;
+            if (dgvCustomers.CurrentRow?.DataBoundItem is Customer selected)
+                selectedID = selected.CustomerID;
+
+            if (dgvCustomers.DataSource != _customerSource)
+                dgvCustomers.DataSource = _customerSource;
+
+            _customerSource.DataSource = _customers;
+            _customerSource.ResetBindings(false);
+
+            if (!selectedID.HasValue)
+                return;
+
+            foreach (DataGridViewRow row in dgvCustomers.Rows)
+            {
+                if (row.DataBoundItem is Customer customer && customer.CustomerID == selectedID.Value)
+                {
+                    row.Selected = true;
+                    break;
+                }
+            }
         }
 
         #endregion

@@ -131,19 +131,23 @@ namespace SabraForSpareParts.Screens
                 RightToLeft = RightToLeft.Yes
             };
 
+            // عمود الجدول بياخد المساحة الباقية، واللوحة الجانبية ليها حد أدنى
+            // معقول بس مش ٣١٢ ثابتة: قبل كده الجدول كان بيتضغط على الشاشة الضيقة
+            // أو مع زووم عالي.
             body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Math.Max(300, sabraPanel3.Width) + 12));
+            body.ColumnStyles.Add(new ColumnStyle(
+                SizeType.Absolute,
+                Math.Clamp(sabraPanel3.Width + 12, 240, 360)));
             body.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             Controls.Remove(dgvTreasury);
             Controls.Remove(sabraPanel3);
 
+            // Dock بس من غير Anchor: الخلط بينهم كان بيحدد الأبعاد مرتين.
             dgvTreasury.Dock = DockStyle.Fill;
-            dgvTreasury.Anchor = AnchorStyles.None;
             dgvTreasury.Margin = new Padding(0, 0, 12, 0);
 
             sabraPanel3.Dock = DockStyle.Fill;
-            sabraPanel3.Anchor = AnchorStyles.None;
             sabraPanel3.Margin = new Padding(0);
 
             body.Controls.Add(dgvTreasury, 0, 0);
@@ -285,7 +289,9 @@ namespace SabraForSpareParts.Screens
             DateTime fromDate = dtpFrom.Value.Date;
             DateTime toDate = dtpTo.Value.Date.AddDays(1).AddTicks(-1);
 
-            var loadResult = _treasuryBusiness.GetAll(to: toDate);
+            // الفترة بتبعت للسيرفر (من + إلى) بدل ما كل حركات الخزنة تتحمل
+            // وتتفلتر في الذاكرة؛ الرصيد الافتتاحي بيجي من استعلامه المستقل.
+            var loadResult = _treasuryBusiness.GetAll(from: fromDate, to: toDate);
             if (!loadResult.Success)
             {
                 _transactions.Clear();

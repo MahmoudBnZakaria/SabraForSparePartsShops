@@ -29,6 +29,13 @@ namespace SabraForSpareParts.Screens
         private readonly clsEmployeeBusiness _employeeBusiness =
             new clsEmployeeBusiness();
 
+        // الفترة اللي البيانات المعروضة بتخصها فعلاً. لو تحميل جديد فشل،
+        // الفلاتر بترجع للفترة دي بدل ما تاريخ جديد يبان فوق أرقام قديمة.
+        private DateTime? _shownFrom;
+        private DateTime? _shownTo;
+
+        private bool _restoringRange;
+
         private List<Expense> _expenses =
             new List<Expense>();
 
@@ -484,6 +491,8 @@ namespace SabraForSpareParts.Screens
                 ShowWarning(
                     "تاريخ البداية لا يمكن أن يكون بعد تاريخ النهاية.");
 
+                RestoreShownRange();
+
                 return;
             }
 
@@ -504,6 +513,10 @@ namespace SabraForSpareParts.Screens
                 ShowError(
                     result.Message);
 
+                // الجدول لسه فيه بيانات فترة قديمة، فالفلاتر بترجع لنفس الفترة
+                // عشان ما يتقريش إجمالي قديم تحت تاريخ جديد.
+                RestoreShownRange();
+
                 return;
             }
 
@@ -511,6 +524,9 @@ namespace SabraForSpareParts.Screens
             _expenses =
                 result.Data ??
                 new List<Expense>();
+
+            _shownFrom = from;
+            _shownTo = to;
 
 
             _expenses =
@@ -979,12 +995,51 @@ namespace SabraForSpareParts.Screens
         #endregion
 
 
+        /// <summary>
+        /// بيتأكد إن الفترة المختارة هي نفس فترة البيانات المعروضة قبل الطباعة أو التصدير.
+        /// </summary>
+        private bool IsShownRangeCurrent()
+        {
+            if (!_shownFrom.HasValue || !_shownTo.HasValue)
+                return true;
+
+            if (dtpFrom.Value.Date == _shownFrom.Value.Date &&
+                dtpTo.Value.Date == _shownTo.Value.Date)
+                return true;
+
+            ShowWarning("الفترة المختارة مش هي نفس فترة البيانات المعروضة، اضغط «بحث» الأول.");
+
+            return false;
+        }
+
+        /// <summary>بيرجّع اختيار الفترة للفترة اللي البيانات المعروضة بتخصها.</summary>
+        private void RestoreShownRange()
+        {
+            if (!_shownFrom.HasValue || !_shownTo.HasValue)
+                return;
+
+            _restoringRange = true;
+
+            try
+            {
+                dtpFrom.Value = _shownFrom.Value;
+                dtpTo.Value = _shownTo.Value;
+            }
+            finally
+            {
+                _restoringRange = false;
+            }
+        }
+
         #region Export
 
         private void sbtnExportAsExcel_Click(
             object sender,
             EventArgs e)
         {
+            if (!IsShownRangeCurrent())
+                return;
+
             if (dgvExpenses.Rows.Count == 0)
             {
                 ShowWarning(
@@ -1006,6 +1061,9 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
+            if (!IsShownRangeCurrent())
+                return;
+
             if (dgvExpenses.Rows.Count == 0)
             {
                 ShowWarning(

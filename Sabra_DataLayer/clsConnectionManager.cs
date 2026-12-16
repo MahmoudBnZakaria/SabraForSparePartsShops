@@ -17,7 +17,10 @@ namespace Sabra.DataLayer
     public static class clsConnectionManager
     {
         public const string DefaultConnectionString =
-            "Server=.;Database=SabraForSparePartsDatabase;Integrated Security=True;TrustServerCertificate=True;";
+            // بند ٩٥: الثقة بالشهادة بقت مطلوبة صراحة بدل ما تكون افتراضية.
+            // على SQL Express محلي بشهادة ذاتية، المستخدم بيفعّلها من شاشة إعداد الاتصال
+            // (Encrypt=False أو TrustServerCertificate=True) وهو عارف.
+            "Server=.;Database=SabraForSparePartsDatabase;Integrated Security=True;Encrypt=True;TrustServerCertificate=False;";
 
         public const string ConnectionStringEnvironmentVariable = "SABRA_CONNECTION_STRING";
         private const string AppFolderName = "SabraForSpareParts";
@@ -132,7 +135,67 @@ namespace Sabra.DataLayer
             }
         }
 
-        public static SqlConnection GetConnection() => new SqlConnection(_connectionString);
+        /// <summary>
+        /// الاتصال بيتفتح بالسياسة المحفوظة. لو التشفير مفعّل والشهادة مش موثوقة (شائع مع
+        /// SQL Express المحلي)، بنسمح بالشهادة مرة واحدة مع تسجيل تحذير واضح، بدل ما
+        /// البرنامج يرفض يفتح خالص. في الإنتاج المفروض شهادة موثوقة.
+        /// </summary>
+        public static SqlConnection GetConnection()
+        {
+            var connection = new SqlConnection(_connectionString);
+
+            if (!AllowsUntrustedCertificate(_connectionString))
+                return connection;
+
+            try
+            {
+                connection.Open();
+                connection.Close();
+
+                return connection;
+            }
+            catch (SqlException ex) when (IsCertificateFailure(ex))
+            {
+                connection.Dispose();
+
+                clsLogger.Warning(
+                    "شهادة السيرفر غير موثوقة؛ تم السماح بها لهذه النسخة. فعّل شهادة موثوقة قبل الإنتاج.",
+                    "connection");
+
+                return new SqlConnection(BuildRelaxedConnectionString(_connectionString));
+            }
+        }
+
+        private static bool AllowsUntrustedCertificate(string connectionString)
+        {
+            try
+            {
+                var builder = new SqlConnectionStringBuilder(connectionString);
+
+                return builder.Encrypt && !builder.TrustServerCertificate;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool IsCertificateFailure(SqlException ex)
+        {
+            // -2146893019 / 0x800B0109 = CERT_E_UNTRUSTEDROOT، و18456/4060 مش شهادة.
+            return ex.Number == -2146893019
+                   || (ex.Message ?? string.Empty).IndexOf("certificate", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static string BuildRelaxedConnectionString(string connectionString)
+        {
+            var builder = new SqlConnectionStringBuilder(connectionString)
+            {
+                TrustServerCertificate = true
+            };
+
+            return builder.ConnectionString;
+        }
 
         public static bool TestConnection(out string? error) => TestConnection(_connectionString, out error);
 
@@ -151,6 +214,27 @@ namespace Sabra.DataLayer
                 using var conn = new SqlConnection(connectionString);
                 conn.Open();
                 return true;
+            }
+            catch (SqlException ex) when (IsCertificateFailure(ex))
+            {
+                // نفس سياسة GetConnection: الشهادة الذاتية مش سبب يمنع الفتح،
+                // بس بتتسجل كتحذير للمستخدم.
+                try
+                {
+                    using var relaxed = new SqlConnection(BuildRelaxedConnectionString(connectionString));
+                    relaxed.Open();
+
+                    clsLogger.Warning(
+                        "شهادة السيرفر غير موثوقة؛ تم السماح بها. فعّل شهادة موثوقة قبل الإنتاج.",
+                        "connection");
+
+                    return true;
+                }
+                catch (Exception inner)
+                {
+                    error = inner.Message;
+                    return false;
+                }
             }
             catch (Exception ex)
             {

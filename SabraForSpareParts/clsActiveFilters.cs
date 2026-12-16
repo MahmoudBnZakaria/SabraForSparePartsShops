@@ -72,7 +72,10 @@ namespace SabraForSpareParts
                 Dock = DockStyle.Fill,
                 AutoSize = false,
                 AutoScroll = false,
-                WrapContents = false,
+
+                // اللف بيتفعّل عشان آخر شيب وزر «مسح الكل» ما يخرجوش بره الشريط
+                // في الشاشة الضيقة أو مع بحث طويل.
+                WrapContents = true,
                 FlowDirection = FlowDirection.RightToLeft,
                 BackColor = Color.Transparent,
                 Margin = Padding.Empty,
@@ -121,7 +124,9 @@ namespace SabraForSpareParts
 
             try
             {
-                var active = new List<Item>();
+                // القيم بتتقرا مرة واحدة ونحتفظ بيها: قبل كده كانت بتتقرا تاني
+                // وقت بناء الشيب، ولو القراءة التانية رجعت فراغ كان الشيب بيطلع غلط.
+                var active = new List<(Item Item, string Value)>();
 
                 foreach (Item item in _items)
                 {
@@ -137,30 +142,37 @@ namespace SabraForSpareParts
                     }
 
                     if (!string.IsNullOrWhiteSpace(value))
-                        active.Add(item);
+                        active.Add((item, value));
                 }
 
                 _chips.SuspendLayout();
 
-                foreach (Control old in _chips.Controls.Cast<Control>().ToList())
+                try
                 {
-                    _chips.Controls.Remove(old);
-                    old.Dispose();
-                }
+                    foreach (Control old in _chips.Controls.Cast<Control>().ToList())
+                    {
+                        _chips.Controls.Remove(old);
+                        old.Dispose();
+                    }
 
-                foreach (Item item in active)
+                    foreach (var entry in active)
+                    {
+                        Item captured = entry.Item;
+
+                        _chips.Controls.Add(CreateChip(
+                            $"{captured.Label}: {entry.Value}",
+                            () => Run(() => captured.Clear())));
+                    }
+
+                    if (active.Count > 0)
+                        _chips.Controls.Add(CreateClearAll());
+                }
+                finally
                 {
-                    Item captured = item;
-
-                    _chips.Controls.Add(CreateChip(
-                        $"{captured.Label}: {captured.Current()}",
-                        () => Run(() => captured.Clear())));
+                    // ResumeLayout في finally: أي استثناء جوه البناء كان بيسيب
+                    // الشريط معلّق في SuspendLayout.
+                    _chips.ResumeLayout();
                 }
-
-                if (active.Count > 0)
-                    _chips.Controls.Add(CreateClearAll());
-
-                _chips.ResumeLayout();
 
                 // لو مفيش فلاتر، الشريط بيعرض نص صريح بدل ما يبقى فراغ فاضي.
                 _chips.Visible = active.Count > 0;
@@ -208,7 +220,10 @@ namespace SabraForSpareParts
                 Margin = new Padding(4, 3, 4, 3),
                 Padding = new Padding(8, 0, 8, 0),
                 Height = 26,
-                TabStop = false,
+
+                // أزرار الشيبس والمسح كانت TabStop=false، فمفيش وصول بالكيبورد.
+                TabStop = true,
+                AccessibleName = "مسح الفلتر " + text,
                 UseVisualStyleBackColor = false
             };
 
@@ -234,7 +249,8 @@ namespace SabraForSpareParts
                 Margin = new Padding(12, 3, 4, 3),
                 Padding = new Padding(8, 0, 8, 0),
                 Height = 26,
-                TabStop = false,
+                TabStop = true,
+                AccessibleName = "مسح كل الفلاتر",
                 UseVisualStyleBackColor = false
             };
 

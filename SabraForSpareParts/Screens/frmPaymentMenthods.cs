@@ -25,7 +25,8 @@ namespace SabraForSpareParts.Screens
             this.Text = "اختر طريقة الدفع";
             this.Size = new System.Drawing.Size(320, 190);
             this.StartPosition = FormStartPosition.CenterParent;
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            // مقاس مرن بحدود الشاشة بدل نافذة ثابتة بتقص النص الطويل.
+            clsDialogLayout.MakeResizable(this);
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.RightToLeft = RightToLeft.Yes;

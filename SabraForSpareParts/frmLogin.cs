@@ -314,8 +314,14 @@ namespace SabraForSpareParts
 
         #region Login Logic
 
-        private void stbnLogin_Click(object sender, EventArgs e)
+        /// <summary>التحقق من الدخول بيمشي في الخلفية، والزرار بيتقفل لحد ما يرد.</summary>
+        private bool _loginRunning;
+
+        private async void stbnLogin_Click(object sender, EventArgs e)
         {
+            if (_loginRunning)
+                return;
+
             string username = stbxUserName.Text.Trim();
             string password = stbxPassowrd.Text;
 
@@ -336,7 +342,54 @@ namespace SabraForSpareParts
 
             // محاولة تسجيل الدخول (Login نفسه هو اللي بيفتح الجلسة بعد ما يتأكد من الموظف)
             clsAuthBusiness authBusiness = new clsAuthBusiness();
-            var CurrentUser = authBusiness.Login(username, password);
+
+            _loginRunning = true;
+            stbnLogin.Enabled = false;
+            UseWaitCursor = true;
+
+            Sabra.LogicLayer.OperationResult<Sabra.DataLayer.Models.User> CurrentUser = null;
+
+            try
+            {
+                var loginTask = Task.Run(() => authBusiness.Login(username, password));
+
+                // لو الاتصال بالداتابيز معلّق، بنقول للمستخدم إنها مشكلة اتصال
+                // بدل ما الشاشة تفضل شبه متجمدة من غير تفسير.
+                var completed = await Task.WhenAny(loginTask, Task.Delay(TimeSpan.FromSeconds(30)));
+
+                if (completed != loginTask)
+                {
+                    ShowError(slblGeneralError, "الاتصال بالداتابيز بياخد وقت طويل. راجع الشبكة وجرب تاني.");
+
+                    stbxPassowrd.Focus();
+
+                    return;
+                }
+
+                CurrentUser = await loginTask;
+            }
+            catch (Exception ex)
+            {
+                Sabra.DataLayer.clsLogger.Error(ex, "frmLogin.stbnLogin_Click");
+
+                ShowError(slblGeneralError, "تعذر تسجيل الدخول: " + ex.Message);
+
+                return;
+            }
+            finally
+            {
+                _loginRunning = false;
+                stbnLogin.Enabled = true;
+                UseWaitCursor = false;
+            }
+
+            if (CurrentUser == null)
+            {
+                ShowError(slblGeneralError, "تعذر تسجيل الدخول، جرب تاني.");
+                stbxUserName.Focus();
+
+                return;
+            }
 
             if (CurrentUser.Success)
             {

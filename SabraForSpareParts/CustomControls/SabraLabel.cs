@@ -417,11 +417,9 @@ namespace SabraForSpareParts
                 return;
             }
 
-            using (Font starFont = new Font(
-                Font.FontFamily,
-                Font.Size,
-                FontStyle.Bold,
-                GraphicsUnit.Point))
+            // خط النجمة من كاش الثيم بدل Font جديد في كل رسم.
+            Font starFont = clsTheme.Font(Font.Size, FontStyle.Bold);
+
             {
                 Size textSize = TextRenderer.MeasureText(
                     graphics,
@@ -583,11 +581,9 @@ namespace SabraForSpareParts
             Graphics graphics,
             Rectangle rectText)
         {
-            using (Font starFont = new Font(
-                Font.FontFamily,
-                Font.Size,
-                FontStyle.Bold,
-                GraphicsUnit.Point))
+            // خط النجمة من كاش الثيم بدل Font جديد في كل رسم.
+            Font starFont = clsTheme.Font(Font.Size, FontStyle.Bold);
+
             {
                 Size starSize = TextRenderer.MeasureText(
                     graphics,

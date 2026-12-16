@@ -5,12 +5,17 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SabraForSpareParts.Screens
 {
     public partial class ucActivityLog : SabraUserControl
     {
+        // مصدر ربط واحد: من غير ما نعمل DataSource = null كل مرة (ده كان بيلغي التحديد
+        // وبيعيد بناء الجدول بالكامل مع كل بحث).
+        private readonly BindingSource _bindingSource = new BindingSource();
+
 
         /// <summary>
         /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
@@ -404,12 +409,43 @@ namespace SabraForSpareParts.Screens
         // Bind Grid Data
         // =========================================================
 
+        /// <summary>
+        /// أقصى عدد صفوف بيترسم مرة واحدة. الفترة الواسعة كانت بترسم كل النتائج
+        /// مرة واحدة على الواجهة، فالصفحة كانت بتتجمّد.
+        /// </summary>
+        private const int MaxRowsToRender = 2000;
+
+        /// <summary>رقم آخر طلب بحث — أي نتيجة من طلب أقدم بتتجاهل.</summary>
+        private int _loadGeneration;
+
+        private void EnsureGridBinding()
+        {
+            if (dgvLogActivity != null && dgvLogActivity.DataSource != _bindingSource)
+                dgvLogActivity.DataSource = _bindingSource;
+        }
+
         private void BindGrid(IEnumerable<AuditLog> logs)
         {
-            dgvLogActivity.DataSource = null;
-            dgvLogActivity.DataSource = logs.ToList();
+            EnsureGridBinding();
+
+            var rows = logs as IList<AuditLog> ?? logs.ToList();
+
+            bool trimmed = rows.Count > MaxRowsToRender;
+
+            _bindingSource.DataSource = trimmed
+                ? rows.Take(MaxRowsToRender).ToList()
+                : rows.ToList();
+
+            _bindingSource.ResetBindings(false);
 
             UpdateResultsCount();
+
+            if (trimmed)
+            {
+                // تنبيه واضح إن المعروض جزء من النتائج، بدل ما يبان كأنه الكل.
+                SabraToast.Warning(this,
+                    $"النتائج أكتر من {MaxRowsToRender:N0} صف، بيتم عرض الأول بس. ضيّق الفترة لعرض الباقي.");
+            }
         }
 
         // =========================================================
@@ -421,15 +457,16 @@ namespace SabraForSpareParts.Screens
             ApplyFilters();
         }
 
-        private void ApplyFilters()
+        private async void ApplyFilters()
         {
             try
             {
                 DateTime fromDate =
                     sabraDateTimePickerFrom.Value.Date;
 
+                // نهاية غير شاملة: أول لحظة من اليوم اللي بعد آخر يوم مطلوب.
                 DateTime toDate =
-                    sabraDateTimePickerTo.Value.Date.AddDays(1).AddTicks(-1);
+                    sabraDateTimePickerTo.Value.Date.AddDays(1);
 
                 if (fromDate > toDate)
                 {
@@ -445,25 +482,44 @@ namespace SabraForSpareParts.Screens
                 int? selectedUserID = (cstbxUsers.SelectedItem as LookupItem)?.Id;
                 int? selectedMovementTypeID = (cmbxAllTransations.SelectedItem as LookupItem)?.Id;
 
-                var result = _auditBusiness.GetAll(
-                    partID: null,
-                    movementTypeID: selectedMovementTypeID,
-                    from: fromDate,
-                    to: toDate,
-                    userID: selectedUserID);
+                // الطلب بيروح لخيط خلفي، ورقمه بيميّزه: لو المستخدم غيّر الفلتر
+                // قبل ما يرد، النتيجة القديمة بتترمي بدل ما ترسم فوق الجديدة.
+                int generation = ++_loadGeneration;
 
-                if (!result.Success)
+                clsBusy.Begin(this);
+
+                OperationResult<List<AuditLog>> result;
+
+                try
+                {
+                    result = await Task.Run(() => _auditBusiness.GetAll(
+                        partID: null,
+                        movementTypeID: selectedMovementTypeID,
+                        from: fromDate,
+                        to: toDate,
+                        userID: selectedUserID));
+                }
+                finally
+                {
+                    clsBusy.End(this);
+                }
+
+                if (generation != _loadGeneration || IsDisposed)
+                    return;
+
+                if (result == null || !result.Success)
                 {
                     MessageBox.Show(
-                        result.Message,
+                        result?.Message ?? "تعذر تحميل سجل النشاط.",
                         "خطأ",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Error);
                     return;
                 }
 
-                _filteredLogs = result.Data
+                _filteredLogs = (result.Data ?? new List<AuditLog>())
                     .OrderByDescending(x => x.ActionDate)
+                    .ThenByDescending(x => x.LogID)
                     .ToList();
 
                 BindGrid(_filteredLogs);

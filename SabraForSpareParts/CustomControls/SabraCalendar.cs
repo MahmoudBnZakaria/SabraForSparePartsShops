@@ -165,7 +165,15 @@ namespace SabraForSpareParts
         private void RenderCalendar()
         {
             daysPanel.SuspendLayout();
-            daysPanel.Controls.Clear();
+
+            // الأزرار القديمة بتتشال وتتعمل Dispose قبل إعادة البناء،
+            // وإلا تغيير الشهر بيسيب عشرات الكنترولز معلّقة.
+            foreach (Control old in daysPanel.Controls.Cast<Control>().ToList())
+            {
+                daysPanel.Controls.Remove(old);
+                old.Dispose();
+            }
+
             daysPanel.ColumnStyles.Clear();
             daysPanel.RowStyles.Clear();
 

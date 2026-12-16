@@ -32,9 +32,8 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
 
             BuildRootLayout();
 
-
-
-            LoadData();
+            // التحميل بقى بعد أول رسم للشاشة بدل ما يعلّق فتحها.
+            Load += (_, _) => LoadData();
         }
 
         /// <summary>
@@ -83,10 +82,17 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
 
         private void sabraFlowLayoutPanel1_SizeChanged(object sender, EventArgs e)
         {
+            int width = Math.Max(
+                sabraFlowLayoutPanel1.ClientSize.Width
+                - sabraFlowLayoutPanel1.Padding.Horizontal
+                - (sabraFlowLayoutPanel1.VerticalScroll.Visible
+                    ? SystemInformation.VerticalScrollBarWidth
+                    : 0)
+                - 2,
+                200);
+
             foreach (Control ctrl in sabraFlowLayoutPanel1.Controls)
-            {
-                ctrl.Width = sabraFlowLayoutPanel1.ClientSize.Width - ctrl.Margin.Left - ctrl.Margin.Right;
-            }
+                ctrl.Width = width - ctrl.Margin.Horizontal;
         }
 
         private void LoadData()
@@ -103,20 +109,32 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
 
             var lowStockSuggestion = _Reports.GetLowStockSuggestions();
 
-            if (lowStockSuggestion?.Data != null)
+            if (lowStockSuggestion == null || !lowStockSuggestion.Success)
             {
-                foreach (var alert in lowStockSuggestion.Data)
-                {
-                    var alertType = alert.CurrentStock == 0
-                        ? ucInventoryAlertRow.AlertType.OutOfStock
-                        : ucInventoryAlertRow.AlertType.LowStock;
+                // فشل الاستعلام ≠ مفيش تنبيهات: بنقولها صريحة بدل ما تبان كصفر نتايج.
+                sabraFlowLayoutPanel1.ResumeLayout();
 
-                    AddAlert(
-                        alert.PartName,
-                        alert.CurrentStock,
-                        alert.MinLimit,
-                        alertType);
-                }
+                lblAlertsCount.Text = "(تعذر التحميل)";
+
+                SabraToast.Warning(this,
+                    "تعذر تحميل تنبيهات المخزون: " +
+                    (lowStockSuggestion?.Message ?? "خطأ غير معروف"));
+
+                return;
+            }
+
+            foreach (var alert in lowStockSuggestion.Data ?? new List<Sabra.DataLayer.Models.LowStockView>())
+            {
+                var alertType = alert.CurrentStock == 0
+                    ? ucInventoryAlertRow.AlertType.OutOfStock
+                    : ucInventoryAlertRow.AlertType.LowStock;
+
+                AddAlert(
+                    alert.PartID,
+                    alert.PartName,
+                    alert.CurrentStock,
+                    alert.MinLimit,
+                    alertType);
             }
 
             sabraFlowLayoutPanel1.ResumeLayout();
@@ -125,6 +143,7 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
         }
 
         private void AddAlert(
+            int partID,
             string partName,
             int currentStock,
             int minimumStock,
@@ -132,11 +151,23 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
         {
             ucInventoryAlertRow alertRow = new ucInventoryAlertRow();
 
-            alertRow.Margin = new Padding(20);
+            alertRow.Margin = new Padding(10);
 
-            int dynamicWidth = sabraFlowLayoutPanel1.ClientSize.Width - alertRow.Margin.Left - alertRow.Margin.Right;
+            // العرض من الجزء المرئي بعد الحشو وشريط التمرير، بحد أدنى معقول.
+            int dynamicWidth = Math.Max(
+                sabraFlowLayoutPanel1.ClientSize.Width
+                - sabraFlowLayoutPanel1.Padding.Horizontal
+                - (sabraFlowLayoutPanel1.VerticalScroll.Visible
+                    ? SystemInformation.VerticalScrollBarWidth
+                    : 0)
+                - alertRow.Margin.Horizontal
+                - 2,
+                200);
 
             alertRow.Size = new Size(dynamicWidth, 97);
+
+            alertRow.Tag = partID;
+            alertRow.PartID = partID;
 
             alertRow.SetAlert(
                 partName,
@@ -152,8 +183,16 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
 
         private void AlertRow_PurchaseOrderButtonClicked(object sender, EventArgs e)
         {
+            // بنمرر رقم القطعة اللي اتضغط عليها، بدل حدث فاضي من غير هوية.
+            int partID = sender is Control control && control.Tag is int id ? id : 0;
+
+            LastRequestedPartID = partID;
+
             CreatePurchaseOrderRequested?.Invoke(this, EventArgs.Empty);
         }
+
+        /// <summary>رقم القطعة المطلوب فتح أمر شراء لها (0 = من غير تحديد).</summary>
+        public int LastRequestedPartID { get; private set; }
 
         #region Print & Export Logic
 

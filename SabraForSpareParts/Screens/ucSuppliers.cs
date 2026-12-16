@@ -33,10 +33,12 @@ namespace SabraForSpareParts.Screens
             public string Name { get; set; } = string.Empty;
             public string ContactPerson { get; set; } = string.Empty;
             public string Phone { get; set; } = string.Empty;
-            public decimal TotalPurchases { get; set; }
+            /// <summary>null = الإجمالي مش متاح (فشل قراءة الأداء)، مش صفر.</summary>
+            public decimal? TotalPurchases { get; set; }
             public decimal Debt { get; set; }
             public DateTime? LastOrderDate { get; set; }
-            public int TotalOrders { get; set; }
+            public int? TotalOrders { get; set; }
+            public bool PerformanceAvailable { get; set; } = true;
         }
 
         public enum SupplierAction { Add, Statement, Order, Payment, Edit }
@@ -479,9 +481,22 @@ namespace SabraForSpareParts.Screens
 
                 var performanceResult = _supplierBusiness.GetPerformance();
 
-                var performanceById = performanceResult.Success && performanceResult.Data != null
+                // فشل قراءة الإجماليات مش صفر مشتريات: بنعلّم القيم إنها غير متاحة
+                // بدل ما صاحب المحل يقيّم مورد على أساس أرقام ناقصة.
+                bool performanceAvailable = performanceResult != null
+                                            && performanceResult.Success
+                                            && performanceResult.Data != null;
+
+                var performanceById = performanceAvailable
                     ? performanceResult.Data.ToDictionary(p => p.SupplierID)
                     : new Dictionary<int, SupplierPerformanceView>();
+
+                if (!performanceAvailable)
+                {
+                    SabraToast.Warning(this,
+                        "إجماليات الموردين مش متاحة دلوقتي: " +
+                        (performanceResult?.Message ?? "تعذر التحميل"));
+                }
 
                 _suppliers = (allResult.Data ?? new List<Supplier>())
                     .Select(supplier =>
@@ -494,10 +509,11 @@ namespace SabraForSpareParts.Screens
                             Name = supplier.SupplierName ?? string.Empty,
                             ContactPerson = supplier.ContactPerson ?? string.Empty,
                             Phone = supplier.PhoneNumber ?? string.Empty,
-                            TotalPurchases = perf?.TotalPurchased ?? 0m,
+                            TotalPurchases = perf?.TotalPurchased,
                             Debt = perf?.CurrentBalance ?? supplier.SupplierBalance,
                             LastOrderDate = perf?.LastOrderDate,
-                            TotalOrders = perf?.TotalOrders ?? 0
+                            TotalOrders = perf?.TotalOrders,
+                            PerformanceAvailable = performanceAvailable
                         };
                     })
                     .OrderBy(row => row.Name)
@@ -525,7 +541,8 @@ namespace SabraForSpareParts.Screens
             dt.Columns.Add("Name", typeof(string));
             dt.Columns.Add("ContactPerson", typeof(string));
             dt.Columns.Add("Phone", typeof(string));
-            dt.Columns.Add("TotalPurchases", typeof(decimal));
+            // العمود بيقبل نص كمان عشان نقدر نكتب «غير متاح» بدل صفر مضلل.
+            dt.Columns.Add("TotalPurchases", typeof(object));
             dt.Columns.Add("Debt", typeof(decimal));
             dt.Columns.Add("LastOrderDate", typeof(DateTime));
 
@@ -536,7 +553,9 @@ namespace SabraForSpareParts.Screens
                     supplier.Name,
                     supplier.ContactPerson,
                     supplier.Phone,
-                    supplier.TotalPurchases,
+                    supplier.TotalPurchases.HasValue
+                        ? (object)supplier.TotalPurchases.Value
+                        : (supplier.PerformanceAvailable ? 0m : "غير متاح"),
                     supplier.Debt,
                     supplier.LastOrderDate.HasValue
                         ? (object)supplier.LastOrderDate.Value

@@ -54,6 +54,9 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            if (FlowLayoutPanelOutflowBreakdown != null)
+                FlowLayoutPanelOutflowBreakdown.SizeChanged += FlowLayoutPanelOutflowBreakdown_SizeChanged;
+
             BuildRootLayout();
 
 
@@ -581,6 +584,34 @@ namespace SabraForSpareParts.Screens
 
         #region Outflow Breakdown
 
+        /// <summary>
+        /// عرض الصف = عرض الجزء المرئي فعليًا ناقص الحشو وشريط التمرير،
+        /// عشان ما يظهرش سكرول أفقي ولا الأعمدة تتقص في العرض الصغير.
+        /// </summary>
+        private int GetBreakdownRowWidth()
+        {
+            var panel = FlowLayoutPanelOutflowBreakdown;
+
+            int width = panel.ClientSize.Width
+                        - panel.Padding.Horizontal
+                        - (panel.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0)
+                        - 2;
+
+            return Math.Max(width, 200);
+        }
+
+        /// <summary>لما حجم الشاشة يتغير، الصفوف بتتظبط على العرض الجديد بدل ما تفضل مقصوصة.</summary>
+        private void FlowLayoutPanelOutflowBreakdown_SizeChanged(object sender, EventArgs e)
+        {
+            if (FlowLayoutPanelOutflowBreakdown == null)
+                return;
+
+            int width = GetBreakdownRowWidth();
+
+            foreach (Control row in FlowLayoutPanelOutflowBreakdown.Controls)
+                row.Width = width;
+        }
+
         private void LoadOutflowBreakdown()
         {
             if (FlowLayoutPanelOutflowBreakdown == null)
@@ -591,7 +622,13 @@ namespace SabraForSpareParts.Screens
 
             try
             {
-                FlowLayoutPanelOutflowBreakdown.Controls.Clear();
+                // العناصر القديمة بتتشال وبعدين بتتعمل Dispose: Clear لوحدها كانت
+                // بتسيب الكنترولز معلّقة في الذاكرة مع كل تغيير فترة.
+                foreach (Control old in FlowLayoutPanelOutflowBreakdown.Controls.Cast<Control>().ToList())
+                {
+                    FlowLayoutPanelOutflowBreakdown.Controls.Remove(old);
+                    old.Dispose();
+                }
 
                 FlowLayoutPanelOutflowBreakdown.WrapContents = false;
 
@@ -650,10 +687,7 @@ namespace SabraForSpareParts.Screens
                     var row =
                         new Screens.ucItemsRow();
 
-                    row.Width =
-                        Math.Max(
-                            FlowLayoutPanelOutflowBreakdown.ClientSize.Width - 5,
-                            250);
+                    row.Width = GetBreakdownRowWidth();
 
                     row.Height = 45;
 

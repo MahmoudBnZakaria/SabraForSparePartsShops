@@ -118,6 +118,19 @@ namespace SabraForSpareParts
 
         public static void CopyAll(DataGridView grid)
         {
+            // جدول أكبر من الحد: بنقول للمستخدم يصدّر بدل ما نبني نص ضخم على الواجهة.
+            if (grid != null && grid.Rows.Count > MaxRowsForCopyAll)
+            {
+                MessageBox.Show(
+                    $"الجدول فيه {grid.Rows.Count:N0} صف، والنسخ الكامل بيتقصر على {MaxRowsForCopyAll:N0} صف. " +
+                    "استخدم «تصدير إلى Excel» للنتائج الكبيرة، أو حدد الصفوف المطلوبة وانسخها.",
+                    "نسخ الكل",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                return;
+            }
+
             List<DataGridViewRow> rows = AllRows(grid);
 
             if (rows.Count == 0)

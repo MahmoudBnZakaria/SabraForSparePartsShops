@@ -193,13 +193,32 @@ namespace SabraForSpareParts.Screens
             }
         }
 
-        private void LoadReturnsCore()
+        private async void LoadReturnsCore()
         {
-            var result = _returnsBusiness.GetAll();
-            if (!result.Success)
+            clsBusy.Begin(this);
+
+            OperationResult<List<Sabra.DataLayer.Models.Return>> result = null;
+
+            try
+            {
+                result = await Task.Run(() => _returnsBusiness.GetAll());
+            }
+            catch (Exception ex)
+            {
+                Sabra.DataLayer.clsLogger.Error(ex, "ucReturns.LoadReturnsCore");
+            }
+            finally
+            {
+                clsBusy.End(this);
+            }
+
+            if (IsDisposed)
+                return;
+
+            if (result == null || !result.Success)
             {
                 _allReturns.Clear();
-                MessageBox.Show(result.Message, "تعذر تحميل المرتجعات",
+                MessageBox.Show(result?.Message ?? "تعذر تحميل المرتجعات", "تعذر تحميل المرتجعات",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }

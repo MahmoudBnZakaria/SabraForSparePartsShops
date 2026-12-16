@@ -63,10 +63,22 @@ namespace SabraForSpareParts.Controls
                 6,
                 6);
 
-            BackColor = MenuBackColor;
-            ForeColor = MenuTextColor;
+            // في وضع التباين العالي بنرجع لرسم النظام بدل ألوان الثيم الثابتة،
+            // عشان القايمة تفضل مقروءة مع إعدادات الويندوز.
+            if (SystemInformation.HighContrast)
+            {
+                BackColor = SystemColors.Menu;
+                ForeColor = SystemColors.MenuText;
 
-            Renderer = new SabraMenuRenderer(this);
+                Renderer = new ToolStripSystemRenderer();
+            }
+            else
+            {
+                BackColor = MenuBackColor;
+                ForeColor = MenuTextColor;
+
+                Renderer = new SabraMenuRenderer(this);
+            }
 
             AutoSize = true;
         }

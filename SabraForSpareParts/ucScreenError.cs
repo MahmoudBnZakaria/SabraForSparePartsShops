@@ -11,6 +11,9 @@ namespace SabraForSpareParts
     /// </summary>
     public class ucScreenError : SabraUserControl
     {
+        /// <summary>بيتنادى لما المستخدم يدوس «إعادة المحاولة» — الشاشة الأب بتعيد بناء الشاشة.</summary>
+        public event EventHandler RetryRequested;
+
         public ucScreenError(string screenName, Exception error)
         {
             BackColor = clsTheme.SurfaceCream;
@@ -43,7 +46,18 @@ namespace SabraForSpareParts
                     Sabra.DataLayer.clsLogger.CurrentLogFile
             };
 
+            var retry = new SabraButton
+            {
+                Text = "إعادة المحاولة",
+                Dock = DockStyle.Bottom,
+                Height = 44,
+                Margin = clsMetrics.Row
+            };
+
+            retry.Click += (_, _) => RetryRequested?.Invoke(this, EventArgs.Empty);
+
             Controls.Add(details);
+            Controls.Add(retry);
             Controls.Add(title);
         }
     }

@@ -408,11 +408,15 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            var employees = employeesResult.Data ?? new List<Employee>();
+            // قاموس مرة واحدة بدل بحث خطي عن الموظف لكل مستخدم (O(users × employees)).
+            var employeesById = (employeesResult.Data ?? new List<Employee>())
+                .GroupBy(item => item.EmployeeID)
+                .ToDictionary(group => group.Key, group => group.First());
+
             _users.Clear();
             _users.AddRange((usersResult.Data ?? new List<User>()).Select(user =>
             {
-                var employee = employees.FirstOrDefault(item => item.EmployeeID == user.EmployeeID);
+                employeesById.TryGetValue(user.EmployeeID, out var employee);
                 return new UserModel
                 {
                     Id = user.UserID,

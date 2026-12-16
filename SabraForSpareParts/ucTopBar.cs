@@ -143,10 +143,13 @@ namespace SabraForSpareParts
             if (lblProgramName != null) lblProgramName.TabStop = false;
             if (slblUsername != null) slblUsername.TabStop = false;
 
-            if (btnInverntoryAlerts != null) btnInverntoryAlerts.TabIndex = 2;
-            if (btnNewInvoice != null) btnNewInvoice.TabIndex = 3;
-            if (AddNewPart != null) AddNewPart.TabIndex = 4;
-            if (fwPbxUserAvatar != null) fwPbxUserAvatar.TabIndex = 5;
+            // ترتيب التاب بيتبع الترتيب المرئي الفعلي في الشريط (RTL): التنبيهات
+            // ثم الفاتورة ثم إضافة قطعة ثم صورة المستخدم — مش أرقام ثابتة
+            // كانت بتخالف ترتيب الأعمدة في الجدول.
+            if (btnInverntoryAlerts != null) btnInverntoryAlerts.TabIndex = 0;
+            if (btnNewInvoice != null) btnNewInvoice.TabIndex = 1;
+            if (AddNewPart != null) AddNewPart.TabIndex = 2;
+            if (fwPbxUserAvatar != null) fwPbxUserAvatar.TabIndex = 3;
 
             // تلميحات على أزرار الأيقونات — الأيقونة لوحدها مش واضحة لكل مستخدم.
             var tips = new ToolTip

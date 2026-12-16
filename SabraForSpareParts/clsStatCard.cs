@@ -92,7 +92,13 @@ namespace SabraForSpareParts
                     right = Math.Min(right, icon.Left - 6);
             }
 
-            int width = Math.Max(60, right - left);
+            // العرض الفعلي المتاح: قبل كده كان بيتفرض ٦٠ كحد أدنى حتى لو المساحة
+            // بين الأيقونة والحافة أقل، فالنص كان بيخرج بره الكارت.
+            int width = right - left;
+
+            if (width <= 0)
+                width = Math.Max(40, card.Width - (Padding * 2));
+
             int y = Padding;
 
             foreach (Control label in labels)
@@ -140,6 +146,29 @@ namespace SabraForSpareParts
                     if (card.Parent is TableLayoutPanel parent && parent.RowStyles.Count == 1)
                         parent.RowStyles[0].Height = Math.Max(parent.RowStyles[0].Height, card.Height);
                 };
+
+                // الليبل اللي بيتشال لازم يخرج من القايمة، وإلا القايمة بتكبر
+                // وبتفضل ماسكة كنترولز متشالة.
+                label.Disposed += (_, _) => _wired.Remove(label);
+            }
+
+            // إعادة القياس عند تغيّر العرض الفعلي للكارت (زووم أو تصغير نافذة)،
+            // مش عند تغيّر النص بس.
+            if (_wired.Add(card))
+            {
+                int lastWidth = card.Width;
+
+                card.SizeChanged += (_, _) =>
+                {
+                    if (card.Width == lastWidth)
+                        return;
+
+                    lastWidth = card.Width;
+
+                    LayoutCard(card);
+                };
+
+                card.Disposed += (_, _) => _wired.Remove(card);
             }
         }
 

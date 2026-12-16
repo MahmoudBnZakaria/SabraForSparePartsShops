@@ -13,6 +13,9 @@ namespace SabraForSpareParts.Screens
         // حاوية صفوف الشاشة.
         private TableLayoutPanel _rootLayout;
 
+        /// <summary>الحفظ مفتوح بس لما كل القوائم المطلوبة تكون اتحملت.</summary>
+        private bool _lookupsReady;
+
         private readonly clsInventoryBusiness _inventoryBusiness =
             new clsInventoryBusiness();
 
@@ -120,148 +123,123 @@ namespace SabraForSpareParts.Screens
         }
 
 
-        private void LoadLookups()
+        /// <summary>
+        /// القوائم الأربعة (مورد/تصنيف/ماركة/وحدة) بتتجاب مع بعض في الخلفية،
+        /// والشاشة بتفضل مستجيبة. أي فشل بيتجمع في رسالة واحدة بدل أربع رسائل،
+        /// والحفظ بيتقفل لحد ما القوائم تبقى جاهزة.
+        /// </summary>
+        private async void LoadLookups()
         {
-            LoadSuppliers();
-            LoadCategories();
-            LoadBrands();
-            LoadUnits();
-        }
+            var errors = new List<string>();
 
+            clsBusy.Begin(this);
 
-        private void LoadSuppliers()
-        {
             try
             {
-                // لازم نستخدم Business الخاص بالموردين
-                var business = new clsSupplierBusiness();
+                var supplierBusiness = new clsSupplierBusiness();
 
-                var result = business.GetAll();
+                var suppliersTask = Task.Run(() => supplierBusiness.GetAll());
+                var categoriesTask = Task.Run(() => _inventoryBusiness.GetCategories());
+                var brandsTask = Task.Run(() => _inventoryBusiness.GetBrands());
+                var unitsTask = Task.Run(() => _inventoryBusiness.GetUnits());
 
-                if (!result.Success)
-                {
-                    MessageBox.Show(
-                        result.Message,
-                        "خطأ",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error);
+                await Task.WhenAll(suppliersTask, categoriesTask, brandsTask, unitsTask);
 
-                    return;
-                }
+                BindLookup(scbxSupplier, suppliersTask.Result, "SupplierName", "SupplierID",
+                    "الموردين", errors);
 
-                scbxSupplier.DataSource = result.Data;
-                scbxSupplier.DisplayMember = "SupplierName";
-                scbxSupplier.ValueMember = "SupplierID";
-                scbxSupplier.SelectedIndex = -1;
+                BindLookup(scbxClassification, categoriesTask.Result, "CategoryName", "CategoryID",
+                    "التصنيفات", errors);
+
+                BindLookup(scbxBrand, brandsTask.Result, "BrandName", "BrandID",
+                    "الماركات", errors);
+
+                BindLookup(scbxUnitOfSale, unitsTask.Result, "UnitName", "UnitID",
+                    "وحدات البيع", errors);
             }
             catch (Exception ex)
             {
+                errors.Add("تحميل القوائم: " + ex.Message);
+            }
+            finally
+            {
+                clsBusy.End(this);
+            }
+
+            _lookupsReady = errors.Count == 0;
+
+            SetSaveEnabled(_lookupsReady);
+
+            if (errors.Count > 0)
+            {
                 MessageBox.Show(
-                    $"حدث خطأ أثناء تحميل الموردين:\n{ex.Message}",
-                    "خطأ",
+                    "بعض القوائم مش قادرة تتحمل، والحفظ متوقف لحد ما تتحمل كلها:"
+                    + Environment.NewLine + Environment.NewLine
+                    + string.Join(Environment.NewLine, errors),
+                    "القوائم مش جاهزة",
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                    MessageBoxIcon.Warning);
             }
         }
 
-
-        private void LoadCategories()
+        private void BindLookup<T>(
+            SabraComboBox combo,
+            OperationResult<List<T>> result,
+            string displayMember,
+            string valueMember,
+            string label,
+            List<string> errors)
         {
-            try
+            if (combo == null)
+                return;
+
+            if (result == null || !result.Success)
             {
-                var result = _inventoryBusiness.GetCategories();
-
-                if (!result.Success)
-                {
-                    MessageBox.Show(
-                        result.Message,
-                        "خطأ",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error);
-
-                    return;
-                }
-
-                scbxClassification.DataSource = result.Data;
-                scbxClassification.DisplayMember = "CategoryName";
-                scbxClassification.ValueMember = "CategoryID";
-                scbxClassification.SelectedIndex = -1;
+                errors.Add($"{label}: {result?.Message ?? "تعذر التحميل"}");
+                return;
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"حدث خطأ أثناء تحميل التصنيفات:\n{ex.Message}",
-                    "خطأ",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-            }
+
+            combo.DataSource = result.Data;
+            combo.DisplayMember = displayMember;
+            combo.ValueMember = valueMember;
+            combo.SelectedIndex = -1;
         }
 
-
-        private void LoadBrands()
+        /// <summary>إعادة تحميل الماركات بعد إضافة ماركة من النافذة الفرعية، من غير ما تعطّل الشاشة.</summary>
+        private async void ReloadBrands()
         {
-            try
-            {
-                var result = _inventoryBusiness.GetBrands();
+            var result = await Task.Run(() => _inventoryBusiness.GetBrands());
 
-                if (!result.Success)
-                {
-                    MessageBox.Show(
-                        result.Message,
-                        "خطأ",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error);
+            var errors = new List<string>();
 
-                    return;
-                }
+            BindLookup(scbxBrand, result, "BrandName", "BrandID", "الماركات", errors);
 
-                scbxBrand.DataSource = result.Data;
-                scbxBrand.DisplayMember = "BrandName";
-                scbxBrand.ValueMember = "BrandID";
-                scbxBrand.SelectedIndex = -1;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"حدث خطأ أثناء تحميل الماركات:\n{ex.Message}",
-                    "خطأ",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-            }
+            if (errors.Count > 0)
+                SabraToast.Warning(this, errors[0]);
         }
 
-
-        private void LoadUnits()
+        /// <summary>إعادة تحميل التصنيفات بعد إضافة تصنيف من النافذة الفرعية.</summary>
+        private async void ReloadCategories()
         {
-            try
-            {
-                var result = _inventoryBusiness.GetUnits();
+            var result = await Task.Run(() => _inventoryBusiness.GetCategories());
 
-                if (!result.Success)
-                {
-                    MessageBox.Show(
-                        result.Message,
-                        "خطأ",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Error);
+            var errors = new List<string>();
 
-                    return;
-                }
+            BindLookup(scbxClassification, result, "CategoryName", "CategoryID", "التصنيفات", errors);
 
-                scbxUnitOfSale.DataSource = result.Data;
-                scbxUnitOfSale.DisplayMember = "UnitName";
-                scbxUnitOfSale.ValueMember = "UnitID";
-                scbxUnitOfSale.SelectedIndex = -1;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    $"حدث خطأ أثناء تحميل وحدات البيع:\n{ex.Message}",
-                    "خطأ",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-            }
+            if (errors.Count > 0)
+                SabraToast.Warning(this, errors[0]);
         }
+
+        private void SetSaveEnabled(bool enabled)
+        {
+            if (sbtnSave != null)
+                sbtnSave.Enabled = enabled;
+
+            if (sbtnSaveAndAdd != null)
+                sbtnSaveAndAdd.Enabled = enabled;
+        }
+
 
 
 
@@ -398,6 +376,13 @@ namespace SabraForSpareParts.Screens
 
         private void SavePart(bool clearAfterSave)
         {
+            if (!_lookupsReady)
+            {
+                SabraToast.Warning(this, "القوائم لسه بتحمل، استنى لحظة وجرب تاني.");
+
+                return;
+            }
+
             string ErrorMessage = "";
             try
             {
@@ -541,7 +526,7 @@ namespace SabraForSpareParts.Screens
 
                 if (frm.ShowDialog() == DialogResult.OK)
                 {
-                    LoadBrands();
+                    ReloadBrands();
                 }
             }
         }
@@ -596,7 +581,7 @@ namespace SabraForSpareParts.Screens
 
                 if (frm.ShowDialog() == DialogResult.OK)
                 {
-                    LoadCategories();
+                    ReloadCategories();
                 }
             }
         }

@@ -230,7 +230,10 @@ namespace SabraForSpareParts.Screens
             PopulateFlowLayoutPanel(flpAlerts, result.Data, alert =>
             {
                 var row = new ucAlertRow();
-                row.SetData(alert.PartName, alert.CurrentStock);
+
+                // رقم القطعة بيتحفظ في الصف كمان، مش الاسم والنص بس.
+                row.SetData(alert.PartName, alert.CurrentStock, alert.PartID);
+
                 return row;
             }, 5);
         }
@@ -265,7 +268,19 @@ namespace SabraForSpareParts.Screens
         {
             var POStatuses = _lookUpDAL.GetAllPOStatuses();
             var status = POStatuses.FirstOrDefault(s => clsStatusNames.Is(s.StatusName, clsStatusNames.Pending));
-            var pendingOrders = _purchaseOrderBusiness.GetAll(null, status?.StatusID);
+
+            if (status == null)
+            {
+                // من غير معرّف الحالة، الاستعلام كان بيرجع كل الطلبات كأنها معلّقة.
+                // الأفضل نقول إن الحالة مش معرّفة بدل ما نعرض أرقام غلط.
+                SabraToast.Warning(this, "حالة «قيد التنفيذ» لأوامر الشراء مش معرّفة في البيانات المرجعية.");
+
+                PopulateFlowLayoutPanel<Sabra.DataLayer.Models.PurchaseOrder>(flpPendingOrders, null, _ => new ucPendingPORow(), 5);
+
+                return;
+            }
+
+            var pendingOrders = _purchaseOrderBusiness.GetAll(null, status.StatusID);
 
             if (pendingOrders != null)
             {
@@ -279,21 +294,54 @@ namespace SabraForSpareParts.Screens
             }
         }
 
-        private void PopulateFlowLayoutPanel<T>(FlowLayoutPanel panel, IEnumerable<T> data, Func<T, UserControl> controlCreator, int widthMargin)
+        /// <summary>
+        /// بيرسم صفوف القائمة. العناصر القديمة بتتشال وتتعمل Dispose، والعرض بيتحسب
+        /// من الجزء المرئي فعليًا (بعد الحشو وشريط التمرير) فمافيش قص ولا سكرول أفقي.
+        /// </summary>
+        private void PopulateFlowLayoutPanel<T>(
+            FlowLayoutPanel panel,
+            IEnumerable<T> data,
+            Func<T, UserControl> controlCreator,
+            int widthMargin,
+            int maxRows = 0)
         {
+            if (panel == null)
+                return;
+
             panel.SuspendLayout();
-            panel.Controls.Clear();
 
-            foreach (var item in data)
+            try
             {
-                UserControl ctrl = controlCreator(item);
+                foreach (Control old in panel.Controls.Cast<Control>().ToList())
+                {
+                    panel.Controls.Remove(old);
+                    old.Dispose();
+                }
 
-                ctrl.Width = panel.ClientSize.Width - widthMargin;
+                int rowWidth = Math.Max(
+                    panel.ClientSize.Width
+                    - panel.Padding.Horizontal
+                    - (panel.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0)
+                    - widthMargin,
+                    160);
 
-                panel.Controls.Add(ctrl);
+                var items = maxRows > 0
+                    ? (data ?? Enumerable.Empty<T>()).Take(maxRows)
+                    : (data ?? Enumerable.Empty<T>());
+
+                foreach (var item in items)
+                {
+                    UserControl ctrl = controlCreator(item);
+
+                    ctrl.Width = rowWidth;
+
+                    panel.Controls.Add(ctrl);
+                }
             }
-
-            panel.ResumeLayout();
+            finally
+            {
+                panel.ResumeLayout();
+            }
         }
 
         private void LoadPanelsNumbers(bool canSeeProfit)

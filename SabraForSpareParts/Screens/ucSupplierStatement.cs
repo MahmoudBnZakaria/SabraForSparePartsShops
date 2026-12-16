@@ -158,28 +158,34 @@ namespace SabraForSpareParts.Screens
 
             var supplierResult = _supplierBusiness.GetByID(supplierID);
 
-            if (!supplierResult.Success)
+            if (supplierResult == null || !supplierResult.Success || supplierResult.Data == null)
             {
-                MessageBox.Show(supplierResult.Message, "تعذر تحميل المورد",
+                MessageBox.Show(supplierResult?.Message ?? "تعذر تحميل المورد", "تعذر تحميل المورد",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                return;
+            }
+
+            var statementResult = _supplierBusiness.GetStatement(supplierID);
+
+            if (statementResult == null || !statementResult.Success)
+            {
+                // الهوية والكشف بيتحدثوا مع بعض بعد نجاح القراءتين.
+                // قبل كده كان الكشف القديم بيفضل معروض تحت مورد جديد،
+                // أو القائمة بتتفضى وتتحسب أصفار قبل التحذير.
+                MessageBox.Show(
+                    (statementResult?.Message ?? "تعذر تحميل كشف الحساب") +
+                    Environment.NewLine + Environment.NewLine +
+                    "الكشف المعروض لسه بتاع المورد السابق، وما اتحسبش أي أرقام جديدة.",
+                    "تعذر تحميل كشف الحساب",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+
                 return;
             }
 
             _supplierID = supplierID;
-            _supplierName = supplierResult.Data?.SupplierName ?? string.Empty;
-
-            var statementResult = _supplierBusiness.GetStatement(supplierID);
-
-            if (!statementResult.Success)
-            {
-                _statement = new List<SupplierStatementView>();
-                LoadOrders();
-                UpdateStatementSummary();
-
-                MessageBox.Show(statementResult.Message, "تعذر تحميل كشف الحساب",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
+            _supplierName = supplierResult.Data.SupplierName ?? string.Empty;
 
             // صف واحد لكل أمر شراء. المورد اللي لسه مالوش أوامر بيرجع صف بأمر شراء فاضي.
             _statement = (statementResult.Data ?? new List<SupplierStatementView>())

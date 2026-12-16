@@ -266,16 +266,30 @@ namespace SabraForSpareParts.Screens
 
             _positions =
                 result.Data ?? new List<EmployeePosition>();
+
+            BuildPositionLookup();
         }
 
 
+        /// <summary>
+        /// قاموس أسماء الوظائف — البحث الخطي في القائمة لكل موظف كان بيكلف
+        /// O(n×m) مع كل تحميل، فالشاشة بتتقّل كل ما الموظفين يزيدوا.
+        /// </summary>
+        private Dictionary<int, string> _positionNamesById =
+            new Dictionary<int, string>();
+
+        private void BuildPositionLookup()
+        {
+            _positionNamesById = _positions
+                .GroupBy(p => p.PositionID)
+                .ToDictionary(g => g.Key, g => g.First().PositionName);
+        }
+
         private string GetPositionName(int positionID)
         {
-            var position =
-                _positions.FirstOrDefault(
-                    p => p.PositionID == positionID);
-
-            return position?.PositionName ?? "غير محدد";
+            return _positionNamesById.TryGetValue(positionID, out var name)
+                ? name
+                : "غير محدد";
         }
 
         #endregion
@@ -316,6 +330,11 @@ namespace SabraForSpareParts.Screens
             _employees =
                 result.Data ?? new List<Employee>();
 
+            // تعليق الرسم أثناء بناء الصفوف: بدل ما الجدول يعيد الرسم لكل صف.
+            dgvEmployee.SuspendLayout();
+
+            try
+            {
             dgvEmployee.Rows.Clear();
 
             foreach (var employee in _employees)
@@ -346,6 +365,11 @@ namespace SabraForSpareParts.Screens
                 ApplyActionButtonStyle(
                     dgvEmployee.Rows[rowIndex],
                     employee.IsActive);
+            }
+            }
+            finally
+            {
+                dgvEmployee.ResumeLayout();
             }
 
             UpdateEmployeeCount();

@@ -987,7 +987,28 @@ namespace SabraForSpareParts
                 return cachedScreen;
             }
 
-            SabraUserControl newScreen = CreateScreen(screen);
+            SabraUserControl newScreen;
+
+            try
+            {
+                newScreen = CreateScreen(screen);
+            }
+            catch (Exception ex)
+            {
+                // بدل ما الشاشة تطلع فاضية أو الخطأ يتكتم: بنعرض شاشة خطأ مفهومة
+                // فيها زر إعادة محاولة يعيد بناء الشاشة من الأول.
+                Sabra.DataLayer.clsLogger.Error(ex, "frmMain.GetOrCreateScreen");
+
+                var errorScreen = new ucScreenError(screen.ToString(), ex);
+
+                errorScreen.RetryRequested += (_, _) =>
+                {
+                    _screenCache.Remove(screen);
+                    LoadScreen(screen);
+                };
+
+                return errorScreen;
+            }
 
             if (newScreen == null)
                 return null;

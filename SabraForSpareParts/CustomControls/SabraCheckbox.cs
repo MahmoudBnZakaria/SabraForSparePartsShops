@@ -28,8 +28,9 @@ namespace SabraForSpareParts
             // Appearance
             FlatStyle = FlatStyle.Standard;
 
-            // Layout
-            RightToLeft = RightToLeft.Yes;
+            // Layout: الاتجاه بيتبع الأب (الشاشة عربي أصلًا)، مش مفروض على كل
+            // CheckBox — المفروض كان بيقلب ترتيب المربع والنص في الحالات الخاصة.
+            RightToLeft = RightToLeft.Inherit;
 
             // Default
             Checked = false;

@@ -297,8 +297,13 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
+            // الأهلية بالمعرّف مش بالنص العربي: لو نص الحالة اتغير،
+            // طلب مقفول كان ممكن يظهر كأنه قابل للاستلام.
+            int fullyReceivedID = clsLookupCache.POStatusID(clsSystemNames.POFullyReceived);
+            int cancelledID = clsLookupCache.POStatusID(clsSystemNames.POCancelled);
+
             var openOrders = (result.Data ?? new List<PurchaseOrder>())
-                .Where(order => order.StatusName != "مستلم بالكامل" && order.StatusName != "ملغي")
+                .Where(order => !IsClosedStatus(order, fullyReceivedID, cancelledID))
                 .ToList();
 
             if (openOrders.Count == 0)
@@ -317,10 +322,34 @@ namespace SabraForSpareParts.Screens
             LoadPurchaseOrder(selected.POID);
         }
 
+        private static bool IsClosedStatus(PurchaseOrder order, int fullyReceivedID, int cancelledID)
+        {
+            if (order == null)
+                return true;
+
+            if (order.StatusID > 0 && (order.StatusID == fullyReceivedID || order.StatusID == cancelledID))
+                return true;
+
+            // احتياطي لما البيانات المرجعية ناقصة: نفس الأسماء المعتمدة في النظام.
+            return order.StatusName == clsSystemNames.POFullyReceived
+                   || order.StatusName == clsSystemNames.POCancelled;
+        }
+
         private PurchaseOrder ChoosePurchaseOrder(List<PurchaseOrder> orders)
         {
+            // حتى لو فيه طلب واحد بس، بنأكده بدل ما نختاره في السكات:
+            // الاختيار التلقائي كان ممكن يحمّل طلب مش اللي المستخدم قصده.
             if (orders.Count == 1)
-                return orders[0];
+            {
+                var only = orders[0];
+
+                bool confirmed = SabraDialogs.Confirm(
+                    "استلام بضاعة",
+                    $"فيه أمر شراء واحد مفتوح: #{only.POID} — {only.SupplierName} — {only.StatusName}." +
+                    Environment.NewLine + Environment.NewLine + "تحمّله؟");
+
+                return confirmed ? only : null;
+            }
 
             using var form = new Form
             {
@@ -616,6 +645,38 @@ namespace SabraForSpareParts.Screens
                     "تنبيه",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
+
+                return;
+            }
+
+            // إعادة تحقق من حالة الطلب قبل الحفظ: ممكن حد يكون استلمه بالكامل
+            // أو ألغاه من جهاز تاني والشاشة لسه مفتوحة على نفس البيانات.
+            var currentOrder = _purchaseOrderBusiness.GetByID(_selectedOrder.POID);
+
+            if (currentOrder == null || !currentOrder.Success || currentOrder.Data == null)
+            {
+                MessageBox.Show(
+                    "تعذر التأكد من حالة أمر الشراء، فما اتحفظش حاجة." + Environment.NewLine +
+                    (currentOrder?.Message ?? string.Empty),
+                    "حالة أمر الشراء غير مؤكدة",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
+            int fullyReceivedID = clsLookupCache.POStatusID(clsSystemNames.POFullyReceived);
+            int cancelledID = clsLookupCache.POStatusID(clsSystemNames.POCancelled);
+
+            if (IsClosedStatus(currentOrder.Data, fullyReceivedID, cancelledID))
+            {
+                MessageBox.Show(
+                    $"أمر الشراء #{currentOrder.Data.POID} حالته بقت «{currentOrder.Data.StatusName}»، فمينفعش يستلم تاني.",
+                    "أمر شراء مقفول",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                LoadPurchaseOrder(currentOrder.Data.POID);
 
                 return;
             }

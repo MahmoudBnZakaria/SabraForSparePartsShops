@@ -185,6 +185,12 @@ namespace SabraForSpareParts.Screens
 
         private void ucInvoicesList_Load(object sender, EventArgs e)
         {
+            _searchDebounce.Tick += (_, _) =>
+            {
+                _searchDebounce.Stop();
+                ApplyFilters();
+            };
+
             SetupGridColumns();
             SetupDatePickers();
             SetupFilters();
@@ -214,9 +220,22 @@ namespace SabraForSpareParts.Screens
             }
         }
 
+        // الفترة اللي البيانات المحمّلة بتخصها — لو التقويم اتغير، بنعيد التحميل من السيرفر.
+        private DateTime? _loadedFrom;
+        private DateTime? _loadedTo;
+
         private void LoadInvoicesCore()
         {
-            var result = _invoiceBusiness.GetAll();
+            var from = dtpFrom?.Value.Date;
+            var to = dtpTo?.Value.Date;
+
+            // الفترة بتتبعت لـSQL بدل ما كل تاريخ المتجر يتحمل ويتفلتر في الذاكرة.
+            var result = from.HasValue && to.HasValue
+                ? _invoiceBusiness.GetAll(from, to)
+                : _invoiceBusiness.GetAll();
+
+            _loadedFrom = from;
+            _loadedTo = to;
             if (!result.Success)
             {
                 _allInvoices.Clear();
@@ -343,9 +362,16 @@ namespace SabraForSpareParts.Screens
 
         private void BindGrid(List<InvoiceModel> invoices)
         {
+            // بنحفظ رقم الفاتورة المختارة ونرجّعها بعد إعادة البناء.
+            int? selectedID = (dgvInvoicesList.CurrentRow?.Tag as InvoiceModel)?.InvoiceID;
+
+            dgvInvoicesList.SuspendLayout();
+
+            try
+            {
             dgvInvoicesList.Rows.Clear();
 
-            foreach (var inv in invoices.OrderByDescending(i => i.Date))
+            foreach (var inv in invoices.OrderByDescending(i => i.Date).ThenByDescending(i => i.InvoiceID))
             {
                 int rowIndex = dgvInvoicesList.Rows.Add();
                 var row = dgvInvoicesList.Rows[rowIndex];
@@ -363,6 +389,14 @@ namespace SabraForSpareParts.Screens
                 row.Cells[ColAction].Value = inv.Status == InvoicePaymentStatus.Paid ? "مرتجع" : "+ دفعة";
 
                 row.Tag = inv; // نربط الصف بالكائن الأصلي عشان نستخدمه في أحداث أزرار الإجراءات
+
+                if (selectedID.HasValue && inv.InvoiceID == selectedID.Value)
+                    row.Selected = true;
+            }
+            }
+            finally
+            {
+                dgvInvoicesList.ResumeLayout();
             }
         }
 
@@ -419,6 +453,18 @@ namespace SabraForSpareParts.Screens
         private void ApplyFilters()
         {
             if (!_isInitialized || _allInvoices == null) return;
+
+            // لو المستخدم غيّر الفترة، بنجيبها من الداتابيز الأول بدل فلترة اللي في الذاكرة.
+            var fromValue = dtpFrom?.Value.Date;
+            var toValue = dtpTo?.Value.Date;
+
+            if (fromValue.HasValue && toValue.HasValue &&
+                (fromValue != _loadedFrom || toValue != _loadedTo))
+            {
+                LoadInvoices();
+
+                return;
+            }
 
             IEnumerable<InvoiceModel> query = _allInvoices;
 
@@ -613,9 +659,14 @@ namespace SabraForSpareParts.Screens
             ApplyFilters();
         }
 
+        // مؤقت البحث: بيمنع إعادة فلترة/تحميل مع كل حرف.
+        private readonly System.Windows.Forms.Timer _searchDebounce =
+            new System.Windows.Forms.Timer { Interval = 350 };
+
         private void stxbxInvoiceNumber_TextChanged(object sender, EventArgs e)
         {
-            ApplyFilters();
+            _searchDebounce.Stop();
+            _searchDebounce.Start();
         }
 
         private void smbxPeriod_SelectedIndexChanged(object sender, EventArgs e)

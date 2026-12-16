@@ -119,6 +119,8 @@ namespace SabraForSpareParts.Screens
             }
         }
 
+        private readonly BindingSource _poSource = new BindingSource();
+
         private void LoadPurchaseOrders()
         {
             var result = _purchaseOrderBusiness.GetAll();
@@ -131,9 +133,30 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
+            // بنحفظ أمر الشراء المختار ونرجّعه بعد التحديث، والربط على مصدر واحد
+            // بدل ما الجدول يتبني من الأول (DataSource = null) مع كل تحميل.
+            int? selectedPOID = (dgvPurchaseOrdars.CurrentRow?.DataBoundItem as PurchaseOrder)?.POID;
+
             _purchaseOrders = result.Data ?? new List<PurchaseOrder>();
-            dgvPurchaseOrdars.DataSource = null;
-            dgvPurchaseOrdars.DataSource = _purchaseOrders;
+
+            if (dgvPurchaseOrdars.DataSource != _poSource)
+                dgvPurchaseOrdars.DataSource = _poSource;
+
+            _poSource.DataSource = _purchaseOrders;
+            _poSource.ResetBindings(false);
+
+            if (selectedPOID.HasValue)
+            {
+                foreach (DataGridViewRow row in dgvPurchaseOrdars.Rows)
+                {
+                    if (row.DataBoundItem is PurchaseOrder po && po.POID == selectedPOID.Value)
+                    {
+                        row.Selected = true;
+                        break;
+                    }
+                }
+            }
+
             lblNumberOfInvoices.Text = $"عدد أوامر الشراء: {_purchaseOrders.Count}";
         }
 
@@ -238,12 +261,36 @@ namespace SabraForSpareParts.Screens
                 lblNumberOfInvoices.Text = $"عدد أوامر الشراء: {dgvPurchaseOrdars.Rows.Count}";
         }
 
-        private void ShowPurchaseOrder(PurchaseOrder order)
+        /// <summary>
+        /// تفاصيل أمر الشراء بتتجاب في الخلفية، فالنافذة مش بتتجمّد وقت القراءة.
+        /// </summary>
+        private async void ShowPurchaseOrder(PurchaseOrder order)
         {
-            var result = _purchaseOrderBusiness.GetByID(order.POID);
-            if (!result.Success || result.Data == null)
+            OperationResult<PurchaseOrder> result = null;
+
+            clsBusy.Begin(this);
+
+            try
             {
-                MessageBox.Show(result.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                result = await Task.Run(() => _purchaseOrderBusiness.GetByID(order.POID));
+            }
+            catch (Exception ex)
+            {
+                Sabra.DataLayer.clsLogger.Error(ex, "ucPurchaseOrdersList.ShowPurchaseOrder");
+            }
+            finally
+            {
+                clsBusy.End(this);
+            }
+
+            if (IsDisposed)
+                return;
+
+            if (result == null || !result.Success || result.Data == null)
+            {
+                MessageBox.Show(result?.Message ?? "تعذر تحميل تفاصيل أمر الشراء", "خطأ",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+
                 return;
             }
 

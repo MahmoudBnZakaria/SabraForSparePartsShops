@@ -52,7 +52,9 @@ namespace SabraForSpareParts
                 // الأطوال بتتقاس من ارتفاع كل كنترول وقت البناء، والصفوف بتتحدد
                 // بأرقام صريحة. قبل كده كانت AutoSize مع Dock=Top جوه حاوية
                 // بسكرول، وده اللي كان بيطلّع سكرول زيادة ويسيب فراغ فوق.
-                int totalHeight = 16;
+                // الحشو الرأسي بيتاخد من الحاوية نفسها بدل رقم ثابت 16
+                // (كان بيختلف عن Padding.Vertical = 8 ويطلع سكرول مش محتاجه).
+                int totalHeight = root.Padding.Vertical;
 
                 if (header != null)
                 {
@@ -251,8 +253,13 @@ namespace SabraForSpareParts
             };
 
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            table.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            table.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+
+            // صفين AutoSize بمقاس النص الفعلي لكل واحد، مش ٥٠/٥٠:
+            // العنوان بخط أكبر من الوصف كان بيتقص، والوصف كان بياخد فراغ زيادة.
+            // الصفوف AutoSize بمقاس نص كل عنصر، والحاوية نفسها بتفضل بنفس
+            // مقاسها القديم (union) عشان ما نغيّرش شكل الكارت على الشاشات.
+            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             parent.Controls.Remove(top);
             parent.Controls.Remove(bottom);

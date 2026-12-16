@@ -11,6 +11,10 @@ namespace SabraForSpareParts
 
     public class SabraUserControl : UserControl
     {
+        // آخر انحناء/حجم اتبنت ليهم المنطقة، عشان ما نعيدش بناءها في كل رسم.
+        private int _appliedRegionRadius = -1;
+        private Size _appliedRegionSize = Size.Empty;
+
         #region Fields
 
         private int borderRadius = 0;
@@ -157,7 +161,17 @@ namespace SabraForSpareParts
 
             using GraphicsPath path = GetPath(rect, borderRadius);
 
-            Region = new Region(path);
+            // بناء المنطقة في كل رسم كان بيسيب Region قديمة معلّقة؛
+            // بنقارن الأول وبنستبدل مع Dispose.
+            if (_appliedRegionRadius != borderRadius || _appliedRegionSize != ClientSize)
+            {
+                Region previous = Region;
+                Region = new Region(path);
+                previous?.Dispose();
+
+                _appliedRegionRadius = borderRadius;
+                _appliedRegionSize = ClientSize;
+            }
 
             if (borderSize > 0)
             {

@@ -263,9 +263,11 @@ namespace SabraForSpareParts
 
         private void InitializeFonts()
         {
-            _regularFont = new Font("Cairo", 10F, FontStyle.Regular, GraphicsUnit.Point);
-            _boldFont = new Font("Cairo", 10F, FontStyle.Bold, GraphicsUnit.Point);
-            _smallFont = new Font("Cairo", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            // خطوط الجدول بقت من كاش الثيم: كل جدول كان بيعمل ٣ خطوط GDI خاصة بيه
+            // ويعمل لهم Dispose عند الإغلاق، مع إن الخط واحد لكل الجداول.
+            _regularFont = clsTheme.Font(10F, FontStyle.Regular);
+            _boldFont = clsTheme.Font(10F, FontStyle.Bold);
+            _smallFont = clsTheme.Font(9F, FontStyle.Regular);
         }
 
         #endregion
@@ -745,13 +747,7 @@ namespace SabraForSpareParts
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
-            {
-                _regularFont?.Dispose();
-                _boldFont?.Dispose();
-                _smallFont?.Dispose();
-            }
-
+            // مفيش Dispose للخطوط هنا: بقت مملوكة لكاش الثيم ومشتركة بين الجداول.
             base.Dispose(disposing);
         }
 

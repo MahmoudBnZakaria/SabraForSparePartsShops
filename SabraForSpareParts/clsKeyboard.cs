@@ -138,6 +138,13 @@ namespace SabraForSpareParts
                 if (!isInput)
                     return false;
 
+                // لو الشاشة ليها زرار افتراضي (بحث/حفظ)، Enter بيفضل ليه:
+                // قبل كده الفلتر العام كان بيحوّل Enter لـTab ويسبق البحث أو الحفظ.
+                var form = focused.FindForm();
+
+                if (form?.AcceptButton != null)
+                    return false;
+
                 SendKeys.Send("{TAB}");
 
                 return true;

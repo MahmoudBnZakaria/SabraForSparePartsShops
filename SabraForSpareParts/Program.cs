@@ -52,6 +52,11 @@ static class Program
 
             EnsureArabicFont();
 
+            // العامل المستقل للنسخ الاحتياطي بيبدأ مع التطبيق نفسه، مش مع شاشة النسخ:
+            // الشاشة ممكن ما تتفتحش خالص والنسخة التلقائية لازم تفضل شغالة.
+            clsBackupScheduler.Start();
+            Application.ApplicationExit += (_, _) => clsBackupScheduler.Stop();
+
             Application.Run(new frmLogin());
         }
         catch (Exception ex)

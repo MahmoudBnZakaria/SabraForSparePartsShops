@@ -71,6 +71,51 @@ namespace SabraForSpareParts
             // نحدد الصف اللي تحت الماوس قبل ما القايمة تظهر.
             grid.CellMouseDown -= Grid_CellMouseDown;
             grid.CellMouseDown += Grid_CellMouseDown;
+
+            // فتح القايمة بالكيبورد (Shift+F10 / مفتاح القائمة) بيستخدم الصف المحدد،
+            // والقايمة بتوضح هوية الصف اللي هيتأثر.
+            menu.Opening -= Menu_Opening;
+            menu.Opening += Menu_Opening;
+        }
+
+        private static void Menu_Opening(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (sender is not ContextMenuStrip menu || menu.SourceControl is not DataGridView grid)
+                return;
+
+            string rowName = RowIdentity(grid);
+
+            foreach (ToolStripItem item in menu.Items)
+            {
+                if (item is ToolStripMenuItem menuItem && menuItem.Tag is int)
+                {
+                    // اسم الإجراء + الصف اللي بيتأثر، عشان ما يتنفذش على صف غلط.
+                    if (!menuItem.Text.Contains("—"))
+                        menuItem.ToolTipText = "الصف: " + rowName;
+                }
+            }
+        }
+
+        /// <summary>وصف قصير للصف المحدد (أول قيمة نصية غير فاضية).</summary>
+        private static string RowIdentity(DataGridView grid)
+        {
+            var row = grid.CurrentRow;
+
+            if (row == null)
+                return "غير محدد";
+
+            foreach (DataGridViewCell cell in row.Cells)
+            {
+                if (cell is DataGridViewButtonCell)
+                    continue;
+
+                string text = cell.FormattedValue?.ToString() ?? string.Empty;
+
+                if (!string.IsNullOrWhiteSpace(text))
+                    return text.Trim();
+            }
+
+            return $"صف {row.Index + 1}";
         }
 
         private static void Grid_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)

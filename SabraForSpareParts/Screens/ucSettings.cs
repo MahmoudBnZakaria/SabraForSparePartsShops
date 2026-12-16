@@ -187,11 +187,31 @@ namespace SabraForSpareParts.Screens
         // Load Settings
         // =========================================================
 
+        /// <summary>الملف المحفوظ تالف: الحفظ بيتمنع لحد ما المستخدم يراجعه.</summary>
+        private bool _settingsLoadInvalid;
+
         private void LoadSettings()
         {
             try
             {
-                _settings = clsStoreSettings.Load();
+                _settings = clsStoreSettings.Load(out var loadState);
+
+                if (loadState == clsStoreSettings.LoadState.Invalid)
+                {
+                    // الملف تالف أو مش مقروء: الحقول بتتعرض فاضية بس بنقول للمستخدم
+                    // إن دي مش إعداداته، وبنقفل الحفظ لحد ما يقرر.
+                    _settingsLoadInvalid = true;
+
+                    MessageBox.Show(
+                        "ملف الإعدادات موجود بس مش قادر أقراه، فالحقول اللي تحت مش بياناتك المحفوظة."
+                        + Environment.NewLine + Environment.NewLine +
+                        "لو حفظت دلوقتي، الإعدادات القديمة هتتستبدل. راجع البيانات الأول أو رجّع الملف من نسخة احتياطية."
+                        + Environment.NewLine + Environment.NewLine +
+                        "مسار الملف: " + clsStoreSettings.SettingsPath,
+                        "ملف الإعدادات غير مقروء",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
 
                 // -------------------------------------------------
                 // Fill Controls
@@ -344,6 +364,23 @@ namespace SabraForSpareParts.Screens
 
         private bool SaveSettingsToDisk(out string? error)
         {
+            if (_settingsLoadInvalid)
+            {
+                // الحفظ فوق ملف تالف بيمسح الإعدادات القديمة نهائيًا.
+                // بناخد تأكيد صريح من المستخدم الأول.
+                bool overwrite = SabraDialogs.Confirm(
+                    "ملف الإعدادات غير مقروء",
+                    "الملف الموجود مش مقروء، والحفظ هيستبدله بالبيانات اللي في الشاشة. تكمل؟");
+
+                if (!overwrite)
+                {
+                    error = "اتلغى الحفظ لأن ملف الإعدادات القديم غير مقروء.";
+                    return false;
+                }
+
+                _settingsLoadInvalid = false;
+            }
+
             return _settings.Save(out error);
         }
 

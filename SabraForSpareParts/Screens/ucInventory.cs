@@ -20,8 +20,10 @@ namespace SabraForSpareParts.Screens
         /// </summary>
         public override void OnScreenActivated()
         {
-            LoadInventory();
+            // ApplyFilters بيجيب أول صفحة بالاستعلام الحالي، فمش محتاجين تحميل مزدوج.
             ApplyFilters();
+
+            RefreshSummaryCards();
         }
 
         private readonly clsInventoryBusiness _inventoryBusiness = new();
@@ -36,6 +38,29 @@ namespace SabraForSpareParts.Screens
         // صفحات المخزون: الشاشة بتحمّل صفحة صفحة، والسكرول لآخر الجدول بيجيب اللي بعدها.
         private int _currentPage = 1;
         private bool _loadingNextPage;
+
+        // استعلام واحد typed للبحث: نفس الفلاتر بتتبعت لكل صفحة،
+        // فالصفحة التانية ما بقتش تيجي من استعلام مختلف عن الأول.
+        private sealed class InventoryQuery
+        {
+            public string Keyword = string.Empty;
+            public int? CategoryID;
+            public int? BrandID;
+
+            /// <summary>'low' | 'zero' | null</summary>
+            public string? StockFilter;
+        }
+
+        private InventoryQuery _query = new InventoryQuery();
+
+        // أي تغيير في الفلاتر بيعمل طلب للداتابيز، فبنمنع الطلبات المتداخلة
+        // وقت تجهيز الشاشة أو تصفير الفلاتر.
+        private bool _suppressFilterEvents;
+
+        /// <summary>عدد النتائج المطابقة لآخر بحث (بيتعرض في تلميح على كارت الإجمالي).</summary>
+        private int _lastResultCount;
+
+        private readonly ToolTip _resultToolTip = new ToolTip();
         private readonly BindingSource _bindingSource = new();
 
         // بحث في الداتابيز بعد ما المستخدم يبطّل كتابة، بدل ما يفضل يفلتر
@@ -85,15 +110,19 @@ namespace SabraForSpareParts.Screens
             sabraDataGridView1.CellFormatting -= InventoryGrid_CellFormatting;
             sabraDataGridView1.CellFormatting += InventoryGrid_CellFormatting;
             SetupGrid();
-            LoadInventory();
             SetupFilters();
             ApplyFilters();
+            RefreshSummaryCards();
         }
 
         #region Setup
 
         private void SetupFilters()
         {
+            _suppressFilterEvents = true;
+
+            try
+            {
             scbxClassification.Items.Clear();
             scbxBrand.Items.Clear();
             cmbInventoryStatus.Items.Clear();
@@ -127,6 +156,11 @@ namespace SabraForSpareParts.Screens
             scbxClassification.SelectedIndex = 0;
             scbxBrand.SelectedIndex = 0;
             cmbInventoryStatus.SelectedIndex = 0;
+            }
+            finally
+            {
+                _suppressFilterEvents = false;
+            }
         }
 
         // حاوية الشاشة (كود بالكامل — مفيش اعتماد على أي ستايل من المصمم).
@@ -436,26 +470,106 @@ namespace SabraForSpareParts.Screens
         private void LoadInventoryCore()
         {
             // أول صفحة بس: الشاشة مش بتحمّل كل المخزون في الذاكرة.
-            var result = _inventoryBusiness.SearchPaged(pageNumber: 1, pageSize: PageSize);
+            ApplyFilters();
+        }
+
+        /// <summary>
+        /// بيبني الاستعلام من الفلاتر الحالية، وبيجيب أول صفحة منه من الداتابيز.
+        /// كل تغيير في البحث أو الفلاتر بيمرّ من هنا، فأول صفحة دايمًا مطابقة للفلاتر.
+        /// </summary>
+        private void ApplyFilters()
+        {
+            if (_suppressFilterEvents)
+                return;
+
+            _query = BuildQueryFromUI();
+
+            var result = _inventoryBusiness.SearchPaged(
+                keyword: _query.Keyword,
+                categoryID: _query.CategoryID,
+                brandID: _query.BrandID,
+                stockFilter: _query.StockFilter,
+                pageNumber: 1,
+                pageSize: PageSize);
 
             _allParts.Clear();
+            _currentPage = 1;
 
-            if (!result.Success)
+            if (result == null || !result.Success)
             {
-                _bindingSource.DataSource = _allParts;
-                MessageBox.Show(result.Message, "تعذر تحميل المخزون",
+                _totalMatchingParts = 0;
+
+                // الجدول بيتفضّى بدل ما يفضل فيه نتايج الاستعلام القديم.
+                BindParts();
+
+                MessageBox.Show(result?.Message ?? "تعذر تحميل المخزون", "تعذر البحث",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                UpdateResultCount(0);
+                _activeFilters?.Refresh();
+
                 return;
             }
 
-            _allParts.AddRange(result.Data.Items);
+            _allParts.AddRange(result.Data.Items ?? new List<InventoryItem>());
             _totalMatchingParts = result.Data.TotalCount;
-            _currentPage = 1;
 
-            RefreshSummaryCards();
+            BindParts();
+
+            UpdateResultCount(_allParts.Count);
+
+            _activeFilters?.Refresh();
         }
 
-        /// <summary>بيجيب الصفحة اللي بعدها لما المستخدم يوصل لآخر الجدول.</summary>
+        private InventoryQuery BuildQueryFromUI()
+        {
+            var query = new InventoryQuery
+            {
+                Keyword = stxbxSearch?.Text?.Trim() ?? string.Empty
+            };
+
+            // التصنيف والماركة بيتحولوا لمعرّفات من الأصناف المحمّلة،
+            // ولو القيمة مش موجودة في الصفحة الحالية بنسيب المعرّف اللي اتخزن قبل كده.
+            string? category = scbxClassification?.SelectedIndex > 0
+                ? scbxClassification.SelectedItem?.ToString()
+                : null;
+
+            if (!string.IsNullOrWhiteSpace(category))
+            {
+                query.CategoryID = _allParts
+                    .FirstOrDefault(part => part.CategoryName == category)?.CategoryID
+                    ?? _query.CategoryID;
+            }
+
+            string? brand = scbxBrand?.SelectedIndex > 0
+                ? scbxBrand.SelectedItem?.ToString()
+                : null;
+
+            if (!string.IsNullOrWhiteSpace(brand))
+            {
+                query.BrandID = _allParts
+                    .FirstOrDefault(part => part.BrandName == brand)?.BrandID
+                    ?? _query.BrandID;
+            }
+
+            query.StockFilter = cmbInventoryStatus?.SelectedItem?.ToString() switch
+            {
+                "نفد المخزون" => "zero",
+                "مخزون منخفض" => "low",
+                _ => null
+            };
+
+            return query;
+        }
+
+        /// <summary>بيربط نفس القايمة المحمّلة بالجدول (مش نسخة منها) عشان الإضافة تبان.</summary>
+        private void BindParts()
+        {
+            _bindingSource.DataSource = _allParts;
+            _bindingSource.ResetBindings(false);
+        }
+
+        /// <summary>بيجيب الصفحة اللي بعدها بنفس استعلام الصفحة الأولى.</summary>
         private void LoadNextPageIfNeeded()
         {
             if (_loadingNextPage || _allParts.Count >= _totalMatchingParts)
@@ -475,14 +589,28 @@ namespace SabraForSpareParts.Screens
             try
             {
                 var result = _inventoryBusiness.SearchPaged(
-                    pageNumber: _currentPage + 1, pageSize: PageSize);
+                    keyword: _query.Keyword,
+                    categoryID: _query.CategoryID,
+                    brandID: _query.BrandID,
+                    stockFilter: _query.StockFilter,
+                    pageNumber: _currentPage + 1,
+                    pageSize: PageSize);
 
-                if (!result.Success || result.Data.Items.Count == 0)
+                if (result == null || !result.Success || result.Data.Items == null ||
+                    result.Data.Items.Count == 0)
                     return;
 
                 _currentPage++;
                 _allParts.AddRange(result.Data.Items);
-                _bindingSource.ResetBindings(false);
+                _totalMatchingParts = result.Data.TotalCount;
+
+                BindParts();
+
+                UpdateResultCount(_allParts.Count);
+            }
+            catch (Exception ex)
+            {
+                Sabra.DataLayer.clsLogger.Error(ex, "ucInventory.LoadNextPageIfNeeded");
             }
             finally
             {
@@ -517,24 +645,8 @@ namespace SabraForSpareParts.Screens
         /// </summary>
         private void SearchFromDatabase()
         {
-            var result = _inventoryBusiness.SearchPaged(
-                keyword: stxbxSearch.Text.Trim(),
-                pageNumber: 1,
-                pageSize: PageSize);
-
-            if (!result.Success)
-            {
-                MessageBox.Show(result.Message, "تعذر البحث",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            _allParts.Clear();
-            _allParts.AddRange(result.Data.Items);
-            _totalMatchingParts = result.Data.TotalCount;
-
-            SetupFilters();
             ApplyFilters();
+
             RefreshSummaryCards();
         }
 
@@ -542,67 +654,33 @@ namespace SabraForSpareParts.Screens
 
         #region Filters
 
-        private void ApplyFilters()
+        /// <summary>
+        /// معاينة محلية سريعة أثناء الكتابة: بتبيّن المطابق من الصفحة المحمّلة
+        /// لحد ما البحث في الداتابيز يرجع بالنتيجة الكاملة.
+        /// </summary>
+        private void PreviewLocalMatches()
         {
-            IEnumerable<InventoryItem> filteredData = _allParts;
+            string searchText = stxbxSearch?.Text?.Trim() ?? string.Empty;
 
-            string searchText = stxbxSearch.Text.Trim();
-
-            if (!string.IsNullOrWhiteSpace(searchText))
+            if (string.IsNullOrEmpty(searchText))
             {
-                filteredData = filteredData.Where(part =>
+                BindParts();
+                UpdateResultCount(_allParts.Count);
+
+                return;
+            }
+
+            var preview = _allParts
+                .Where(part =>
                     ContainsText(part.PartName, searchText) ||
                     ContainsText(part.Barcode, searchText) ||
-                    ContainsText(part.TechnicalNumber, searchText));
-            }
+                    ContainsText(part.TechnicalNumber, searchText))
+                .ToList();
 
-            string selectedCategory =
-                scbxClassification.SelectedItem?.ToString();
+            _bindingSource.DataSource = preview;
+            _bindingSource.ResetBindings(false);
 
-            if (!string.IsNullOrWhiteSpace(selectedCategory) &&
-                selectedCategory != "كل التصنيفات")
-            {
-                filteredData = filteredData.Where(part =>
-                    part.CategoryName == selectedCategory);
-            }
-
-            string selectedBrand =
-                scbxBrand.SelectedItem?.ToString();
-
-            if (!string.IsNullOrWhiteSpace(selectedBrand) &&
-                selectedBrand != "كل الماركات")
-            {
-                filteredData = filteredData.Where(part =>
-                    part.BrandName == selectedBrand);
-            }
-
-            string selectedStatus =
-                cmbInventoryStatus.SelectedItem?.ToString();
-
-            filteredData = selectedStatus switch
-            {
-                "نفد المخزون" =>
-                    filteredData.Where(part => part.CurrentStock == 0),
-
-                "مخزون منخفض" =>
-                    filteredData.Where(part =>
-                        part.CurrentStock > 0 &&
-                        part.CurrentStock <= part.MinLimit),
-
-                "متوفر" =>
-                    filteredData.Where(part =>
-                        part.CurrentStock > part.MinLimit),
-
-                _ => filteredData
-            };
-
-            var result = filteredData.ToList();
-
-            _bindingSource.DataSource = result;
-
-            UpdateResultCount(result.Count);
-
-            _activeFilters?.Refresh();
+            UpdateResultCount(preview.Count);
         }
 
         /// <summary>
@@ -650,11 +728,21 @@ namespace SabraForSpareParts.Screens
 
         private void ResetFilters()
         {
-            stxbxSearch.Clear();
+            // منغير كل فلتر لوحده عشان ما يتعملش طلب للداتابيز مع كل كنترول.
+            _suppressFilterEvents = true;
 
-            scbxClassification.SelectedIndex = 0;
-            scbxBrand.SelectedIndex = 0;
-            cmbInventoryStatus.SelectedIndex = 0;
+            try
+            {
+                stxbxSearch.Clear();
+
+                scbxClassification.SelectedIndex = 0;
+                scbxBrand.SelectedIndex = 0;
+                cmbInventoryStatus.SelectedIndex = 0;
+            }
+            finally
+            {
+                _suppressFilterEvents = false;
+            }
 
             ApplyFilters();
         }
@@ -663,12 +751,24 @@ namespace SabraForSpareParts.Screens
         /// بيعرض المعروض من المطابق. لو المطابق أكتر من الصفحة المحمّلة،
         /// المستخدم بيدوس «بحث» عشان يجيب من الداتابيز كلها.
         /// </summary>
+        /// <summary>
+        /// كارت «إجمالي القطع» بيعرض إجمالي المخزون من استعلامه هو، ومش بيتكتب عليه
+        /// عدد نتائج البحث (قبل كده كان الملصق الواحد بياخد قيمتين مختلفتين).
+        /// عدد النتائج بيتعرض في تلميح على نفس الكارت.
+        /// </summary>
         private void UpdateResultCount(int count)
         {
-            if (lblTotalParts != null && _totalMatchingParts > 0 && count < _totalMatchingParts)
-                lblTotalParts.Text = $"{count:N0} / {_totalMatchingParts:N0}";
-            else if (lblTotalParts != null)
-                lblTotalParts.Text = _totalMatchingParts.ToString("N0");
+            if (lblTotalParts == null)
+                return;
+
+            _lastResultCount = count;
+
+            string text = _totalMatchingParts > 0 && count < _totalMatchingParts
+                ? $"المعروض {count:N0} من {_totalMatchingParts:N0} نتيجة مطابقة"
+                : $"{count:N0} نتيجة مطابقة";
+
+            _resultToolTip.SetToolTip(lblTotalParts, text);
+            _resultToolTip.SetToolTip(_cardsRow, text);
         }
 
         #endregion
@@ -679,7 +779,11 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            ApplyFilters();
+            if (_suppressFilterEvents)
+                return;
+
+            // معاينة فورية من المحمّل، والبحث في الداتابيز بعد ما الكتابة تهدى.
+            PreviewLocalMatches();
 
             string keyword = stxbxSearch.Text.Trim();
 
@@ -694,6 +798,9 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
+            if (_suppressFilterEvents)
+                return;
+
             ApplyFilters();
         }
 
@@ -701,6 +808,9 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
+            if (_suppressFilterEvents)
+                return;
+
             ApplyFilters();
         }
 
@@ -708,6 +818,9 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
+            if (_suppressFilterEvents)
+                return;
+
             ApplyFilters();
         }
 

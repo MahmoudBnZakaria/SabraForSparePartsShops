@@ -54,7 +54,8 @@ namespace SabraForSpareParts
         {
             Text = IsEdit ? "تعديل توافق سيارة" : "إضافة توافق سيارة";
             StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
+            // مقاس مرن بحدود الشاشة بدل نافذة ثابتة بتقص النص الطويل.
+            clsDialogLayout.MakeResizable(this);
             MaximizeBox = false;
             MinimizeBox = false;
             ShowInTaskbar = false;

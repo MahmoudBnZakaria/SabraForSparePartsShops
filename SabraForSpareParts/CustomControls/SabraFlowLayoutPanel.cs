@@ -52,10 +52,15 @@ namespace SabraForSpareParts
         protected override void OnResize(EventArgs eventargs)
         {
             base.OnResize(eventargs);
-            if (borderRadius > this.Height)
-                borderRadius = this.Height;
+
+            // قبل كده كان بيقص قيمة الانحناء نفسها على ارتفاع اللحظة دي،
+            // فبعد أي تصغير الحواف تفضل صغيرة للأبد. دلوقتي القص بيحصل في الرسم بس.
             this.Invalidate();
         }
+
+        /// <summary>نصف قطر الانحناء الفعلي للرسم (من غير ما نغيّر القيمة المحفوظة).</summary>
+        private int EffectiveRadius =>
+            borderRadius > Height ? Math.Max(0, Height) : borderRadius;
 
         // --- رسم الشكل الدائري للكونتينر ---
         private GraphicsPath GetFigurePath(Rectangle rect, int radius)
@@ -83,18 +88,23 @@ namespace SabraForSpareParts
             if (borderSize > 0)
                 smoothSize = borderSize;
 
-            if (borderRadius > 2)
+            int radius = EffectiveRadius;
+
+            if (radius > 2)
             {
-                using (GraphicsPath pathSurface = GetFigurePath(rectSurface, borderRadius))
-                using (GraphicsPath pathBorder = GetFigurePath(rectBorder, borderRadius - borderSize))
+                using (GraphicsPath pathSurface = GetFigurePath(rectSurface, radius))
+                using (GraphicsPath pathBorder = GetFigurePath(rectBorder, radius - borderSize))
                 {
                     Color parentColor = this.Parent != null ? this.Parent.BackColor : this.BackColor;
 
                     using (Pen penSurface = new Pen(parentColor, smoothSize))
                     using (Pen penBorder = new Pen(borderColor, borderSize))
                     {
-                        // قص الحواف عشان تكون دائرية
+                        // قص الحواف عشان تكون دائرية — المنطقة القديمة بتتعمل Dispose
+                        // بدل ما تتساب معلّقة مع كل رسم.
+                        Region previous = this.Region;
                         this.Region = new Region(pathSurface);
+                        previous?.Dispose();
 
                         // رسم الحواف الخارجية
                         e.Graphics.DrawPath(penSurface, pathSurface);

@@ -251,8 +251,8 @@ SET QUOTED_IDENTIFIER ON
 CREATE OR ALTER PROCEDURE [dbo].[sp_AuditLog_GetAll]
     @PartID    INT       = NULL,
     @MovTypeID INT       = NULL,
-    @From      DATETIME2 = NULL,
-    @To        DATETIME2 = NULL,
+    @From      DATETIME2 = NULL,   -- شامل
+    @To        DATETIME2 = NULL,   -- غير شامل
     @UserID    INT       = NULL
 AS
 BEGIN
@@ -265,7 +265,10 @@ BEGIN
     WHERE (@PartID    IS NULL OR al.Part_ID          = @PartID)
       AND (@MovTypeID IS NULL OR al.Movement_Type_ID = @MovTypeID)
       AND (@From      IS NULL OR al.Action_Date      >= @From)
-      AND (@To        IS NULL OR al.Action_Date      <= @To)
+      -- بند ١٣: النهاية غير شاملة (Action_Date < @To)، فاليوم الواحد بيغطي
+      -- من 00:00 لآخر لحظة قبله، والحركة اللي عند منتصف الليل بالظبط
+      -- بتتحسب على اليوم الجديد مش على اليوم اللي قبله.
+      AND (@To        IS NULL OR al.Action_Date      <  @To)
       AND (@UserID    IS NULL OR al.User_ID          = @UserID)
     ORDER BY al.Action_Date DESC
     OPTION (RECOMPILE);
@@ -2251,13 +2254,52 @@ GO
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_TopSellingParts]
-    @Top INT = 10
+    @Top  INT      = 10,
+    @From DATETIME2 = NULL,
+    @To   DATETIME2 = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT TOP (@Top) *
-    FROM dbo.V_Top_Selling_Parts
-    ORDER BY Total_Qty_Sold DESC;
+
+    -- من غير فترة: نفس نتيجة العرض القديم (لوحة التحكم بتستدعيها كده).
+    IF @From IS NULL AND @To IS NULL
+    BEGIN
+        SELECT TOP (@Top) *
+        FROM dbo.V_Top_Selling_Parts
+        ORDER BY Total_Qty_Sold DESC;
+
+        RETURN;
+    END
+
+    -- مع فترة: نفس الحساب بس على الفواتير اللي جوه الفترة،
+    -- عشان التقرير المالي ما يخلطش أرقام فترتين.
+    SELECT TOP (@Top)
+        inv.Part_ID,
+        inv.Barcode,
+        inv.Part_Name,
+        c.Category_Name,
+        b.Brand_Name,
+        SUM(id.Quantity)                                        AS Total_Qty_Sold,
+        SUM(id.Line_Total)                                      AS Total_Revenue,
+        SUM(id.Quantity * id.Unit_Cost)                         AS Total_Cost,
+        SUM(id.Line_Total) - SUM(id.Quantity * id.Unit_Cost)    AS Total_Profit,
+        COUNT(DISTINCT id.Invoice_ID)                           AS Invoice_Count,
+        inv.Current_Stock,
+        inv.Selling_Price,
+        MAX(si.Date_Time)                                       AS Last_Sale_Date
+    FROM dbo.INVENTORY inv
+    INNER JOIN dbo.INVOICE_DETAILS id ON inv.Part_ID = id.Part_ID
+    INNER JOIN dbo.SALES_INVOICES si  ON id.Invoice_ID = si.Invoice_ID
+    LEFT JOIN dbo.CATEGORIES c ON inv.Category_ID = c.Category_ID
+    LEFT JOIN dbo.BRANDS b     ON inv.Brand_ID    = b.Brand_ID
+    WHERE inv.Is_Deleted = 0
+      AND (@From IS NULL OR si.Date_Time >= @From)
+      AND (@To   IS NULL OR si.Date_Time <  DATEADD(DAY, 1, @To))
+    GROUP BY
+        inv.Part_ID, inv.Barcode, inv.Part_Name,
+        c.Category_Name, b.Brand_Name,
+        inv.Current_Stock, inv.Selling_Price
+    ORDER BY Total_Qty_Sold DESC, inv.Part_ID;
 END
 GO
 
@@ -2292,6 +2334,26 @@ BEGIN
 
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        -- بند ٩٦: قفل ثابت على القطعة والفاتورة قبل أي قراءة.
+        -- من غير القفل ده، جلستين بترجع نفس البيع كانوا بيقروا نفس الحالة القديمة
+        -- قبل ما أي واحدة تكتب، فالتحقق بيعدي مرتين والمخزون بيزيد زيادة غير صحيحة.
+        -- HOLDLOCK بيمسك النطاق لحد نهاية المعاملة، فالتحقق والكتابة بقوا وحدة واحدة.
+        DECLARE @LockedPart INT, @LockedInvoice INT;
+
+        SELECT @LockedPart = Part_ID
+        FROM dbo.INVENTORY WITH (UPDLOCK, HOLDLOCK)
+        WHERE Part_ID = @PartID;
+
+        SELECT @LockedInvoice = Invoice_ID
+        FROM dbo.SALES_INVOICES WITH (UPDLOCK, HOLDLOCK)
+        WHERE Invoice_ID = @InvoiceID;
+
+        IF @LockedPart IS NULL
+            THROW 50050, N'القطعة غير موجودة في المخزون.', 1;
+
+        IF @LockedInvoice IS NULL
+            THROW 50051, N'الفاتورة غير موجودة.', 1;
 
         DECLARE @SoldQty INT, @AlreadyReturnedQty INT;
 
@@ -2417,6 +2479,14 @@ BEGIN
 
         DECLARE @Deferred DECIMAL(18,2) = @FinalAmount - @PaidAmount;
 
+        -- بند ٩٧: مبلغ مدفوع موجب لازم يقابله طريقة دفع ونوع حركة خزنة صالحين.
+        -- قبل كده كان ترحيل الخزنة مشروط بوجود المعرّفين، فلو ناقصين الفاتورة بتتسجل
+        -- Paid_Amount من غير أي حركة خزنة فعلية — فلوس في الأوراق مش في الخزنة.
+        IF @PaidAmount > 0
+           AND (   @PaymentMethodID IS NULL OR @PaymentMethodID <= 0
+                OR @SaleTransactionTypeID IS NULL OR @SaleTransactionTypeID <= 0)
+            THROW 50045, N'المبلغ المدفوع أكبر من صفر لازم يكون له طريقة دفع ونوع حركة خزنة، عشان يترحّل للخزنة في نفس المعاملة.', 1;
+
         -- بيع آجل بدون عميل = ضياع فلوس، ممنوع
         IF @CustomerID IS NULL AND @Deferred > 0
             THROW 50037, N'لا يمكن تسجيل بيع آجل بدون تحديد عميل.', 1;
@@ -2466,8 +2536,10 @@ BEGIN
             WHERE Customer_ID = @CustomerID;
         END
 
-        -- ترحيل المبلغ المحصّل للخزنة (الجزء اللي كان ناقص)
-        IF @PaidAmount > 0 AND @PaymentMethodID IS NOT NULL AND @SaleTransactionTypeID IS NOT NULL
+        -- ترحيل المبلغ المحصّل للخزنة. الشرط بقى @PaidAmount > 0 بس،
+        -- لأن المعرّفين مضمونين فوق (وإلا الإجراء كان رمى خطأ قبل ما يوصل هنا).
+        -- الترحيل جوه نفس المعاملة: لو فشل، الفاتورة كلها بترجع.
+        IF @PaidAmount > 0
         BEGIN
             DECLARE @TreasuryNotes NVARCHAR(500) =
                 N'تحصيل نقدي عند إصدار فاتورة رقم ' + CAST(@NewInvoiceID AS NVARCHAR(20));
@@ -3146,7 +3218,9 @@ BEGIN
          OR (@StockFilter = 'low'  AND i.Current_Stock <= i.Min_Limit AND i.Current_Stock > 0)
          OR (@StockFilter = 'zero' AND i.Current_Stock = 0)
           )
-    ORDER BY i.Part_Name
+    -- بند ٩٨: ترقيم الصفحات لازم يكون ثابت. الأسماء المتساوية من غير مفتاح فاصل
+    -- كانت ممكن تتكرر في صفحة وتغيب من اللي بعدها.
+    ORDER BY i.Part_Name, i.Part_ID
     OFFSET (@PageNumber - 1) * @PageSize ROWS
     FETCH NEXT @PageSize ROWS ONLY
     OPTION (RECOMPILE);

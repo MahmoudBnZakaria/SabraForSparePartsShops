@@ -33,6 +33,10 @@ namespace SabraForSpareParts.Screens
         private bool _isLoading;
         private bool _isGridConfigured;
 
+        // كشف الحساب مش موثوق لحد ما الفواتير تتحمل بنجاح.
+        // قبل كده كان فشل التحميل بيتحول لقائمة فاضية وأصفار، فيبان كأن العميل ماشتراش حاجة.
+        private bool _statementLoaded;
+
         #endregion
 
 
@@ -41,7 +45,7 @@ namespace SabraForSpareParts.Screens
         private sealed class StatementRow
         {
             public int InvoiceNo { get; set; }
-            public string Date { get; set; }
+            public DateTime Date { get; set; }
             public decimal Total { get; set; }
             public decimal Paid { get; set; }
             public decimal Remaining { get; set; }
@@ -297,18 +301,21 @@ namespace SabraForSpareParts.Screens
 
             var invoicesResult = _invoiceBusiness.GetAll(null, null, _customerID, null, null);
 
-            if (!invoicesResult.Success)
+            if (invoicesResult == null || !invoicesResult.Success)
             {
-                MessageBox.Show(
-                    invoicesResult.Message,
-                    "كشف حساب العميل",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                // فشل التحميل ≠ كشف فاضي. منعرضش أصفار ولا إجماليات غير موثوقة،
+                // ومنقفل الطباعة والتصدير لحد ما التحميل ينجح تاني.
+                ShowStatementUnavailable(
+                    invoicesResult?.Message ?? "تعذر تحميل فواتير العميل.");
+
+                return;
             }
 
-            List<SalesInvoice> invoices = invoicesResult.Success
-                ? invoicesResult.Data ?? new List<SalesInvoice>()
-                : new List<SalesInvoice>();
+            List<SalesInvoice> invoices =
+                invoicesResult.Data ?? new List<SalesInvoice>();
+
+            _statementLoaded = true;
+            SetExportEnabled(true);
 
             lblNumberOfInvoices.Text = $"عدد الفواتير: {invoices.Count}";
             lblTotalPurchases.Text = FormatMoney(invoices.Sum(inv => inv.FinalAmount));
@@ -318,7 +325,7 @@ namespace SabraForSpareParts.Screens
                 .Select(inv => new StatementRow
                 {
                     InvoiceNo = inv.InvoiceID,
-                    Date = inv.DateTime.ToString("yyyy-MM-dd HH:mm"),
+                    Date = inv.DateTime,
                     Total = inv.FinalAmount,
                     Paid = inv.PaidAmount,
                     Remaining = inv.RemainingBalance,
@@ -329,6 +336,38 @@ namespace SabraForSpareParts.Screens
             dgvCustomerStatement.DataSource = statementData;
 
             _activeFilters?.Refresh();
+        }
+
+        /// <summary>
+        /// بيعرض حالة «مش قادر أحمل الكشف» بدل أصفار مضللة، ويقفل التصدير والطباعة.
+        /// </summary>
+        private void ShowStatementUnavailable(string message)
+        {
+            _statementLoaded = false;
+
+            if (dgvCustomerStatement != null)
+                dgvCustomerStatement.DataSource = null;
+
+            lblNumberOfInvoices.Text = "عدد الفواتير: غير متاح";
+            lblTotalPurchases.Text = "غير متاح";
+            lblTotalPaid.Text = "غير متاح";
+
+            SetExportEnabled(false);
+
+            MessageBox.Show(
+                "تعذر تحميل فواتير العميل، فالكشف غير مكتمل.\n\n" + message,
+                "كشف حساب العميل",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+        }
+
+        private void SetExportEnabled(bool enabled)
+        {
+            if (sbtnPrint != null)
+                sbtnPrint.Enabled = enabled;
+
+            if (sbtnExportAsExcel != null)
+                sbtnExportAsExcel.Enabled = enabled;
         }
 
         /// <summary>
@@ -446,7 +485,8 @@ namespace SabraForSpareParts.Screens
                 {
                     Name = "Date",
                     HeaderText = "التاريخ",
-                    DataPropertyName = "Date"
+                    DataPropertyName = "Date",
+                    DefaultCellStyle = new DataGridViewCellStyle { Format = "yyyy-MM-dd HH:mm" }
                 });
 
             dgvCustomerStatement.Columns.Add(
@@ -680,6 +720,17 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
+            if (!_statementLoaded)
+            {
+                MessageBox.Show(
+                    "الكشف مش محمّل بالكامل، فمش هينفع يطبع.",
+                    "كشف حساب العميل",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
             try
             {
                 clsGlobalClass.PrintDataGridView(
@@ -706,6 +757,17 @@ namespace SabraForSpareParts.Screens
             {
                 MessageBox.Show(
                     "يرجى اختيار عميل أولًا.",
+                    "كشف حساب العميل",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
+            if (!_statementLoaded)
+            {
+                MessageBox.Show(
+                    "الكشف مش محمّل بالكامل، فمش هينفع يتصدّر.",
                     "كشف حساب العميل",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -765,6 +827,9 @@ namespace SabraForSpareParts.Screens
         private void ClearCustomerData()
         {
             _customer = null;
+            _statementLoaded = false;
+
+            SetExportEnabled(false);
 
             if (dgvCustomerStatement != null)
                 dgvCustomerStatement.DataSource = null;

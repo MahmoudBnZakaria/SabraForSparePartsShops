@@ -33,13 +33,15 @@ namespace SabraForSpareParts
                 // مش بنعيد بناء الستايلات هنا: المصمم بيكتب Columns/ColumnCount
                 // وبعدها بيضيف ColumnStyles بنفسه، فإعادة البناء كانت بتضاعف
                 // عدد الستايلات (2N لـN أعمدة) وتخلي ستايلات المصمم هي اللي تتطبق غلط.
-                // بنظبط العدد بس، والستايلات بتتظبط في NormalizeStyles.
+                // العدد هو المصدر الوحيد، والستايلات بتتظبط هنا مش في OnLayout.
                 ColumnCount = value;
+
+                NormalizeStyles();
             }
         }
 
         [Category("Sabra Layout")]
-        [DefaultValue(1)]
+        [DefaultValue(3)]
         public int Rows
         {
             get => rows;
@@ -49,8 +51,10 @@ namespace SabraForSpareParts
 
                 rows = value;
 
-                // نفس السبب: العدد بس، والستايلات بتتظبط في NormalizeStyles.
+                // العدد هو المصدر الوحيد، والستايلات بتتظبط هنا مش في OnLayout.
                 RowCount = value;
+
+                NormalizeStyles();
             }
         }
 
@@ -99,10 +103,14 @@ namespace SabraForSpareParts
 
         #region Layout
 
-        protected override void OnLayout(LayoutEventArgs levent)
+        protected override void OnCreateControl()
         {
+            // الستايلات بتتظبط مرة عند إنشاء الكنترول (وقت ما المصمم يكون خلّص)،
+            // مش في كل OnLayout: تعديل مجموعة الستايلات أثناء القياس كان بيطلب
+            // Layout جديد كل مرة ويخلي تعريف أول صف يتشال بدل الزيادة.
             NormalizeStyles();
-            base.OnLayout(levent);
+
+            base.OnCreateControl();
         }
 
         /// <summary>

@@ -38,46 +38,112 @@ namespace SabraForSpareParts
             }
         }
 
-        /// <summary>بيقرا الإعدادات من الملف. لو الملف مش موجود أو بايظ بيرجع قيم فاضية مش استثناء.</summary>
-        public static clsStoreSettings Load()
+        /// <summary>حالة قراءة ملف الإعدادات.</summary>
+        public enum LoadState
         {
+            /// <summary>الملف موجود ومقروء.</summary>
+            Ok,
+
+            /// <summary>مفيش ملف — أول تشغيل، الافتراضيات مقبولة.</summary>
+            Missing,
+
+            /// <summary>الملف موجود بس مش مقروء أو بايظ — الافتراضيات هنا مضللة.</summary>
+            Invalid
+        }
+
+        /// <summary>
+        /// بيقرا الإعدادات ومعاها حالة القراءة. قبل كده كان الملف التالف بيرجع كائن فاضي
+        /// بنفس شكل أول تشغيل، فالشاشة كانت بتملا الحقول بقيم افتراضية وتخبّي إن
+        /// اسم المحل وبيانات الطباعة ضاعوا.
+        /// </summary>
+        public static clsStoreSettings Load(out LoadState state)
+        {
+            state = LoadState.Missing;
+
+            if (!File.Exists(SettingsPath))
+                return new clsStoreSettings();
+
             try
             {
-                if (!File.Exists(SettingsPath))
-                    return new clsStoreSettings();
-
                 var json = File.ReadAllText(SettingsPath);
 
                 var loaded = JsonSerializer.Deserialize<clsStoreSettings>(json,
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
-                return loaded ?? new clsStoreSettings();
+                if (loaded == null)
+                {
+                    state = LoadState.Invalid;
+                    return new clsStoreSettings();
+                }
+
+                state = LoadState.Ok;
+                return loaded;
             }
             catch (Exception ex)
             {
                 Sabra.DataLayer.clsLogger.Error(ex, "clsStoreSettings.Load");
+
+                // بنجرب نسخة الاسترجاع قبل ما نعلن إن الملف بايظ.
+                try
+                {
+                    var backupPath = SettingsPath + ".bak";
+
+                    if (File.Exists(backupPath))
+                    {
+                        var json = File.ReadAllText(backupPath);
+
+                        var loaded = JsonSerializer.Deserialize<clsStoreSettings>(json,
+                            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+                        if (loaded != null)
+                        {
+                            state = LoadState.Ok;
+                            return loaded;
+                        }
+                    }
+                }
+                catch (Exception backupEx)
+                {
+                    Sabra.DataLayer.clsLogger.Error(backupEx, "clsStoreSettings.Load(backup)");
+                }
+
+                state = LoadState.Invalid;
                 return new clsStoreSettings();
             }
         }
+
+        /// <summary>قراءة مختصرة من غير حالة (للطباعة والتقارير).</summary>
+        public static clsStoreSettings Load() => Load(out _);
 
         /// <summary>بيحفظ الإعدادات. بيرجع false مع رسالة لو الحفظ فشل.</summary>
         public bool Save(out string? error)
         {
             error = null;
+            string? temporaryPath = null;
 
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
 
-                var temporaryPath = SettingsPath + ".tmp";
+                // اسم مؤقت فريد: نسختين بيحفظوا في نفس اللحظة ما بيدوسوش على بعض.
+                temporaryPath = SettingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
 
                 File.WriteAllText(temporaryPath,
                     JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
 
                 if (File.Exists(SettingsPath))
-                    File.Delete(SettingsPath);
+                {
+                    // استبدال ذري في خطوة واحدة، مع الاحتفاظ بنسخة استرجاع.
+                    // القديم ما بيتمسحش قبل ما البديل يتكتب بالكامل، فمفيش لحظة
+                    // يبقى فيها البرنامج من غير إعداداته.
+                    File.Replace(temporaryPath, SettingsPath, SettingsPath + ".bak", true);
+                }
+                else
+                {
+                    File.Move(temporaryPath, SettingsPath);
+                }
 
-                File.Move(temporaryPath, SettingsPath);
+                temporaryPath = null;
 
                 _current = this;
                 return true;
@@ -87,6 +153,21 @@ namespace SabraForSpareParts
                 error = ex.Message;
                 Sabra.DataLayer.clsLogger.Error(ex, "clsStoreSettings.Save");
                 return false;
+            }
+            finally
+            {
+                if (temporaryPath != null)
+                {
+                    try
+                    {
+                        if (File.Exists(temporaryPath))
+                            File.Delete(temporaryPath);
+                    }
+                    catch
+                    {
+                        // ملف مؤقت فاضل مش مشكلة تستاهل توقف الحفظ.
+                    }
+                }
             }
         }
 

@@ -74,7 +74,16 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            if (!decimal.TryParse(txtAmount.Text.Trim(), out decimal amount))
+            string amountText = txtAmount.Text.Trim();
+
+            const System.Globalization.NumberStyles amountStyles =
+                System.Globalization.NumberStyles.Number | System.Globalization.NumberStyles.AllowLeadingSign;
+
+            bool amountParsed =
+                decimal.TryParse(amountText, amountStyles, System.Globalization.CultureInfo.CurrentCulture, out decimal amount)
+                || decimal.TryParse(amountText, amountStyles, System.Globalization.CultureInfo.InvariantCulture, out amount);
+
+            if (!amountParsed)
             {
                 ShowWarning("أدخل مبلغًا صحيحًا.");
                 txtAmount.Focus();

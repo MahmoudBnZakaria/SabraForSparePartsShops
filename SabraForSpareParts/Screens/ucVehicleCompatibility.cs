@@ -335,71 +335,42 @@ namespace SabraForSpareParts.Screens
 
         private void ApplyFilters()
         {
-            IEnumerable<CompatibilityRow> result =
-                _allCompatibilities;
+            // الفلترة بتمشي على القائمة المحمّلة مرة واحدة وبتوقف عند أول شرط مش مطابق،
+            // بدل سلسلة Where بتكوّن قايمة جديدة مع كل شرط (ده كان بيخلي كل سنة أو حرف
+            // يعيد إنتاج القائمة كلها).
+            var filtered = new List<CompatibilityRow>();
 
-            // =========================================
-            // 1. اسم القطعة
-            // =========================================
+            string partFilter = stxbPartInfo?.Text?.Trim() ?? string.Empty;
+            string brandFilter = scbxBrand?.SelectedItem?.ToString() ?? string.Empty;
+            string modelFilter = stxbxModel?.Text?.Trim() ?? string.Empty;
 
-            string partSearch =
-                stxbPartInfo.Text.Trim();
+            bool filterBrand = !string.IsNullOrWhiteSpace(brandFilter) && brandFilter != "كل الشركات";
 
-            if (!string.IsNullOrWhiteSpace(partSearch))
+            int? yearFilter = int.TryParse(stxbYear?.Text?.Trim(), out int parsedYear)
+                ? parsedYear
+                : (int?)null;
+
+            foreach (var row in _allCompatibilities)
             {
-                result = result.Where(x =>
-                    x.PartName.Contains(
-                        partSearch,
-                        StringComparison.OrdinalIgnoreCase));
+                if (partFilter.Length > 0 &&
+                    (row.PartName == null || row.PartName.IndexOf(partFilter, StringComparison.OrdinalIgnoreCase) < 0))
+                    continue;
+
+                if (filterBrand &&
+                    (row.Brand == null || !row.Brand.Equals(brandFilter, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+
+                if (modelFilter.Length > 0 &&
+                    (row.Model == null || row.Model.IndexOf(modelFilter, StringComparison.OrdinalIgnoreCase) < 0))
+                    continue;
+
+                if (yearFilter.HasValue && !MatchesYear(row, yearFilter.Value))
+                    continue;
+
+                filtered.Add(row);
             }
 
-            // =========================================
-            // 2. شركة السيارة
-            // =========================================
-
-            string selectedBrand =
-                scbxBrand.SelectedItem?.ToString();
-
-            if (!string.IsNullOrWhiteSpace(selectedBrand) &&
-                selectedBrand != "كل الشركات")
-            {
-                result = result.Where(x =>
-                    x.Brand.Equals(
-                        selectedBrand,
-                        StringComparison.OrdinalIgnoreCase));
-            }
-
-            // =========================================
-            // 3. الموديل
-            // =========================================
-
-            string modelSearch =
-                stxbxModel.Text.Trim();
-
-            if (!string.IsNullOrWhiteSpace(modelSearch))
-            {
-                result = result.Where(x =>
-                    x.Model.Contains(
-                        modelSearch,
-                        StringComparison.OrdinalIgnoreCase));
-            }
-
-            // =========================================
-            // 4. سنة السيارة
-            // =========================================
-
-            string yearText =
-                stxbYear.Text.Trim();
-
-            if (int.TryParse(yearText, out int year))
-                result = result.Where(x => MatchesYear(x, year));
-
-            // =========================================
-            // عرض النتيجة
-            // =========================================
-
-            _bindingSource.DataSource =
-                result.ToList();
+            _bindingSource.DataSource = filtered;
 
             _activeFilters?.Refresh();
         }
@@ -674,7 +645,31 @@ namespace SabraForSpareParts.Screens
 
             try
             {
-                var result = clsCompatibilityImport.Import(dialog.FileName);
+                // خطوة معاينة قبل أي كتابة: المستخدم بيشوف الصفوف المرفوضة وسببها،
+                // وبعدها بس بيضيف الصفوف السليمة في معاملة واحدة.
+                var preview = clsCompatibilityImport.Preview(dialog.FileName);
+
+                if (preview.ValidRows.Count == 0)
+                {
+                    MessageBox.Show(
+                        "مفيش صف سليم في الملف، فما اتضافش حاجة." + Environment.NewLine + Environment.NewLine +
+                        preview.Describe(),
+                        "استيراد التوافق",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    return;
+                }
+
+                var confirm = SabraDialogs.Confirm(
+                    "استيراد التوافق",
+                    preview.Describe() + Environment.NewLine + Environment.NewLine +
+                    "أضيف الصفوف السليمة بس؟");
+
+                if (!confirm)
+                    return;
+
+                var result = clsCompatibilityImport.Apply(preview);
 
                 LoadCompatibilities();
                 SetupBrandFilter();

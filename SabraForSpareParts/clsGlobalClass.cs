@@ -182,6 +182,10 @@ namespace SabraForSpareParts
 
                 var printableColumns = table.Grid.Columns
                     .Cast<DataGridViewColumn>()
+
+                    // ترتيب الطباعة = ترتيب الأعمدة على الشاشة (DisplayIndex)،
+                    // مش ترتيب إنشائها في الكود.
+                    .OrderBy(c => c.DisplayIndex)
                     .Where(c => c.Visible
                         && c is not DataGridViewButtonColumn
                         && c is not DataGridViewCheckBoxColumn)
@@ -246,7 +250,18 @@ namespace SabraForSpareParts
                     }
 
                     var values = printableColumns
-                        .Select(c => row.Cells[c.Index].Value?.ToString() ?? "")
+                        // القيمة المنسّقة زي ما هي معروضة (N2 للفلوس والتاريخ بصيغته)،
+                        // مش Value.ToString الخام.
+                        .Select(c =>
+                        {
+                            var cell = row.Cells[c.Index];
+
+                            string formatted = cell.FormattedValue?.ToString() ?? string.Empty;
+
+                            return string.IsNullOrWhiteSpace(formatted)
+                                ? cell.Value?.ToString() ?? string.Empty
+                                : formatted;
+                        })
                         .ToList();
 
                     DrawRow(e.Graphics, values, x, y, columnWidth, rowHeight, cellFont, rtlFormat, isHeader: false);
@@ -446,8 +461,42 @@ namespace SabraForSpareParts
                         excelColumn = 1;
                         foreach (var column in visibleColumns)
                         {
-                            worksheet.Cell(excelRow, excelColumn).Value =
-                                row.Cells[column.Index].Value?.ToString() ?? "";
+                            // الأرقام والتواريخ بتتكتب كأنواع Excel حقيقية (مش نص)،
+                            // فالفرز والتجميع والمعادلات في الملف تشتغل صح.
+                            object raw = row.Cells[column.Index].Value;
+
+                            var cell = worksheet.Cell(excelRow, excelColumn);
+
+                            switch (raw)
+                            {
+                                case null or DBNull:
+                                    break;
+
+                                case decimal dec:
+                                    cell.Value = dec;
+                                    cell.Style.NumberFormat.Format = "#,##0.00";
+                                    break;
+
+                                case double dbl:
+                                    cell.Value = dbl;
+                                    cell.Style.NumberFormat.Format = "#,##0.00";
+                                    break;
+
+                                case int or long or short or byte:
+                                    cell.Value = Convert.ToDouble(raw);
+                                    cell.Style.NumberFormat.Format = "#,##0";
+                                    break;
+
+                                case DateTime date:
+                                    cell.Value = date;
+                                    cell.Style.DateFormat.Format = "yyyy-mm-dd hh:mm";
+                                    break;
+
+                                default:
+                                    cell.Value = raw.ToString() ?? string.Empty;
+                                    break;
+                            }
+
                             excelColumn++;
                         }
                         excelRow++;
@@ -462,7 +511,10 @@ namespace SabraForSpareParts
                     }
 
                     worksheet.RightToLeft = true;
-                    worksheet.Columns().AdjustToContents();
+
+                    // عرض محدود بدل AdjustToContents على كل الصفوف: ده كان بيلف
+                    // على كل خلية في الملف ويبطّأ التصدير على الجداول الكبيرة.
+                    worksheet.Columns().Width = 18;
                     worksheet.SheetView.FreezeRows(1);
 
                     sheetIndex++;

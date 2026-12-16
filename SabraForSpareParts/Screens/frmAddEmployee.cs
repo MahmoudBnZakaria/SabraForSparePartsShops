@@ -42,7 +42,18 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            if (!decimal.TryParse(txtSalary.Text.Trim(), out decimal salary))
+            // المرتب بيتقري بثقافة الجهاز صريحة (زي ما المستخدم كتبه)،
+            // ومعاه محاولة Invariant كاحتياط. القيمة اللي مش مفهومة بترفض.
+            string salaryText = txtSalary.Text.Trim();
+
+            const System.Globalization.NumberStyles salaryStyles =
+                System.Globalization.NumberStyles.Number | System.Globalization.NumberStyles.AllowLeadingSign;
+
+            bool salaryParsed =
+                decimal.TryParse(salaryText, salaryStyles, System.Globalization.CultureInfo.CurrentCulture, out decimal salary)
+                || decimal.TryParse(salaryText, salaryStyles, System.Globalization.CultureInfo.InvariantCulture, out salary);
+
+            if (!salaryParsed)
             {
                 ShowWarning("من فضلك أدخل راتب صحيح.", txtSalary);
                 return;

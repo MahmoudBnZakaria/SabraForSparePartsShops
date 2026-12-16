@@ -48,8 +48,12 @@ namespace SabraForSpareParts
 
             screen.Cursor = Cursors.WaitCursor;
 
-            // عشان الطبقة تترسم قبل ما التحميل يبدأ.
-            Application.DoEvents();
+            // الطبقة بتترسم بـInvalidate + Update بدل Application.DoEvents:
+            // DoEvents كان بيسيب رسائل الواجهة تشتغل جوه التحميل، فأي ضغطة زرار
+            // أثناء الانتظار كانت تقدر تبدأ عملية تانية أو تفتح الزرار المقفول.
+            screen.PerformLayout();
+            overlay.Invalidate();
+            overlay.Update();
         }
 
         public static void End(Control screen)

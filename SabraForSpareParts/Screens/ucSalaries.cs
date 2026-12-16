@@ -21,6 +21,19 @@ namespace SabraForSpareParts.Screens
         /// <summary>الشهر المعروض بصيغة yyyy-MM.</summary>
         private string _monthYear = string.Empty;
 
+        // حالة الشهر مش مؤكدة إلا لما كل قراءة تنجح. قبل كده كان أي فشل بيتحول
+        // لقواميس فاضية، فالكروت تعرض سلفة صفر أو موظف «مش مدفوع» رغم إن النتيجة مجهولة،
+        // والصرف من واجهة بالشكل ده مخاطرة.
+        private bool _employeesLoaded;
+        private bool _advancesLoaded;
+        private bool _payrollLoaded;
+
+        private readonly List<string> _loadErrors = new List<string>();
+
+        /// <summary>الشهر مؤكد بس لو الموظفين والسلف والمرتبات قريت كلها بنجاح.</summary>
+        private bool MonthDataConfirmed =>
+            _employeesLoaded && _advancesLoaded && _payrollLoaded;
+
         // حاوية صفوف الشاشة.
         private TableLayoutPanel _rootLayout;
 
@@ -115,22 +128,31 @@ namespace SabraForSpareParts.Screens
             _monthYear = _payrollBusiness.CurrentMonthYear();
             _employees.Clear();
 
+            _employeesLoaded = false;
+            _advancesLoaded = false;
+            _payrollLoaded = false;
+            _loadErrors.Clear();
+
             var employeesResult = _employeeBusiness.GetAll(activeOnly: true);
 
-            if (!employeesResult.Success)
+            if (employeesResult == null || !employeesResult.Success)
             {
-                MessageBox.Show(employeesResult.Message, "تعذر تحميل الموظفين",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _loadErrors.Add("الموظفين: " + (employeesResult?.Message ?? "تعذر التحميل"));
+
                 return;
             }
+
+            _employeesLoaded = true;
 
             // سلف مستحقة: الموافَق عليها ولسه ما اتسددتش
             var advancesByEmployee = new Dictionary<int, decimal>();
             var advancesResult = _advanceBusiness.GetAll();
 
-            if (advancesResult.Success && advancesResult.Data != null)
+            if (advancesResult != null && advancesResult.Success)
             {
-                foreach (var advance in advancesResult.Data)
+                _advancesLoaded = true;
+
+                foreach (var advance in advancesResult.Data ?? new List<Advance>())
                 {
                     if (advance.StatusName != clsSystemNames.AdvApproved)
                         continue;
@@ -139,14 +161,26 @@ namespace SabraForSpareParts.Screens
                     advancesByEmployee[advance.EmployeeID] = current + advance.Amount;
                 }
             }
+            else
+            {
+                _loadErrors.Add("السلف: " + (advancesResult?.Message ?? "تعذر التحميل"));
+            }
 
             // المرتبات المصروفة الشهر ده
             var paidEmployeeIds = new HashSet<int>();
             var payrollResult = _payrollBusiness.GetAll(_monthYear);
 
-            if (payrollResult.Success && payrollResult.Data != null)
-                foreach (var payroll in payrollResult.Data)
+            if (payrollResult != null && payrollResult.Success)
+            {
+                _payrollLoaded = true;
+
+                foreach (var payroll in payrollResult.Data ?? new List<Payroll>())
                     paidEmployeeIds.Add(payroll.EmployeeID);
+            }
+            else
+            {
+                _loadErrors.Add("المرتبات المصروفة: " + (payrollResult?.Message ?? "تعذر التحميل"));
+            }
 
             foreach (var employee in employeesResult.Data ?? new List<Employee>())
             {
@@ -171,35 +205,46 @@ namespace SabraForSpareParts.Screens
 
         private void LoadSummary()
         {
-            decimal totalSalaries =
-                _employees.Sum(x => x.BasicSalary);
+            if (!_employeesLoaded)
+            {
+                // مفيش كشف موثوق خالص: منعرضش أصفار كأن الموظفين مش موجودين.
+                lblTotalSalaries.Text = "غير متاح";
+                lblTotalAdvances.Text = "غير متاح";
+                lblNetPaid.Text = "غير متاح";
+                lblNumberOfEmployees.Text = "-";
+            }
+            else
+            {
+                decimal totalSalaries = _employees.Sum(x => x.BasicSalary);
 
-            decimal totalAdvances =
-                _employees.Sum(x => x.Advances);
+                lblTotalSalaries.Text = $"{totalSalaries:N0} ج";
+                lblNumberOfEmployees.Text = _employees.Count.ToString();
 
-            decimal netPaid =
-                _employees
-                    .Where(x => x.IsPaid)
-                    .Sum(x => x.NetSalary);
+                // السلف: مش معروف إجماليها لو قراءتها فشلت، فمش بنكتب صفر.
+                lblTotalAdvances.Text = _advancesLoaded
+                    ? $"{_employees.Sum(x => x.Advances):N0} ج"
+                    : "غير متاح";
 
-            int numberOfEmployees =
-                _employees.Count;
-
-            lblTotalSalaries.Text =
-                $"{totalSalaries:N0} ج";
-
-            lblTotalAdvances.Text =
-                $"{totalAdvances:N0} ج";
-
-            lblNetPaid.Text =
-                $"{netPaid:N0} ج";
-
-            lblNumberOfEmployees.Text =
-                numberOfEmployees.ToString();
+                // المدفوع: مش معروف مين اتصرف له لو قراءة المرتبات فشلت.
+                lblNetPaid.Text = _payrollLoaded
+                    ? $"{_employees.Where(x => x.IsPaid).Sum(x => x.NetSalary):N0} ج"
+                    : "غير متاح";
+            }
 
             lblMonthAndYear.Text = DateTime.TryParse(_monthYear + "-01", out var monthDate)
                 ? monthDate.ToString("MMMM yyyy")
                 : DateTime.Today.ToString("MMMM yyyy");
+
+            if (!MonthDataConfirmed && _loadErrors.Count > 0)
+            {
+                // رسالة واحدة بكل اللي فشل، بدل ما الصرف يتعمل على بيانات ناقصة.
+                MessageBox.Show(
+                    "بيانات الشهر مش مكتملة، فالصرف متوقف لحد ما التحميل ينجح:\n\n"
+                    + string.Join("\n", _loadErrors),
+                    "بيانات غير مؤكدة",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
         }
 
         #endregion
@@ -209,7 +254,13 @@ namespace SabraForSpareParts.Screens
         private void LoadEmployeeCards()
         {
             sabraFlowLayoutPanelContainerOfCards.SuspendLayout();
-            sabraFlowLayoutPanelContainerOfCards.Controls.Clear();
+
+            // الكروت القديمة بتتشال وتتعمل Dispose، وإلا كل تحديث كان بيسيب كروت معلّقة.
+            foreach (Control old in sabraFlowLayoutPanelContainerOfCards.Controls.Cast<Control>().ToList())
+            {
+                sabraFlowLayoutPanelContainerOfCards.Controls.Remove(old);
+                old.Dispose();
+            }
 
             // يفضل التأكد من هذه الخصائص (يمكنك ضبطها من واجهة التصميم أيضاً)
             sabraFlowLayoutPanelContainerOfCards.AutoScroll = true;
@@ -230,7 +281,10 @@ namespace SabraForSpareParts.Screens
 
                 card.EmployeeID = employee.Id;
 
-                card.Margin = new Padding(25);
+                // هامش أصغر بيكسب مساحة في العرض الضيق، وبيفضل متساوي حوالين الكارت.
+                card.Margin = new Padding(10);
+
+                card.AllowPay = MonthDataConfirmed;
 
                 card.PayRequested += (_, _) => PaySalary(employee.Id);
 
@@ -252,6 +306,17 @@ namespace SabraForSpareParts.Screens
         /// </summary>
         private void PaySalary(int employeeID)
         {
+            if (!MonthDataConfirmed)
+            {
+                MessageBox.Show(
+                    "بيانات الشهر مش مكتملة، فمينفعش يتصرف مرتب لحد ما التحميل ينجح.",
+                    "بيانات غير مؤكدة",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
             var row = _employees.FirstOrDefault(x => x.Id == employeeID);
 
             if (row == null)

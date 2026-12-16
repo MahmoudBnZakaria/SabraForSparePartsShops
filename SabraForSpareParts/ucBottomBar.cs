@@ -61,8 +61,11 @@ namespace SabraForSpareParts
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 BackColor = Color.Transparent,
-                Location = new Point(150, 7),
-                Margin = Padding.Empty
+                Margin = new Padding(8, 0, 8, 0),
+
+                // الشريط بيلزق مجموعة الزووم في الجانب بدل إحداثي ثابت 150,7:
+                // النص الطويل أو عرض نافذة ضيق كان بيغطي عليها أو يزيحها بره الشريط.
+                Dock = DockStyle.Left
             };
 
             _lblZoom = new Label
@@ -94,7 +97,10 @@ namespace SabraForSpareParts
             group.Controls.Add(zoomOut);
             group.Controls.Add(reset);
 
+            // بترتيب Dock يخلي المجموعة أول حاجة على الشمال، وباقي الشريط
+            // (اسم الشاشة والمستخدم) بياخد المساحة الباقية.
             Controls.Add(group);
+            group.BringToFront();
 
             _zoomTimer = new System.Windows.Forms.Timer { Interval = 400 };
             _zoomTimer.Tick += (_, _) =>
