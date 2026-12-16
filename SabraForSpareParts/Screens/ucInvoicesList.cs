@@ -96,6 +96,10 @@ namespace SabraForSpareParts.Screens
             // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
             clsFilterRow.Build(spnlDataGridViewOPtions);
 
+            // ارتفاع صف الفلاتر على قد الكنترولز اللي جواه، مش رقم ثابت كبير.
+            if (clsFilterRow.LastBuiltHeight > 0)
+                spnlDataGridViewOPtions.Height = clsFilterRow.LastBuiltHeight;
+
             BuildRootLayout();
 
             AttachActiveFilters();
@@ -130,7 +134,9 @@ namespace SabraForSpareParts.Screens
             // الارتفاعات من التصميم الأصلي، والمسافات بين الصفوف من الهامش.
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 119F)); // الهيدر
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 104F)); // كروت الإجماليات
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 138F)); // صف الفلاتر
+            _rootLayout.RowStyles.Add(new RowStyle(
+                SizeType.Absolute,
+                Math.Max(60, spnlDataGridViewOPtions.Height) + 8)); // صف الفلاتر
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));  // الفلاتر المفعّلة
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));  // الجدول
 
@@ -446,7 +452,7 @@ namespace SabraForSpareParts.Screens
             if (_activeFilters != null || dgvInvoicesList == null)
                 return;
 
-            FlowLayoutPanel strip = clsActiveFilters.CreateStrip();
+            Panel strip = clsActiveFilters.CreateStrip();
 
             // الشريط بياخد مكانه كصف في الحاوية، مش بإحداثيات ثابتة،
             // عشان عرضه يفضل عرض الشاشة مهما اتغير حجم النافذة.

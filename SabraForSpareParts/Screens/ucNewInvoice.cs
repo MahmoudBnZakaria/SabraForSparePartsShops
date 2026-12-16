@@ -96,6 +96,9 @@ namespace SabraForSpareParts.Screens
             }
         }
 
+        // حاوية الصفوف: كل حاجة بتاخد مقاسها منها بدل الإحداثيات الثابتة.
+        private TableLayoutPanel _rootLayout;
+
         public ucNewInvoice()
         {
             InitializeComponent();
@@ -104,6 +107,9 @@ namespace SabraForSpareParts.Screens
 
             // صف الإدخال في مربعات بدل الإحداثيات المطلقة.
             clsFilterRow.Build(sabraPanel2);
+
+            if (clsFilterRow.LastBuiltHeight > 0)
+                sabraPanel2.Height = clsFilterRow.LastBuiltHeight;
 
             // كومبو الماركة كان مرسوم فوق خانة العميل بالظبط ومش مستخدم في الشاشة
             // خالص، فكان بيغطي الخانة وياخد الكليك بدل منها.
@@ -116,8 +122,104 @@ namespace SabraForSpareParts.Screens
             // صف العميل والتاريخ في مربعات بدل الإحداثيات المطلقة.
             clsFilterRow.Build(spnlCustomer);
 
+            if (clsFilterRow.LastBuiltHeight > 0)
+                spnlCustomer.Height = clsFilterRow.LastBuiltHeight;
+
             // العنوان وتعليقه كانوا فوق بعض.
             clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblInvoiceNumber);
+
+            BuildRootLayout();
+        }
+
+        /// <summary>
+        /// الشاشة كانت بإحداثيات ثابتة: الجدول مرسوم بارتفاع ١٥٥٥ في مكان ثابت،
+        /// فأي مساحة أقل كانت بتحشره في شريط رفيع وتقصّ عناوين الأعمدة.
+        /// هنا بقت حاوية واحدة: الهيدر، صف العميل، صف الإضافة، وتحتها صف
+        /// بيمتد: جدول الأصناف + اللوحة الجانبية.
+        /// </summary>
+        private void BuildRootLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            _rootLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 4,
+                Margin = new Padding(0),
+                Padding = new Padding(10),
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel1.Height) + 8));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, spnlCustomer.Height) + 8));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel2.Height) + 8));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            // الجدول على اليمين واللوحة الجانبية على الشمال (زي التصميم).
+            var body = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                Margin = new Padding(0),
+                Padding = new Padding(0),
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Math.Max(360, sabraPanel3.Width) + 16));
+            body.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
+
+            Control[] rows = { sabraPanel1, spnlCustomer, sabraPanel2 };
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Control child = rows[i];
+
+                if (child == null)
+                    continue;
+
+                Controls.Remove(child);
+
+                child.Dock = DockStyle.Fill;
+                child.Anchor = AnchorStyles.None;
+                child.Margin = new Padding(0, 0, 0, 8);
+
+                _rootLayout.Controls.Add(child, 0, i);
+            }
+
+            Controls.Remove(dgvInvoice);
+            Controls.Remove(sabraPanel3);
+
+            dgvInvoice.Dock = DockStyle.Fill;
+            dgvInvoice.Anchor = AnchorStyles.None;
+            dgvInvoice.Margin = new Padding(0, 0, 12, 0);
+
+            // عنوان العمود لازم يبقى بارتفاع ثابت ومعه التفاف، بدل AutoSize
+            // اللي كان بيطلّع عنوانين فوق بعض في مساحة ضيقة.
+            dgvInvoice.ColumnHeadersHeightSizeMode =
+                DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvInvoice.ColumnHeadersHeight = 52;
+            dgvInvoice.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            dgvInvoice.ColumnHeadersDefaultCellStyle.Alignment =
+                DataGridViewContentAlignment.MiddleCenter;
+
+            sabraPanel3.Dock = DockStyle.Fill;
+            sabraPanel3.Anchor = AnchorStyles.None;
+            sabraPanel3.Margin = new Padding(0);
+
+            body.Controls.Add(dgvInvoice, 0, 0);
+            body.Controls.Add(sabraPanel3, 1, 0);
+
+            _rootLayout.Controls.Add(body, 0, 3);
         }
 
         #region تحميل الشاشة (Load)

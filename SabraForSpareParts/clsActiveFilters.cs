@@ -22,7 +22,11 @@ namespace SabraForSpareParts
             public Action Clear = () => { };
         }
 
-        private readonly FlowLayoutPanel _strip;
+        // الحاوية: بتحتوي الشيبس أو نص «مفيش فلاتر مفعّلة»، واحد منهم بس ظاهر.
+        private readonly Panel _host;
+
+        private readonly FlowLayoutPanel _chips;
+        private readonly Label _emptyHint;
         private readonly Action _onChanged;
         private readonly List<Item> _items = new List<Item>();
 
@@ -30,57 +34,69 @@ namespace SabraForSpareParts
         // إن كنترول يتشال وهو لسه بيرسم.
         private bool _busy;
 
-        private clsActiveFilters(FlowLayoutPanel strip, Action onChanged)
+        private clsActiveFilters(Panel host, FlowLayoutPanel chips, Label emptyHint, Action onChanged)
         {
-            _strip = strip;
+            _host = host;
+            _chips = chips;
+            _emptyHint = emptyHint;
             _onChanged = onChanged;
         }
 
-        /// <summary>
-        /// بيحط الشريط فوق الجدول مباشرة وينزّل الجدول بمقداره،
-        /// عشان الشريط مايتغطاش ولا يغطي أول صف في الجدول.
-        /// </summary>
-        public static FlowLayoutPanel PlaceAbove(Control grid, int gap = 4, int height = 30)
-        {
-            FlowLayoutPanel strip = CreateStrip();
-
-            if (grid == null || grid.Parent == null)
-                return strip;
-
-            strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            strip.SetBounds(grid.Left, grid.Top, grid.Width, height);
-
-            grid.Top += height + gap;
-            grid.Height = Math.Max(140, grid.Height - (height + gap));
-
-            grid.Parent.Controls.Add(strip);
-            strip.BringToFront();
-
-            return strip;
-        }
-
         /// <summary>بينشئ الشريط الفاضي (بمكانه في الشاشة) ويرجّع مديره.</summary>
-        public static clsActiveFilters Attach(FlowLayoutPanel strip, Action onChanged)
+        public static clsActiveFilters Attach(Panel host, Action onChanged)
         {
-            var manager = new clsActiveFilters(strip, onChanged);
+            var chips = host.Controls.OfType<FlowLayoutPanel>().FirstOrDefault();
+            var hint = host.Controls.OfType<Label>().FirstOrDefault();
+
+            var manager = new clsActiveFilters(host, chips, hint, onChanged);
+
             manager.Refresh();
+
             return manager;
         }
 
         /// <summary>شريط جاهز بشكل موحّد لكل الشاشات.</summary>
-        public static FlowLayoutPanel CreateStrip()
+        public static Panel CreateStrip()
         {
-            return new FlowLayoutPanel
+            var host = new Panel
             {
+                AutoSize = false,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty,
+                Padding = new Padding(0, 2, 0, 2),
+                RightToLeft = RightToLeft.Yes
+            };
+
+            var chips = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
                 AutoSize = false,
                 AutoScroll = false,
                 WrapContents = false,
                 FlowDirection = FlowDirection.RightToLeft,
                 BackColor = Color.Transparent,
                 Margin = Padding.Empty,
-                Padding = new Padding(0, 2, 0, 2),
+                Padding = Padding.Empty,
                 RightToLeft = RightToLeft.Yes
             };
+
+            var hint = new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = "مفيش فلاتر مفعّلة",
+                TextAlign = ContentAlignment.MiddleRight,
+                AutoSize = false,
+                Font = clsTheme.Font(9F, FontStyle.Regular),
+                ForeColor = clsTheme.TextMutedLight,
+                BackColor = Color.Transparent,
+                Padding = new Padding(4, 0, 8, 0),
+                RightToLeft = RightToLeft.Yes
+            };
+
+            host.Controls.Add(chips);
+            host.Controls.Add(hint);
+
+            return host;
         }
 
         public clsActiveFilters Add(string label, Func<string> current, Action clear)
@@ -98,7 +114,7 @@ namespace SabraForSpareParts
         /// <summary>بيعيد بناء الشيبس على حسب الفلاتر المفعّلة دلوقتي.</summary>
         public void Refresh()
         {
-            if (_strip == null || _strip.IsDisposed || _busy)
+            if (_host == null || _host.IsDisposed || _busy)
                 return;
 
             _busy = true;
@@ -124,35 +140,31 @@ namespace SabraForSpareParts
                         active.Add(item);
                 }
 
-                _strip.SuspendLayout();
+                _chips.SuspendLayout();
 
-                foreach (Control old in _strip.Controls.Cast<Control>().ToList())
+                foreach (Control old in _chips.Controls.Cast<Control>().ToList())
                 {
-                    _strip.Controls.Remove(old);
+                    _chips.Controls.Remove(old);
                     old.Dispose();
                 }
 
-                if (active.Count == 0)
+                foreach (Item item in active)
                 {
-                    _strip.Controls.Add(CreateHint());
-                }
-                else
-                {
-                    foreach (Item item in active)
-                    {
-                        Item captured = item;
-                        _strip.Controls.Add(CreateChip(
-                            $"{captured.Label}: {captured.Current()}",
-                            () =>
-                            {
-                                Run(() => captured.Clear());
-                            }));
-                    }
+                    Item captured = item;
 
-                    _strip.Controls.Add(CreateClearAll());
+                    _chips.Controls.Add(CreateChip(
+                        $"{captured.Label}: {captured.Current()}",
+                        () => Run(() => captured.Clear())));
                 }
 
-                _strip.ResumeLayout();
+                if (active.Count > 0)
+                    _chips.Controls.Add(CreateClearAll());
+
+                _chips.ResumeLayout();
+
+                // لو مفيش فلاتر، الشريط بيعرض نص صريح بدل ما يبقى فراغ فاضي.
+                _chips.Visible = active.Count > 0;
+                _emptyHint.Visible = active.Count == 0;
             }
             finally
             {
@@ -181,18 +193,6 @@ namespace SabraForSpareParts
             Refresh();
         }
 
-        private Control CreateHint()
-        {
-            return new Label
-            {
-                Text = "مفيش فلاتر مفعّلة",
-                AutoSize = true,
-                Font = clsTheme.Font(9F, FontStyle.Regular),
-                ForeColor = clsTheme.TextMutedLight,
-                Margin = new Padding(4, 6, 4, 0)
-            };
-        }
-
         private Control CreateChip(string text, Action onClick)
         {
             var chip = new Button
@@ -201,8 +201,8 @@ namespace SabraForSpareParts
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(232, 240, 254),
-                ForeColor = Color.FromArgb(29, 78, 216),
+                BackColor = clsTheme.PrimaryTint,
+                ForeColor = clsTheme.PrimaryDark,
                 Font = clsTheme.Font(9F, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 Margin = new Padding(4, 3, 4, 3),
@@ -213,7 +213,7 @@ namespace SabraForSpareParts
             };
 
             chip.FlatAppearance.BorderSize = 0;
-            chip.FlatAppearance.MouseOverBackColor = Color.FromArgb(214, 226, 252);
+            chip.FlatAppearance.MouseOverBackColor = clsTheme.BorderStrong;
             chip.Click += (_, _) => onClick();
 
             return chip;
@@ -227,8 +227,8 @@ namespace SabraForSpareParts
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(254, 226, 226),
-                ForeColor = Color.FromArgb(185, 28, 28),
+                BackColor = clsTheme.DangerTint,
+                ForeColor = clsTheme.DangerDark,
                 Font = clsTheme.Font(9F, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 Margin = new Padding(12, 3, 4, 3),
@@ -239,7 +239,7 @@ namespace SabraForSpareParts
             };
 
             clearAll.FlatAppearance.BorderSize = 0;
-            clearAll.FlatAppearance.MouseOverBackColor = Color.FromArgb(252, 210, 210);
+            clearAll.FlatAppearance.MouseOverBackColor = clsTheme.BorderSoft;
             clearAll.Click += (_, _) => Run(() =>
             {
                 foreach (Item item in _items)
@@ -256,6 +256,29 @@ namespace SabraForSpareParts
             });
 
             return clearAll;
+        }
+
+        /// <summary>
+        /// بيحط الشريط فوق الجدول مباشرة وينزّل الجدول بمقداره،
+        /// عشان الشريط مايتغطاش ولا يغطي أول صف في الجدول.
+        /// </summary>
+        public static Panel PlaceAbove(Control grid, int gap = 4, int height = 30)
+        {
+            Panel strip = CreateStrip();
+
+            if (grid == null || grid.Parent == null)
+                return strip;
+
+            strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            strip.SetBounds(grid.Left, grid.Top, grid.Width, height);
+
+            grid.Top += height + gap;
+            grid.Height = Math.Max(140, grid.Height - (height + gap));
+
+            grid.Parent.Controls.Add(strip);
+            strip.BringToFront();
+
+            return strip;
         }
     }
 }

@@ -261,7 +261,7 @@ namespace SabraForSpareParts.Screens
             if (_activeFilters != null || dgvCustomerStatement == null)
                 return;
 
-            FlowLayoutPanel strip = clsActiveFilters.PlaceAbove(dgvCustomerStatement);
+            Panel strip = clsActiveFilters.PlaceAbove(dgvCustomerStatement);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, () => { })

@@ -293,7 +293,7 @@ namespace SabraForSpareParts.Screens
             if (_activeFilters != null || dgvTreasury == null)
                 return;
 
-            FlowLayoutPanel strip = clsActiveFilters.PlaceAbove(dgvTreasury);
+            Panel strip = clsActiveFilters.PlaceAbove(dgvTreasury);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, LoadTreasuryData)

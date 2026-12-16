@@ -39,7 +39,7 @@ namespace SabraForSpareParts
 
                 var root = new TableLayoutPanel
                 {
-                    Dock = scrollable ? DockStyle.Top : DockStyle.Fill,
+                    Dock = DockStyle.Top,
                     ColumnCount = 1,
                     Margin = new Padding(0),
                     Padding = new Padding(28, 8, 28, 8),
@@ -48,15 +48,24 @@ namespace SabraForSpareParts
 
                 root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
+                // الأطوال بتتقاس من ارتفاع كل كنترول وقت البناء، والصفوف بتتحدد
+                // بأرقام صريحة. قبل كده كانت AutoSize مع Dock=Top جوه حاوية
+                // بسكرول، وده اللي كان بيطلّع سكرول زيادة ويسيب فراغ فوق.
+                int totalHeight = 16;
+
                 if (header != null)
                 {
+                    int headerHeight = Math.Max(header.Height, 60);
+
                     host.Controls.Remove(header);
 
                     header.Dock = DockStyle.Fill;
                     header.Margin = new Padding(0, 0, 0, 10);
 
-                    root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                    root.RowStyles.Add(new RowStyle(SizeType.Absolute, headerHeight + 10));
                     root.Controls.Add(header, 0, root.RowStyles.Count - 1);
+
+                    totalHeight += headerHeight + 10;
                 }
 
                 if (cards != null)
@@ -66,34 +75,31 @@ namespace SabraForSpareParts
                         if (card == null)
                             continue;
 
+                        int cardHeight = Math.Max(card.Height, 80);
+
                         host.Controls.Remove(card);
 
                         card.Dock = DockStyle.Fill;
                         card.Margin = new Padding(0, 0, 0, 14);
 
-                        // في وضع السكرول الكارت مايتصغرش عن ارتفاعه الأصلي.
-                        if (scrollable && card.Height > 0)
-                            card.MinimumSize = new Size(0, card.Height);
-
-                        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                        root.RowStyles.Add(new RowStyle(SizeType.Absolute, cardHeight + 14));
                         root.Controls.Add(card, 0, root.RowStyles.Count - 1);
+
+                        totalHeight += cardHeight + 14;
                     }
                 }
 
-                if (scrollable)
-                {
-                    root.AutoSize = true;
-                    root.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-                }
-                else
-                {
-                    // مساحة مرنة في الآخر عشان الكروت تفضل ملزوقة فوق
+                if (!scrollable && cards != null)
                     root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-                }
 
                 root.RowCount = root.RowStyles.Count;
 
+                // الارتفاع على قد المحتوى بالظبط، فمفيش سكرول مش محتاجه.
+                if (scrollable)
+                    root.Height = totalHeight;
+
                 host.Controls.Add(root);
+                root.BringToFront();
             }
             finally
             {

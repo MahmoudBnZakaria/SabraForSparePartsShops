@@ -339,7 +339,7 @@ namespace SabraForSpareParts.Screens
             if (_activeFilters != null || sabraDataGridView1 == null)
                 return;
 
-            FlowLayoutPanel strip = clsActiveFilters.PlaceAbove(sabraDataGridView1);
+            Panel strip = clsActiveFilters.PlaceAbove(sabraDataGridView1);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, ApplyFilters)

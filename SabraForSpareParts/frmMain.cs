@@ -33,7 +33,7 @@ namespace SabraForSpareParts
         // شريط التابات بيتعمل بالكود بالكامل، مش TabControl، عشان الشكل والاتجاه
         // يبقوا تحت السيطرة في واجهة عربية RTL.
         private Panel _tabBar;
-        private Panel _tabStrip;
+        private FlowLayoutPanel _tabStrip;
         private Panel _screenHost;
 
         private readonly List<OpenTab> _openTabs = new List<OpenTab>();
@@ -213,17 +213,19 @@ namespace SabraForSpareParts
 
             // شريط عادي مش FlowLayoutPanel: إحنا اللي بنحسب إحداثي X لكل تاب
             // عشان الترتيب من اليمين للشمال يبقى مضمون مش معتمد على اتجاه الفلو.
-            _tabStrip = new Panel
+            // FlowLayoutPanel هو اللي بيوزّع التابات من اليمين للشمال ويزحلق
+            // لما تكتر. الحساب اليدوي القديم كان بيلزق كل تاب زايد عند x=0،
+            // فكانوا بيرسوا فوق بعضهم ويتقصوا عند الحد.
+            _tabStrip = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill,
-
-                // سكرول أفقي لما التابات تكتر بدل ما تراص فوق بعضها.
+                FlowDirection = FlowDirection.RightToLeft,
+                WrapContents = false,
                 AutoScroll = true,
                 Margin = new Padding(0),
-                Padding = new Padding(0)
+                Padding = new Padding(6, 0, 6, 0),
+                RightToLeft = RightToLeft.Yes
             };
-
-            _tabStrip.Resize += (_, _) => LayoutTabs();
 
             _tabBar.Controls.Add(_tabStrip);
 
@@ -274,35 +276,26 @@ namespace SabraForSpareParts
             if (_tabStrip == null)
                 return;
 
-            const int rightPadding = 6;
-            const int gap = 6;
+            // الترتيب بقى ترتيب الكنترولز جوه الشريط نفسه؛ الشريط هو اللي
+            // بيحسب مكان كل تاب ويزحلق لو مفيش مساحة.
+            _tabStrip.SuspendLayout();
 
-            // بنحسب العرض الكلي الأول، ولو أكبر من الشريط بنسيب سكرول أفقي
-            // بدل ما التابات تراص فوق بعضها عند x = 0.
-            int totalWidth = _openTabs
-                .Where(t => t.Header != null)
-                .Sum(t => t.Header.Width + gap) + rightPadding;
-
-            int available = _tabStrip.ClientSize.Width;
-
-            _tabStrip.AutoScrollMinSize = totalWidth > available
-                ? new Size(totalWidth, 0)
-                : Size.Empty;
-
-            int rightEdge = _tabStrip.ClientSize.Width - rightPadding;
-
-            int x = rightEdge;
-
-            foreach (OpenTab tab in _openTabs)
+            try
             {
-                if (tab.Header == null)
-                    continue;
+                for (int i = 0; i < _openTabs.Count; i++)
+                {
+                    Panel header = _openTabs[i].Header;
 
-                x -= tab.Header.Width;
+                    if (header == null || !_tabStrip.Controls.Contains(header))
+                        continue;
 
-                tab.Header.Location = new Point(Math.Max(x, 0), 6);
-
-                x -= gap;
+                    if (_tabStrip.Controls.GetChildIndex(header) != i)
+                        _tabStrip.Controls.SetChildIndex(header, i);
+                }
+            }
+            finally
+            {
+                _tabStrip.ResumeLayout(true);
             }
         }
 

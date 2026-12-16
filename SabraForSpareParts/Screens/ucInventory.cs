@@ -452,7 +452,7 @@ namespace SabraForSpareParts.Screens
             if (_activeFilters != null || sabraTableLayoutPanel1 == null || sabraDataGridView1 == null)
                 return;
 
-            FlowLayoutPanel strip = clsActiveFilters.CreateStrip();
+            Panel strip = clsActiveFilters.CreateStrip();
             strip.Dock = DockStyle.Fill;
 
             // بنزقّ صف جديد للشريط بين صف الفلاتر والجدول.

@@ -288,7 +288,7 @@ namespace SabraForSpareParts.Screens
             if (_activeFilters != null || dgvCustomers == null)
                 return;
 
-            FlowLayoutPanel strip = clsActiveFilters.CreateStrip();
+            Panel strip = clsActiveFilters.CreateStrip();
 
             strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             strip.SetBounds(

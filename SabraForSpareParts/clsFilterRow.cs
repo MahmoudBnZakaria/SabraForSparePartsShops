@@ -14,6 +14,9 @@ namespace SabraForSpareParts
     /// </summary>
     internal static class clsFilterRow
     {
+        /// <summary>ارتفاع آخر صف اتبنى (بالبكسل) — الشاشات بتستخدمه تحدد ارتفاع الصف.</summary>
+        public static int LastBuiltHeight { get; private set; }
+
         public static bool Build(Control panel, int rowHeight = 0, int maxSpread = 25)
         {
             if (panel == null || panel.Controls.Count < 2)
@@ -52,9 +55,10 @@ namespace SabraForSpareParts
 
             int tallest = children.Max(c => c.Height);
 
-            // ارتفاع الصف بيجي من أطول كنترول، بحد أدنى 44 وبحد أقصى 64.
+            // ارتفاع كل صف على قد أطول كنترول جواه: صف العناوين القصير ماياخدش
+            // نفس ارتفاع صف الحقول، وده اللي كان بيعمل فراغ فوق الكنترولز.
             if (rowHeight <= 0)
-                rowHeight = Math.Max(44, Math.Min(tallest, 64));
+                rowHeight = Math.Max(36, Math.Min(tallest, 64));
 
             var weights = children
                 .Select(c => (float)Math.Max(c.Width, 60))
@@ -71,12 +75,25 @@ namespace SabraForSpareParts
                 BackColor = Color.Transparent,
                 ColumnCount = columnCount,
                 RowCount = rows.Count,
-                Padding = new Padding(16, 16, 16, 16),
+                Padding = new Padding(16, 8, 16, 8),
                 Margin = Padding.Empty
             };
 
+            int[] rowHeights = new int[rows.Count];
+
             for (int i = 0; i < rows.Count; i++)
-                table.RowStyles.Add(new RowStyle(SizeType.Absolute, rowHeight));
+            {
+                int needed = rows[i].Max(c => c.Height);
+
+                rowHeights[i] = rowHeight > 0
+                    ? rowHeight
+                    : Math.Max(30, Math.Min(Math.Max(needed, 30), 64));
+
+                table.RowStyles.Add(new RowStyle(SizeType.Absolute, rowHeights[i]));
+            }
+
+            // الارتفاع اللي الصف محتاجه فعلاً: صفوف + حشو فوق وتحت.
+            LastBuiltHeight = rowHeights.Sum() + 16;
 
             for (int i = 0; i < columnCount; i++)
                 table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / columnCount));
