@@ -30,7 +30,7 @@ GO
 /* ---------- Payment methods ---------- */
 INSERT INTO dbo.Payment_Methods (Method_Name)
 SELECT v.Name FROM (VALUES
-    (N'نقدي'), (N'محفظة إلكترونية'), (N'تحويل بنكي'), (N'شيك')
+    (N'نقدي'), (N'محفظة إلكترونية'), (N'تحويل بنكي'), (N'شيك'), (N'آجل')
 ) AS v(Name)
 WHERE NOT EXISTS (SELECT 1 FROM dbo.Payment_Methods m WHERE m.Method_Name = v.Name);
 GO

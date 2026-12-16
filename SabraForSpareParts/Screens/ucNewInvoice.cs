@@ -601,13 +601,11 @@ namespace SabraForSpareParts.Screens
             if (methods == null || methods.Count == 0)
                 return null;
 
-            // الفاتورة الآجلة بتتسجل بـ"نقدي" لأن المدفوع صفر والخزنة مبتتلمسش أصلًا،
-            // والـ Stored Procedure بتستخدم طريقة الدفع للمبلغ المحصّل بس.
             string wanted = kind switch
             {
                 PaymentKind.Cash => clsSystemNames.MethodCash,
                 PaymentKind.Transfer => "تحويل بنكي",
-                _ => clsSystemNames.MethodCash
+                _ => clsSystemNames.MethodDeferred
             };
 
             var exact = methods.FirstOrDefault(m =>
@@ -621,7 +619,16 @@ namespace SabraForSpareParts.Screens
             var partial = methods.FirstOrDefault(m =>
                 (m.MethodName ?? string.Empty).IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0);
 
-            return partial?.PaymentMethodID;
+            if (partial != null)
+                return partial.PaymentMethodID;
+
+            // لو طريقة «آجل» لسه مش مضافة في قاعدة البيانات (سكريبت 06)، بنكمل بنقدي
+            // بدل ما نمنع الحفظ. الأثر صفر لأن المدفوع في الفاتورة الآجلة بصفر.
+            if (kind == PaymentKind.Credit)
+                return methods.FirstOrDefault(m =>
+                    string.Equals((m.MethodName ?? string.Empty).Trim(), clsSystemNames.MethodCash, StringComparison.OrdinalIgnoreCase))?.PaymentMethodID;
+
+            return null;
         }
 
         private void ResetPaymentButtonStyles(SabraButton btn)
@@ -800,12 +807,12 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnSave_Click(object sender, EventArgs e)
         {
-            SaveInvoice(closeAfterSave: true);
+            SaveInvoice(printAfterSave: false);
         }
 
         private void sbtnSaveAndAdd_Click(object sender, EventArgs e)
         {
-            SaveInvoice(closeAfterSave: false);
+            SaveInvoice(printAfterSave: true);
         }
 
         private void sbtnCancelSaving_Click(object sender, EventArgs e)
@@ -920,7 +927,7 @@ namespace SabraForSpareParts.Screens
             RecalculateTotals();
         }
 
-        private void SaveInvoice(bool closeAfterSave)
+        private void SaveInvoice(bool printAfterSave)
         {
             dgvInvoice.EndEdit();
             if (!ValidateInvoiceBeforeSave())
@@ -966,20 +973,47 @@ namespace SabraForSpareParts.Screens
 
             _invoiceSaved = true;
             lblInvoiceNumber.Text = $"رقم الفاتورة: INV-{result.NewID:D6}";
-            MessageBox.Show($"تم حفظ الفاتورة رقم {result.NewID} بنجاح.",
-                "تم الحفظ", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-            // ممنوع نقفل الشاشة الأب: FindForm() بترجع frmMain نفسها، لأن الفاتورة
-            // معروضة جوه pnlContent. ده كان بيقفل البرنامج كله بعد حفظ الفاتورة.
-            // بنفضّي الشاشة لفاتورة جديدة بدل كده.
-            // (closeAfterSave هيتحوّل لإغلاق التاب في مرحلة التابات.)
-            _ = closeAfterSave;
+            // زرار «حفظ» = حفظ وتفريغ الشاشة، وزرار «حفظ وطباعة» = حفظ وطباعة وتفريغ.
+            // ممنوع نقفل الشاشة الأب: FindForm() بترجع frmMain نفسها،
+            // فكان الحفظ بيقفل البرنامج كله.
+            if (printAfterSave)
+            {
+                // مفيش رسالة "تم" هنا: نافذة الطباعة نفسها هي التأكيد،
+                // والكاشير مش محتاج ضغطة زيادة.
+                PrintSavedInvoice();
+            }
+            else
+            {
+                MessageBox.Show($"تم حفظ الفاتورة رقم {result.NewID} بنجاح.",
+                    "تم الحفظ", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+
             StartNewInvoice();
         }
 
         #endregion
 
         #region طباعة وتصدير
+
+        /// <summary>طباعة الفاتورة اللي لسه محفوظة. لو الطباعة فشلت الحفظ مايتلغيش.</summary>
+        private void PrintSavedInvoice()
+        {
+            try
+            {
+                clsGlobalClass.PrintDataGridView(
+                    dgvInvoice,
+                    $"فاتورة بيع - {lblInvoiceNumber.Text}");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "الفاتورة اتحفظت، لكن الطباعة فشلت:\n" + ex.Message,
+                    "الطباعة",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+        }
 
         private void sbtnPrint_Click(object sender, EventArgs e)
         {

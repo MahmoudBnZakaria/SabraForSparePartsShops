@@ -38,12 +38,25 @@ namespace SabraForSpareParts.Screens
 
         private void LoadDashboardData()
         {
-            LoadWeeklySalesChart();
-            LoadSalesDistributionChart();
+            // أرقام الأرباح والمبيعات للتحليل مش للكاشير: بتظهر بس لصاحب صلاحية التقارير.
+            // تنبيهات المخزون تفضل ظاهرة لأي حد، لأن الكاشير محتاج يعرف إن قطعة خلصت.
+            bool canSeeProfit = clsAppSession.Has(Permission.Reports);
+
+            if (canSeeProfit)
+            {
+                LoadWeeklySalesChart();
+                LoadSalesDistributionChart();
+            }
+            else
+            {
+                HideProfitChart(sabraPanel1, "أرقام الأرباح متاحة لصاحب صلاحية التقارير.");
+                HideProfitChart(sabraPanel2, "الأصناف الأكثر بيعًا متاحة لصاحب صلاحية التقارير.");
+            }
+
             LoadRecentInvoices();
             LoadUrgentAlerts();
             LoadPendingOrders();
-            LoadPanelsNumbers();
+            LoadPanelsNumbers(canSeeProfit);
 
             var culture = new System.Globalization.CultureInfo("ar-EG");
 
@@ -209,13 +222,61 @@ namespace SabraForSpareParts.Screens
             panel.ResumeLayout();
         }
 
-        private void LoadPanelsNumbers()
+        private void LoadPanelsNumbers(bool canSeeProfit)
         {
             var Info = _reportsBusiness.GetDashboardSummary();
+
+            if (Info == null || !Info.Success || Info.Data == null)
+            {
+                if (canSeeProfit) lblNetProfit.Text = "-";
+                lblSales.Text = "-";
+                lblLowStockCount.Text = "-";
+                lblUnpaidInvoices.Text = "-";
+                return;
+            }
+
             lblSales.Text = Info.Data.TodaySales.ToString();
-            lblNetProfit.Text = Info.Data.TodayNetProfit.ToString();
             lblLowStockCount.Text = Info.Data.LowStockCount.ToString();
             lblUnpaidInvoices.Text = Info.Data.TodayInvoiceCount.ToString();
+
+            // كارت «ربح اليوم» بيتشال بالكامل لحساب الكاشير بدل ما يفضل فاضي أو صفر.
+            if (pnlNetProfit != null)
+                pnlNetProfit.Visible = canSeeProfit;
+
+            if (canSeeProfit)
+                lblNetProfit.Text = Info.Data.TodayNetProfit.ToString();
+        }
+
+        /// <summary>
+        /// بتحط رسالة مكان الرسم البياني لحساب مش مسموح له يشوف الأرباح،
+        /// بدل ما الرسم يبان فاضي أو مكسور.
+        /// </summary>
+        private void HideProfitChart(Control panel, string message)
+        {
+            if (panel == null)
+                return;
+
+            foreach (Control existing in panel.Controls)
+            {
+                if (existing is Label label && label.Tag as string == "profit-lock")
+                    return;
+            }
+
+            var notice = new Label
+            {
+                Name = "lblProfitLocked",
+                Text = message,
+                Tag = "profit-lock",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Color.DimGray,
+                BackColor = Color.White,
+                RightToLeft = RightToLeft.Yes,
+                Font = new Font("Cairo", 10F, FontStyle.Regular)
+            };
+
+            panel.Controls.Add(notice);
+            notice.BringToFront();
         }
 
         private void sbtnRefresh_Click(object sender, EventArgs e)

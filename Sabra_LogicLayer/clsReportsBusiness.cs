@@ -34,9 +34,9 @@ namespace Sabra.LogicLayer
             => PermissionFailure<List<InvoiceProfitView>>(Permission.Reports, ReportsAction)
                ?? OperationResult<List<InvoiceProfitView>>.Ok(_reportsDAL.GetInvoiceProfits(from, to)));
 
-        /// <summary>بيستخدمها تقرير الأرباح ولوحة التحكم — عشان كده محتاجة تسجيل دخول بس.</summary>
+        /// <summary>أرقام أرباح: صلاحية التقارير. شاشة الرئيسية بتخفيها عن الكاشير كمان.</summary>
         public OperationResult<List<DailyProfitView>> GetDailyProfits(DateTime? from = null, DateTime? to = null) => Execute(()
-            => PermissionFailure<List<DailyProfitView>>(Permission.None, "الأرباح اليومية")
+            => PermissionFailure<List<DailyProfitView>>(Permission.Reports, ReportsAction)
                ?? OperationResult<List<DailyProfitView>>.Ok(_reportsDAL.GetDailyProfits(from, to)));
 
         public OperationResult<List<MonthlyProfitView>> GetMonthlyProfits(int? year = null) => Execute(()
@@ -69,9 +69,9 @@ namespace Sabra.LogicLayer
             => PermissionFailure<List<LowStockView>>(Permission.None, "تنبيهات المخزون")
                ?? OperationResult<List<LowStockView>>.Ok(_reportsDAL.GetLowStockSuggestions()));
 
-        /// <summary>بتستخدمها شاشة التقارير ولوحة التحكم — تسجيل دخول بس.</summary>
+        /// <summary>تحليل مبيعات: صلاحية التقارير. شاشة الرئيسية بتخفيها عن الكاشير كمان.</summary>
         public OperationResult<List<TopSellingPartView>> GetTopSellingParts(int top = 10) => Execute(()
-            => PermissionFailure<List<TopSellingPartView>>(Permission.None, "الأصناف الأكثر بيعًا")
+            => PermissionFailure<List<TopSellingPartView>>(Permission.Reports, ReportsAction)
                ?? OperationResult<List<TopSellingPartView>>.Ok(_reportsDAL.GetTopSellingParts(top <= 0 ? 10 : top)));
 
         public OperationResult<List<InventoryValuationView>> GetInventoryValuation() => Execute(()

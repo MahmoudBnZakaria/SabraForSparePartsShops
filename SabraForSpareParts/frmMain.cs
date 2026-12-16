@@ -1,4 +1,3 @@
-using DocumentFormat.OpenXml.Drawing;
 using Sabra.DataLayer.Models;
 using Sabra.LogicLayer;
 using SabraForSpareParts.Screens;
@@ -20,6 +19,12 @@ namespace SabraForSpareParts
             = new Dictionary<MenuScreen, SabraUserControl>();
 
         private ContextMenuStrip _userMenu;
+
+        // شريط التابات: كل شاشة بتتفتح بتاخد تاب، والتاب بيتقفل من علامة ✕ عليه.
+        private TabControl _tabs;
+
+        private readonly Dictionary<MenuScreen, TabPage> _tabPages
+            = new Dictionary<MenuScreen, TabPage>();
 
         /// <summary>
         /// true لو القفل ده كان تسجيل خروج. عشان شاشة الدخول تفرّق بين
@@ -48,6 +53,7 @@ namespace SabraForSpareParts
         {
             WireMenuEvents();
             WireTopBarEvents();
+            InitializeTabs();
 
             LoadScreen(MenuScreen.Main);
         }
@@ -77,6 +83,134 @@ namespace SabraForSpareParts
 
             ucTopBar1.UserAvatarClicked -= UcTopBar1_UserAvatarClicked;
             ucTopBar1.UserAvatarClicked += UcTopBar1_UserAvatarClicked;
+        }
+
+        /// <summary>
+        /// شريط التابات جوه منطقة المحتوى. الشاشات بتتحط جوه TabPage،
+        /// فمفيش شاشة بتتقفل غير لما التاب بتاعها يتقفل.
+        /// </summary>
+        private void InitializeTabs()
+        {
+            if (pnlContent == null)
+                return;
+
+            _tabs = new TabControl
+            {
+                Dock = DockStyle.Fill,
+                RightToLeft = RightToLeft.Yes,
+                RightToLeftLayout = true,
+                DrawMode = TabDrawMode.OwnerDrawFixed,
+                SizeMode = TabSizeMode.Fixed,
+                ItemSize = new Size(170, 36),
+                Font = new Font("Cairo", 10F, FontStyle.Bold),
+                Padding = new Point(14, 6)
+            };
+
+            _tabs.DrawItem += Tabs_DrawItem;
+            _tabs.MouseDown += Tabs_MouseDown;
+
+            pnlContent.Controls.Add(_tabs);
+            _tabs.BringToFront();
+        }
+
+        private void Tabs_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0 || e.Index >= _tabs.TabPages.Count)
+                return;
+
+            TabPage page = _tabs.TabPages[e.Index];
+            Rectangle rect = _tabs.GetTabRect(e.Index);
+            bool selected = _tabs.SelectedIndex == e.Index;
+
+            using (var back = new SolidBrush(selected ? Color.CornflowerBlue : Color.Gainsboro))
+                e.Graphics.FillRectangle(back, rect);
+
+            Rectangle closeRect = GetTabCloseRect(rect);
+            var textRect = new Rectangle(
+                rect.X + 4,
+                rect.Y,
+                Math.Max(rect.Width - closeRect.Width - 8, 10),
+                rect.Height);
+
+            TextRenderer.DrawText(
+                e.Graphics,
+                page.Text,
+                _tabs.Font,
+                textRect,
+                selected ? Color.White : Color.DimGray,
+                TextFormatFlags.Right | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.EndEllipsis | TextFormatFlags.RightToLeft);
+
+            TextRenderer.DrawText(
+                e.Graphics,
+                "✕",
+                _tabs.Font,
+                closeRect,
+                selected ? Color.White : Color.DimGray,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        }
+
+        private static Rectangle GetTabCloseRect(Rectangle tabRect)
+            => new Rectangle(tabRect.Left + 2, tabRect.Top + 2, 22, Math.Max(tabRect.Height - 4, 10));
+
+        private void Tabs_MouseDown(object sender, MouseEventArgs e)
+        {
+            for (int i = 0; i < _tabs.TabPages.Count; i++)
+            {
+                Rectangle rect = _tabs.GetTabRect(i);
+
+                if (!rect.Contains(e.Location))
+                    continue;
+
+                // علامة ✕ بتقفل التاب، وكمان كليك بالعجلة في أي حتة من التاب.
+                if (GetTabCloseRect(rect).Contains(e.Location) || e.Button == MouseButtons.Middle)
+                {
+                    if (_tabs.TabPages[i].Tag is MenuScreen menuScreen)
+                        CloseTab(menuScreen);
+                }
+
+                return;
+            }
+        }
+
+        private void CloseTab(MenuScreen menuScreen)
+        {
+            if (_tabs == null || !_tabPages.TryGetValue(menuScreen, out TabPage page))
+                return;
+
+            // شاشات إدخال ممكن يكون فيها شغل مش محفوظ.
+            if (menuScreen == MenuScreen.NewInvoice ||
+                menuScreen == MenuScreen.NewPurchaseOrder ||
+                menuScreen == MenuScreen.AddPart)
+            {
+                DialogResult confirm = MessageBox.Show(
+                    "هل تريد قفل التاب؟ أي بيانات مكتوبة فيه ومش محفوظة هتتفقد.",
+                    "قفل التاب",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
+
+                if (confirm != DialogResult.Yes)
+                    return;
+            }
+
+            _tabPages.Remove(menuScreen);
+
+            if (_screenCache.TryGetValue(menuScreen, out SabraUserControl cached))
+            {
+                _screenCache.Remove(menuScreen);
+                page.Controls.Remove(cached);
+                cached.Dispose();
+            }
+
+            _tabs.TabPages.Remove(page);
+            page.Dispose();
+
+            _currentScreen = null;
+
+            // لو قفل آخر تاب، بنفتح الرئيسية بدل ما تفضل الشاشة فاضية.
+            if (_tabs.TabPages.Count == 0)
+                LoadScreen(MenuScreen.Main);
         }
 
         #endregion
@@ -214,22 +348,22 @@ namespace SabraForSpareParts
                 return;
             }
 
-            bool alreadyCached = _screenCache.ContainsKey(screen);
+            bool alreadyOpen = _tabPages.ContainsKey(screen);
 
             SabraUserControl userControl = GetOrCreateScreen(screen);
 
             if (userControl == null)
                 return;
 
-            ShowScreen(userControl);
+            ShowScreen(screen, userControl);
 
             UpdateNavigationState(screen);
 
             userControl.Focus();
 
-            // الشاشة كانت متخزنة في الكاش، يعني اللي عليها من أرقام ممكن يكون قديم.
-            // بنخليها تعيد تحميل بياناتها بدل ما المستخدم يضطر يقفل البرنامج.
-            if (alreadyCached)
+            // التاب كان مفتوح قبل كده، يعني اللي عليه من أرقام ممكن يكون قديم.
+            // بنخليه يعيد تحميل بياناته بدل ما المستخدم يضطر يقفل البرنامج.
+            if (alreadyOpen)
                 RefreshScreen(userControl);
         }
 
@@ -507,7 +641,7 @@ namespace SabraForSpareParts
 
             screen.LoadSupplier(supplierID);
 
-            ShowScreen(screen);
+            ShowScreen(MenuScreen.SupplierStatement, screen);
 
             UpdateNavigationState(MenuScreen.SupplierStatement);
         }
@@ -522,7 +656,7 @@ namespace SabraForSpareParts
             if (supplierID > 0)
                 screen.SelectSupplier(supplierID);
 
-            ShowScreen(screen);
+            ShowScreen(MenuScreen.NewPurchaseOrder, screen);
 
             UpdateNavigationState(MenuScreen.NewPurchaseOrder);
         }
@@ -546,7 +680,7 @@ namespace SabraForSpareParts
 
             screen.LoadCustomer(customerID);
 
-            ShowScreen(screen);
+            ShowScreen(MenuScreen.CustomerStatement, screen);
 
             UpdateNavigationState(
                 MenuScreen.CustomerStatement);
@@ -575,7 +709,7 @@ namespace SabraForSpareParts
 
             //screen.(customerID);
 
-            ShowScreen(screen);
+            ShowScreen(MenuScreen.NewInvoice, screen);
 
             UpdateNavigationState(
                 MenuScreen.NewInvoice);
@@ -634,41 +768,37 @@ namespace SabraForSpareParts
 
         #region Show Screen
 
-        private void ShowScreen(SabraUserControl screen)
+        /// <summary>
+        /// بتفتح الشاشة في تاب. لو التاب بتاعها مفتوح بالفعل بتختاره
+        /// بدل ما تفتح نسخة تانية من نفس الشاشة.
+        /// </summary>
+        private void ShowScreen(MenuScreen menuScreen, SabraUserControl screen)
         {
-            if (screen == null)
+            if (screen == null || _tabs == null)
                 return;
 
-            if (ReferenceEquals(_currentScreen, screen))
-                return;
-
-            pnlContent.SuspendLayout();
-
-            try
+            if (!_tabPages.TryGetValue(menuScreen, out TabPage page))
             {
-                if (_currentScreen != null)
+                page = new TabPage(menuScreen.GetDisplayName())
                 {
-                    pnlContent.Controls.Remove(_currentScreen);
-                    _currentScreen.Visible = false;
-                }
+                    Tag = menuScreen,
+                    BackColor = Color.White,
+                    Padding = new Padding(0)
+                };
 
-                if (!pnlContent.Controls.Contains(screen))
-                {
-                    screen.Dock = DockStyle.Fill;
-                    screen.Margin = new Padding(0);
+                screen.Dock = DockStyle.Fill;
+                screen.Margin = new Padding(0);
 
-                    pnlContent.Controls.Add(screen);
-                }
+                page.Controls.Add(screen);
 
-                screen.Visible = true;
-                screen.BringToFront();
-
-                _currentScreen = screen;
+                _tabPages[menuScreen] = page;
+                _tabs.TabPages.Add(page);
             }
-            finally
-            {
-                pnlContent.ResumeLayout(true);
-            }
+
+            if (!ReferenceEquals(_tabs.SelectedTab, page))
+                _tabs.SelectedTab = page;
+
+            _currentScreen = screen;
         }
 
         #endregion
