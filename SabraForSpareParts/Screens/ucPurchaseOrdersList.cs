@@ -143,9 +143,7 @@ namespace SabraForSpareParts.Screens
                 }
                 else if (colName == "btnReceive" && order.StatusName != "مستلم بالكامل")
                 {
-                    if (MessageBox.Show($"تأكيد استلام أمر الشراء رقم {order.POID} بالكامل؟",
-                        "استلام البضاعة", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                    if (!SabraDialogs.Confirm("استلام البضاعة", $"تأكيد استلام أمر الشراء رقم {order.POID} بالكامل؟"))
                         return;
 
                     var result = _purchaseOrderBusiness.ReceiveGoods(order.POID);
@@ -213,7 +211,7 @@ namespace SabraForSpareParts.Screens
             var methods = clsLookupCache.PaymentMethods;
             if (methods == null || methods.Count == 0)
             {
-                MessageBox.Show("لا توجد طرق دفع معرفة في قاعدة البيانات.", "تنبيه",
+                MessageBox.Show(clsSystemNames.NoPaymentMethods, "تنبيه",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }

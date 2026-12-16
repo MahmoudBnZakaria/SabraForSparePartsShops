@@ -20,7 +20,7 @@ namespace SabraForSpareParts.Screens
 
             if (string.IsNullOrWhiteSpace(positionName))
             {
-                MessageBox.Show("من فضلك أدخل اسم الوظيفة.", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                SabraToast.Warning(this, "من فضلك أدخل اسم الوظيفة.");
                 txtPositionName.Focus();
                 return;
             }

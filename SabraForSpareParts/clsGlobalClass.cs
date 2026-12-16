@@ -390,7 +390,7 @@ namespace SabraForSpareParts
             if (!hasData)
             {
                 MessageBox.Show(
-                    "لا توجد بيانات لتصديرها.",
+                    "مفيش بيانات لتصديرها.",
                     "تصدير Excel",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);

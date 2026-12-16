@@ -551,14 +551,9 @@ namespace SabraForSpareParts
             // أي شاشة فيها إدخال غير محفوظ بتسأل — مش لستة ثابتة.
             if (clsUnsavedState.HasUnsavedInput(tab.Content))
             {
-                DialogResult confirm = MessageBox.Show(
-                    "هل تريد قفل الشاشة؟ أي بيانات مكتوبة فيها ومش محفوظة هتتفقد.",
-                    "قفل الشاشة",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2);
+                bool confirm = SabraDialogs.Confirm("قفل الشاشة", "هل تريد قفل الشاشة؟ أي بيانات مكتوبة فيها ومش محفوظة هتتفقد.");
 
-                if (confirm != DialogResult.Yes)
+                if (!confirm)
                     return;
             }
 
@@ -700,14 +695,9 @@ namespace SabraForSpareParts
         /// </summary>
         public void RequestLogout()
         {
-            var confirm = MessageBox.Show(
-                "هل تريد تسجيل الخروج؟\nأي شغل مش محفوظ هيتفقد.",
-                "تسجيل الخروج",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,
-                MessageBoxDefaultButton.Button2);
+            var confirm = SabraDialogs.Confirm("تسجيل الخروج", "هل تريد تسجيل الخروج؟\nأي شغل مش محفوظ هيتفقد.");
 
-            if (confirm != DialogResult.Yes)
+            if (!confirm)
                 return;
 
             LogoutRequested = true;

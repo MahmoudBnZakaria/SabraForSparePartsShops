@@ -696,15 +696,10 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            DialogResult confirm = MessageBox.Show(
-                $"هل أنت متأكد من إلغاء السلفة رقم " +
-                $"{_selectedAdvance.AdvanceID}؟",
-                "تأكيد إلغاء الطلب",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2);
+            bool confirm = SabraDialogs.Confirm("تأكيد إلغاء الطلب", $"هل أنت متأكد من إلغاء السلفة رقم " +
+                $"{_selectedAdvance.AdvanceID}؟");
 
-            if (confirm != DialogResult.Yes)
+            if (!confirm)
                 return;
 
             var cancelResult = _advanceBusiness.CancelAdvance(

@@ -430,16 +430,10 @@ namespace SabraForSpareParts.Screens
 
 
             var confirmation =
-                MessageBox.Show(
-                    message,
-                    "تأكيد",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2);
+                SabraDialogs.Confirm("تأكيد", message);
 
 
-            if (confirmation !=
-                DialogResult.Yes)
+            if (!confirmation)
                 return;
 
 
@@ -549,7 +543,7 @@ namespace SabraForSpareParts.Screens
             if (dgvEmployee.Rows.Count == 0)
             {
                 MessageBox.Show(
-                    "لا توجد بيانات للطباعة.",
+                    "مفيش بيانات للطباعة.",
                     "تنبيه",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -575,7 +569,7 @@ namespace SabraForSpareParts.Screens
             if (dgvEmployee.Rows.Count == 0)
             {
                 MessageBox.Show(
-                    "لا توجد بيانات للتصدير.",
+                    "مفيش بيانات للتصدير.",
                     "تنبيه",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);

@@ -216,11 +216,7 @@ namespace SabraForSpareParts.Screens
                 if (string.IsNullOrWhiteSpace(
                     stbxTheNameOfStore.Text))
                 {
-                    MessageBox.Show(
-                        "من فضلك أدخل اسم المتجر.",
-                        "بيانات ناقصة",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
+                    SabraToast.Warning(this, "من فضلك أدخل اسم المتجر.");
 
                     stbxTheNameOfStore.Focus();
 
@@ -230,11 +226,7 @@ namespace SabraForSpareParts.Screens
                 if (string.IsNullOrWhiteSpace(
                     stbxAddressOfStore.Text))
                 {
-                    MessageBox.Show(
-                        "من فضلك أدخل عنوان المتجر.",
-                        "بيانات ناقصة",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
+                    SabraToast.Warning(this, "من فضلك أدخل عنوان المتجر.");
 
                     stbxAddressOfStore.Focus();
 
@@ -244,11 +236,7 @@ namespace SabraForSpareParts.Screens
                 if (string.IsNullOrWhiteSpace(
                     stbxPhoneNumber.Text))
                 {
-                    MessageBox.Show(
-                        "من فضلك أدخل رقم الهاتف.",
-                        "بيانات ناقصة",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
+                    SabraToast.Warning(this, "من فضلك أدخل رقم الهاتف.");
 
                     stbxPhoneNumber.Focus();
 
@@ -311,7 +299,7 @@ namespace SabraForSpareParts.Screens
                     return;
                 }
 
-                MessageBox.Show("تم حفظ إعدادات المتجر بنجاح.\nالبيانات دي هتظهر في ترويسة كل تقرير مطبوع.", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SabraToast.Success(this, "تم حفظ إعدادات المتجر بنجاح.\nالبيانات دي هتظهر في ترويسة كل تقرير مطبوع.");
             }
             catch (Exception ex)
             {

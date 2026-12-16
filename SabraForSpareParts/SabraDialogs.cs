@@ -219,6 +219,48 @@ namespace SabraForSpareParts
                 : null;
         }
 
+        /// <summary>
+        /// تأكيد واحد لكل الشاشات. بيرجع true لو المستخدم أكد.
+        /// Esc أو «إلغاء» = رجوع، والتركيز بيبدأ على «إلغاء» في العمليات اللي بتضيع شغل.
+        /// </summary>
+        public static bool Confirm(string title, string message, string confirmText = "تأكيد", bool danger = true)
+        {
+            int width = 480;
+
+            var measureFont = new Font(CairoFontName, 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            Size measured = TextRenderer.MeasureText(
+                message ?? string.Empty,
+                measureFont,
+                new Size(width - 40, 0),
+                TextFormatFlags.WordBreak | TextFormatFlags.RightToLeft);
+
+            int textHeight = Math.Max(46, measured.Height + 8);
+
+            using var form = CreateForm(title, width, textHeight + 110);
+
+            var lblMessage = CreateLabel(message, 10.5F, FontStyle.Regular);
+            lblMessage.Location = new Point(20, 18);
+            lblMessage.Size = new Size(width - 40, textHeight);
+
+            var btnConfirm = CreateButton(confirmText, true);
+            btnConfirm.Location = new Point(20, textHeight + 40);
+            btnConfirm.Size = new Size(150, 40);
+            btnConfirm.DialogResult = DialogResult.OK;
+            if (danger) btnConfirm.BackColor = Color.FromArgb(185, 28, 28);
+
+            var btnCancel = CreateButton("إلغاء", false);
+            btnCancel.Location = new Point(186, textHeight + 40);
+            btnCancel.Size = new Size(150, 40);
+            btnCancel.DialogResult = DialogResult.Cancel;
+
+            form.Controls.AddRange(new Control[] { lblMessage, btnConfirm, btnCancel });
+            form.AcceptButton = btnConfirm;
+            form.CancelButton = btnCancel;
+            form.ActiveControl = danger ? btnCancel : btnConfirm;
+
+            return form.ShowDialog() == DialogResult.OK;
+        }
+
         public sealed class AmountReasonInput
         {
             public AmountReasonInput(decimal amount, string reason)

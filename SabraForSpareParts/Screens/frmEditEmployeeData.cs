@@ -47,14 +47,14 @@ namespace SabraForSpareParts.Screens
 
             if (string.IsNullOrWhiteSpace(txtName.Text))
             {
-                MessageBox.Show("من فضلك أدخل اسم الموظف.", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                SabraToast.Warning(this, "من فضلك أدخل اسم الموظف.");
                 txtName.Focus();
                 return;
             }
 
             if (cmbJob.SelectedValue == null)
             {
-                MessageBox.Show("من فضلك اختر الوظيفة.", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                SabraToast.Warning(this, "من فضلك اختر الوظيفة.");
                 cmbJob.Focus();
                 return;
             }

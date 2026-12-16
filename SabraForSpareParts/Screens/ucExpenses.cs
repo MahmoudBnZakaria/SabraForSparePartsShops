@@ -881,7 +881,7 @@ namespace SabraForSpareParts.Screens
             if (dgvExpenses.Rows.Count == 0)
             {
                 ShowWarning(
-                    "لا توجد بيانات للتصدير.");
+                    "مفيش بيانات للتصدير.");
 
                 return;
             }
@@ -902,7 +902,7 @@ namespace SabraForSpareParts.Screens
             if (dgvExpenses.Rows.Count == 0)
             {
                 ShowWarning(
-                    "لا توجد بيانات للطباعة.");
+                    "مفيش بيانات للطباعة.");
 
                 return;
             }

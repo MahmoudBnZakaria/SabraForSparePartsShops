@@ -610,12 +610,7 @@ namespace SabraForSpareParts.Screens
         {
             e.ThrowException = false;
 
-            MessageBox.Show(
-                "من فضلك أدخل قيمة رقمية صحيحة.",
-                "قيمة غير صحيحة",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Warning
-            );
+            SabraToast.Warning(this, "من فضلك أدخل قيمة رقمية صحيحة.");
         }
 
 
@@ -645,17 +640,10 @@ namespace SabraForSpareParts.Screens
                 _orderLines[e.RowIndex];
 
 
-            DialogResult result =
-                MessageBox.Show(
-                    $"هل تريد حذف \"{line.PartName}\" من أمر الشراء؟",
-                    "تأكيد الحذف",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2
-                );
+            bool result = SabraDialogs.Confirm("تأكيد الحذف", $"هل تريد حذف \"{line.PartName}\" من أمر الشراء؟");
 
 
-            if (result != DialogResult.Yes)
+            if (!result)
                 return;
 
 
@@ -730,7 +718,7 @@ namespace SabraForSpareParts.Screens
 
             if (string.IsNullOrWhiteSpace(searchTerm))
             {
-                SabraToast.Success(this, "من فضلك اكتب اسم القطعة أو الباركود للبحث.");
+                SabraToast.Warning(this, "من فضلك اكتب اسم القطعة أو الباركود للبحث.");
 
                 stbxAddPart.Focus();
 
@@ -1173,12 +1161,7 @@ namespace SabraForSpareParts.Screens
             if (scbxSupplier.SelectedValue == null ||
                 !int.TryParse(scbxSupplier.SelectedValue.ToString(), out int supplierID) || supplierID <= 0)
             {
-                MessageBox.Show(
-                    "من فضلك اختر المورد أولاً.",
-                    "بيانات ناقصة",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
+                SabraToast.Warning(this, "من فضلك اختر المورد أولاً.");
 
                 scbxSupplier.Focus();
 
@@ -1195,12 +1178,7 @@ namespace SabraForSpareParts.Screens
 
             if (_orderLines.Count == 0)
             {
-                MessageBox.Show(
-                    "من فضلك أضف قطعة واحدة على الأقل.",
-                    "بيانات ناقصة",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
+                SabraToast.Warning(this, "من فضلك أضف قطعة واحدة على الأقل.");
 
                 stbxAddPart.Focus();
 
@@ -1275,20 +1253,10 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            DialogResult result =
-                MessageBox.Show(
-                    "هل تريد إلغاء أمر الشراء؟ لن يتم حفظ أي بيانات.",
-
-                    "تأكيد الإلغاء",
-
-                    MessageBoxButtons.YesNo,
-
-                    MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2
-                );
+            bool result = SabraDialogs.Confirm("تأكيد الإلغاء", "هل تريد إلغاء أمر الشراء؟ لن يتم حفظ أي بيانات.");
 
 
-            if (result != DialogResult.Yes)
+            if (!result)
                 return;
 
 

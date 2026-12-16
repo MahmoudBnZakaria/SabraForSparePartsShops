@@ -539,7 +539,7 @@ namespace SabraForSpareParts.Screens
                 _receiptItems.Count == 0)
             {
                 MessageBox.Show(
-                    "لا توجد أصناف في أمر الشراء.",
+                    "مفيش أصناف في أمر الشراء.",
                     "تنبيه",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -567,14 +567,9 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            DialogResult result = MessageBox.Show(
-                "هل أنت متأكد من حفظ عملية استلام البضاعة؟",
-                "تأكيد الاستلام",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2);
+            bool result = SabraDialogs.Confirm("تأكيد الاستلام", "هل أنت متأكد من حفظ عملية استلام البضاعة؟");
 
-            if (result != DialogResult.Yes)
+            if (!result)
                 return;
 
             // بنبعت الكمية اللي المستخدم كتبها لكل سطر، والتاريخ اللي اختاره.
@@ -621,15 +616,10 @@ namespace SabraForSpareParts.Screens
 
         private void scbtnCancel_Click(object sender, EventArgs e)
         {
-            DialogResult result = MessageBox.Show(
-                "هل أنت متأكد من إلغاء عملية الاستلام؟\n\n" +
-                "سيتم تجاهل التعديلات الحالية.",
-                "إلغاء الاستلام",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2);
+            bool result = SabraDialogs.Confirm("إلغاء الاستلام", "هل أنت متأكد من إلغاء عملية الاستلام؟\n\n" +
+                "سيتم تجاهل التعديلات الحالية.");
 
-            if (result != DialogResult.Yes)
+            if (!result)
                 return;
 
             ResetReceipt();
@@ -650,15 +640,10 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnNewPurchaseOrder_Click(object sender, EventArgs e)
         {
-            DialogResult result = MessageBox.Show(
-                "هل تريد إنشاء عملية استلام جديدة؟\n\n" +
-                "سيتم فقد أي تعديلات غير محفوظة.",
-                "عملية استلام جديدة",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2);
+            bool result = SabraDialogs.Confirm("عملية استلام جديدة", "هل تريد إنشاء عملية استلام جديدة؟\n\n" +
+                "سيتم فقد أي تعديلات غير محفوظة.");
 
-            if (result != DialogResult.Yes)
+            if (!result)
                 return;
 
             _isSaved = false;
@@ -682,7 +667,7 @@ namespace SabraForSpareParts.Screens
             if (dgvPurchaseOrderDetails.Rows.Count == 0)
             {
                 MessageBox.Show(
-                    "لا توجد بيانات لتصديرها.",
+                    "مفيش بيانات لتصديرها.",
                     "تنبيه",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -719,7 +704,7 @@ namespace SabraForSpareParts.Screens
             if (dgvPurchaseOrderDetails.Rows.Count == 0)
             {
                 MessageBox.Show(
-                    "لا توجد بيانات للطباعة.",
+                    "مفيش بيانات للطباعة.",
                     "تنبيه",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);

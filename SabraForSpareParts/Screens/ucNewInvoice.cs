@@ -468,14 +468,9 @@ namespace SabraForSpareParts.Screens
                 .Cells[COL_PART_NAME]
                 .Value?.ToString();
 
-            DialogResult confirm = MessageBox.Show(
-                $"هل تريد حذف \"{partName}\" من الفاتورة؟",
-                "تأكيد الحذف",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2);
+            bool confirm = SabraDialogs.Confirm("تأكيد الحذف", $"هل تريد حذف \"{partName}\" من الفاتورة؟");
 
-            if (confirm != DialogResult.Yes)
+            if (!confirm)
                 return;
 
             dgvInvoice.Rows.RemoveAt(e.RowIndex);
@@ -547,8 +542,7 @@ namespace SabraForSpareParts.Screens
 
             if (string.IsNullOrEmpty(partName))
             {
-                MessageBox.Show("من فضلك اكتب اسم القطعة أو الباركود أولاً.", "تنبيه",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                SabraToast.Warning(this, "من فضلك اكتب اسم القطعة أو الباركود أولاً.");
                 stxbPartName.Focus();
                 return;
             }
@@ -558,8 +552,7 @@ namespace SabraForSpareParts.Screens
 
             if (price <= 0)
             {
-                MessageBox.Show("من فضلك أدخل سعر صحيح للقطعة.", "تنبيه",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                SabraToast.Warning(this, "من فضلك أدخل سعر صحيح للقطعة.");
                 sabraNumericUpDownPrice.Focus();
                 return;
             }
@@ -570,8 +563,7 @@ namespace SabraForSpareParts.Screens
 
             if (selectedPart == null)
             {
-                MessageBox.Show("اختر قطعة موجودة في المخزون بالاسم أو الباركود.", "قطعة غير موجودة",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                SabraToast.Warning(this, "اختر قطعة موجودة في المخزون بالاسم أو الباركود.");
                 return;
             }
 
@@ -883,12 +875,9 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnCancelSaving_Click(object sender, EventArgs e)
         {
-            DialogResult confirm = MessageBox.Show(
-                "هل تريد إلغاء الفاتورة الحالية؟ لن يتم حفظ أي بيانات.",
-                "تأكيد الإلغاء", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2);
+            bool confirm = SabraDialogs.Confirm("تأكيد الإلغاء", "هل تريد إلغاء الفاتورة الحالية؟ لن يتم حفظ أي بيانات.");
 
-            if (confirm == DialogResult.Yes)
+            if (confirm)
             {
                 StartNewInvoice();
             }
@@ -898,12 +887,9 @@ namespace SabraForSpareParts.Screens
         {
             if (dgvInvoice.Rows.Count == 0) return;
 
-            DialogResult confirm = MessageBox.Show(
-                "هل تريد مسح كل القطع من الفاتورة؟",
-                "تأكيد المسح", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2);
+            bool confirm = SabraDialogs.Confirm("تأكيد المسح", "هل تريد مسح كل القطع من الفاتورة؟");
 
-            if (confirm == DialogResult.Yes)
+            if (confirm)
             {
                 dgvInvoice.Rows.Clear();
                 RecalculateTotals();
@@ -932,8 +918,7 @@ namespace SabraForSpareParts.Screens
 
             if (!string.IsNullOrWhiteSpace(stxbCustomer.Text) && _selectedCustomer == null)
             {
-                MessageBox.Show("اختر عميلًا مسجلًا من نتائج البحث أو امسح اسم العميل.",
-                    "عميل غير مسجل", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                SabraToast.Warning(this, "اختر عميلًا مسجلًا من نتائج البحث أو امسح اسم العميل.");
                 return false;
             }
 
@@ -1188,8 +1173,7 @@ namespace SabraForSpareParts.Screens
                 {
                     if (string.IsNullOrWhiteSpace(_txtName.Text))
                     {
-                        MessageBox.Show("من فضلك اكتب اسم العميل.", "تنبيه",
-                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        SabraToast.Warning(this, "من فضلك اكتب اسم العميل.");
                         DialogResult = DialogResult.None;
                     }
                 };

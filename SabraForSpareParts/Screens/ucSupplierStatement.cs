@@ -606,7 +606,7 @@ namespace SabraForSpareParts.Screens
             if (dgvSupplierStatement.Rows.Count == 0)
             {
                 MessageBox.Show(
-                    "لا توجد بيانات للطباعة.",
+                    "مفيش بيانات للطباعة.",
                     "تنبيه",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning
@@ -634,7 +634,7 @@ namespace SabraForSpareParts.Screens
             if (dgvSupplierStatement.Rows.Count == 0)
             {
                 MessageBox.Show(
-                    "لا توجد بيانات لتصديرها.",
+                    "مفيش بيانات لتصديرها.",
                     "تنبيه",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning

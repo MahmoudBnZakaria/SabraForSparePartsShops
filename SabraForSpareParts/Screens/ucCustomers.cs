@@ -33,6 +33,9 @@ namespace SabraForSpareParts.Screens
 
         private bool _isLoading;
 
+        // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
+        private clsActiveFilters _activeFilters;
+
         public enum CustomerAction { Add, Statement, Invoice, Payment, Edit }
 
         public class CustomerEventArgs : EventArgs
@@ -58,6 +61,8 @@ namespace SabraForSpareParts.Screens
             InitializeComponent();
 
             ConfigureDataGridView();
+
+            AttachActiveFilters();
 
             // Enter في خانة البحث = بحث فوراً (كيبورد فقط)
             if (stbxSearchForCustomer != null)
@@ -274,6 +279,37 @@ namespace SabraForSpareParts.Screens
         #endregion
 
 
+        /// <summary>
+        /// شريط فوق الجدول بيعرض الفلتر الشغال دلوقتي (البحث) مع زرار مسح،
+        /// عشان المستخدم يعرف ليه القايمة قصيرة.
+        /// </summary>
+        private void AttachActiveFilters()
+        {
+            if (_activeFilters != null || dgvCustomers == null)
+                return;
+
+            FlowLayoutPanel strip = clsActiveFilters.CreateStrip();
+
+            strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            strip.SetBounds(
+                dgvCustomers.Left,
+                dgvCustomers.Top,
+                dgvCustomers.Width,
+                30);
+
+            dgvCustomers.Top += 34;
+            dgvCustomers.Height = Math.Max(140, dgvCustomers.Height - 34);
+
+            Controls.Add(strip);
+            strip.BringToFront();
+
+            _activeFilters = clsActiveFilters
+                .Attach(strip, LoadCustomers)
+                .Add("بحث",
+                    () => stbxSearchForCustomer.Text.Trim(),
+                    () => stbxSearchForCustomer.Text = string.Empty);
+        }
+
         #region Load Customers
         private void LoadCustomers()
         {
@@ -336,6 +372,8 @@ namespace SabraForSpareParts.Screens
                 }
 
                 BindCustomers();
+
+                _activeFilters?.Refresh();
             }
             catch (Exception ex)
             {
@@ -460,7 +498,7 @@ namespace SabraForSpareParts.Screens
                     e.Value == DBNull.Value)
                 {
                     e.Value =
-                        "لا توجد";
+                        "مفيش";
 
                     e.CellStyle.ForeColor =
                         Color.Silver;

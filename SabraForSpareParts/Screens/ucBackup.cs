@@ -392,12 +392,7 @@ namespace SabraForSpareParts.Screens
 
             if (string.IsNullOrWhiteSpace(backupPath))
             {
-                MessageBox.Show(
-                    "من فضلك اختر مكان حفظ النسخ الاحتياطية.",
-                    "تنبيه",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
+                SabraToast.Warning(this, "من فضلك اختر مكان حفظ النسخ الاحتياطية.");
 
                 return false;
             }
@@ -425,12 +420,7 @@ namespace SabraForSpareParts.Screens
             if (cmbxRepition != null &&
                 cmbxRepition.SelectedItem == null)
             {
-                MessageBox.Show(
-                    "من فضلك اختر تكرار النسخ الاحتياطي.",
-                    "تنبيه",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
+                SabraToast.Warning(this, "من فضلك اختر تكرار النسخ الاحتياطي.");
 
                 return false;
             }
@@ -541,7 +531,7 @@ namespace SabraForSpareParts.Screens
 
                 CleanupOldBackups();
 
-                MessageBox.Show("تم إنشاء النسخة الاحتياطية وفحصها بنجاح.\n\n" + backupFile, "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SabraToast.Success(this, "تم إنشاء النسخة الاحتياطية وفحصها بنجاح.\n\n" + backupFile);
             }
             catch (Exception ex)
             {
@@ -615,9 +605,9 @@ namespace SabraForSpareParts.Screens
 
                 await SaveSettingsAsync(_settings);
 
-                MessageBox.Show("تم إنشاء نسخة احتياطية حقيقية في مجلد Google Drive على الجهاز،\n" +
+                SabraToast.Success(this, "تم إنشاء نسخة احتياطية حقيقية في مجلد Google Drive على الجهاز،\n" +
                     "وهو المجلد اللي تطبيق Google Drive بيرفعه للسحابة.\n\n" +
-                    backupFile, "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    backupFile);
             }
             catch (Exception ex)
             {
@@ -1069,8 +1059,8 @@ namespace SabraForSpareParts.Screens
                             _settings
                         );
 
-                        MessageBox.Show("تم استرجاع النسخة الاحتياطية بنجاح.\n\n" +
-                            "اقفل البرنامج وافتحه تاني قبل ما تكمل شغل.", "بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        SabraToast.Success(this, "تم استرجاع النسخة الاحتياطية بنجاح.\n\n" +
+                            "اقفل البرنامج وافتحه تاني قبل ما تكمل شغل.");
                     }
                 }
             }

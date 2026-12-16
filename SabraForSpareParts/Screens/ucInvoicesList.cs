@@ -81,6 +81,9 @@ namespace SabraForSpareParts.Screens
         // عشان منمنعش الفلاتر إنها تشتغل قبل ما التحميل الأولي يخلص
         private bool _isInitialized = false;
 
+        // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
+        private clsActiveFilters _activeFilters;
+
         #endregion
 
         public ucInvoicesList()
@@ -89,6 +92,9 @@ namespace SabraForSpareParts.Screens
 
             // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
             clsFilterRow.Build(spnlDataGridViewOPtions);
+
+            AttachActiveFilters();
+
             this.Load += ucInvoicesList_Load;
         }
 
@@ -361,6 +367,47 @@ namespace SabraForSpareParts.Screens
             }
 
             BindGrid(query.ToList());
+
+            // الشيبس بتتظبط بعد الفلترة عشان تعكس اللي مفعّل دلوقتي.
+            _activeFilters?.Refresh();
+        }
+
+        /// <summary>
+        /// شريط فوق الجدول بيعرض الفلاتر الشغالة دلوقتي. كل شيب بيتشال لوحده،
+        /// و«مسح الكل» بيرجّع الشاشة لكل الفواتير.
+        /// </summary>
+        private void AttachActiveFilters()
+        {
+            if (_activeFilters != null || dgvInvoicesList == null)
+                return;
+
+            FlowLayoutPanel strip = clsActiveFilters.CreateStrip();
+
+            strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            strip.SetBounds(
+                dgvInvoicesList.Left,
+                dgvInvoicesList.Top,
+                dgvInvoicesList.Width,
+                30);
+
+            // الجدول بينزل بمقدار الشريط عشان مايتغطاش.
+            dgvInvoicesList.Top += 34;
+            dgvInvoicesList.Height = Math.Max(140, dgvInvoicesList.Height - 34);
+
+            Controls.Add(strip);
+            strip.BringToFront();
+
+            _activeFilters = clsActiveFilters
+                .Attach(strip, ApplyFilters)
+                .Add("بحث",
+                    () => stxbxInvoiceNumber.Text.Trim(),
+                    () => stxbxInvoiceNumber.Text = string.Empty)
+                .Add("الفترة",
+                    () => smbxPeriod.SelectedIndex > 0 ? smbxPeriod.Text : string.Empty,
+                    () => smbxPeriod.SelectedIndex = 0)
+                .Add("الحالة",
+                    () => cmbPaymentStatus.SelectedIndex > 0 ? cmbPaymentStatus.Text : string.Empty,
+                    () => cmbPaymentStatus.SelectedIndex = 0);
         }
 
         private void ApplyPeriodToDatePickers(PeriodFilter period)
@@ -527,12 +574,9 @@ namespace SabraForSpareParts.Screens
             {
                 if (invoice.Status == InvoicePaymentStatus.Paid)
                 {
-                    var confirm = MessageBox.Show(
-                        "هل أنت متأكد من عمل مرتجع للفاتورة رقم " + invoice.InvoiceNumber + "؟",
-                        "تأكيد المرتجع", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2);
+                    var confirm = SabraDialogs.Confirm("تأكيد المرتجع", "هل أنت متأكد من عمل مرتجع للفاتورة رقم " + invoice.InvoiceNumber + "؟");
 
-                    if (confirm == DialogResult.Yes)
+                    if (confirm)
                         ProcessInvoiceReturn(invoice);
                 }
                 else
@@ -566,7 +610,7 @@ namespace SabraForSpareParts.Screens
             var methods = clsLookupCache.PaymentMethods;
             if (methods == null || methods.Count == 0)
             {
-                MessageBox.Show("لا توجد طرق دفع معرفة.", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(clsSystemNames.NoPaymentMethods, "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 

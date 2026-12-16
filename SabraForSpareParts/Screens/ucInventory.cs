@@ -42,12 +42,17 @@ namespace SabraForSpareParts.Screens
         // الصفحة المحمّلة بس ويحسب إن القطعة مش موجودة.
         private readonly System.Windows.Forms.Timer _searchTimer = new() { Interval = 400 };
 
+        // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
+        private clsActiveFilters _activeFilters;
+
         public ucInventory()
         {
             InitializeComponent();
 
             // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
             clsFilterRow.Build(spnlDataGridViewOPtions);
+
+            AttachActiveFilters();
 
             Load += ucInventory_Load;
 
@@ -434,6 +439,43 @@ namespace SabraForSpareParts.Screens
             _bindingSource.DataSource = result;
 
             UpdateResultCount(result.Count);
+
+            _activeFilters?.Refresh();
+        }
+
+        /// <summary>
+        /// شريط صغير بين صف الفلاتر والجدول بيعرض الفلاتر الشغالة،
+        /// وكل واحد بيتشال لوحده من غير ما المستخدم يفتح القوايم تاني.
+        /// </summary>
+        private void AttachActiveFilters()
+        {
+            if (_activeFilters != null || sabraTableLayoutPanel1 == null || sabraDataGridView1 == null)
+                return;
+
+            FlowLayoutPanel strip = clsActiveFilters.CreateStrip();
+            strip.Dock = DockStyle.Fill;
+
+            // بنزقّ صف جديد للشريط بين صف الفلاتر والجدول.
+            sabraTableLayoutPanel1.RowCount += 1;
+            sabraTableLayoutPanel1.RowStyles.Insert(2, new RowStyle(SizeType.Absolute, 34F));
+            sabraTableLayoutPanel1.SetRow(sabraDataGridView1, 3);
+            sabraTableLayoutPanel1.SetColumnSpan(strip, 12);
+            sabraTableLayoutPanel1.Controls.Add(strip, 0, 2);
+
+            _activeFilters = clsActiveFilters
+                .Attach(strip, ApplyFilters)
+                .Add("بحث",
+                    () => stxbxSearch.Text.Trim(),
+                    () => stxbxSearch.Text = string.Empty)
+                .Add("التصنيف",
+                    () => scbxClassification.SelectedIndex > 0 ? scbxClassification.Text : string.Empty,
+                    () => scbxClassification.SelectedIndex = 0)
+                .Add("الماركة",
+                    () => scbxBrand.SelectedIndex > 0 ? scbxBrand.Text : string.Empty,
+                    () => scbxBrand.SelectedIndex = 0)
+                .Add("الحالة",
+                    () => cmbInventoryStatus.SelectedIndex > 0 ? cmbInventoryStatus.Text : string.Empty,
+                    () => cmbInventoryStatus.SelectedIndex = 0);
         }
 
         private bool ContainsText(

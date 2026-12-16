@@ -234,14 +234,9 @@ namespace SabraForSpareParts.Screens
             }
             else
             {
-                var confirm = MessageBox.Show(
-                    $"صرف مرتب {row.Name} لشهر {_monthYear}؟\n\nالصافي: {row.BasicSalary:N2} ج",
-                    "صرف المرتب",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2);
+                var confirm = SabraDialogs.Confirm("صرف المرتب", $"صرف مرتب {row.Name} لشهر {_monthYear}؟\n\nالصافي: {row.BasicSalary:N2} ج");
 
-                if (confirm != DialogResult.Yes)
+                if (!confirm)
                     return;
             }
 
@@ -310,7 +305,7 @@ namespace SabraForSpareParts.Screens
 
             if (methods == null || methods.Count == 0)
             {
-                MessageBox.Show("مفيش طرق دفع معرّفة في قاعدة البيانات.", "طرق الدفع",
+                MessageBox.Show(clsSystemNames.NoPaymentMethods, "طرق الدفع",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return 0;
             }

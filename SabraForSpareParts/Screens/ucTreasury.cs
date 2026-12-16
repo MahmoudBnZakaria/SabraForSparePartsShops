@@ -322,7 +322,7 @@ namespace SabraForSpareParts.Screens
             var methodsResult = _treasuryBusiness.GetPaymentMethods();
             if (!methodsResult.Success || methodsResult.Data == null || methodsResult.Data.Count == 0)
             {
-                MessageBox.Show(methodsResult.Success ? "لا توجد طرق دفع معرفة." : methodsResult.Message,
+                MessageBox.Show(methodsResult.Success ? clsSystemNames.NoPaymentMethods : methodsResult.Message,
                     "تعذر تحميل طرق الدفع", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
