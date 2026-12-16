@@ -999,32 +999,65 @@ namespace SabraForSpareParts
             ScaleForZoom(newScreen);
 
             // كروت الأرقام بتاخد ارتفاعها من محتواها بدل ٩٦ ثابتة.
-            newScreen.Load += (_, _) => clsStatCard.FixAll(newScreen);
+            newScreen.Load += (_, _) =>
+                SafeScreenStep(newScreen, "clsStatCard", () => clsStatCard.FixAll(newScreen));
 
-            // قواعد التخطيط الواحدة بتتطبق على كل شاشة بعد ما تبني حاويتها.
-            newScreen.Load += (_, _) => clsScreen.Normalize(newScreen);
+            // قواعد التخطيط الواحدة بتتطبق على كل شاشة بعد ما تبني حاويتها،
+            // وبعد ما الشاشة تترسم وتاخد مقاسها الحقيقي — مش أثناء Load.
+            newScreen.Load += (_, _) => SafeScreenStep(newScreen, "clsScreen", () =>
+            {
+                if (!newScreen.IsHandleCreated)
+                {
+                    clsScreen.Normalize(newScreen);
+                    return;
+                }
+
+                newScreen.BeginInvoke((Action)(() =>
+                    SafeScreenStep(newScreen, "clsScreen", () => clsScreen.Normalize(newScreen))));
+            });
 
             // حالة فاضية لكل جدول في الشاشة.
-            newScreen.Load += (_, _) => clsEmptyState.AttachAll(newScreen);
+            newScreen.Load += (_, _) =>
+                SafeScreenStep(newScreen, "clsEmptyState", () => clsEmptyState.AttachAll(newScreen));
 
             // كليك يمين على الصف = نفس فعل أزرار الصف.
-            newScreen.Load += (_, _) => clsRowMenu.AttachAll(newScreen);
+            newScreen.Load += (_, _) =>
+                SafeScreenStep(newScreen, "clsRowMenu", () => clsRowMenu.AttachAll(newScreen));
 
             // ترتيب Tab منطقي + التركيز على أول حقل لما الشاشة تفتح.
-            newScreen.Load += (_, _) =>
+            newScreen.Load += (_, _) => SafeScreenStep(newScreen, "clsKeyboard", () =>
             {
                 clsKeyboard.FixTabOrder(newScreen);
                 clsKeyboard.FocusFirstInput(newScreen);
 
                 // لقطة لقيم الكومبو/التاريخ/الأرقام عشان نعرف لو المستخدم غيّرها.
                 clsUnsavedState.CaptureBaseline(newScreen);
-            };
+            });
 
             WireScreenEvents(newScreen);
 
             _screenCache.Add(screen, newScreen);
 
             return newScreen;
+        }
+
+        /// <summary>
+        /// أي خطوة بتتظبط على الشاشة بعد ما تفتح مينفعش توقف الشاشة:
+        /// لو رمت استثناء بنكتبه في اللوج ونكمّل، عشان الشاشة تفضل شغالة.
+        /// </summary>
+        private static void SafeScreenStep(SabraUserControl screen, string step, Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                Sabra.DataLayer.clsLogger.Error(
+                    $"خطوة {step} فشلت على {screen?.GetType().Name}",
+                    ex,
+                    "layout");
+            }
         }
 
         private SabraUserControl CreateScreen(MenuScreen screen)

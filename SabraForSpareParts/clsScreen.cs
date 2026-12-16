@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -10,13 +11,32 @@ namespace SabraForSpareParts
     ///
     /// كل شاشة عندها حاوية واحدة (TableLayoutPanel بعمود واحد):
     /// الهيدر، الكروت، الفلاتر، شريط الشيبس، والجدول — بالترتيب ده.
-    /// القاعدة: كل صف بارتفاع محتواه + حشو clsMetrics، والجدول وحده اللي
-    /// بياخد الباقي. مفيش صف تاني بيتمدد، ومفيش صف بياخد ارتفاع أكبر من محتواه.
+    /// القاعدة: كل صف بارتفاع محتواه + حشو clsMetrics، والجدول وحده
+    /// بياخد الباقي.
+    ///
+    /// الدرس من v45: النسخة اللي كانت بتقيس كل حاجة وتثبّت الصفوف على
+    /// القياس ده كانت بتصفّر الشاشات. القياس وقت Load ممكن يطلع صفر
+    /// (الشاشة لسه ما خدتش مقاسها، أو الابن Dock فمفيش إحداثيات تتقاس)،
+    /// وساعتها الصف بيتقفل على ٨ بكسل والكنترول جواه بيختفي.
+    ///
+    /// فالقواعد هنا بقت:
+    /// - مفيش شغل غير لما الشاشة يكون لها مقاس حقيقي (وإلا نستنى أول SizeChanged).
+    /// - نقيس بس اللي إحداثياته واضحة (Dock = None)، وبـPreferredSize كمان.
+    /// - أي قياس صفر = نسيب الصف بارتفاعه من التصميم، ممنوع صفر.
+    /// - مفيش تصغير لأي صف، ومفيش MinimumSize، وأقل ارتفاع ٢٤.
+    /// - الحاوية اللي فيها الجدول بس هي اللي تاخد الباقي.
+    /// - بعد أي تعديل: عدد الكنترولز الظاهرة لازم ما يقلّش، وإلا نرجّع كل حاجة زي ما كانت.
     /// </summary>
     internal static class clsScreen
     {
         /// <summary>أقصى ارتفاع مسموح لصف مش جدول (حماية من أي انتفاخ).</summary>
         private const int MaxRowHeight = 320;
+
+        /// <summary>أقل ارتفاع مقبول لصف فيه محتوى فعلي.</summary>
+        private const int MinRowHeight = 24;
+
+        /// <summary>الشاشات اللي مستنية مقاسها عشان نعيد القياس مرة واحدة.</summary>
+        private static readonly HashSet<Control> PendingRetry = new HashSet<Control>();
 
         /// <summary>
         /// بتظبط قواعد التخطيط على حاوية الشاشة. بتتنادى بعد ما الشاشة تبني حاويتها،
@@ -27,95 +47,314 @@ namespace SabraForSpareParts
             if (host == null || host.IsDisposed)
                 return;
 
-            TableLayoutPanel root = FindRoot(host);
-
-            if (root == null)
-                return;
-
-            root.SuspendLayout();
-
             try
             {
+                TableLayoutPanel root = FindRoot(host);
+
+                if (root == null || root.RowStyles.Count == 0)
+                    return;
+
+                // لسه ما اترسمتش: أي قياس دلوقتي هيكون صفر، والنتيجة صفوف مقفولة.
+                if (host.ClientSize.Width <= 0 || host.ClientSize.Height <= 0 ||
+                    root.Width <= 0 || root.Height <= 0)
+                {
+                    RetryWhenSized(host);
+                    return;
+                }
+
+                int visibleBefore = CountVisible(host);
+
+                // لقطة لكل حاجة هنعدّلها، عشان نرجّعها لو الشاشة خسرت كنترول.
+                var rowSnapshot = new List<RowState>();
+                var maxSnapshot = new Dictionary<Control, Size>();
+
                 for (int i = 0; i < root.RowStyles.Count; i++)
                 {
                     RowStyle style = root.RowStyles[i];
+                    rowSnapshot.Add(new RowState(i, style.SizeType, style.Height));
 
-                    var children = root.Controls
-                        .Cast<Control>()
-                        .Where(c => root.GetRow(c) == i)
-                        .ToList();
-
-                    if (children.Count == 0)
-                        continue;
-
-                    // صف الجدول هو الوحيد اللي بيمتد.
-                    if (children.Any(c => c is DataGridView))
+                    foreach (Control child in root.Controls.Cast<Control>().Where(c => root.GetRow(c) == i))
                     {
-                        if (style.SizeType != SizeType.Percent)
+                        if (!maxSnapshot.ContainsKey(child))
+                            maxSnapshot[child] = child.MaximumSize;
+                    }
+                }
+
+                int adjusted = 0;
+                int skipped = 0;
+
+                root.SuspendLayout();
+
+                try
+                {
+                    for (int i = 0; i < root.RowStyles.Count; i++)
+                    {
+                        RowStyle style = root.RowStyles[i];
+
+                        List<Control> children = root.Controls
+                            .Cast<Control>()
+                            .Where(c => root.GetRow(c) == i)
+                            .ToList();
+
+                        if (children.Count == 0)
+                            continue;
+
+                        // صف الجدول (مباشرة أو جوه حاوية) هو الوحيد اللي بيمتد.
+                        if (children.Any(ContainsGrid))
                         {
-                            style.SizeType = SizeType.Percent;
-                            style.Height = 100F;
+                            if (style.SizeType != SizeType.Percent)
+                            {
+                                style.SizeType = SizeType.Percent;
+                                style.Height = 100F;
+                            }
+
+                            Release(children);
+                            adjusted++;
+                            continue;
                         }
 
-                        continue;
+                        // الصفوف النسبية مبنلمسهاش خالص: التصميم هو اللي حددها،
+                        // وتحويلها لمطلق هو اللي كان بيقفل الشاشات.
+                        if (style.SizeType == SizeType.Percent)
+                        {
+                            skipped++;
+                            continue;
+                        }
+
+                        // بنقيس بس الصفوف اللي إحداثيات محتواها واضحة.
+                        int measured = MeasuredHeight(children);
+
+                        if (measured <= 0)
+                        {
+                            skipped++;
+                            continue;
+                        }
+
+                        int target = Math.Max(
+                            MinRowHeight,
+                            Math.Min(MaxRowHeight, measured + clsMetrics.RowGap));
+
+                        int current = (int)Math.Round(style.Height);
+
+                        // مفيش تصغير: لو الصف أكبر من محتواه سيبها زي ما هي.
+                        if (target <= current)
+                        {
+                            skipped++;
+                            continue;
+                        }
+
+                        style.Height = target;
+
+                        // سقف بس على ارتفاع الصف كامل، ومفيش حد أدنى خالص:
+                        // الحد الأدنى هو اللي كان بيقصّ المحتوى ويخفيه.
+                        Ceiling(children, target);
+                        adjusted++;
                     }
-
-                    if (style.SizeType == SizeType.Absolute &&
-                        children.All(c => c is FlowLayoutPanel || c is Panel && c.Controls.OfType<FlowLayoutPanel>().Any()))
-                    {
-                        // صف كروت: ارتفاع ثابت من المقاييس.
-                        style.Height = clsMetrics.StatCardRow;
-                        Pin(children, clsMetrics.StatCardHeight);
-                        continue;
-                    }
-
-                    if (style.SizeType != SizeType.Absolute)
-                    {
-                        style.SizeType = SizeType.Absolute;
-                        style.Height = Math.Min(MaxRowHeight, NeededHeight(children) + clsMetrics.RowGap);
-                        Pin(children, (int)style.Height - clsMetrics.RowGap);
-                        continue;
-                    }
-
-                    // أي صف ثابت تاني: نضبطه على قد محتواه بالظبط.
-                    int needed = Math.Min(MaxRowHeight, NeededHeight(children) + clsMetrics.RowGap);
-
-                    style.Height = needed;
-                    Pin(children, needed - clsMetrics.RowGap);
                 }
+                finally
+                {
+                    root.ResumeLayout(true);
+                }
+
+                int visibleAfter = CountVisible(host);
+
+                if (visibleAfter < visibleBefore)
+                {
+                    // القاعدة المهمة: التخطيط ممنوع يخفّي أي كنترول.
+                    root.SuspendLayout();
+
+                    try
+                    {
+                        foreach (RowState state in rowSnapshot)
+                        {
+                            RowStyle style = root.RowStyles[state.Index];
+                            style.SizeType = state.SizeType;
+                            style.Height = state.Height;
+                        }
+
+                        foreach (KeyValuePair<Control, Size> pair in maxSnapshot)
+                        {
+                            if (pair.Key != null && !pair.Key.IsDisposed)
+                                pair.Key.MaximumSize = pair.Value;
+                        }
+                    }
+                    finally
+                    {
+                        root.ResumeLayout(true);
+                    }
+
+                    Sabra.DataLayer.clsLogger.Warning(
+                        $"clsScreen {host.GetType().Name}: التعديل كان بيخفّي كنترولز " +
+                        $"({visibleBefore} → {visibleAfter}) — اترجّع زي التصميم",
+                        "layout");
+
+                    return;
+                }
+
+                Sabra.DataLayer.clsLogger.Info(
+                    $"clsScreen {host.GetType().Name}: صفوف معدّلة {adjusted} — متسابة زي التصميم {skipped} — " +
+                    $"كنترولز ظاهرة {visibleBefore} → {visibleAfter} — حاوية {root.Width}x{root.Height}",
+                    "layout");
             }
-            finally
+            catch (Exception ex)
             {
-                root.ResumeLayout(true);
+                // أي خطأ في طبقة التخطيط مينفعش يمنع شاشة إنها تفتح.
+                Sabra.DataLayer.clsLogger.Error(
+                    "clsScreen.Normalize فشل على " + host.GetType().Name,
+                    ex,
+                    "layout");
             }
         }
 
-        private static void Pin(System.Collections.Generic.List<Control> children, int height)
+        /// <summary>حالة صف قبل التعديل.</summary>
+        private readonly struct RowState
+        {
+            public RowState(int index, SizeType sizeType, float height)
+            {
+                Index = index;
+                SizeType = sizeType;
+                Height = height;
+            }
+
+            public int Index { get; }
+            public SizeType SizeType { get; }
+            public float Height { get; }
+        }
+
+        /// <summary>عدد الكنترولز الظاهرة في الشاشة كلها.</summary>
+        private static int CountVisible(Control host)
+        {
+            int count = 0;
+
+            foreach (Control child in host.Controls)
+            {
+                if (!child.Visible)
+                    continue;
+
+                count++;
+
+                if (child.HasChildren)
+                    count += CountVisible(child);
+            }
+
+            return count;
+        }
+
+        /// <summary>سقف ارتفاع للابن، من غير أي حد أدنى.</summary>
+        private static void Ceiling(List<Control> children, int height)
         {
             if (height <= 0)
                 return;
 
             foreach (Control child in children)
             {
-                child.MinimumSize = new Size(0, height);
+                if (child is DataGridView)
+                    continue;
+
                 child.MaximumSize = new Size(0, height);
             }
         }
 
-        /// <summary>أطول محتوى داخل الكنترولز بتاعة الصف.</summary>
-        private static int NeededHeight(System.Collections.Generic.List<Control> children)
+        /// <summary>بترجّع الابن لحريته (بتشيل أي سقف قديم).</summary>
+        private static void Release(List<Control> children)
         {
-            int needed = 0;
+            foreach (Control child in children)
+            {
+                if (child.MaximumSize.Height != 0)
+                    child.MaximumSize = Size.Empty;
+            }
+        }
+
+        /// <summary>
+        /// أطول محتوى في الصف — بترجع صفر لو مفيش قياس موثوق،
+        /// وساعتها الصف بيسيب على حاله.
+        /// </summary>
+        private static int MeasuredHeight(List<Control> children)
+        {
+            int best = 0;
 
             foreach (Control child in children)
             {
-                if (child is DataGridView)
+                if (!child.Visible)
                     continue;
 
-                needed = Math.Max(needed, clsMeasure.ContentHeight(child, 0));
+                // إحداثيات الكنترول نفسه لو مش ممتد.
+                if (child.Dock == DockStyle.None)
+                    best = Math.Max(best, child.Bottom);
+
+                // وأعمق كنترول جواه بإحداثيات واضحة (مهما كان مستوى التداخل).
+                best = Math.Max(best, DeepBottom(child));
+
+                // ولو لسه مفيش رقم، نسأل الكنترول عن المقاس اللي محتاجه.
+                if (best <= 0)
+                {
+                    int preferred = child.GetPreferredSize(new Size(
+                        Math.Max(child.Width, 1),
+                        Math.Max(child.Height, 1))).Height;
+
+                    best = Math.Max(best, preferred);
+                }
             }
 
-            return needed;
+            return best;
+        }
+
+        /// <summary>
+        /// أعمق نقطة في الكنترول بتعتمد على إحداثيات التصميم، مش على الارتفاع الحالي.
+        /// الكنترول الممتد مش بنستخدم نهايته (هي ارتفاع الحاوية)، بننزل جواه.
+        /// </summary>
+        private static int DeepBottom(Control container)
+        {
+            int best = 0;
+
+            foreach (Control child in container.Controls)
+            {
+                if (!child.Visible)
+                    continue;
+
+                if (child.Dock == DockStyle.None)
+                    best = Math.Max(best, child.Bottom);
+                else
+                    best = Math.Max(best, DeepBottom(child));
+            }
+
+            return best;
+        }
+
+        /// <summary>هل الكنترول ده أو جواه جدول بيانات؟</summary>
+        private static bool ContainsGrid(Control control)
+        {
+            if (control is DataGridView)
+                return true;
+
+            foreach (Control child in control.Controls)
+            {
+                if (ContainsGrid(child))
+                    return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// لو الشاشة اتفتحت قبل ما تاخد مقاسها، بنعيد القياس مرة واحدة
+        /// أول ما المقاس يوصل. مفيش إعادة تركيب للحادث بعد كده.
+        /// </summary>
+        private static void RetryWhenSized(Control host)
+        {
+            if (!PendingRetry.Add(host))
+                return;
+
+            void OnSized(object sender, EventArgs e)
+            {
+                host.SizeChanged -= OnSized;
+                PendingRetry.Remove(host);
+
+                if (!host.IsDisposed)
+                    Normalize(host);
+            }
+
+            host.SizeChanged += OnSized;
         }
 
         /// <summary>حاوية الشاشة: أول TableLayoutPanel ممتد على الكل.</summary>

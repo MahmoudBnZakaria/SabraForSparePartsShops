@@ -83,6 +83,10 @@ namespace SabraForSpareParts.Screens
         private void ucInventory_Load(object sender, EventArgs e)
         {
             SetupGridColumns();
+
+            // العمود المدمج بيتعبّى من الحدث (التصنيف / الماركة).
+            sabraDataGridView1.CellFormatting -= InventoryGrid_CellFormatting;
+            sabraDataGridView1.CellFormatting += InventoryGrid_CellFormatting;
             SetupGrid();
             LoadInventory();
             SetupFilters();
@@ -274,17 +278,16 @@ namespace SabraForSpareParts.Screens
                         DataGridViewAutoSizeColumnMode.Fill
                 });
 
+            // التصنيف والماركة في عمود واحد بدل عمودين (قرار بند ٦٥):
+            // العمود بياخد القيمتين من الحدث CellFormatting.
             sabraDataGridView1.Columns.Add(
-                CreateTextColumn(
-                    "CategoryName",
-                    "CategoryName",
-                    "التصنيف"));
-
-            sabraDataGridView1.Columns.Add(
-                CreateTextColumn(
-                    "BrandName",
-                    "BrandName",
-                    "الماركة"));
+                new DataGridViewTextBoxColumn
+                {
+                    Name = "CategoryBrand",
+                    DataPropertyName = "CategoryName",
+                    HeaderText = "التصنيف / الماركة",
+                    AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+                });
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
@@ -306,23 +309,32 @@ namespace SabraForSpareParts.Screens
 
             sabraDataGridView1.Columns["SellingPrice"].DefaultCellStyle.Format = "N2";
 
-            sabraDataGridView1.Columns.Add(
-                CreateButtonColumn(
-                    "btnView",
-                    "عرض",
-                    "عرض"));
+            // الأزرار بقت أيقونات صغيرة بعرض ثابت بدل نص طويل بياكل الجدول.
+            sabraDataGridView1.Columns.Add(CreateIconColumn("btnView", "👁", "عرض"));
+            sabraDataGridView1.Columns.Add(CreateIconColumn("btnEdit", "✎", "تعديل"));
+            sabraDataGridView1.Columns.Add(CreateIconColumn("btnMovement", "⇄", "تسوية"));
+        }
 
-            sabraDataGridView1.Columns.Add(
-                CreateButtonColumn(
-                    "btnEdit",
-                    "تعديل",
-                    "تعديل"));
+        /// <summary>عمود زرار بشكل أيقونة صغيرة بعرض ثابت.</summary>
+        private static DataGridViewButtonColumn CreateIconColumn(string name, string icon, string tooltip)
+        {
+            var column = new DataGridViewButtonColumn
+            {
+                Name = name,
+                HeaderText = string.Empty,
+                Text = icon,
+                UseColumnTextForButtonValue = true,
+                FlatStyle = FlatStyle.Flat,
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
+                Width = 40,
+                MinimumWidth = 36,
+                Resizable = DataGridViewTriState.False
+            };
 
-            sabraDataGridView1.Columns.Add(
-                CreateButtonColumn(
-                    "btnMovement",
-                    "تسوية",
-                    "تسوية"));
+            // التلميح بيوضّح معنى الأيقونة (بيتنسخ لكل خلية من القالب).
+            column.CellTemplate.ToolTipText = tooltip;
+
+            return column;
         }
 
         private DataGridViewTextBoxColumn CreateTextColumn(
@@ -945,6 +957,30 @@ namespace SabraForSpareParts.Screens
                 sabraDataGridView1,
                 "Inventory",
                 "المخزون");
+        }
+
+        /// <summary>تعبئة عمود «التصنيف / الماركة» من القيمتين.</summary>
+        private void InventoryGrid_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0)
+                return;
+
+            if (sabraDataGridView1.Columns[e.ColumnIndex].Name != "CategoryBrand")
+                return;
+
+            if (sabraDataGridView1.Rows[e.RowIndex].DataBoundItem is not InventoryItem item)
+                return;
+
+            string category = item.CategoryName ?? string.Empty;
+            string brand = item.BrandName ?? string.Empty;
+
+            e.Value = string.IsNullOrWhiteSpace(brand)
+                ? category
+                : string.IsNullOrWhiteSpace(category)
+                    ? brand
+                    : $"{category} / {brand}";
+
+            e.FormattingApplied = true;
         }
     }
 
