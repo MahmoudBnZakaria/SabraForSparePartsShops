@@ -16,7 +16,7 @@ namespace SabraForSpareParts
     {
         private const int Padding = 8;
         private const int Gap = 4;
-        private const int MaxDescriptionLines = 3;
+        private const int MaxDescriptionLines = 2;
 
         /// <summary>بيمشي على الشاشة ويلاقي صفوف الكروت ويظبطها.</summary>
         public static void FixAll(Control root)

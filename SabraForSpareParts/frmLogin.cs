@@ -98,9 +98,12 @@ namespace SabraForSpareParts
 
         private void StartTitleAnimation()
         {
-            // العنوان بقى ثابت — الأنيميشن حرف حرف كان بيلفت النظر في كل فتحة.
+            // الأنيميشن رجع زي الأول (بدون كشيدة في النص).
+            _animationPhase = PHASE_SABRA;
+            _animationIndex = 0;
             ClearTitles();
-            SetFullTitles();
+            _titleTimer.Interval = 75;
+            _titleTimer.Start();
         }
 
         /// <summary>بيحط العنوان كامل مرة واحدة.</summary>

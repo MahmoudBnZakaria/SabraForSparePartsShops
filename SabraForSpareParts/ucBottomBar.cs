@@ -198,7 +198,9 @@ namespace SabraForSpareParts
         {
             if (lblTime != null)
             {
-                lblTime.Text = DateTime.Now.ToString("HH:mm");
+                // وقت ١٢ ساعة بالثواني، وص/م بالعربي بدل AM/PM.
+                DateTime now = DateTime.Now;
+                lblTime.Text = now.ToString("hh:mm:ss") + " " + (now.Hour < 12 ? "ص" : "م");
             }
         }
 

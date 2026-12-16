@@ -89,6 +89,9 @@ namespace SabraForSpareParts
             // قياسات فعلية للسايدبار في اللوج، عشان أي مشكلة تخطيط تتشخص بأرقام
             // من جهاز المستخدم بدل تخمين.
             Shown += (_, _) => LogLayoutMetrics();
+
+            // لو المستخدم كبّر/صغّر النافذة، عرض الشاشة يتبع المساحة المتاحة.
+            Resize += (_, _) => FitScreenWidth(_currentScreen);
         }
 
         private void LogLayoutMetrics()
@@ -227,7 +230,11 @@ namespace SabraForSpareParts
                 Dock = DockStyle.Fill,
                 Margin = new Padding(0),
                 Padding = new Padding(0),
-                BackColor = Color.WhiteSmoke
+                BackColor = Color.WhiteSmoke,
+
+                // الشاشات مرسومة على لوحة أكبر من مساحة العرض على 1366،
+                // فالسكرول هنا هو اللي بيمنع قص المحتوى.
+                AutoScroll = true
             };
 
             var layout = new TableLayoutPanel
@@ -408,8 +415,17 @@ namespace SabraForSpareParts
 
                     if (!_screenHost.Controls.Contains(tab.Content))
                     {
-                        tab.Content.Dock = DockStyle.Fill;
+                        // مش Dock=Fill: لو الحاوية أصغر من لوحة تصميم الشاشة،
+                        // الـFill بيقص المحتوى، وبدون Dock الـAutoScroll بيشتغل.
+                        tab.Content.Dock = DockStyle.None;
                         tab.Content.Margin = new Padding(0);
+                        tab.Content.Location = new Point(0, 0);
+
+                        // العرض بياخد عرض المساحة المتاحة (الشاشات مرسومة على ١٦٢٨،
+                        // فالفرق كان بيعمل سكرول أفقي وكروت مقصوصة)، والارتفاع
+                        // بيفضل بارتفاع التصميم عشان السكرول الرأسي يشتغل.
+                        FitScreenWidth(tab.Content);
+
                         _screenHost.Controls.Add(tab.Content);
                     }
 
@@ -708,6 +724,23 @@ namespace SabraForSpareParts
         #region اختصارات الكيبورد وشاشة كاملة
 
         /// <summary>Esc: يلغي تحديد الجدول اللي عليه التركيز بدل ما يقفل الشاشة.</summary>
+        /// <summary>
+        /// بتظبط عرض الشاشة على عرض المساحة المتاحة. الكنترولز المرسومة بـAnchor
+        /// Left|Right بتتمدد/تتقلص معاها، فمفيش سكرول أفقي ولا كروت مقصوصة.
+        /// </summary>
+        private void FitScreenWidth(Control screen)
+        {
+            if (screen == null || _screenHost == null)
+                return;
+
+            int width = _screenHost.ClientSize.Width;
+
+            if (width <= 0 || screen.Width == width)
+                return;
+
+            screen.Width = width;
+        }
+
         private void Screen_NavigationRequested(object sender, MenuScreen target)
         {
             LoadScreen(target);
