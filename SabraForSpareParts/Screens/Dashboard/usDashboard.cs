@@ -59,9 +59,19 @@ namespace SabraForSpareParts.Screens
 
             BuildRootLayout();
 
-
-
-            LoadDashboardData();
+            // تحميل البيانات مينفعش يمنع الشاشة إنها تفتح:
+            // لو الداتابيز رفضت أو صلاحية ناقصة، الشاشة بتظهر وبنكتب السبب في اللوج.
+            try
+            {
+                LoadDashboardData();
+            }
+            catch (Exception ex)
+            {
+                Sabra.DataLayer.clsLogger.Error(
+                    "تحميل بيانات لوحة التحكم فشل",
+                    ex,
+                    "dashboard");
+            }
         }
 
         /// <summary>

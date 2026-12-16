@@ -987,7 +987,24 @@ namespace SabraForSpareParts
                 return cachedScreen;
             }
 
-            SabraUserControl newScreen = CreateScreen(screen);
+            SabraUserControl newScreen;
+
+            try
+            {
+                newScreen = CreateScreen(screen);
+            }
+            catch (Exception ex)
+            {
+                // شاشة فشلت وهي بتتبني: بدل ما تاب المحتوى يفضل فاضي،
+                // بنعرض لوحة فيها سبب الفشل. مش بتتخزن في الكاش،
+                // فإغلاق التاب وفتحه تاني بيحاول من جديد.
+                Sabra.DataLayer.clsLogger.Error(
+                    $"بناء الشاشة {screen} فشل",
+                    ex,
+                    "navigation");
+
+                return new ucScreenError(screen.GetDisplayName(), ex);
+            }
 
             if (newScreen == null)
                 return null;
