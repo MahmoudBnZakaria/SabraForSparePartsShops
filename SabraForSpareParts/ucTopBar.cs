@@ -27,6 +27,8 @@ namespace SabraForSpareParts
 
             BuildLayout();
 
+            WireToolTips();
+
             ConfigureTopBar();
         }
 
@@ -37,6 +39,19 @@ namespace SabraForSpareParts
         /// كل كنترول Dock = Fill والمسافات من Margin، فالشريط بيتمدد
         /// ويتقلص مع النافذة من غير تراكب.
         /// </summary>
+        /// <summary>
+        /// أزرار الهيدر أيقونات بس، فمن غير تولتيب المستخدم مش عارف وظيفتها.
+        /// </summary>
+        private void WireToolTips()
+        {
+            var tip = new ToolTip();
+
+            tip.SetToolTip(AddNewPart, "إضافة قطعة جديدة");
+            tip.SetToolTip(btnNewInvoice, "فاتورة بيع جديدة");
+            tip.SetToolTip(btnInverntoryAlerts, "تنبيهات المخزون");
+            tip.SetToolTip(fwPbxUserAvatar, "حساب المستخدم");
+        }
+
         private void BuildLayout()
         {
             var root = new TableLayoutPanel

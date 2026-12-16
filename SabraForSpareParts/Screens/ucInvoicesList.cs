@@ -136,7 +136,7 @@ namespace SabraForSpareParts.Screens
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 104F)); // كروت الإجماليات
             _rootLayout.RowStyles.Add(new RowStyle(
                 SizeType.Absolute,
-                Math.Max(60, spnlDataGridViewOPtions.Height) + clsMetrics.RowGap)); // صف الفلاتر
+                Math.Min(Math.Max(60, spnlDataGridViewOPtions.Height), 200) + clsMetrics.RowGap)); // صف الفلاتر
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));  // الفلاتر المفعّلة
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));  // الجدول
 

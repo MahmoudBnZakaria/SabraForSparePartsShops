@@ -77,12 +77,15 @@ namespace SabraForSpareParts
             };
 
             Button zoomIn = CreateZoomButton("+");
+            _toolTip.SetToolTip(zoomIn, "تكبير (Ctrl + +)");
             zoomIn.Click += (_, _) => NudgeZoom(10);
 
             Button zoomOut = CreateZoomButton("−");
+            _toolTip.SetToolTip(zoomOut, "تصغير (Ctrl + -)");
             zoomOut.Click += (_, _) => NudgeZoom(-10);
 
             Button reset = CreateZoomButton("100");
+            _toolTip.SetToolTip(reset, "رجوع للنسبة 100% (Ctrl + 0)");
             reset.Size = new Size(44, 30);
             reset.Click += (_, _) => NudgeZoom(100 - ZoomPercent, immediate: true);
 
@@ -104,6 +107,9 @@ namespace SabraForSpareParts
                 ZoomChanged?.Invoke(this, ZoomPercent);
             };
         }
+
+        // تولتيب واحد للشريط كله.
+        private readonly ToolTip _toolTip = new ToolTip();
 
         private static Button CreateZoomButton(string text)
         {

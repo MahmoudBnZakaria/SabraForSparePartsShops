@@ -208,6 +208,16 @@ namespace SabraForSpareParts
 
             host.Controls.Add(root);
 
+            // لو المحتوى أطول من الكارت، الكارت بيكبر على قد محتواه
+            // بدل ما الصفوف تتقص من تحت.
+            int needed = root.Padding.Vertical;
+
+            foreach (RowStyle style in root.RowStyles)
+                needed += (int)style.Height;
+
+            if (host.Height < needed)
+                host.Height = needed;
+
             return true;
         }
     }

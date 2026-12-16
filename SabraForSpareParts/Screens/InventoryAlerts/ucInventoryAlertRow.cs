@@ -18,6 +18,9 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
         public ucInventoryAlertRow()
         {
             InitializeComponent();
+
+            // الصف كان بإحداثيات ثابتة؛ بقى جدول بنسب من التصميم الأصلي.
+            clsAutoGrid.Build(this);
         }
 
         public void SetAlert(string partName, int currentStock, int minimumStock, AlertType alertType)

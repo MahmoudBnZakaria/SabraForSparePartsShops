@@ -39,6 +39,29 @@ namespace SabraForSpareParts.Screens
         /// بعمودين (الليبل والحقل). مفيش أي رقم بكسل في الترتيب،
         /// فالشاشة بتتظبط لوحدها على أي مقاس نافذة.
         /// </summary>
+        /// <summary>
+        /// تحقق فوري من البريد: لو النص مش بريد صحيح، الليبل بيتحول لتحذير أحمر،
+        /// وأول ما يبقى صح بيرجع لشكله الطبيعي.
+        /// </summary>
+        private void WireLiveEmailValidation()
+        {
+            if (stbxMainEmail == null || sabraLabel8 == null)
+                return;
+
+            string original = sabraLabel8.Text;
+            Color originalColor = sabraLabel8.ForeColor;
+
+            stbxMainEmail.TextChanged += (_, _) =>
+            {
+                string email = stbxMainEmail.Text.Trim();
+
+                bool invalid = !string.IsNullOrWhiteSpace(email) && !IsValidEmail(email);
+
+                sabraLabel8.Text = invalid ? "بريد إلكتروني غير صحيح" : original;
+                sabraLabel8.ForeColor = invalid ? clsTheme.Danger : originalColor;
+            };
+        }
+
         private void BuildLayout()
         {
             var fields = new (Control Label, Control Input)[]
@@ -49,6 +72,9 @@ namespace SabraForSpareParts.Screens
                 (sabraLabel6, stbxPhoneNumber),
                 (sabraLabel8, stbxMainEmail)
             };
+
+            // تحقق فوري من الإيميل: رسالة تحت الخانة بدل ما تظهر بعد الحفظ.
+            WireLiveEmailValidation();
 
             // نفك الحقول من البانل القديم ونعيد ترتيبها في جدول
             sabraPanel1.Controls.Clear();

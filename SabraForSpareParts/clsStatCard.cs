@@ -107,8 +107,25 @@ namespace SabraForSpareParts
 
             int needed = y - Gap + Padding;
 
+            // سقف لارتفاع الكارت: قبل كده القياس كان بيكبّر الكارت، والصف بياخد
+            // أكبر كارت، فالصف كان بينتفخ (٢٣٠px) والنص يفضل ملزوق فوق.
+            int maxHeight = Math.Max(clsMetrics.StatCardHeight, card.Height);
+
+            if (needed > maxHeight)
+                needed = maxHeight;
+
             if (card.Height < needed)
                 card.Height = needed;
+
+            // أي نص مش داخل في السقف بيتقص بثلاث نقط بدل ما يتغطى.
+            foreach (Control label in labels)
+            {
+                if (label is Label text)
+                {
+                    text.AutoEllipsis = true;
+                    _toolTip.SetToolTip(text, text.Text);
+                }
+            }
 
             // البيانات بتتحمل بعد كده، فأي تغيير في النص بيعيد الحساب.
             foreach (Control label in labels)
@@ -125,6 +142,8 @@ namespace SabraForSpareParts
                 };
             }
         }
+
+        private static readonly ToolTip _toolTip = new ToolTip();
 
         private static bool IsTextLabel(Control control)
         {

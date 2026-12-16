@@ -333,6 +333,13 @@ namespace SabraForSpareParts
             // تبقى Fill (وهو الافتراضي عندنا) بدل تصغير الـenum.
             ScrollBars = ScrollBars.Both;
 
+            // صف الهيدر بارتفاع ثابت (AutoSize كان بيكبّره مع الخط فيزنق الصفوف).
+            ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            ColumnHeadersHeight = 48;
+
+            // الأعمدة بتقسم المساحة، فمفيش سكرول أفقي إلا لو الأعمدة أوسع فعلًا.
+            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
             ShowCellToolTips = true;
 
             AllowUserToResizeColumns = true;

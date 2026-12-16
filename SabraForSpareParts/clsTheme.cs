@@ -186,7 +186,7 @@ namespace SabraForSpareParts
         /// أي مقاس بيتقرب لأقرب درجة في السلم، فمهما كتبنا مقاس في الشاشات
         /// الناتج بيبقى من السلم ده.
         /// </summary>
-        private static readonly float[] SizeScale = { 9F, 10F, 12F, 15F, 24F };
+        private static readonly float[] SizeScale = { 9F, 10F, 12F, 15F, 18F, 24F };
 
         /// <summary>بيقرب المقاس المطلوب لأقرب درجة في السلم.</summary>
         public static float SnapSize(float size)

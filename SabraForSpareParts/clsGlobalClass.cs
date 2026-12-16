@@ -109,12 +109,14 @@ namespace SabraForSpareParts
             int totalWidth = e.MarginBounds.Width;
             int bottomLimit = e.MarginBounds.Bottom;
 
-            using Font titleFont = new Font("Arial", 16, FontStyle.Bold);
-            using Font tableTitleFont = new Font("Arial", 12, FontStyle.Bold);
-            using Font headerFont = new Font("Arial", 10, FontStyle.Bold);
-            using Font cellFont = new Font("Arial", 9);
-            using Font notesFont = new Font("Arial", 9, FontStyle.Italic);
-            using Font footerFont = new Font("Arial", 8);
+            // الطباعة بخط البرنامج نفسه (Cairo) بدل Arial، ومقاسات أكبر شوية
+            // لأن الفاتورة بتتقرا من مسافة.
+            using Font titleFont = clsTheme.Font(18F, FontStyle.Bold);
+            using Font tableTitleFont = clsTheme.Font(12F, FontStyle.Bold);
+            using Font headerFont = clsTheme.Font(10F, FontStyle.Bold);
+            using Font cellFont = clsTheme.Font(10F);
+            using Font notesFont = clsTheme.Font(9F, FontStyle.Italic);
+            using Font footerFont = clsTheme.Font(9F);
 
             // إعداد تنسيقات المحاذاة لدعم الترتيب الجديد
             StringFormat centerFormat = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.DirectionRightToLeft };

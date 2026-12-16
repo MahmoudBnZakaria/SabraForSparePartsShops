@@ -84,7 +84,7 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, spnlTopPanel.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, spnlTopPanel.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             Controls.Add(_rootLayout);
             _rootLayout.BringToFront();
@@ -332,15 +332,15 @@ namespace SabraForSpareParts.Screens
 
             foreach (Control existing in panel.Controls)
             {
-                if (existing is Label label && label.Tag as string == "profit-lock")
+                if (existing is ProfitLockLabel profitLock)
                     return;
             }
 
-            var notice = new Label
+            var notice = new ProfitLockLabel
             {
                 Name = "lblProfitLocked",
                 Text = message,
-                Tag = "profit-lock",
+
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter,
                 ForeColor = clsTheme.TextDim,
@@ -357,5 +357,12 @@ namespace SabraForSpareParts.Screens
         {
             LoadDashboardData();
         }
+    /// <summary>
+    /// ليبل مخصص لرسالة قفل الأرباح، عشان نعرفه من نوعه بدل ما نستخدم
+    /// Tag (اللي صفوف الجداول بتستخدمه لبياناتها).
+    /// </summary>
+    internal sealed class ProfitLockLabel : Label
+    {
+    }
     }
 }
