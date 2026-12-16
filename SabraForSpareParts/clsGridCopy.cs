@@ -53,6 +53,9 @@ namespace SabraForSpareParts
             if (grid == null || _attached.Contains(grid))
                 return;
 
+            // الزووم بيعيد بناء الشاشات، فبنشيل الجريدات اللي اتقفلت من القايمة.
+            _attached.RemoveWhere(g => g == null || g.IsDisposed);
+
             _attached.Add(grid);
 
             ContextMenuStrip menu = grid.ContextMenuStrip;

@@ -358,6 +358,77 @@ namespace SabraForSpareParts
 
         [Category("Custom Properties")]
         [DefaultValue("")]
+        /// <summary>
+        /// اقتراحات جاهزة من الداتابيز: أول ما يكتب حرفين تطلع قايمة،
+        /// ويتنقل فيها بالأسهم ويختار بـEnter أو بالماوس (نفس سلوك ويندوز الأصلي).
+        /// </summary>
+        public void EnableAutoComplete(IEnumerable<string> suggestions)
+        {
+            if (textBox1 == null)
+                return;
+
+            var source = new AutoCompleteStringCollection();
+
+            var values = suggestions?
+                .Where(v => !string.IsNullOrWhiteSpace(v))
+                .Select(v => v.Trim())
+                .Distinct()
+                .ToArray() ?? Array.Empty<string>();
+
+            if (values.Length == 0)
+            {
+                textBox1.AutoCompleteMode = AutoCompleteMode.None;
+                return;
+            }
+
+            source.AddRange(values);
+
+            textBox1.AutoCompleteCustomSource = source;
+            textBox1.AutoCompleteSource = AutoCompleteSource.CustomSource;
+            textBox1.AutoCompleteMode = AutoCompleteMode.Suggest;
+        }
+
+        /// <summary>
+        /// بيمنع أي حرف أو رمز غير الأرقام، وعلامة عشرية واحدة لو الحقل مالي.
+        /// بيشتغل على الكتابة واللزق الاتنين.
+        /// </summary>
+        public void RestrictToNumbers(bool allowDecimal = false)
+        {
+            if (textBox1 == null)
+                return;
+
+            textBox1.KeyPress += (_, e) =>
+            {
+                if (char.IsControl(e.KeyChar) || char.IsDigit(e.KeyChar))
+                    return;
+
+                if (allowDecimal && (e.KeyChar == '.' || e.KeyChar == ','))
+                {
+                    if (!textBox1.Text.Contains('.') && !textBox1.Text.Contains(','))
+                        return;
+                }
+
+                e.Handled = true;
+            };
+
+            textBox1.TextChanged += (_, _) =>
+            {
+                string current = textBox1.Text;
+
+                string cleaned = new string(current
+                    .Where(ch => char.IsDigit(ch) || (allowDecimal && (ch == '.' || ch == ',')))
+                    .ToArray());
+
+                if (cleaned == current)
+                    return;
+
+                int caret = Math.Min(textBox1.SelectionStart, cleaned.Length);
+
+                textBox1.Text = cleaned;
+                textBox1.SelectionStart = caret;
+            };
+        }
+
         /// <summary>true لو المستخدم كتب في الخانة بنفسه ومحفظش (مش قيمة اتحطت من الكود).</summary>
         public bool IsUserModified
         {

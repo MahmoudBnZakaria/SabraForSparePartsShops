@@ -1,0 +1,153 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace SabraForSpareParts
+{
+    /// <summary>
+    /// كروت الأرقام (إحصائية): الرقم وتحته وصفه.
+    /// المشكلة كانت إن كل كارت بارتفاع ثابت ٩٦ والليبلات مرسومة فوق بعض،
+    /// فالوصف كان بيتقص أو يتراكب مع الرقم. هنا الكارت بياخد ارتفاعه من محتواه،
+    /// والوصف بيلف على سطرين بالكتير.
+    /// </summary>
+    internal static class clsStatCard
+    {
+        private const int Padding = 8;
+        private const int Gap = 4;
+        private const int MaxDescriptionLines = 2;
+
+        /// <summary>بيمشي على الشاشة ويلاقي صفوف الكروت ويظبطها.</summary>
+        public static void FixAll(Control root)
+        {
+            if (root == null)
+                return;
+
+            if (root is TableLayoutPanel table && table.RowCount == 1)
+                FixRow(table);
+
+            foreach (Control child in root.Controls)
+                FixAll(child);
+        }
+
+        private static void FixRow(TableLayoutPanel table)
+        {
+            var cards = table.Controls.Cast<Control>().ToList();
+
+            if (cards.Count == 0)
+                return;
+
+            // لازم كل عناصر الصف تكون بانلات فيها ليبلين على الأقل، وإلا يبقى مش صف كروت أرقام.
+            bool looksLikeCards = cards.All(card =>
+                card is Panel &&
+                card.Height <= 140 &&
+                card.Controls.Count <= 4 &&
+                card.Controls.Cast<Control>().Count(IsTextLabel) >= 2);
+
+            if (!looksLikeCards)
+                return;
+
+            int maxHeight = 0;
+
+            foreach (Control card in cards)
+            {
+                LayoutCard(card);
+                maxHeight = Math.Max(maxHeight, card.Height);
+            }
+
+            if (table.RowStyles.Count == 1 && table.RowStyles[0].Height < maxHeight)
+            {
+                table.RowStyles[0].SizeType = SizeType.Absolute;
+                table.RowStyles[0].Height = maxHeight;
+            }
+        }
+
+        private static void LayoutCard(Control card)
+        {
+            var labels = card.Controls
+                .Cast<Control>()
+                .Where(IsTextLabel)
+                .OrderBy(c => c.Top)
+                .ToList();
+
+            if (labels.Count < 2)
+                return;
+
+            Control icon = card.Controls
+                .Cast<Control>()
+                .FirstOrDefault(c => !IsTextLabel(c));
+
+            int left = Padding;
+            int right = card.Width - Padding;
+
+            if (icon != null)
+            {
+                if (icon.Left < card.Width / 2)
+                    left = Math.Max(left, icon.Right + 6);
+                else
+                    right = Math.Min(right, icon.Left - 6);
+            }
+
+            int width = Math.Max(60, right - left);
+            int y = Padding;
+
+            foreach (Control label in labels)
+            {
+                int height = MeasureHeight(label, width);
+
+                label.AutoSize = false;
+                label.Bounds = new Rectangle(left, y, width, height);
+
+                y += height + Gap;
+            }
+
+            int needed = y - Gap + Padding;
+
+            if (card.Height < needed)
+                card.Height = needed;
+
+            // البيانات بتتحمل بعد كده، فأي تغيير في النص بيعيد الحساب.
+            foreach (Control label in labels)
+            {
+                if (label.Tag is string marker && marker == "stat-card")
+                    continue;
+
+                label.Tag = "stat-card";
+
+                label.TextChanged += (_, _) =>
+                {
+                    LayoutCard(card);
+
+                    if (card.Parent is TableLayoutPanel parent && parent.RowStyles.Count == 1)
+                        parent.RowStyles[0].Height = Math.Max(parent.RowStyles[0].Height, card.Height);
+                };
+            }
+        }
+
+        private static bool IsTextLabel(Control control)
+        {
+            return control is Label || control.GetType().Name.Contains("Label");
+        }
+
+        private static int MeasureHeight(Control label, int width)
+        {
+            string text = label.Text ?? string.Empty;
+
+            int singleLine = label.Font.Height + 6;
+
+            if (string.IsNullOrWhiteSpace(text))
+                return singleLine;
+
+            Size measured = TextRenderer.MeasureText(
+                text,
+                label.Font,
+                new Size(width, 0),
+                TextFormatFlags.WordBreak);
+
+            int maxHeight = (label.Font.Height * MaxDescriptionLines) + 8;
+
+            return Math.Max(singleLine, Math.Min(measured.Height + 4, maxHeight));
+        }
+    }
+}

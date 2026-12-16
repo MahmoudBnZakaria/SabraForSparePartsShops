@@ -113,6 +113,9 @@ namespace SabraForSpareParts.Screens
                 scbxBrand.Dispose();
             }
 
+            // صف العميل والتاريخ في مربعات بدل الإحداثيات المطلقة.
+            clsFilterRow.Build(spnlCustomer);
+
             // العنوان وتعليقه كانوا فوق بعض.
             clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblInvoiceNumber);
         }
@@ -132,6 +135,9 @@ namespace SabraForSpareParts.Screens
 
             SetupInvoiceGrid();
             LoadCatalogs();
+
+            // اقتراحات أسماء العملاء من الداتابيز (حرفين وتطلع القايمة).
+            stxbCustomer?.EnableAutoComplete(_customers.Select(c => c.Name));
             lblInvoiceNumber.Text = "رقم الفاتورة: يظهر بعد الحفظ";
             sabraDateTimePicker1.Value = DateTime.Today;
             numUpDownGlobalDiscount.Value = 0;

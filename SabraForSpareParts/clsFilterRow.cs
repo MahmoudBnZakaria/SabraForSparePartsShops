@@ -14,7 +14,7 @@ namespace SabraForSpareParts
     /// </summary>
     internal static class clsFilterRow
     {
-        public static bool Build(Control panel, int rowHeight = 44, int maxSpread = 25)
+        public static bool Build(Control panel, int rowHeight = 0, int maxSpread = 25)
         {
             if (panel == null || panel.Controls.Count < 2)
                 return false;
@@ -30,12 +30,17 @@ namespace SabraForSpareParts
             if (children.Count < 2)
                 return false;
 
-            // لو الكنترولز موزعة على أكتر من صف (فورم مش صف فلاتر)، مانلمسهاش.
+            // لو الكنترولز موزعة على أكتر من صف (فورم مش صف واحد)، مانلمسهاش.
             int minY = children.Min(c => c.Top);
             int maxY = children.Max(c => c.Bottom);
+            int tallest = children.Max(c => c.Height);
 
-            if (maxY - minY > rowHeight + maxSpread)
+            if (maxY - minY > tallest + maxSpread)
                 return false;
+
+            // ارتفاع الصف بيجي من أطول كنترول، بحد أدنى 44 وبحد أقصى 64.
+            if (rowHeight <= 0)
+                rowHeight = Math.Max(44, Math.Min(tallest, 64));
 
             // من اليمين للشمال زي الترتيب البصري في الشاشة.
             children = children.OrderByDescending(c => c.Right).ToList();

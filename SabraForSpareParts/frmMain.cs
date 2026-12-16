@@ -73,6 +73,9 @@ namespace SabraForSpareParts
             clsGridCopy.Install();
             clsGridCopy.AttachAll(this);
 
+            // Enter/Tab/Esc في كل الشاشات.
+            clsKeyboard.Install();
+
             // الزووم من الشريط السفلي بيتطبق بعد ما المستخدم يسيب الزرار.
             if (ucBottomBar1 != null)
                 ucBottomBar1.ZoomChanged += (_, percent) => ApplyZoom(percent);
@@ -844,6 +847,16 @@ namespace SabraForSpareParts
 
             // ولو المستخدم شغال بزووم، الشاشة الجديدة تتفتح بنفس النسبة.
             ScaleForZoom(newScreen);
+
+            // كروت الأرقام بتاخد ارتفاعها من محتواها بدل ٩٦ ثابتة.
+            newScreen.Load += (_, _) => clsStatCard.FixAll(newScreen);
+
+            // ترتيب Tab منطقي + التركيز على أول حقل لما الشاشة تفتح.
+            newScreen.Load += (_, _) =>
+            {
+                clsKeyboard.FixTabOrder(newScreen);
+                clsKeyboard.FocusFirstInput(newScreen);
+            };
 
             WireScreenEvents(newScreen);
 

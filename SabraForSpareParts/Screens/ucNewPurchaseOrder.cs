@@ -90,6 +90,15 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            // صف الإدخال بيتضخم مع الخط فينزل على رأس الجدول — بنتأكد إن الجدول بعد آخر كنترول فيه.
+            EnsureGridStartsBelowInputRow();
+
+            // خانة الكمية أرقام بس.
+            stbxAmount?.RestrictToNumbers();
+
+            // وبعد ما الشاشة تتحمل (الخط بيتطبق ساعتها) بنعيد التأكد من الترتيب.
+            Load += (_, _) => EnsureGridStartsBelowInputRow();
+
             // الهيدر فوق وبعده الكروت بالترتيب، كله Dock مش إحداثيات.
             clsScreenLayout.Stack(this, sabraPanel2,
                 sabraPanel1, sabraPanel3, pnlNotesPanel, spnlLastPanel);
@@ -415,6 +424,9 @@ namespace SabraForSpareParts.Screens
 
             dgvPurchaseOrderDetails.DataSource =
                 _orderLines;
+
+            // عنوان كل عمود بنفس محاذاة قيمه.
+            AlignGridHeadersWithCells();
 
 
             // ============================================
@@ -787,6 +799,10 @@ namespace SabraForSpareParts.Screens
             }
 
             _partsCatalog = result.Data ?? new List<InventoryItem>();
+
+            // اقتراحات أسماء القطع من الداتابيز (حرفين وتطلع القايمة).
+            stbxAddPart?.EnableAutoComplete(
+                _partsCatalog.Select(p => p.PartName));
         }
 
         private InventoryItem PromptUserToChoosePart(
@@ -1556,6 +1572,49 @@ namespace SabraForSpareParts.Screens
         }
 
         #endregion
+
+        /// <summary>
+        /// صف إدخال القطعة (الكمية + البحث) بيتضخم مع خط Cairo، فكان بينزل على رأس الجدول.
+        /// هنا بنتأكد إن الجدول بيبدأ بعد آخر كنترول في الصف فوقه.
+        /// </summary>
+        private void EnsureGridStartsBelowInputRow()
+        {
+            if (sabraPanel3 == null || dgvPurchaseOrderDetails == null)
+                return;
+
+            int inputBottom = 0;
+
+            foreach (Control control in sabraPanel3.Controls)
+            {
+                if (ReferenceEquals(control, dgvPurchaseOrderDetails))
+                    continue;
+
+                if (control.Top >= dgvPurchaseOrderDetails.Top)
+                    continue;
+
+                inputBottom = Math.Max(inputBottom, control.Bottom);
+            }
+
+            int neededTop = inputBottom + 8;
+
+            if (dgvPurchaseOrderDetails.Top >= neededTop)
+                return;
+
+            int delta = neededTop - dgvPurchaseOrderDetails.Top;
+
+            dgvPurchaseOrderDetails.Top = neededTop;
+            dgvPurchaseOrderDetails.Height = Math.Max(120, dgvPurchaseOrderDetails.Height - delta);
+        }
+
+        /// <summary>عنوان كل عمود ياخد نفس محاذاة خلاياه، فالعمود وقيمه يبانوا متحاذيين.</summary>
+        private void AlignGridHeadersWithCells()
+        {
+            if (dgvPurchaseOrderDetails == null)
+                return;
+
+            foreach (DataGridViewColumn column in dgvPurchaseOrderDetails.Columns)
+                column.HeaderCell.Style.Alignment = column.DefaultCellStyle.Alignment;
+        }
 
     }
 }
