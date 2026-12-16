@@ -33,6 +33,10 @@ namespace SabraForSpareParts.Screens
 
         private List<AuditLog> _filteredLogs = new List<AuditLog>();
 
+        // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
+        private clsActiveFilters _activeFilters;
+
+
         // =========================================================
         // Constructor
         // =========================================================
@@ -46,6 +50,8 @@ namespace SabraForSpareParts.Screens
 
             // العنوان والتعليق كانوا فوق بعض في نفس المكان.
             clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, label);
+
+            AttachActiveFilters();
         }
 
         // =========================================================
@@ -384,6 +390,8 @@ namespace SabraForSpareParts.Screens
                     .ToList();
 
                 BindGrid(_filteredLogs);
+
+                _activeFilters?.Refresh();
             }
             catch (Exception ex)
             {
@@ -393,6 +401,27 @@ namespace SabraForSpareParts.Screens
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>
+        /// شريط فوق الجدول بيعرض فلتر المستخدم وفلتر نوع الحركة لما يكونوا شغالين،
+        /// وكل واحد بيتشال لوحده من غير ما المستخدم يفتح القايمة تاني.
+        /// </summary>
+        private void AttachActiveFilters()
+        {
+            if (_activeFilters != null || dgvLogActivity == null)
+                return;
+
+            FlowLayoutPanel strip = clsActiveFilters.PlaceAbove(dgvLogActivity);
+
+            _activeFilters = clsActiveFilters
+                .Attach(strip, ApplyFilters)
+                .Add("المستخدم",
+                    () => cstbxUsers.SelectedItem is LookupItem user ? user.Name : string.Empty,
+                    () => cstbxUsers.SelectedIndex = 0)
+                .Add("نوع الحركة",
+                    () => cmbxAllTransations.SelectedItem is LookupItem movement ? movement.Name : string.Empty,
+                    () => cmbxAllTransations.SelectedIndex = 0);
         }
 
         // =========================================================

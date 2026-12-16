@@ -37,12 +37,17 @@ namespace SabraForSpareParts.Screens
 
         #region Constructor
 
+        // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
+        private clsActiveFilters _activeFilters;
+
         public ucInventoryTransactions()
         {
             InitializeComponent();
 
             // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
             clsFilterRow.Build(spnlDataGridViewOPtions);
+
+            AttachActiveFilters();
 
             InitializeScreen();
         }
@@ -440,6 +445,40 @@ namespace SabraForSpareParts.Screens
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
             }
+
+            _activeFilters?.Refresh();
+        }
+
+        /// <summary>
+        /// شريط الفلاتر المفعّلة: اسم القطعة، نوع الحركة، المستخدم، والتاريخ لما يتفعّل.
+        /// </summary>
+        private void AttachActiveFilters()
+        {
+            if (_activeFilters != null || dgvInventoryTransactions == null)
+                return;
+
+            FlowLayoutPanel strip = clsActiveFilters.PlaceAbove(dgvInventoryTransactions);
+
+            _activeFilters = clsActiveFilters
+                .Attach(strip, ApplyFilters)
+                .Add("القطعة",
+                    () => stxbxPartName.Text.Trim(),
+                    () => stxbxPartName.Clear())
+                .Add("نوع الحركة",
+                    () => cstbxMovements.SelectedIndex > 0 && cstbxMovements.Text != "كل الحركات"
+                        ? cstbxMovements.Text
+                        : string.Empty,
+                    () => cstbxMovements.SelectedIndex = 0)
+                .Add("المستخدم",
+                    () => smbxAllUsers.SelectedIndex > 0 && smbxAllUsers.Text != "كل المستخدمين"
+                        ? smbxAllUsers.Text
+                        : string.Empty,
+                    () => smbxAllUsers.SelectedIndex = 0)
+                .Add("التاريخ",
+                    () => sabraDateTimePicker1.Checked
+                        ? sabraDateTimePicker1.Value.ToString("yyyy-MM-dd")
+                        : string.Empty,
+                    () => sabraDateTimePicker1.Checked = false);
         }
 
         /// <summary>

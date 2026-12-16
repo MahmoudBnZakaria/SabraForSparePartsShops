@@ -17,6 +17,10 @@ namespace SabraForSpareParts.Screens
 
         private List<SupplierStatementView> _statement = new List<SupplierStatementView>();
 
+        // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
+        private clsActiveFilters _activeFilters;
+
+
         private int _supplierID;
 
         private string _supplierName = string.Empty;
@@ -31,6 +35,8 @@ namespace SabraForSpareParts.Screens
             InitializeComponent();
 
             clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblSupplierName);
+
+            AttachActiveFilters();
 
             ConfigureGrid();
 
@@ -102,6 +108,39 @@ namespace SabraForSpareParts.Screens
                 .Where(row => row.POID.HasValue)
                 .OrderByDescending(row => row.OrderDate)
                 .ToList();
+
+            LoadOrders();
+            UpdateStatementSummary();
+
+            _activeFilters?.Refresh();
+        }
+
+        /// <summary>
+        /// شريط بيعرض المورد اللي كشف حسابه معروض، و✕ بترجّع الشاشة فاضية.
+        /// </summary>
+        private void AttachActiveFilters()
+        {
+            if (_activeFilters != null || dgvSupplierStatement == null)
+                return;
+
+            FlowLayoutPanel strip = clsActiveFilters.PlaceAbove(dgvSupplierStatement);
+
+            _activeFilters = clsActiveFilters
+                .Attach(strip, () => { })
+                .Add("المورد",
+                    () => _supplierName ?? string.Empty,
+                    () => ClearSupplierData());
+        }
+
+        /// <summary>تفريغ كشف المورد من غير أي تأثير على الداتابيز.</summary>
+        private void ClearSupplierData()
+        {
+            _supplierID = 0;
+            _supplierName = string.Empty;
+            _statement = new List<SupplierStatementView>();
+
+            if (stbxSearchForCustomer != null)
+                stbxSearchForCustomer.Text = string.Empty;
 
             LoadOrders();
             UpdateStatementSummary();

@@ -41,6 +41,10 @@ namespace SabraForSpareParts.Screens
         private List<Employee> _employees =
             new List<Employee>();
 
+        // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
+        private clsActiveFilters _activeFilters;
+
+
         #endregion
 
 
@@ -55,6 +59,8 @@ namespace SabraForSpareParts.Screens
 
             // التعليقين كانوا فوق بعض في كارت المخزون المنخفض.
             clsCardLayout.StackPair(pnlLowStock, lblLowStockPartsDisc, lblReleaseFees);
+
+            AttachActiveFilters();
 
             Load += ucExpenses_Load;
 
@@ -523,6 +529,30 @@ namespace SabraForSpareParts.Screens
 
             UpdateSummary(
                 _expenses);
+
+            _activeFilters?.Refresh();
+        }
+
+        /// <summary>
+        /// شريط الفلاتر المفعّلة: التصنيف والفترة، وكل واحد بيتشال لوحده.
+        /// </summary>
+        private void AttachActiveFilters()
+        {
+            if (_activeFilters != null || dgvExpenses == null)
+                return;
+
+            FlowLayoutPanel strip = clsActiveFilters.PlaceAbove(dgvExpenses);
+
+            _activeFilters = clsActiveFilters
+                .Attach(strip, LoadExpenses)
+                .Add("التصنيف",
+                    () => cmbClassification.SelectedItem is ExpenseCategory category && category.CategoryID > 0
+                        ? category.CategoryName
+                        : string.Empty,
+                    () => cmbClassification.SelectedIndex = 0)
+                .Add("الفترة",
+                    () => smbxPeriod.SelectedIndex > 0 ? smbxPeriod.Text : string.Empty,
+                    () => smbxPeriod.SelectedIndex = 0);
         }
 
 

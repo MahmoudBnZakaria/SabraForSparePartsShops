@@ -25,6 +25,10 @@ namespace SabraForSpareParts.Screens
             new List<TreasuryTransaction>();
         private readonly clsTreasuryBusiness _treasuryBusiness = new();
 
+        // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
+        private clsActiveFilters _activeFilters;
+
+
         public ucTreasury()
         {
             InitializeComponent();
@@ -37,6 +41,8 @@ namespace SabraForSpareParts.Screens
             sbtnSearch.Click += sbtnSearch_Click;
             sbtnWithdrawal.Click += sbtnWithdrawal_Click;
             sbtnDeposit.Click += sbtnDeposit_Click;
+
+            AttachActiveFilters();
         }
 
         private void ucTreasury_Load(object sender, EventArgs e)
@@ -275,6 +281,25 @@ namespace SabraForSpareParts.Screens
 
             lblTreasuryBalance.Text =
                 treasuryBalance.ToString("N2") + " ج";
+
+            _activeFilters?.Refresh();
+        }
+
+        /// <summary>
+        /// شريط الفلاتر المفعّلة: نوع الحركة (إيداع/سحب) لما يكون مختار.
+        /// </summary>
+        private void AttachActiveFilters()
+        {
+            if (_activeFilters != null || dgvTreasury == null)
+                return;
+
+            FlowLayoutPanel strip = clsActiveFilters.PlaceAbove(dgvTreasury);
+
+            _activeFilters = clsActiveFilters
+                .Attach(strip, LoadTreasuryData)
+                .Add("نوع الحركة",
+                    () => smbxClassification.SelectedIndex > 0 ? smbxClassification.Text : string.Empty,
+                    () => smbxClassification.SelectedIndex = 0);
         }
 
         #endregion

@@ -21,6 +21,10 @@ namespace SabraForSpareParts.Screens
         private int _customerID;
         private Customer _customer;
 
+        // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
+        private clsActiveFilters _activeFilters;
+
+
 
         //locks
         private bool _isLoading;
@@ -103,6 +107,8 @@ namespace SabraForSpareParts.Screens
             InitializeComponent();
 
             clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblCustomerName);
+
+            AttachActiveFilters();
 
             this.Load += ucCustomerStatement_Load;
         }
@@ -243,6 +249,25 @@ namespace SabraForSpareParts.Screens
                 .ToList();
 
             dgvCustomerStatement.DataSource = statementData;
+
+            _activeFilters?.Refresh();
+        }
+
+        /// <summary>
+        /// شريط بيعرض العميل اللي الكشف بتاعه معروض، و✕ بترجّع الشاشة فاضية.
+        /// </summary>
+        private void AttachActiveFilters()
+        {
+            if (_activeFilters != null || dgvCustomerStatement == null)
+                return;
+
+            FlowLayoutPanel strip = clsActiveFilters.PlaceAbove(dgvCustomerStatement);
+
+            _activeFilters = clsActiveFilters
+                .Attach(strip, () => { })
+                .Add("العميل",
+                    () => _customer?.CustomerName ?? string.Empty,
+                    () => ClearCustomerData());
         }
         #endregion
 

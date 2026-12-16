@@ -235,7 +235,9 @@ namespace SabraForSpareParts
             {
                 Dock = DockStyle.Fill,
                 Margin = new Padding(0),
-                Padding = new Padding(0),
+
+                // هامش صغير من الناحيتين عشان رقم الإصدار مايلزقش في حافة السايدبار.
+                Padding = new Padding(12, 0, 12, 0),
                 BackColor = Color.Transparent
             };
 

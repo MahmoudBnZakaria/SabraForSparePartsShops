@@ -36,6 +36,29 @@ namespace SabraForSpareParts
             _onChanged = onChanged;
         }
 
+        /// <summary>
+        /// بيحط الشريط فوق الجدول مباشرة وينزّل الجدول بمقداره،
+        /// عشان الشريط مايتغطاش ولا يغطي أول صف في الجدول.
+        /// </summary>
+        public static FlowLayoutPanel PlaceAbove(Control grid, int gap = 4, int height = 30)
+        {
+            FlowLayoutPanel strip = CreateStrip();
+
+            if (grid == null || grid.Parent == null)
+                return strip;
+
+            strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            strip.SetBounds(grid.Left, grid.Top, grid.Width, height);
+
+            grid.Top += height + gap;
+            grid.Height = Math.Max(140, grid.Height - (height + gap));
+
+            grid.Parent.Controls.Add(strip);
+            strip.BringToFront();
+
+            return strip;
+        }
+
         /// <summary>بينشئ الشريط الفاضي (بمكانه في الشاشة) ويرجّع مديره.</summary>
         public static clsActiveFilters Attach(FlowLayoutPanel strip, Action onChanged)
         {

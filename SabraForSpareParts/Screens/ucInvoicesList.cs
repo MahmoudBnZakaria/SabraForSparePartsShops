@@ -84,6 +84,9 @@ namespace SabraForSpareParts.Screens
         // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
         private clsActiveFilters _activeFilters;
 
+        // حاوية الصفوف: كل صف بياخد عرضه منها بدل الإحداثيات الثابتة.
+        private TableLayoutPanel _rootLayout;
+
         #endregion
 
         public ucInvoicesList()
@@ -93,9 +96,71 @@ namespace SabraForSpareParts.Screens
             // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
             clsFilterRow.Build(spnlDataGridViewOPtions);
 
+            BuildRootLayout();
+
             AttachActiveFilters();
 
             this.Load += ucInvoicesList_Load;
+        }
+
+        /// <summary>
+        /// الشاشة كانت أبناؤها بإحداثيات ثابتة (x=10 وعرض ١٦٠٨)، فلما المساحة
+        /// المتاحة تبقى أقل من كده المحتوى يتقص من ناحية ويسيب فراغ من ناحية.
+        /// هنا كل صف بقى خلية في جدول واحد بياخد عرضه من الحاوية: الهيدر،
+        /// كروت الإجماليات، صف الفلاتر، شريط الفلاتر المفعّلة، والجدول.
+        /// </summary>
+        private void BuildRootLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            _rootLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 5,
+                Margin = new Padding(0),
+                Padding = new Padding(10),
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
+            // الارتفاعات من التصميم الأصلي، والمسافات بين الصفوف من الهامش.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 119F)); // الهيدر
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 104F)); // كروت الإجماليات
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 138F)); // صف الفلاتر
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));  // الفلاتر المفعّلة
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));  // الجدول
+
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
+
+            Control[] rows =
+            {
+                sabraPanel1,
+                tableLayoutPanel1,
+                spnlDataGridViewOPtions,
+                null,                 // شريط الفلاتر المفعّلة بيتحط هنا بعدين
+                dgvInvoicesList
+            };
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Control child = rows[i];
+
+                if (child == null)
+                    continue;
+
+                Controls.Remove(child);
+
+                child.Dock = DockStyle.Fill;
+                child.Anchor = AnchorStyles.None;
+                child.Margin = new Padding(0, 0, 0, 8);
+
+                _rootLayout.Controls.Add(child, 0, i);
+            }
         }
 
         private void ucInvoicesList_Load(object sender, EventArgs e)
@@ -383,19 +448,19 @@ namespace SabraForSpareParts.Screens
 
             FlowLayoutPanel strip = clsActiveFilters.CreateStrip();
 
-            strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            strip.SetBounds(
-                dgvInvoicesList.Left,
-                dgvInvoicesList.Top,
-                dgvInvoicesList.Width,
-                30);
+            // الشريط بياخد مكانه كصف في الحاوية، مش بإحداثيات ثابتة،
+            // عشان عرضه يفضل عرض الشاشة مهما اتغير حجم النافذة.
+            strip.Dock = DockStyle.Fill;
+            strip.Margin = new Padding(0, 0, 0, 8);
 
-            // الجدول بينزل بمقدار الشريط عشان مايتغطاش.
-            dgvInvoicesList.Top += 34;
-            dgvInvoicesList.Height = Math.Max(140, dgvInvoicesList.Height - 34);
-
-            Controls.Add(strip);
-            strip.BringToFront();
+            if (_rootLayout != null)
+                _rootLayout.Controls.Add(strip, 0, 3);
+            else
+            {
+                strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+                Controls.Add(strip);
+                strip.BringToFront();
+            }
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, ApplyFilters)

@@ -28,11 +28,17 @@ namespace SabraForSpareParts.Screens
 
         private readonly clsCompatibilityBusiness _compatibilityBusiness = new clsCompatibilityBusiness();
 
+        // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
+        private clsActiveFilters _activeFilters;
+
+
         public ucVehicleCompatibility()
         {
             InitializeComponent();
 
             BuildFilterRow();
+
+            AttachActiveFilters();
 
             Load += ucVehicleCompatibility_Load;
         }
@@ -321,6 +327,36 @@ namespace SabraForSpareParts.Screens
 
             _bindingSource.DataSource =
                 result.ToList();
+
+            _activeFilters?.Refresh();
+        }
+
+        /// <summary>
+        /// شريط الفلاتر المفعّلة: الشركة، الموديل، السنة، والقطعة.
+        /// </summary>
+        private void AttachActiveFilters()
+        {
+            if (_activeFilters != null || sabraDataGridView1 == null)
+                return;
+
+            FlowLayoutPanel strip = clsActiveFilters.PlaceAbove(sabraDataGridView1);
+
+            _activeFilters = clsActiveFilters
+                .Attach(strip, ApplyFilters)
+                .Add("الشركة",
+                    () => scbxBrand.SelectedIndex > 0 && scbxBrand.Text != "كل الشركات"
+                        ? scbxBrand.Text
+                        : string.Empty,
+                    () => scbxBrand.SelectedIndex = 0)
+                .Add("الموديل",
+                    () => stxbxModel.Text.Trim(),
+                    () => stxbxModel.Clear())
+                .Add("السنة",
+                    () => stxbYear.Text.Trim(),
+                    () => stxbYear.Clear())
+                .Add("القطعة",
+                    () => stxbPartInfo.Text.Trim(),
+                    () => stxbPartInfo.Clear());
         }
 
         /// <summary>

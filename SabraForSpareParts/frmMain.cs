@@ -239,6 +239,10 @@ namespace SabraForSpareParts
                 AutoScroll = true
             };
 
+            // العرض بيتظبط على المساحة المتاحة (الشاشة ناقص السايدبار) كل مرة
+            // الحاوية تتغير، مش مرة واحدة عند الفتح.
+            _screenHost.Resize += (_, _) => FitScreenWidth(_currentScreen);
+
             var layout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -437,13 +441,13 @@ namespace SabraForSpareParts
                         tab.Content.Margin = new Padding(0);
                         tab.Content.Location = new Point(0, 0);
 
-                        // العرض بياخد عرض المساحة المتاحة (الشاشات مرسومة على ١٦٢٨،
-                        // فالفرق كان بيعمل سكرول أفقي وكروت مقصوصة)، والارتفاع
-                        // بيفضل بارتفاع التصميم عشان السكرول الرأسي يشتغل.
-                        FitScreenWidth(tab.Content);
-
                         _screenHost.Controls.Add(tab.Content);
                     }
+
+                    // العرض بيتظبط كل مرة الشاشة تظهر مش أول مرة بس: لو الشاشة
+                    // اتفتحت والنافذة مصغّرة وبعدين اتكبّرت (أو العكس)، العرض
+                    // القديم كان بيفضل — فالمحتوى يتقص من ناحية ويسيب فراغ من ناحية.
+                    FitScreenWidth(tab.Content);
 
                     tab.Content.Visible = true;
                     tab.Content.BringToFront();
@@ -741,10 +745,19 @@ namespace SabraForSpareParts
 
             int width = _screenHost.ClientSize.Width;
 
-            if (width <= 0 || screen.Width == width)
+            if (width <= 0)
                 return;
 
-            screen.Width = width;
+            // مفيش سكرول أفقي جوه الحاوية: العرض هو اللي بيتظبط،
+            // والارتفاع بس هو اللي يتسكرول.
+            _screenHost.HorizontalScroll.Enabled = false;
+
+            // الشاشة ليها حد أدنى ٩٠٠ من الكلاس الأساسي؛ لو المساحة أقل منه
+            // العرض مايتظبطش والمحتوى يتقص، فبنشيله قبل ما نظبط العرض.
+            screen.MinimumSize = Size.Empty;
+
+            if (screen.Width != width)
+                screen.Width = width;
         }
 
         private void Screen_NavigationRequested(object sender, MenuScreen target)
