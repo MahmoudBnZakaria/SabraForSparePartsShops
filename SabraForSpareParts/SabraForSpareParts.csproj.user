@@ -182,6 +182,9 @@
     <Compile Update="ucMenue.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Update="ucScreenError.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Update="ucTopBar.cs">
       <SubType>UserControl</SubType>
     </Compile>

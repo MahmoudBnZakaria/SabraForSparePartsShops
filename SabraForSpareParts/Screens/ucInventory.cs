@@ -921,6 +921,11 @@ namespace SabraForSpareParts.Screens
 
             e.FormattingApplied = true;
         }
+
+        private void spnlDataGridViewOPtions_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 
 }

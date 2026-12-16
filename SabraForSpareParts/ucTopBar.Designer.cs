@@ -41,23 +41,23 @@
             // 
             lblProgramName.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             lblProgramName.AutoSize = true;
-            lblProgramName.BackColor = clsTheme.Surface;
-            lblProgramName.Font = clsTheme.FontBlack(13.7999992F, FontStyle.Bold);
-            lblProgramName.ForeColor = clsTheme.Navy;
+            lblProgramName.BackColor = Color.White;
+            lblProgramName.Font = new Font("Cairo Black", 15F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblProgramName.ForeColor = Color.FromArgb(15, 23, 42);
             lblProgramName.Location = new Point(1213, 15);
             lblProgramName.Name = "lblProgramName";
-            lblProgramName.Size = new Size(282, 43);
+            lblProgramName.Size = new Size(307, 47);
             lblProgramName.TabIndex = 0;
             lblProgramName.Text = "صبره لقطع غيار السيارات";
             // 
             // AddNewPart
             // 
-            AddNewPart.BackColor = clsTheme.Surface;
+            AddNewPart.BackColor = Color.White;
             AddNewPart.ForeColor = Color.Violet;
             AddNewPart.IconChar = FontAwesome.Sharp.IconChar.Add;
-            AddNewPart.IconColor = clsTheme.AccentRoyal;
+            AddNewPart.IconColor = Color.RoyalBlue;
             AddNewPart.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            AddNewPart.Location = new Point(486, 9);
+            AddNewPart.Location = new Point(486, 6);
             AddNewPart.Name = "AddNewPart";
             AddNewPart.Size = new Size(52, 61);
             AddNewPart.TabIndex = 6;
@@ -66,11 +66,11 @@
             // 
             // btnNewInvoice
             // 
-            btnNewInvoice.BackColor = clsTheme.Surface;
+            btnNewInvoice.BackColor = Color.White;
             btnNewInvoice.IconChar = FontAwesome.Sharp.IconChar.FileInvoiceDollar;
-            btnNewInvoice.IconColor = clsTheme.AccentRoyal;
+            btnNewInvoice.IconColor = Color.RoyalBlue;
             btnNewInvoice.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnNewInvoice.Location = new Point(414, 9);
+            btnNewInvoice.Location = new Point(414, 6);
             btnNewInvoice.Name = "btnNewInvoice";
             btnNewInvoice.Size = new Size(52, 61);
             btnNewInvoice.TabIndex = 7;
@@ -79,11 +79,11 @@
             // 
             // btnInverntoryAlerts
             // 
-            btnInverntoryAlerts.BackColor = clsTheme.Surface;
+            btnInverntoryAlerts.BackColor = Color.White;
             btnInverntoryAlerts.IconChar = FontAwesome.Sharp.IconChar.Warning;
-            btnInverntoryAlerts.IconColor = clsTheme.AccentRoyal;
+            btnInverntoryAlerts.IconColor = Color.RoyalBlue;
             btnInverntoryAlerts.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            btnInverntoryAlerts.Location = new Point(342, 9);
+            btnInverntoryAlerts.Location = new Point(342, 6);
             btnInverntoryAlerts.Name = "btnInverntoryAlerts";
             btnInverntoryAlerts.Size = new Size(52, 61);
             btnInverntoryAlerts.TabIndex = 8;
@@ -92,13 +92,13 @@
             // 
             // fwPbxUserAvatar
             // 
-            fwPbxUserAvatar.BackColor = clsTheme.Surface;
-            fwPbxUserAvatar.ForeColor = clsTheme.AccentRoyal;
+            fwPbxUserAvatar.BackColor = Color.White;
+            fwPbxUserAvatar.ForeColor = Color.RoyalBlue;
             fwPbxUserAvatar.IconChar = FontAwesome.Sharp.IconChar.UserLarge;
-            fwPbxUserAvatar.IconColor = clsTheme.AccentRoyal;
+            fwPbxUserAvatar.IconColor = Color.RoyalBlue;
             fwPbxUserAvatar.IconFont = FontAwesome.Sharp.IconFont.Auto;
             fwPbxUserAvatar.IconSize = 45;
-            fwPbxUserAvatar.Location = new Point(200, 20);
+            fwPbxUserAvatar.Location = new Point(200, 22);
             fwPbxUserAvatar.Name = "fwPbxUserAvatar";
             fwPbxUserAvatar.Size = new Size(45, 45);
             fwPbxUserAvatar.TabIndex = 9;
@@ -107,27 +107,25 @@
             // 
             // slblUsername
             // 
-            slblUsername.BackColor = clsTheme.Surface;
-            slblUsername.BorderColor = clsTheme.TextDim;
+            slblUsername.BackColor = Color.White;
+            slblUsername.BorderColor = Color.DimGray;
             slblUsername.BorderRadius = 20;
             slblUsername.BorderSize = 1;
-            slblUsername.Font = clsTheme.Font(15F);
-            slblUsername.ForeColor = clsTheme.AccentRoyal;
+            slblUsername.Font = new Font("Cairo", 10F);
+            slblUsername.ForeColor = Color.RoyalBlue;
             slblUsername.Location = new Point(18, 15);
             slblUsername.Name = "slblUsername";
             slblUsername.RightToLeft = RightToLeft.Yes;
             slblUsername.Size = new Size(176, 52);
             slblUsername.TabIndex = 15;
-            slblUsername.Text = "";
             slblUsername.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // ucTopBar
             // 
             AutoScaleDimensions = new SizeF(9F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
-            AutoScrollMinSize = new Size(0, 0);
-            BackColor = clsTheme.Surface;
-            BorderColor = clsTheme.TextGray;
+            BackColor = Color.White;
+            BorderColor = Color.Gray;
             BorderRadius = 15;
             BorderSize = 3;
             Controls.Add(slblUsername);
@@ -138,7 +136,6 @@
             Controls.Add(lblProgramName);
             MinimumSize = new Size(900, 83);
             Name = "ucTopBar";
-            Padding = new Padding(0);
             Size = new Size(1495, 83);
             ((System.ComponentModel.ISupportInitialize)fwPbxUserAvatar).EndInit();
             ResumeLayout(false);
