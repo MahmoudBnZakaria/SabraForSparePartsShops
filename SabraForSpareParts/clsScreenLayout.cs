@@ -13,6 +13,20 @@ namespace SabraForSpareParts
     {
         public static void Stack(UserControl host, Control header, params Control[] cards)
         {
+            StackInternal(host, header, false, cards);
+        }
+
+        /// <summary>
+        /// نفس الترتيب، بس الشاشة بتسكرول لو المحتوى أكبر من مساحتها
+        /// (الكروت بتحتفظ بأقل ارتفاع ليها بدل ما تتقص).
+        /// </summary>
+        public static void StackScrollable(UserControl host, Control header, params Control[] cards)
+        {
+            StackInternal(host, header, true, cards);
+        }
+
+        private static void StackInternal(UserControl host, Control header, bool scrollable, Control[] cards)
+        {
             if (host == null)
                 return;
 
@@ -20,9 +34,12 @@ namespace SabraForSpareParts
 
             try
             {
+                if (scrollable)
+                    host.AutoScroll = true;
+
                 var root = new TableLayoutPanel
                 {
-                    Dock = DockStyle.Fill,
+                    Dock = scrollable ? DockStyle.Top : DockStyle.Fill,
                     ColumnCount = 1,
                     Margin = new Padding(0),
                     Padding = new Padding(28, 8, 28, 8),
@@ -54,13 +71,25 @@ namespace SabraForSpareParts
                         card.Dock = DockStyle.Fill;
                         card.Margin = new Padding(0, 0, 0, 14);
 
+                        // في وضع السكرول الكارت مايتصغرش عن ارتفاعه الأصلي.
+                        if (scrollable && card.Height > 0)
+                            card.MinimumSize = new Size(0, card.Height);
+
                         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
                         root.Controls.Add(card, 0, root.RowStyles.Count - 1);
                     }
                 }
 
-                // مساحة مرنة في الآخر عشان الكروت تفضل ملزوقة فوق
-                root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+                if (scrollable)
+                {
+                    root.AutoSize = true;
+                    root.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+                }
+                else
+                {
+                    // مساحة مرنة في الآخر عشان الكروت تفضل ملزوقة فوق
+                    root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+                }
 
                 root.RowCount = root.RowStyles.Count;
 

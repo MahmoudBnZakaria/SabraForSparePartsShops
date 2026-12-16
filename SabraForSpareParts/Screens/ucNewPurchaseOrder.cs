@@ -96,8 +96,12 @@ namespace SabraForSpareParts.Screens
             // خانة الكمية أرقام بس.
             stbxAmount?.RestrictToNumbers();
 
-            // وبعد ما الشاشة تتحمل (الخط بيتطبق ساعتها) بنعيد التأكد من الترتيب.
+            // وبعد ما الشاشة تتحمل (الخط بيتطبق ساعتها) بنعيد التأكد من الترتيب،
+            // وكل ما يتغير تخطيط البانل (الخط/الحجم) بنراجع تاني.
             Load += (_, _) => EnsureGridStartsBelowInputRow();
+
+            if (sabraPanel3 != null)
+                sabraPanel3.Layout += (_, _) => EnsureGridStartsBelowInputRow();
 
             // الهيدر فوق وبعده الكروت بالترتيب، كله Dock مش إحداثيات.
             clsScreenLayout.Stack(this, sabraPanel2,
@@ -800,9 +804,16 @@ namespace SabraForSpareParts.Screens
 
             _partsCatalog = result.Data ?? new List<InventoryItem>();
 
-            // اقتراحات أسماء القطع من الداتابيز (حرفين وتطلع القايمة).
-            stbxAddPart?.EnableAutoComplete(
-                _partsCatalog.Select(p => p.PartName));
+            // اقتراحات أسماء القطع من الداتابيز (قايمة مرسومة بشكل البرنامج).
+            if (stbxAddPart != null)
+            {
+                clsSuggestPopup.Attach(
+                    stbxAddPart,
+                    text => _partsCatalog
+                        .Select(p => p.PartName)
+                        .Where(name => name != null &&
+                            name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0));
+            }
         }
 
         private InventoryItem PromptUserToChoosePart(
@@ -916,6 +927,17 @@ namespace SabraForSpareParts.Screens
         private void AddPartToOrder(
             InventoryItem part)
         {
+            int quantity = ReadQuantityFromField();
+
+            if (quantity <= 0)
+            {
+                SabraToast.Warning(this, "اكتب كمية صحيحة أكبر من صفر.");
+
+                stbxAmount?.Focus();
+
+                return;
+            }
+
             PurchaseOrderLine existingLine =
                 _orderLines.FirstOrDefault(
                     l => l.PartID == part.PartID
@@ -924,7 +946,7 @@ namespace SabraForSpareParts.Screens
 
             if (existingLine != null)
             {
-                existingLine.RequiredQuantity++;
+                existingLine.RequiredQuantity += quantity;
 
                 dgvPurchaseOrderDetails.Refresh();
             }
@@ -940,7 +962,7 @@ namespace SabraForSpareParts.Screens
                             part.PartName,
 
                         RequiredQuantity =
-                            1,
+                            quantity,
 
                         UnitPrice =
                             part.PurchasePrice
@@ -949,7 +971,27 @@ namespace SabraForSpareParts.Screens
             }
 
 
+            // الخانة ترجع لـ1 عشان القطعة اللي بعدها.
+            if (stbxAmount != null)
+                stbxAmount.Text = "1";
+
             RecalculateTotal();
+        }
+
+        /// <summary>
+        /// الكمية اللي المستخدم كتبها في الخانة. فاضي أو صفر أو نص مش رقم = -1 (يترفض).
+        /// </summary>
+        private int ReadQuantityFromField()
+        {
+            string text = stbxAmount?.Text?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(text))
+                return -1;
+
+            if (!int.TryParse(text, out int quantity) || quantity <= 0)
+                return -1;
+
+            return quantity;
         }
 
         #endregion
@@ -1577,9 +1619,11 @@ namespace SabraForSpareParts.Screens
         /// صف إدخال القطعة (الكمية + البحث) بيتضخم مع خط Cairo، فكان بينزل على رأس الجدول.
         /// هنا بنتأكد إن الجدول بيبدأ بعد آخر كنترول في الصف فوقه.
         /// </summary>
+        private bool _fixingInputRow;
+
         private void EnsureGridStartsBelowInputRow()
         {
-            if (sabraPanel3 == null || dgvPurchaseOrderDetails == null)
+            if (_fixingInputRow || sabraPanel3 == null || dgvPurchaseOrderDetails == null)
                 return;
 
             int inputBottom = 0;
@@ -1602,8 +1646,17 @@ namespace SabraForSpareParts.Screens
 
             int delta = neededTop - dgvPurchaseOrderDetails.Top;
 
-            dgvPurchaseOrderDetails.Top = neededTop;
-            dgvPurchaseOrderDetails.Height = Math.Max(120, dgvPurchaseOrderDetails.Height - delta);
+            _fixingInputRow = true;
+
+            try
+            {
+                dgvPurchaseOrderDetails.Top = neededTop;
+                dgvPurchaseOrderDetails.Height = Math.Max(120, dgvPurchaseOrderDetails.Height - delta);
+            }
+            finally
+            {
+                _fixingInputRow = false;
+            }
         }
 
         /// <summary>عنوان كل عمود ياخد نفس محاذاة خلاياه، فالعمود وقيمه يبانوا متحاذيين.</summary>

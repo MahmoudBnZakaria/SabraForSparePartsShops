@@ -136,8 +136,16 @@ namespace SabraForSpareParts.Screens
             SetupInvoiceGrid();
             LoadCatalogs();
 
-            // اقتراحات أسماء العملاء من الداتابيز (حرفين وتطلع القايمة).
-            stxbCustomer?.EnableAutoComplete(_customers.Select(c => c.Name));
+            // اقتراحات أسماء العملاء من الداتابيز (قايمة مرسومة بشكل البرنامج).
+            if (stxbCustomer != null)
+            {
+                clsSuggestPopup.Attach(
+                    stxbCustomer,
+                    text => _customers
+                        .Select(c => c.Name)
+                        .Where(name => name != null &&
+                            name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0));
+            }
             lblInvoiceNumber.Text = "رقم الفاتورة: يظهر بعد الحفظ";
             sabraDateTimePicker1.Value = DateTime.Today;
             numUpDownGlobalDiscount.Value = 0;

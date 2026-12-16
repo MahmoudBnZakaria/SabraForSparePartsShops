@@ -102,7 +102,13 @@ namespace SabraForSpareParts
                 int key = (int)m.WParam;
 
                 if (key == VK_RETURN)
+                {
+                    // والقايمة مفتوحة، Enter بيختار الاقتراح مش بينقل.
+                    if (clsSuggestPopup.AnyOpen)
+                        return false;
+
                     return HandleEnter(m);
+                }
 
                 if (key == VK_ESCAPE)
                     return HandleEscape();

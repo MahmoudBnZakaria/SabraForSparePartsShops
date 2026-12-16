@@ -1,0 +1,278 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace SabraForSpareParts
+{
+    /// <summary>
+    /// قايمة اقتراحات مرسومة بشكل البرنامج (مش قايمة ويندوز الافتراضية):
+    /// خط Cairo، صفوف مريحة، اتجاه عربي، الصف المختار بأزرق البرنامج ونص أبيض،
+    /// وبتظهر تحت الحقل وبتقلب فوقه لو مفيش مكان.
+    /// كلاس واحد بيستخدمه أي حقل عايز اقتراحات.
+    /// </summary>
+    internal sealed class clsSuggestPopup
+    {
+        private const int MaxVisibleRows = 8;
+        private const int RowHeight = 34;
+        private const int MinWidth = 220;
+        private const int MinChars = 2;
+
+        private static readonly Color AccentColor = Color.FromArgb(37, 99, 235);
+
+        /// <summary>مفتوحة حاليًا؟ (فلتر الكيبورد بيستخدمها عشان Enter يختار مش ينقل).</summary>
+        public static bool AnyOpen { get; private set; }
+
+        private readonly SabraTextBox _box;
+        private readonly Func<string, IEnumerable<string>> _provider;
+        private readonly ListBox _list;
+        private readonly ToolStripControlHost _host;
+        private readonly ToolStripDropDown _dropDown;
+        private readonly System.Windows.Forms.Timer _timer;
+
+        private bool _suppress;
+
+        private clsSuggestPopup(SabraTextBox box, Func<string, IEnumerable<string>> provider)
+        {
+            _box = box;
+            _provider = provider;
+
+            _list = new ListBox
+            {
+                DrawMode = DrawMode.OwnerDrawFixed,
+                ItemHeight = RowHeight,
+                BorderStyle = BorderStyle.None,
+                Font = new Font("Cairo", 10F),
+                RightToLeft = RightToLeft.Yes,
+                IntegralHeight = false,
+                BackColor = Color.White
+            };
+
+            _list.DrawItem += DrawItem;
+            _list.Click += (_, _) => Commit();
+
+            _host = new ToolStripControlHost(_list)
+            {
+                AutoSize = false,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+
+            _dropDown = new ToolStripDropDown
+            {
+                AutoSize = false,
+                Padding = new Padding(1),
+                Margin = Padding.Empty,
+                DropShadowEnabled = true,
+                BackColor = Color.FromArgb(226, 232, 240),
+                AutoClose = true
+            };
+
+            _dropDown.Items.Add(_host);
+
+            _timer = new System.Windows.Forms.Timer { Interval = 180 };
+            _timer.Tick += (_, _) =>
+            {
+                _timer.Stop();
+                Suggest();
+            };
+
+            box.TextChanged += (_, _) =>
+            {
+                if (_suppress)
+                    return;
+
+                _timer.Stop();
+                _timer.Start();
+            };
+
+            box.InnerKeyDown += OnBoxKeyDown;
+
+            // لو اتقفلت بأي طريقة (كليك برة أو Esc) بنصفّر العلم.
+            _dropDown.Closed += (_, _) => AnyOpen = false;
+        }
+
+        public static clsSuggestPopup Attach(SabraTextBox box, Func<string, IEnumerable<string>> provider)
+        {
+            return box == null || provider == null ? null : new clsSuggestPopup(box, provider);
+        }
+
+        private void OnBoxKeyDown(object sender, KeyEventArgs e)
+        {
+            if (!_dropDown.Visible)
+                return;
+
+            switch (e.KeyCode)
+            {
+                case Keys.Down:
+                    MoveSelection(1);
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    break;
+
+                case Keys.Up:
+                    MoveSelection(-1);
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    break;
+
+                case Keys.Enter:
+                    Commit();
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    break;
+
+                case Keys.Escape:
+                    Hide();
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    break;
+            }
+        }
+
+        private void MoveSelection(int delta)
+        {
+            if (_list.Items.Count == 0)
+                return;
+
+            int index = _list.SelectedIndex + delta;
+
+            if (index < 0)
+                index = 0;
+
+            if (index >= _list.Items.Count)
+                index = _list.Items.Count - 1;
+
+            _list.SelectedIndex = index;
+        }
+
+        private void Suggest()
+        {
+            string text = _box.Text?.Trim() ?? string.Empty;
+
+            if (text.Length < MinChars)
+            {
+                Hide();
+                return;
+            }
+
+            var matches = _provider(text)?
+                .Where(item => !string.IsNullOrWhiteSpace(item))
+                .Distinct()
+                .Take(200)
+                .ToList() ?? new List<string>();
+
+            if (matches.Count == 0)
+            {
+                Hide();
+                return;
+            }
+
+            _list.BeginUpdate();
+            _list.Items.Clear();
+
+            foreach (string match in matches)
+                _list.Items.Add(match);
+
+            _list.EndUpdate();
+
+            _list.SelectedIndex = 0;
+
+            ShowPopup(matches.Count);
+        }
+
+        private void ShowPopup(int count)
+        {
+            int rows = Math.Min(count, MaxVisibleRows);
+
+            _list.Width = Math.Max(_box.Width, MinWidth);
+            _list.Height = (rows * RowHeight) + 2;
+
+            _host.Size = _list.Size;
+            _dropDown.Size = new Size(_list.Width + 2, _list.Height + 2);
+
+            Point below = _box.PointToScreen(new Point(0, _box.Height + 2));
+            Rectangle area = Screen.FromControl(_box).WorkingArea;
+
+            int y = below.Y;
+
+            if (y + _dropDown.Height > area.Bottom)
+                y = _box.PointToScreen(Point.Empty).Y - _dropDown.Height - 2;
+
+            int x = below.X;
+
+            if (x + _dropDown.Width > area.Right)
+                x = area.Right - _dropDown.Width;
+
+            if (x < area.Left)
+                x = area.Left;
+
+            if (y < area.Top)
+                y = area.Top;
+
+            if (!_dropDown.Visible)
+            {
+                _dropDown.Show(new Point(x, y));
+                AnyOpen = true;
+            }
+            else
+            {
+                _dropDown.Location = new Point(x, y);
+            }
+        }
+
+        private void Commit()
+        {
+            if (!_dropDown.Visible || _list.SelectedItem == null)
+                return;
+
+            _suppress = true;
+
+            try
+            {
+                _box.Text = _list.SelectedItem.ToString();
+                _box.Focus();
+            }
+            finally
+            {
+                _suppress = false;
+                Hide();
+            }
+        }
+
+        private void Hide()
+        {
+            if (_dropDown.Visible)
+                _dropDown.Close();
+
+            AnyOpen = false;
+        }
+
+        private void DrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0)
+                return;
+
+            bool selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+
+            using (var back = new SolidBrush(selected ? AccentColor : Color.White))
+                e.Graphics.FillRectangle(back, e.Bounds);
+
+            string text = _list.Items[e.Index]?.ToString() ?? string.Empty;
+
+            var flags = TextFormatFlags.Right | TextFormatFlags.VerticalCenter
+                | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
+
+            var rect = new Rectangle(e.Bounds.X + 8, e.Bounds.Y, e.Bounds.Width - 16, e.Bounds.Height);
+
+            TextRenderer.DrawText(
+                e.Graphics,
+                text,
+                _list.Font,
+                rect,
+                selected ? Color.White : Color.FromArgb(33, 41, 54),
+                flags);
+        }
+    }
+}

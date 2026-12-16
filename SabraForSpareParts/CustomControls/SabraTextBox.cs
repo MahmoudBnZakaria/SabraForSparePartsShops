@@ -358,6 +358,21 @@ namespace SabraForSpareParts
 
         [Category("Custom Properties")]
         [DefaultValue("")]
+        /// <summary>KeyDown بتاع الخانة الداخلية (عشان الاقتراحات تتنقل بالأسهم).</summary>
+        public event KeyEventHandler InnerKeyDown
+        {
+            add
+            {
+                if (textBox1 != null)
+                    textBox1.KeyDown += value;
+            }
+            remove
+            {
+                if (textBox1 != null)
+                    textBox1.KeyDown -= value;
+            }
+        }
+
         /// <summary>
         /// اقتراحات جاهزة من الداتابيز: أول ما يكتب حرفين تطلع قايمة،
         /// ويتنقل فيها بالأسهم ويختار بـEnter أو بالماوس (نفس سلوك ويندوز الأصلي).
