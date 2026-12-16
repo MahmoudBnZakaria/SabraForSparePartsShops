@@ -1001,6 +1001,9 @@ namespace SabraForSpareParts
             // كروت الأرقام بتاخد ارتفاعها من محتواها بدل ٩٦ ثابتة.
             newScreen.Load += (_, _) => clsStatCard.FixAll(newScreen);
 
+            // قواعد التخطيط الواحدة بتتطبق على كل شاشة بعد ما تبني حاويتها.
+            newScreen.Load += (_, _) => clsScreen.Normalize(newScreen);
+
             // حالة فاضية لكل جدول في الشاشة.
             newScreen.Load += (_, _) => clsEmptyState.AttachAll(newScreen);
 

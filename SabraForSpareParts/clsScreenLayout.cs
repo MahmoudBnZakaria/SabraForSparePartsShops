@@ -110,6 +110,38 @@ namespace SabraForSpareParts
     }
 }
 
+    /// <summary>
+    /// قياس محتوى أي حاوية من إحداثيات التصميم: أطول ابن + حشو.
+    /// ده اللي بيمنع الصفوف إنها تاخد ارتفاع أكبر من اللي جواها.
+    /// </summary>
+    internal static class clsMeasure
+    {
+        public static int ContentHeight(Control container, int padding = 8)
+        {
+            if (container == null)
+                return 0;
+
+            int bottom = 0;
+
+            foreach (Control child in container.Controls)
+            {
+                if (!child.Visible && child.Dock == DockStyle.None)
+                    continue;
+
+                int childBottom = child.Dock == DockStyle.None
+                    ? child.Top + child.Height
+                    : container.Height;
+
+                bottom = Math.Max(bottom, childBottom);
+            }
+
+            if (bottom <= 0)
+                bottom = container.Height;
+
+            return bottom + padding;
+        }
+    }
+
 namespace SabraForSpareParts
 {
     /// <summary>
