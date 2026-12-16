@@ -87,7 +87,10 @@ namespace SabraForSpareParts
 
             AutoScaleMode = AutoScaleMode.Dpi;
 
-            AutoScrollMinSize = new Size(1502, 1000);
+            // كان بيجبر كل شاشة على لوحة سكرول 1502×1000، فكان كل شاشة بتطلع
+            // فيها سكرول أفقي ورأسي على أي لابتوب 1366×768 حتى لو المحتوى أصغر.
+            // سايبينه فاضي عشان منطقة السكرول تتحدد من حجم الكنترولز الفعلي.
+            AutoScrollMinSize = Size.Empty;
             MinimumSize = new Size(900, 600);
             Size = new Size(1502, 1045);
         }

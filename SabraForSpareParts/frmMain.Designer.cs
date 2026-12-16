@@ -1,4 +1,4 @@
-namespace SabraForSpareParts
+﻿namespace SabraForSpareParts
 {
     partial class frmMain
     {
@@ -38,7 +38,7 @@ namespace SabraForSpareParts
             // ucMenue1
             // 
             ucMenue1.AutoScroll = true;
-            ucMenue1.AutoScrollMinSize = new Size(280, 3015);
+            ucMenue1.AutoScrollMinSize = new Size(0, 0);
             ucMenue1.BackColor = Color.FromArgb(15, 23, 42);
             ucMenue1.BorderColor = Color.Transparent;
             ucMenue1.Dock = DockStyle.Right;
@@ -97,7 +97,7 @@ namespace SabraForSpareParts
             ucTopBar1.ForeColor = Color.FromArgb(40, 40, 40);
             ucTopBar1.Location = new Point(0, 0);
             ucTopBar1.Margin = new Padding(0);
-            ucTopBar1.MinimumSize = new Size(1493, 83);
+            ucTopBar1.MinimumSize = new Size(0, 83);
             ucTopBar1.Name = "ucTopBar1";
             ucTopBar1.RightToLeft = RightToLeft.Yes;
             ucTopBar1.Size = new Size(1804, 83);

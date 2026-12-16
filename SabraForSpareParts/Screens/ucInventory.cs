@@ -33,11 +33,22 @@ namespace SabraForSpareParts.Screens
         /// <summary>عدد الأصناف المطابقة في الداتابيز (مش عدد المعروض على الشاشة).</summary>
         private int _totalMatchingParts;
         private readonly BindingSource _bindingSource = new();
+
+        // بحث في الداتابيز بعد ما المستخدم يبطّل كتابة، بدل ما يفضل يفلتر
+        // الصفحة المحمّلة بس ويحسب إن القطعة مش موجودة.
+        private readonly System.Windows.Forms.Timer _searchTimer = new() { Interval = 400 };
+
         public ucInventory()
         {
             InitializeComponent();
 
             Load += ucInventory_Load;
+
+            _searchTimer.Tick += (_, _) =>
+            {
+                _searchTimer.Stop();
+                SearchFromDatabase();
+            };
 
             // Enter في خانة البحث = بحث فوراً (كيبورد فقط)
             if (stxbxSearch != null)
@@ -404,6 +415,14 @@ namespace SabraForSpareParts.Screens
             EventArgs e)
         {
             ApplyFilters();
+
+            string keyword = stxbxSearch.Text.Trim();
+
+            _searchTimer.Stop();
+
+            // حرف واحد مش مستاهل ضربة للداتابيز، لكن مسح الخانة لازم يرجّع القايمة كلها.
+            if (keyword.Length >= 2 || keyword.Length == 0)
+                _searchTimer.Start();
         }
 
         private void scbxClassification_SelectedIndexChanged(

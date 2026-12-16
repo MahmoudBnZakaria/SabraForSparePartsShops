@@ -1,4 +1,4 @@
-﻿namespace SabraForSpareParts.Screens
+namespace SabraForSpareParts.Screens
 {
     partial class ucBackup
     {
@@ -235,7 +235,7 @@
             btnBackupToGoogleDrive.NormalColor = Color.Gray;
             btnBackupToGoogleDrive.Size = new Size(199, 52);
             btnBackupToGoogleDrive.TabIndex = 22;
-            btnBackupToGoogleDrive.Text = "رفع لـ Google Drive";
+            btnBackupToGoogleDrive.Text = "نسخ لمجلد Google Drive";
             btnBackupToGoogleDrive.TextAlign = ContentAlignment.MiddleLeft;
             btnBackupToGoogleDrive.UseVisualStyleBackColor = false;
             btnBackupToGoogleDrive.Click += btnBackupToGoogleDrive_Click;

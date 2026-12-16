@@ -2221,10 +2221,17 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_Returns_GetAll]
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT r.*, i.Part_Name, its.Status_Name
-    FROM dbo.RETURNS r
-    JOIN dbo.INVENTORY   i   ON r.Part_ID   = i.Part_ID
-    JOIN dbo.ITEM_STATUS its ON r.Status_ID = its.Status_ID
+
+    SELECT
+        r.*,
+        i.Part_Name,
+        its.Status_Name,
+        c.Customer_Name
+    FROM dbo.Returns r
+    JOIN dbo.Inventory          i   ON r.Part_ID     = i.Part_ID
+    JOIN dbo.Item_Status        its ON r.Status_ID   = its.Status_ID
+    LEFT JOIN dbo.Sales_Invoices si ON si.Invoice_ID = r.Invoice_ID
+    LEFT JOIN dbo.Customers      c  ON c.Customer_ID = si.Customer_ID
     WHERE (@From IS NULL OR r.Return_Date >= @From)
       AND (@To   IS NULL OR r.Return_Date <= @To)
     ORDER BY r.Return_Date DESC
