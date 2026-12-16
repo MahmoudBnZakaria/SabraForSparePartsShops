@@ -59,19 +59,9 @@ namespace SabraForSpareParts.Screens
 
             BuildRootLayout();
 
-            // تحميل البيانات مينفعش يمنع الشاشة إنها تفتح:
-            // لو الداتابيز رفضت أو صلاحية ناقصة، الشاشة بتظهر وبنكتب السبب في اللوج.
-            try
-            {
-                LoadDashboardData();
-            }
-            catch (Exception ex)
-            {
-                Sabra.DataLayer.clsLogger.Error(
-                    "تحميل بيانات لوحة التحكم فشل",
-                    ex,
-                    "dashboard");
-            }
+
+
+            LoadDashboardData();
         }
 
         /// <summary>
@@ -94,7 +84,7 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMeasure.ContentHeight(spnlTopPanel) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, spnlTopPanel.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             Controls.Add(_rootLayout);
             _rootLayout.BringToFront();

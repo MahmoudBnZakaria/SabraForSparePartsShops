@@ -133,9 +133,13 @@ namespace SabraForSpareParts
                 if (!_wired.Add(label))
                     continue;
 
-                // ارتفاع الكارت والصف ثابتين من clsMetrics، فمفيش تعديل على
-                // ارتفاع الصف من هنا (ده كان سبب حلقة التكبير).
-                label.TextChanged += (_, _) => LayoutCard(card);
+                label.TextChanged += (_, _) =>
+                {
+                    LayoutCard(card);
+
+                    if (card.Parent is TableLayoutPanel parent && parent.RowStyles.Count == 1)
+                        parent.RowStyles[0].Height = Math.Max(parent.RowStyles[0].Height, card.Height);
+                };
             }
         }
 

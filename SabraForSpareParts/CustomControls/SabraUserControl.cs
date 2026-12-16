@@ -191,10 +191,60 @@ namespace SabraForSpareParts
 
         #region Resize
 
+        private bool _layoutLogged;
+
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
             Invalidate();
+
+            if (!_layoutLogged && Visible && ClientSize.Width > 0)
+                LogLayoutExtents();
+        }
+
+        /// <summary>
+        /// بيسجل في اللوج أكبر امتداد للكنترولز اللي بإحداثيات ثابتة (مش Dock)
+        /// مقابل مساحة الشاشة الفعلية. كده أي شاشة فيها كنترول خارج الحد تبان
+        /// بأرقام من جهاز المستخدم بدل تخمين.
+        /// </summary>
+        private void LogLayoutExtents()
+        {
+            _layoutLogged = true;
+
+            try
+            {
+                int maxRight = 0;
+                int maxBottom = 0;
+                string widest = string.Empty;
+                string lowest = string.Empty;
+
+                foreach (Control child in Controls)
+                {
+                    if (child.Dock != DockStyle.None)
+                        continue;
+
+                    if (child.Right > maxRight)
+                    {
+                        maxRight = child.Right;
+                        widest = child.Name;
+                    }
+
+                    if (child.Bottom > maxBottom)
+                    {
+                        maxBottom = child.Bottom;
+                        lowest = child.Name;
+                    }
+                }
+
+                Sabra.DataLayer.clsLogger.Info(
+                    $"تخطيط {GetType().Name}: مساحة {ClientSize.Width}x{ClientSize.Height} — " +
+                    $"أقصى يمين {maxRight} ({widest}) — أقصى أسفل {maxBottom} ({lowest})",
+                    "layout");
+            }
+            catch
+            {
+                // القياسات معلوماتية بس
+            }
         }
 
         #endregion

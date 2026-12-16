@@ -49,8 +49,6 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildRootLayout();
-
             // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
             clsFilterRow.Build(spnlDataGridViewOPtions);
 
@@ -84,7 +82,7 @@ namespace SabraForSpareParts.Screens
         {
             SetupGridColumns();
 
-            // العمود المدمج بيتعبّى من الحدث (التصنيف / الماركة).
+            // عمود «التصنيف / الماركة» بيتعبّى من القيمتين.
             sabraDataGridView1.CellFormatting -= InventoryGrid_CellFormatting;
             sabraDataGridView1.CellFormatting += InventoryGrid_CellFormatting;
             SetupGrid();
@@ -133,58 +131,6 @@ namespace SabraForSpareParts.Screens
         }
 
         /// <summary>
-        /// المخزون كان الوحيد اللي لسه بالترتيب القديم: الهيدر `Dock = Top`
-        /// وجدول الحاوية `Dock = Fill` كإخوة. مع ترتيب الإضافة، الـFill بيتحط
-        /// الأول وياخد كل المساحة، فالهيدر يترسم فوق صف الكروت (وده سبب تداخل
-        /// العنوان مع التابات والقص من فوق). وكمان جدول الحاوية كان `AutoScroll`
-        /// بحشو ٣٠، فبيطلّع سكرول أفقي تحت صف الكروت.
-        /// </summary>
-        private void BuildRootLayout()
-        {
-            if (_rootLayout != null || spnlTopPanel == null || sabraTableLayoutPanel1 == null)
-                return;
-
-            _rootLayout = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 1,
-                RowCount = 2,
-                Margin = new Padding(0),
-                Padding = clsMetrics.Screen,
-                BackColor = Color.Transparent,
-                RightToLeft = RightToLeft.Yes
-            };
-
-            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(
-                SizeType.Absolute,
-                clsMeasure.ContentHeight(spnlTopPanel) + clsMetrics.RowGap));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-            Controls.Add(_rootLayout);
-            _rootLayout.BringToFront();
-
-            Controls.Remove(spnlTopPanel);
-            Controls.Remove(sabraTableLayoutPanel1);
-
-            spnlTopPanel.Dock = DockStyle.Fill;
-            spnlTopPanel.Anchor = AnchorStyles.None;
-            spnlTopPanel.Margin = clsMetrics.Row;
-
-            // جدول الحاوية نفسه مبقاش بيسكرول: الجدول اللي جواه هو اللي بيسكرول،
-            // والحشو الكبير (٣٠) كان بيدفع المحتوى لبره فيظهر سكرول أفقي.
-            sabraTableLayoutPanel1.AutoScroll = false;
-            sabraTableLayoutPanel1.Padding = new Padding(0);
-            sabraTableLayoutPanel1.Dock = DockStyle.Fill;
-            sabraTableLayoutPanel1.Margin = new Padding(0);
-
-            _rootLayout.Controls.Add(spnlTopPanel, 0, 0);
-            _rootLayout.Controls.Add(sabraTableLayoutPanel1, 0, 1);
-        }
-
-        private TableLayoutPanel _rootLayout;
-
-        /// <summary>
         /// صف كروت الإجماليات: الكروت بقت خلايا في الجدول (Dock = Fill) بنفس
         /// الارتفاع والهوامش، وارتفاع الصف على قد أطول كارت + هوامشه.
         /// </summary>
@@ -208,11 +154,7 @@ namespace SabraForSpareParts.Screens
             if (tallest <= 0)
                 tallest = 96;
 
-            var margin = new Padding(clsMetrics.RowGap / 2);
-
-            // ارتفاع الكارت ثابت ومثبّت من فوق ومن تحت: مايتمددش مع الصف
-            // وماينضغطش، والصف نفسه ارتفاعه من المقاييس.
-            int cardHeight = clsMetrics.StatCardHeight;
+            var margin = new Padding(8);
 
             foreach (Control card in cards)
             {
@@ -221,12 +163,10 @@ namespace SabraForSpareParts.Screens
 
                 card.Dock = DockStyle.Fill;
                 card.Margin = margin;
-                card.MinimumSize = new Size(0, cardHeight);
-                card.MaximumSize = new Size(0, cardHeight);
             }
 
             if (sabraTableLayoutPanel1.RowStyles.Count > 0)
-                sabraTableLayoutPanel1.RowStyles[0].Height = clsMetrics.StatCardRow;
+                sabraTableLayoutPanel1.RowStyles[0].Height = tallest + margin.Vertical;
         }
 
         private void SetupGrid()
@@ -278,8 +218,8 @@ namespace SabraForSpareParts.Screens
                         DataGridViewAutoSizeColumnMode.Fill
                 });
 
-            // التصنيف والماركة في عمود واحد بدل عمودين (قرار بند ٦٥):
-            // العمود بياخد القيمتين من الحدث CellFormatting.
+            // بند ٦٥: التصنيف والماركة في عمود واحد بدل عمودين.
+            // القيمتين بيتجمعوا في حدث CellFormatting.
             sabraDataGridView1.Columns.Add(
                 new DataGridViewTextBoxColumn
                 {
@@ -309,13 +249,13 @@ namespace SabraForSpareParts.Screens
 
             sabraDataGridView1.Columns["SellingPrice"].DefaultCellStyle.Format = "N2";
 
-            // الأزرار بقت أيقونات صغيرة بعرض ثابت بدل نص طويل بياكل الجدول.
-            sabraDataGridView1.Columns.Add(CreateIconColumn("btnView", "👁", "عرض"));
-            sabraDataGridView1.Columns.Add(CreateIconColumn("btnEdit", "✎", "تعديل"));
-            sabraDataGridView1.Columns.Add(CreateIconColumn("btnMovement", "⇄", "تسوية"));
+            // بند ٦٥: الأزرار التلاتة أيقونات صغيرة بعرض ثابت بدل نص طويل بياكل الجدول.
+            sabraDataGridView1.Columns.Add(CreateIconColumn("btnView", "\u25C9", "عرض"));
+            sabraDataGridView1.Columns.Add(CreateIconColumn("btnEdit", "\u270E", "تعديل"));
+            sabraDataGridView1.Columns.Add(CreateIconColumn("btnMovement", "\u21C4", "تسوية"));
         }
 
-        /// <summary>عمود زرار بشكل أيقونة صغيرة بعرض ثابت.</summary>
+        /// <summary>عمود زرار بشكل أيقونة صغيرة بعرض ثابت (بند ٦٥).</summary>
         private static DataGridViewButtonColumn CreateIconColumn(string name, string icon, string tooltip)
         {
             var column = new DataGridViewButtonColumn
@@ -331,7 +271,6 @@ namespace SabraForSpareParts.Screens
                 Resizable = DataGridViewTriState.False
             };
 
-            // التلميح بيوضّح معنى الأيقونة (بيتنسخ لكل خلية من القالب).
             column.CellTemplate.ToolTipText = tooltip;
 
             return column;
@@ -959,7 +898,7 @@ namespace SabraForSpareParts.Screens
                 "المخزون");
         }
 
-        /// <summary>تعبئة عمود «التصنيف / الماركة» من القيمتين.</summary>
+        /// <summary>تعبئة عمود «التصنيف / الماركة» من التصنيف والماركة.</summary>
         private void InventoryGrid_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0)
