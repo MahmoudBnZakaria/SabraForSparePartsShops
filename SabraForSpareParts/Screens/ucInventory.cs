@@ -513,7 +513,10 @@ namespace SabraForSpareParts.Screens
             sabraTableLayoutPanel1.RowCount += 1;
             sabraTableLayoutPanel1.RowStyles.Insert(2, new RowStyle(SizeType.Absolute, 34F));
             sabraTableLayoutPanel1.SetRow(sabraDataGridView1, 3);
-            sabraTableLayoutPanel1.SetColumnSpan(strip, 12);
+            // الإسبان بياخد عدد الأعمدة من الحاوية نفسها مش رقم ثابت.
+            sabraTableLayoutPanel1.SetColumnSpan(
+                strip,
+                Math.Max(1, sabraTableLayoutPanel1.ColumnCount));
             sabraTableLayoutPanel1.Controls.Add(strip, 0, 2);
 
             _activeFilters = clsActiveFilters

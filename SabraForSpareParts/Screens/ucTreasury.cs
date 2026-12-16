@@ -56,10 +56,20 @@ namespace SabraForSpareParts.Screens
         /// بإحداثيات ثابتة (٤٠٦، ٢٣٩). الارتفاع والموضع الثابتين هما اللي
         /// كانوا بيسيبوا فراغ ويمنعوا الجدول إنه ياخد المساحة.
         /// </summary>
+        /// <summary>
+        /// الشكل المعتمد (زي شاشة المخزون): الهيدر Dock = Top بره الحاوية،
+        /// وجوه الحاوية: فلاتر (AutoSize)، شيبس (Absolute ٣٤)،
+        /// وجسم الشاشة (الجدول + اللوحة الجانبية) بياخد الباقي.
+        /// </summary>
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
                 return;
+
+            // الهيدر بره الحاوية.
+            Controls.Remove(sabraPanel1);
+            sabraPanel1.Dock = DockStyle.Top;
+            sabraPanel1.Margin = new Padding(0);
 
             _rootLayout = new TableLayoutPanel
             {
@@ -73,30 +83,23 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel2.Height), 200) + clsMetrics.RowGap));
+
+            // فلاتر: ارتفاعها على قد محتواها.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            // شريط الفلاتر المفعّلة.
+            _rootLayout.RowStyles.Add(new RowStyle(
+                SizeType.Absolute,
+                clsMetrics.ChipRowHeight));
+
+            // الجدول + اللوحة الجانبية: بياخدوا الباقي كله.
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            // الصف الأخير: الجدول + اللوحة الجانبية.
-            var body = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 2,
-                RowCount = 1,
-                Margin = new Padding(0),
-                Padding = new Padding(0),
-                BackColor = Color.Transparent,
-                RightToLeft = RightToLeft.Yes
-            };
-
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Math.Max(300, sabraPanel3.Width) + 12));
-            body.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
             Controls.Add(_rootLayout);
-            _rootLayout.BringToFront();
+            Controls.Add(sabraPanel1);
+            sabraPanel1.BringToFront();
 
-            Control[] rows = { sabraPanel1, sabraPanel2 };
+            Control[] rows = { sabraPanel2, null };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -113,6 +116,22 @@ namespace SabraForSpareParts.Screens
 
                 _rootLayout.Controls.Add(child, 0, i);
             }
+
+            // الصف الأخير: الجدول + اللوحة الجانبية.
+            var body = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                Margin = new Padding(0),
+                Padding = new Padding(0),
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Math.Max(300, sabraPanel3.Width) + 12));
+            body.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             Controls.Remove(dgvTreasury);
             Controls.Remove(sabraPanel3);
@@ -385,7 +404,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                _rootLayout.Controls.Add(strip, 0, 2);
+                _rootLayout.Controls.Add(strip, 0, 1);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, LoadTreasuryData)

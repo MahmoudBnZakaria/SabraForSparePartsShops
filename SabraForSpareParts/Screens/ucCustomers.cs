@@ -288,16 +288,26 @@ namespace SabraForSpareParts.Screens
         /// الشاشة كانت هيدر فوق وجدول بإحداثيات ثابتة، فبينهم فراغ ثابت
         /// والجدول مش بياخد المساحة المتاحة. بقت حاوية واحدة بصفوف.
         /// </summary>
+        /// <summary>
+        /// الشكل المعتمد (زي شاشة المخزون): الهيدر Dock = Top بره الحاوية،
+        /// وجوه الحاوية صفوف بس: كروت (Absolute بارتفاع أطول كارت + هوامشه)،
+        /// فلاتر (AutoSize)، شيبس (Absolute ٣٤)، وجدول (بياخد الباقي). مفيش صفوف فاضية.
+        /// </summary>
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
                 return;
 
+            // الهيدر بره الحاوية، زي شاشة المخزون.
+            Controls.Remove(sabraPanel1);
+            sabraPanel1.Dock = DockStyle.Top;
+            sabraPanel1.Margin = new Padding(0);
+
             _rootLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 3,
+                RowCount = 2,
                 Margin = new Padding(0),
                 Padding = clsMetrics.Screen,
                 BackColor = Color.Transparent,
@@ -305,14 +315,22 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));
+
+            // شريط الفلاتر المفعّلة.
+            _rootLayout.RowStyles.Add(new RowStyle(
+                SizeType.Absolute,
+                clsMetrics.ChipRowHeight));
+
+            // الجدول: بياخد الباقي كله.
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
+            // ترتيب الإضافة مهم: الهيدر لازم يبقى أول كنترول في الشاشة
+            // عشان يترص فوق والحاوية تاخد الباقي.
             Controls.Add(_rootLayout);
-            _rootLayout.BringToFront();
+            Controls.Add(sabraPanel1);
+            sabraPanel1.BringToFront();
 
-            Control[] rows = { sabraPanel1, null, dgvCustomers };
+            Control[] rows = { null, dgvCustomers };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -347,7 +365,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                _rootLayout.Controls.Add(strip, 0, 1);
+                _rootLayout.Controls.Add(strip, 0, 0);
             else
             {
                 strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;

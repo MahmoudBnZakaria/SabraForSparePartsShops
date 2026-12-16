@@ -113,16 +113,26 @@ namespace SabraForSpareParts.Screens
         /// هنا كل صف بقى خلية في جدول واحد بياخد عرضه من الحاوية: الهيدر،
         /// كروت الإجماليات، صف الفلاتر، شريط الفلاتر المفعّلة، والجدول.
         /// </summary>
+        /// <summary>
+        /// الشكل المعتمد (زي شاشة المخزون): الهيدر Dock = Top بره الحاوية،
+        /// وجوه الحاوية صفوف بس: كروت (Absolute بارتفاع أطول كارت + هوامشه)،
+        /// فلاتر (AutoSize)، شيبس (Absolute ٣٤)، وجدول (بياخد الباقي). مفيش صفوف فاضية.
+        /// </summary>
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
                 return;
 
+            // الهيدر بره الحاوية، زي شاشة المخزون.
+            Controls.Remove(sabraPanel1);
+            sabraPanel1.Dock = DockStyle.Top;
+            sabraPanel1.Margin = new Padding(0);
+
             _rootLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 5,
+                RowCount = 4,
                 Margin = new Padding(0),
                 Padding = clsMetrics.Screen,
                 BackColor = Color.Transparent,
@@ -131,26 +141,29 @@ namespace SabraForSpareParts.Screens
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
-            // الارتفاعات من التصميم الأصلي، والمسافات بين الصفوف من الهامش.
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 119F)); // الهيدر
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 104F)); // كروت الإجماليات
+            // كروت: ارتفاع أطول كارت + هوامشه.
             _rootLayout.RowStyles.Add(new RowStyle(
                 SizeType.Absolute,
-                Math.Min(Math.Max(60, spnlDataGridViewOPtions.Height), 200) + clsMetrics.RowGap)); // صف الفلاتر
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));  // الفلاتر المفعّلة
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));  // الجدول
+                Math.Max(clsMetrics.StatCardRow, tableLayoutPanel1.Height + clsMetrics.RowGap)));
 
+            // فلاتر: ارتفاعها على قد محتواها.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            // شريط الفلاتر المفعّلة.
+            _rootLayout.RowStyles.Add(new RowStyle(
+                SizeType.Absolute,
+                clsMetrics.ChipRowHeight));
+
+            // الجدول: بياخد الباقي كله.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            // ترتيب الإضافة مهم: الهيدر لازم يبقى أول كنترول في الشاشة
+            // عشان يترص فوق والحاوية تاخد الباقي.
             Controls.Add(_rootLayout);
-            _rootLayout.BringToFront();
+            Controls.Add(sabraPanel1);
+            sabraPanel1.BringToFront();
 
-            Control[] rows =
-            {
-                sabraPanel1,
-                tableLayoutPanel1,
-                spnlDataGridViewOPtions,
-                null,                 // شريط الفلاتر المفعّلة بيتحط هنا بعدين
-                dgvInvoicesList
-            };
+            Control[] rows = { tableLayoutPanel1, spnlDataGridViewOPtions, null, dgvInvoicesList };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -460,7 +473,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                _rootLayout.Controls.Add(strip, 0, 3);
+                _rootLayout.Controls.Add(strip, 0, 2);
             else
             {
                 strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
