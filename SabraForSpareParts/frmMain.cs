@@ -20,6 +20,10 @@ namespace SabraForSpareParts
 
         private ContextMenuStrip _userMenu;
 
+        // زووم الشاشة المفتوحة (لكل مستخدم، ومحفوظ على الجهاز).
+        private int _zoomPercent = 100;
+        private string _zoomLoadedFor;
+
         // شريط التابات بيتعمل بالكود بالكامل، مش TabControl، عشان الشكل والاتجاه
         // يبقوا تحت السيطرة في واجهة عربية RTL.
         private Panel _tabBar;
@@ -64,6 +68,14 @@ namespace SabraForSpareParts
             Icon = clsAppIcon.Load();
 
             InitializeNavigation();
+
+            // نسخ بيانات أي جدول: Ctrl+C من أي مكان، وقائمة كليك يمين على كل جريد.
+            clsGridCopy.Install();
+            clsGridCopy.AttachAll(this);
+
+            // الزووم من الشريط السفلي بيتطبق بعد ما المستخدم يسيب الزرار.
+            if (ucBottomBar1 != null)
+                ucBottomBar1.ZoomChanged += (_, percent) => ApplyZoom(percent);
 
             // قياسات فعلية للسايدبار في اللوج، عشان أي مشكلة تخطيط تتشخص بأرقام
             // من جهاز المستخدم بدل تخمين.
@@ -595,11 +607,31 @@ namespace SabraForSpareParts
                 _userMenu.Items.Add(logoutItem);
             }
 
-            var anchor = ucTopBar1 ?? (Control)this;
+            Control avatar = ucTopBar1?.UserAvatarControl;
 
-            _userMenu.Show(
-                anchor,
-                new System.Drawing.Point(Math.Max(anchor.Width - 40, 0), anchor.Height));
+            if (avatar == null)
+            {
+                _userMenu.Show(Cursor.Position);
+                return;
+            }
+
+            Size menuSize = _userMenu.GetPreferredSize(Size.Empty);
+
+            // تحت الأيقونة على طول، وحد القائمة اليمين متحاذي مع حد الأيقونة.
+            Point below = avatar.PointToScreen(new Point(avatar.Width, avatar.Height + 4));
+
+            int x = below.X - menuSize.Width;
+            int y = below.Y;
+
+            // ومتخرجش برة حدود البرنامج.
+            Rectangle app = RectangleToScreen(ClientRectangle);
+
+            x = Math.Max(app.Left + 4, Math.Min(x, app.Right - menuSize.Width - 4));
+
+            if (y + menuSize.Height > app.Bottom)
+                y = avatar.PointToScreen(Point.Empty).Y - menuSize.Height - 4;
+
+            _userMenu.Show(new Point(x, y));
         }
 
         /// <summary>
@@ -806,6 +838,12 @@ namespace SabraForSpareParts
 
             if (newScreen == null)
                 return null;
+
+            // كل جدول في الشاشة الجديدة بياخد نسخ الصفوف.
+            clsGridCopy.AttachAll(newScreen);
+
+            // ولو المستخدم شغال بزووم، الشاشة الجديدة تتفتح بنفس النسبة.
+            ScaleForZoom(newScreen);
 
             WireScreenEvents(newScreen);
 
@@ -1236,8 +1274,109 @@ namespace SabraForSpareParts
                 ucBottomBar1.UpdateBottomBarInfo(
                     screen,
                     userName);
+
+                LoadZoomForUser(userName);
             }
         }
+
+        #region الزووم
+
+        private void LoadZoomForUser(string userName)
+        {
+            if (ucBottomBar1 == null || string.Equals(_zoomLoadedFor, userName, StringComparison.Ordinal))
+                return;
+
+            _zoomLoadedFor = userName;
+            _zoomPercent = clsZoomStore.Get(userName);
+
+            ucBottomBar1.SetZoom(_zoomPercent);
+        }
+
+        /// <summary>
+        /// بيتنادى بعد ما المستخدم يسيب زرار الزووم. بيعيد بناء الشاشة المفتوحة
+        /// بنسبة جديدة بدل ما يكبر الكنترولز في مكانها (التكبير المباشر بيجمع أخطاء تقريب).
+        /// </summary>
+        private void ApplyZoom(int percent)
+        {
+            percent = Math.Clamp(percent, clsZoomStore.Min, clsZoomStore.Max);
+
+            // تغيير الزووم بيعيد بناء الشاشة، فأي إدخال مش متحفظ كان هيضيع.
+            if (_currentScreen != null && clsUnsavedState.HasUnsavedInput(_currentScreen))
+            {
+                ucBottomBar1?.SetZoom(_zoomPercent);
+
+                SabraToast.Warning(this, "احفظ أو اقفل الشاشة الأول، وبعدها غيّر الزووم.");
+
+                return;
+            }
+
+            _zoomPercent = percent;
+
+            clsZoomStore.Set(GetLoggedInUserName(), percent);
+
+            RebuildActiveScreenAtZoom();
+        }
+
+        private void RebuildActiveScreenAtZoom()
+        {
+            if (_currentScreen == null || _screenHost == null)
+                return;
+
+            OpenTab tab = _openTabs.FirstOrDefault(
+                t => ReferenceEquals(t.Content, _currentScreen));
+
+            if (tab == null)
+                return;
+
+            SabraUserControl fresh = CreateScreen(tab.Screen);
+
+            if (fresh == null)
+                return;
+
+            ScaleForZoom(fresh);
+
+            _screenHost.SuspendLayout();
+
+            try
+            {
+                if (_screenHost.Controls.Contains(tab.Content))
+                    _screenHost.Controls.Remove(tab.Content);
+
+                _screenCache.Remove(tab.Screen);
+
+                tab.Content.Dispose();
+
+                WireScreenEvents(fresh);
+                clsGridCopy.AttachAll(fresh);
+
+                _screenCache[tab.Screen] = fresh;
+                tab.Content = fresh;
+                _currentScreen = fresh;
+
+                fresh.Dock = DockStyle.Fill;
+                fresh.Margin = new Padding(0);
+
+                _screenHost.Controls.Add(fresh);
+                fresh.BringToFront();
+            }
+            finally
+            {
+                _screenHost.ResumeLayout(true);
+            }
+        }
+
+        /// <summary>بيكبّر جذر الشاشة بنسبة الزووم، والتخطيط بالمربعات بيعيد ترتيب نفسه بعدها.</summary>
+        private void ScaleForZoom(SabraUserControl screen)
+        {
+            if (screen == null || Math.Abs(_zoomPercent - 100) < 1)
+                return;
+
+            float factor = _zoomPercent / 100f;
+
+            screen.Scale(new SizeF(factor, factor));
+        }
+
+        #endregion
 
         private string GetLoggedInUserName()
         {

@@ -358,6 +358,12 @@ namespace SabraForSpareParts
 
         [Category("Custom Properties")]
         [DefaultValue("")]
+        /// <summary>true لو المستخدم كتب في الخانة بنفسه ومحفظش (مش قيمة اتحطت من الكود).</summary>
+        public bool IsUserModified
+        {
+            get { return textBox1 != null && textBox1.Modified; }
+        }
+
         public string PlaceholderText
         {
             get { return placeholderText; }

@@ -21,6 +21,8 @@ namespace SabraForSpareParts.Screens
             ApplyFilters();
         }
 
+        private bool _filterRowBuilt;
+
         private readonly List<CompatibilityRow> _allCompatibilities = new();
         private readonly BindingSource _bindingSource = new();
 
@@ -30,7 +32,63 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            BuildFilterRow();
+
             Load += ucVehicleCompatibility_Load;
+        }
+
+        /// <summary>
+        /// صف الفلاتر كان مرسوم بإحداثيات مطلقة، فكان بيطلع خطوط رفيعة فاضية.
+        /// هنا بنعيد بناءه في مربعات بارتفاع صف ثابت، عشان يفضل مقروء على أي حجم شاشة.
+        /// </summary>
+        private void BuildFilterRow()
+        {
+            if (spnlDataGridViewOPtions == null || _filterRowBuilt)
+                return;
+
+            _filterRowBuilt = true;
+
+            var row = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                RightToLeft = RightToLeft.Yes,
+                BackColor = Color.Transparent,
+                ColumnCount = 7,
+                RowCount = 1,
+                Padding = new Padding(16, 16, 16, 16),
+                Margin = Padding.Empty
+            };
+
+            row.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+
+            // من اليمين للشمال: بحث بالسيارة | الماركة | الموديل | السنة | بحث بالقطعة | القطعة | بحث
+            int[] widths = { 13, 16, 18, 12, 13, 18, 10 };
+
+            foreach (int percent in widths)
+                row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, percent));
+
+            spnlDataGridViewOPtions.Controls.Clear();
+
+            AddFilterCell(row, sabraLabel1, 0);
+            AddFilterCell(row, scbxBrand, 1);
+            AddFilterCell(row, stxbxModel, 2);
+            AddFilterCell(row, stxbYear, 3);
+            AddFilterCell(row, sabraLabel2, 4);
+            AddFilterCell(row, stxbPartInfo, 5);
+            AddFilterCell(row, btnSearch, 6);
+
+            spnlDataGridViewOPtions.Controls.Add(row);
+        }
+
+        private static void AddFilterCell(TableLayoutPanel row, Control control, int column)
+        {
+            if (control == null)
+                return;
+
+            control.Dock = DockStyle.Fill;
+            control.Margin = new Padding(4, 0, 4, 0);
+
+            row.Controls.Add(control, column, 0);
         }
 
         #region Load

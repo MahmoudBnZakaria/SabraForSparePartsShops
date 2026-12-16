@@ -41,6 +41,9 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
+            clsFilterRow.Build(spnlDataGridViewOPtions);
+
             // العنوان والتعليق كانوا فوق بعض في نفس المكان.
             clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, label);
         }

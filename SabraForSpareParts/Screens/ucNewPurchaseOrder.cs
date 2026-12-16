@@ -10,7 +10,7 @@ using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
-    public partial class ucNewPurchaseOrder : SabraUserControl
+    public partial class ucNewPurchaseOrder : SabraUserControl, IUnsavedState
     {
         #region Models
 
@@ -82,6 +82,9 @@ namespace SabraForSpareParts.Screens
 
 
         #region Constructor
+
+        /// <summary>أمر شراء فيه سطور لسه متحفظش — تغيير الزووم مينفعش يضيّعه.</summary>
+        public bool HasUnsavedInput => _orderLines != null && _orderLines.Count > 0;
 
         public ucNewPurchaseOrder()
         {

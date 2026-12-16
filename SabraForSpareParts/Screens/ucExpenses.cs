@@ -50,6 +50,9 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
+            clsFilterRow.Build(spnlDataGridViewOPtions);
+
             // التعليقين كانوا فوق بعض في كارت المخزون المنخفض.
             clsCardLayout.StackPair(pnlLowStock, lblLowStockPartsDisc, lblReleaseFees);
 

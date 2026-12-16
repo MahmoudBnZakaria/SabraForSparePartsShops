@@ -29,6 +29,9 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            // صف الإدخال في مربعات بدل الإحداثيات المطلقة.
+            clsFilterRow.Build(sabraPanel2);
+
             // لو الـ events مش مربوطة من الـ Designer
             this.Load += ucTreasury_Load;
             sbtnSearch.Click += sbtnSearch_Click;

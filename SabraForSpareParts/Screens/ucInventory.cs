@@ -42,6 +42,9 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
+            clsFilterRow.Build(spnlDataGridViewOPtions);
+
             Load += ucInventory_Load;
 
             _searchTimer.Tick += (_, _) =>

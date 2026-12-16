@@ -15,6 +15,12 @@ namespace SabraForSpareParts
         public event EventHandler AddNewPartClicked;
         public event EventHandler UserAvatarClicked;
 
+        /// <summary>
+        /// أيقونة المستخدم نفسها — قائمة الإعدادات/تسجيل الخروج بتتفتح تحتها،
+        /// مش تحت الشريط كله.
+        /// </summary>
+        public Control UserAvatarControl => fwPbxUserAvatar;
+
         public ucTopBar()
         {
             InitializeComponent();

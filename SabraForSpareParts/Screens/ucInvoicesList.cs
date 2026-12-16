@@ -84,6 +84,9 @@ namespace SabraForSpareParts.Screens
         public ucInvoicesList()
         {
             InitializeComponent();
+
+            // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
+            clsFilterRow.Build(spnlDataGridViewOPtions);
             this.Load += ucInvoicesList_Load;
         }
 

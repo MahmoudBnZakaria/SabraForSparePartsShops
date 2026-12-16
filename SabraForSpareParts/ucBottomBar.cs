@@ -1,5 +1,6 @@
 ﻿using SabraForSpareParts;
 using System;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace SabraForSpareParts
@@ -7,6 +8,16 @@ namespace SabraForSpareParts
     public partial class ucBottomBar : UserControl
     {
         #region Properties
+
+        /// <summary>بيتنادى لما المستخدم يسيب زووم ويهدى شوية (مش مع كل ضغطة).</summary>
+        public event EventHandler<int> ZoomChanged;
+
+        /// <summary>نسبة الزووم المعروضة دلوقتي.</summary>
+        public int ZoomPercent { get; private set; } = 100;
+
+        private Label _lblZoom;
+        private System.Windows.Forms.Timer _zoomTimer;
+        private int _pendingZoom = 100;
 
         public string CurrentScreenName
         {
@@ -38,6 +49,109 @@ namespace SabraForSpareParts
 
         #endregion
 
+        #region Zoom
+
+        private void BuildZoomControls()
+        {
+            var group = new FlowLayoutPanel
+            {
+                RightToLeft = RightToLeft.Yes,
+                FlowDirection = FlowDirection.RightToLeft,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                BackColor = Color.Transparent,
+                Location = new Point(150, 7),
+                Margin = Padding.Empty
+            };
+
+            _lblZoom = new Label
+            {
+                Text = "100%",
+                AutoSize = false,
+                Size = new Size(56, 30),
+                TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Color.White,
+                Font = new Font("Cairo", 10F, FontStyle.Bold),
+                Margin = new Padding(2, 0, 2, 0)
+            };
+
+            Button zoomIn = CreateZoomButton("+");
+            zoomIn.Click += (_, _) => NudgeZoom(10);
+
+            Button zoomOut = CreateZoomButton("−");
+            zoomOut.Click += (_, _) => NudgeZoom(-10);
+
+            Button reset = CreateZoomButton("100");
+            reset.Size = new Size(44, 30);
+            reset.Click += (_, _) => NudgeZoom(100 - ZoomPercent, immediate: true);
+
+            group.Controls.Add(_lblZoom);
+            group.Controls.Add(zoomIn);
+            group.Controls.Add(zoomOut);
+            group.Controls.Add(reset);
+
+            Controls.Add(group);
+
+            _zoomTimer = new System.Windows.Forms.Timer { Interval = 400 };
+            _zoomTimer.Tick += (_, _) =>
+            {
+                _zoomTimer.Stop();
+
+                ZoomPercent = _pendingZoom;
+                _lblZoom.Text = ZoomPercent + "%";
+
+                ZoomChanged?.Invoke(this, ZoomPercent);
+            };
+        }
+
+        private static Button CreateZoomButton(string text)
+        {
+            return new Button
+            {
+                Text = text,
+                Size = new Size(34, 30),
+                FlatStyle = FlatStyle.Flat,
+                ForeColor = Color.White,
+                BackColor = Color.FromArgb(30, 41, 59),
+                Font = new Font("Cairo", 10F, FontStyle.Bold),
+                TabStop = false,
+                Margin = new Padding(2, 0, 2, 0)
+            };
+        }
+
+        /// <summary>تغيير النسبة: الرقم بيتحرك فورًا، والتطبيق بيستنى المستخدم يسيب الزرار.</summary>
+        private void NudgeZoom(int delta, bool immediate = false)
+        {
+            _pendingZoom = Math.Clamp(_pendingZoom + delta, clsZoomStore.Min, clsZoomStore.Max);
+
+            if (_lblZoom != null)
+                _lblZoom.Text = _pendingZoom + "%";
+
+            _zoomTimer?.Stop();
+
+            if (immediate)
+            {
+                ZoomPercent = _pendingZoom;
+                ZoomChanged?.Invoke(this, ZoomPercent);
+                return;
+            }
+
+            _zoomTimer?.Start();
+        }
+
+        /// <summary>بترجع النسبة المحفوظة للمستخدم من غير ما تطلق حدث.</summary>
+        public void SetZoom(int percent)
+        {
+            ZoomPercent = Math.Clamp(percent, clsZoomStore.Min, clsZoomStore.Max);
+            _pendingZoom = ZoomPercent;
+
+            if (_lblZoom != null)
+                _lblZoom.Text = ZoomPercent + "%";
+        }
+
+        #endregion
+
         #region Constructor & Initialization
 
         public ucBottomBar()
@@ -48,6 +162,8 @@ namespace SabraForSpareParts
 
         private void InitializeBarSettings()
         {
+            BuildZoomControls();
+
             UpdateTime();
 
             if (timer1 != null)

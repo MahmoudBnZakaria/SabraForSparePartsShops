@@ -26,7 +26,7 @@ namespace SabraForSpareParts.Screens
      *  4) «حفظ» = حفظ وتفريغ الشاشة، «حفظ وطباعة» = حفظ وطباعة وتفريغ.
      * ============================================================================
      */
-    public partial class ucNewInvoice : SabraUserControl
+    public partial class ucNewInvoice : SabraUserControl, IUnsavedState
     {
         #region أسماء الأعمدة الثابتة في جدول الفاتورة
 
@@ -64,9 +64,46 @@ namespace SabraForSpareParts.Screens
 
         #endregion
 
+        /// <summary>
+        /// زر الإلغاء والخط الفاصل في كارت الإجماليات كانوا مرسومين تحت آخر البانل،
+        /// فكانوا بيتقصّوا ومش بيظهروا. هنا بنمدد البانل لآخر كنترول جواه.
+        /// </summary>
+        private void EnsureTotalsPanelFits()
+        {
+            if (sabraPanel3 == null || sabraPanel3.Controls.Count == 0)
+                return;
+
+            int contentBottom = sabraPanel3.Controls
+                .Cast<Control>()
+                .Max(c => c.Bottom);
+
+            if (sabraPanel3.Height < contentBottom + 8)
+                sabraPanel3.Height = contentBottom + 8;
+        }
+
+        /// <summary>فاتورة لسه بتتكتب أو عميل اتختار ومحفظناش — تغيير الزووم مينفعش يضيّعها.</summary>
+        public bool HasUnsavedInput
+        {
+            get
+            {
+                bool hasLines = dgvInvoice != null &&
+                    dgvInvoice.Rows.Cast<DataGridViewRow>().Any(r => !r.IsNewRow);
+
+                bool hasCustomer = stxbCustomer != null &&
+                    !string.IsNullOrWhiteSpace(stxbCustomer.Text);
+
+                return hasLines || hasCustomer;
+            }
+        }
+
         public ucNewInvoice()
         {
             InitializeComponent();
+
+            EnsureTotalsPanelFits();
+
+            // صف الإدخال في مربعات بدل الإحداثيات المطلقة.
+            clsFilterRow.Build(sabraPanel2);
 
             // كومبو الماركة كان مرسوم فوق خانة العميل بالظبط ومش مستخدم في الشاشة
             // خالص، فكان بيغطي الخانة وياخد الكليك بدل منها.
