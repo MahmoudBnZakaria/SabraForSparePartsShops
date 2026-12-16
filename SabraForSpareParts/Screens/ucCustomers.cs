@@ -36,6 +36,9 @@ namespace SabraForSpareParts.Screens
         // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
         private clsActiveFilters _activeFilters;
 
+        // حاوية صفوف الشاشة.
+        private TableLayoutPanel _rootLayout;
+
         public enum CustomerAction { Add, Statement, Invoice, Payment, Edit }
 
         public class CustomerEventArgs : EventArgs
@@ -61,6 +64,8 @@ namespace SabraForSpareParts.Screens
             InitializeComponent();
 
             ConfigureDataGridView();
+
+            BuildRootLayout();
 
             AttachActiveFilters();
 
@@ -280,6 +285,53 @@ namespace SabraForSpareParts.Screens
 
 
         /// <summary>
+        /// الشاشة كانت هيدر فوق وجدول بإحداثيات ثابتة، فبينهم فراغ ثابت
+        /// والجدول مش بياخد المساحة المتاحة. بقت حاوية واحدة بصفوف.
+        /// </summary>
+        private void BuildRootLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            _rootLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                Margin = new Padding(0),
+                Padding = new Padding(10),
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel1.Height) + 8));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
+
+            Control[] rows = { sabraPanel1, null, dgvCustomers };
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Control child = rows[i];
+
+                if (child == null)
+                    continue;
+
+                Controls.Remove(child);
+
+                child.Dock = DockStyle.Fill;
+                child.Anchor = AnchorStyles.None;
+                child.Margin = new Padding(0, 0, 0, 8);
+
+                _rootLayout.Controls.Add(child, 0, i);
+            }
+        }
+
+        /// <summary>
         /// شريط فوق الجدول بيعرض الفلتر الشغال دلوقتي (البحث) مع زرار مسح،
         /// عشان المستخدم يعرف ليه القايمة قصيرة.
         /// </summary>
@@ -290,18 +342,18 @@ namespace SabraForSpareParts.Screens
 
             Panel strip = clsActiveFilters.CreateStrip();
 
-            strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            strip.SetBounds(
-                dgvCustomers.Left,
-                dgvCustomers.Top,
-                dgvCustomers.Width,
-                30);
+            // الشريط بياخد صف في الحاوية بدل ما يتحط بإحداثيات فوق الجدول.
+            strip.Dock = DockStyle.Fill;
+            strip.Margin = new Padding(0, 0, 0, 8);
 
-            dgvCustomers.Top += 34;
-            dgvCustomers.Height = Math.Max(140, dgvCustomers.Height - 34);
-
-            Controls.Add(strip);
-            strip.BringToFront();
+            if (_rootLayout != null)
+                _rootLayout.Controls.Add(strip, 0, 1);
+            else
+            {
+                strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+                Controls.Add(strip);
+                strip.BringToFront();
+            }
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, LoadCustomers)

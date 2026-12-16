@@ -23,9 +23,14 @@ namespace SabraForSpareParts.Screens
         private readonly clsPurchaseOrderBusiness _purchaseOrderBusiness = new();
         private List<PurchaseOrder> _purchaseOrders = new();
 
+        // حاوية صفوف الشاشة.
+        private TableLayoutPanel _rootLayout;
+
         public ucPurchaseOrdersList()
         {
             InitializeComponent();
+
+            BuildRootLayout();
 
             // ربط حدث التنسيق لتلوين الخلايا (الحالة والمتبقي)
             if (dgvPurchaseOrdars != null)
@@ -66,6 +71,52 @@ namespace SabraForSpareParts.Screens
             dgvPurchaseOrdars.Columns.Add(new DataGridViewButtonColumn { Name = "btnView", HeaderText = "الإجراءات", Text = "عرض", UseColumnTextForButtonValue = true, Width = 60 });
             dgvPurchaseOrdars.Columns.Add(new DataGridViewButtonColumn { Name = "btnReceive", HeaderText = "", Text = "استلام", UseColumnTextForButtonValue = true, Width = 60 });
             dgvPurchaseOrdars.Columns.Add(new DataGridViewButtonColumn { Name = "btnPay", HeaderText = "", Text = "دفع", UseColumnTextForButtonValue = true, Width = 60 });
+        }
+
+        /// <summary>
+        /// الشاشة كانت هيدر فوق وجدول بإحداثيات ثابتة، فبينهم فراغ ثابت
+        /// والجدول مش بياخد المساحة المتاحة. بقت حاوية واحدة بصفوف.
+        /// </summary>
+        private void BuildRootLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            _rootLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                Margin = new Padding(0),
+                Padding = new Padding(10),
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel1.Height) + 8));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
+
+            Control[] rows = { sabraPanel1,  dgvPurchaseOrdars };
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Control child = rows[i];
+
+                if (child == null)
+                    continue;
+
+                Controls.Remove(child);
+
+                child.Dock = DockStyle.Fill;
+                child.Anchor = AnchorStyles.None;
+                child.Margin = new Padding(0, 0, 0, 8);
+
+                _rootLayout.Controls.Add(child, 0, i);
+            }
         }
 
         private void LoadPurchaseOrders()

@@ -42,7 +42,8 @@ namespace SabraForSpareParts
                     Dock = DockStyle.Top,
                     ColumnCount = 1,
                     Margin = new Padding(0),
-                    Padding = new Padding(28, 8, 28, 8),
+                    // حشو صغير: المحتوى يبدأ من فوق مباشرة بدل الفراغ الكبير.
+                    Padding = new Padding(16, 4, 16, 4),
                     BackColor = Color.Transparent
                 };
 

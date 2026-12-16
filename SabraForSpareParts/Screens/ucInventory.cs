@@ -52,6 +52,10 @@ namespace SabraForSpareParts.Screens
             // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
             clsFilterRow.Build(spnlDataGridViewOPtions);
 
+            // كروت الإجماليات كانت بإحداثيات ثابتة جوه خلية ارتفاعها ٩٦،
+            // فهي أطول من الخلية فبتتقص من فوق وتتداخل مع بعضها.
+            FixCardsRow();
+
             AttachActiveFilters();
 
             Load += ucInventory_Load;
@@ -120,6 +124,45 @@ namespace SabraForSpareParts.Screens
             scbxClassification.SelectedIndex = 0;
             scbxBrand.SelectedIndex = 0;
             cmbInventoryStatus.SelectedIndex = 0;
+        }
+
+        /// <summary>
+        /// صف كروت الإجماليات: الكروت بقت خلايا في الجدول (Dock = Fill) بنفس
+        /// الارتفاع والهوامش، وارتفاع الصف على قد أطول كارت + هوامشه.
+        /// </summary>
+        private void FixCardsRow()
+        {
+            if (sabraTableLayoutPanel1 == null)
+                return;
+
+            Control[] cards = { pnlUnpaidInvoices, sabraPanel1, pnlLowStock, pnlNetProfit, pnlSales };
+
+            int tallest = 0;
+
+            foreach (Control card in cards)
+            {
+                if (card == null)
+                    continue;
+
+                tallest = Math.Max(tallest, card.Height);
+            }
+
+            if (tallest <= 0)
+                tallest = 96;
+
+            var margin = new Padding(8);
+
+            foreach (Control card in cards)
+            {
+                if (card == null)
+                    continue;
+
+                card.Dock = DockStyle.Fill;
+                card.Margin = margin;
+            }
+
+            if (sabraTableLayoutPanel1.RowStyles.Count > 0)
+                sabraTableLayoutPanel1.RowStyles[0].Height = tallest + margin.Vertical;
         }
 
         private void SetupGrid()

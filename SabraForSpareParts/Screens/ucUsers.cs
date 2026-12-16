@@ -52,6 +52,9 @@ namespace SabraForSpareParts.Screens
         private const int CardHeight = 235;
         private const int MinimumCardWidth = 300;
 
+        // عرض ثابت لكل كارت: الشبكة بتلف لوحدها بدل ما الكروت تتمدد.
+        private const int CardWidth = 320;
+
         // المسافة بين الكروت
         private const int CardHorizontalGap = 16;
         private const int CardVerticalGap = 16;
@@ -160,114 +163,23 @@ namespace SabraForSpareParts.Screens
             if (cards.Count == 0)
                 return;
 
-            int availableWidth =
-                sabraFlowLayoutPanelContainerOfCards.ClientSize.Width
-                - sabraFlowLayoutPanelContainerOfCards.Padding.Left
-                - sabraFlowLayoutPanelContainerOfCards.Padding.Right;
-
-            if (availableWidth <= 0)
-                return;
-
-            /*
-             * نحسب عدد الأعمدة المناسب.
-             *
-             * مثال:
-             *
-             * عرض 1000
-             * => 3 Cards
-             *
-             * عرض 1400
-             * => 4 Cards
-             *
-             * عرض 1800
-             * => 5 Cards
-             */
-
-            int columns = Math.Max(
-                1,
-                (availableWidth + CardHorizontalGap) /
-                (MinimumCardWidth + CardHorizontalGap)
-            );
-
-            // لا نريد عدد أعمدة أكبر من عدد الكروت
-            columns = Math.Min(columns, cards.Count);
-
-            /*
-             * لو الـ FlowLayoutPanel عنده Vertical Scrollbar
-             * نقلل المساحة المتاحة قليلًا لتجنب ظهور Card
-             * أعرض من المساحة الفعلية.
-             */
-
-            if (sabraFlowLayoutPanelContainerOfCards.VerticalScroll.Visible)
-            {
-                availableWidth -=
-                    SystemInformation.VerticalScrollBarWidth;
-            }
-
-            if (availableWidth <= 0)
-                return;
-
-            /*
-             * المساحة الكلية التي ستأخذها الـ gaps.
-             */
-
-            int totalGapWidth =
-                (columns - 1) * CardHorizontalGap;
-
-            /*
-             * العرض الحقيقي لكل Card.
-             */
-
-            int cardWidth =
-                (availableWidth - totalGapWidth) / columns;
-
-            /*
-             * حماية إضافية.
-             */
-
-            if (cardWidth < MinimumCardWidth)
-            {
-                columns = Math.Max(
-                    1,
-                    availableWidth /
-                    (MinimumCardWidth + CardHorizontalGap)
-                );
-
-                columns = Math.Min(
-                    columns,
-                    cards.Count
-                );
-
-                totalGapWidth =
-                    (columns - 1) * CardHorizontalGap;
-
-                cardWidth =
-                    (availableWidth - totalGapWidth) /
-                    columns;
-            }
-
-            /*
-             * نوقف الـ Layout أثناء تغيير أحجام
-             * كل الكروت حتى لا يحصل Flickering.
-             * ونتجنب إعادة ضبط عرض/هامش الكارت لو
-             * هو أصلًا نفس القيمة، عشان نقلل Layout Passes.
-             */
+            // شبكة كروت حقيقية: عرض ثابت متساوي لكل كارت، والالتفاف بيحصل
+            // لوحده لما المساحة ماتكفيش. الحساب القديم كان بيحسب عدد أعمدة
+            // ويمدّد الكروت عليها، فكان بيطلع ٣ في صف والرابع لوحده وفراغ كبير.
+            var newMargin = new Padding(
+                CardHorizontalGap / 2,
+                CardVerticalGap / 2,
+                CardHorizontalGap / 2,
+                CardVerticalGap / 2);
 
             sabraFlowLayoutPanelContainerOfCards.SuspendLayout();
 
             try
             {
-                var newMargin = new Padding(
-                    CardHorizontalGap / 2,
-                    CardVerticalGap / 2,
-                    CardHorizontalGap / 2,
-                    CardVerticalGap / 2
-                );
-
                 foreach (var card in cards)
                 {
-                    if (card.Width != cardWidth)
-                        card.Width = cardWidth;
+                    if (card.Width != CardWidth)
+                        card.Width = CardWidth;
 
                     if (card.Height != CardHeight)
                         card.Height = CardHeight;

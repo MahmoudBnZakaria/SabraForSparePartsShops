@@ -219,12 +219,16 @@ namespace SabraForSpareParts
             _tabStrip = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill,
+
+                // الترتيب من اليمين للشمال زي الأصل.
                 FlowDirection = FlowDirection.RightToLeft,
                 WrapContents = false,
                 AutoScroll = true,
                 Margin = new Padding(0),
-                Padding = new Padding(6, 0, 6, 0),
-                RightToLeft = RightToLeft.Yes
+
+                // بنحجز ارتفاع شريط الزحلقة تحت التابات، عشان الشريط
+                // مايطلعش فوقها ويغطيها زي ما كان بيحصل.
+                Padding = new Padding(6, 0, 6, SystemInformation.HorizontalScrollBarHeight + 4)
             };
 
             _tabBar.Controls.Add(_tabStrip);
@@ -256,7 +260,10 @@ namespace SabraForSpareParts
             };
 
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+            // ارتفاع شريط التابات: ٣٢ للتاب + ٦ فوقه + مساحة شريط الزحلقة تحته.
+            layout.RowStyles.Add(new RowStyle(
+                SizeType.Absolute,
+                32 + 6 + SystemInformation.HorizontalScrollBarHeight + 6));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             layout.Controls.Add(_tabBar, 0, 0);

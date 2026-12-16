@@ -26,6 +26,10 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            // الهيدر والكروت تحت بعض بمقاسات صريحة، بدل إحداثيات ثابتة
+            // كانت بتسيب فراغ فوق وتحت.
+            clsScreenLayout.StackScrollable(this, sabraPanel2, sabraPanel1, sabraPanel3);
+
             BuildLayout();
         }
 
