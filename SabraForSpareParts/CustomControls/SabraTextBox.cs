@@ -358,6 +358,17 @@ namespace SabraForSpareParts
 
         [Category("Custom Properties")]
         [DefaultValue("")]
+        /// <summary>بيرجع التركيز للخانة الداخلية ويحط المؤشر في آخر النص.</summary>
+        public void FocusInnerAtEnd()
+        {
+            if (textBox1 == null)
+                return;
+
+            textBox1.Focus();
+            textBox1.SelectionStart = textBox1.TextLength;
+            textBox1.SelectionLength = 0;
+        }
+
         /// <summary>KeyDown بتاع الخانة الداخلية (عشان الاقتراحات تتنقل بالأسهم).</summary>
         public event KeyEventHandler InnerKeyDown
         {

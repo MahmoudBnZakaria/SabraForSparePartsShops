@@ -49,13 +49,15 @@ namespace SabraForSpareParts
                 BackColor = Color.Transparent
             };
 
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 300F)); // عنوان البرنامج
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));  // مساحة مرنة
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 64F));  // إضافة قطعة
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 64F));  // فاتورة جديدة
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 64F));  // تنبيهات المخزون
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58F));  // صورة المستخدم
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190F)); // اسم المستخدم
+            // العنوان بياكل المساحة المرنة بدل عرض ثابت ٣٠٠، فمش هيزنق الأزرار على الزووم.
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F)); // عنوان البرنامج
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 0F));    // مساحة مرنة (اتشالت)
+            // الأزرار والأيقونة بمقاسها الطبيعي (AutoSize) بدل عرض ثابت.
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));       // إضافة قطعة
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));       // فاتورة جديدة
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));       // تنبيهات المخزون
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));       // صورة المستخدم
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));       // اسم المستخدم
 
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 

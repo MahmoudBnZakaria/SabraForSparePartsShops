@@ -27,8 +27,7 @@ namespace SabraForSpareParts
         private readonly SabraTextBox _box;
         private readonly Func<string, IEnumerable<string>> _provider;
         private readonly ListBox _list;
-        private readonly ToolStripControlHost _host;
-        private readonly ToolStripDropDown _dropDown;
+        private readonly SuggestForm _popup;
         private readonly System.Windows.Forms.Timer _timer;
 
         private bool _suppress;
@@ -54,24 +53,13 @@ namespace SabraForSpareParts
             _list.DrawItem += DrawItem;
             _list.Click += (_, _) => Commit();
 
-            _host = new ToolStripControlHost(_list)
-            {
-                AutoSize = false,
-                Margin = Padding.Empty,
-                Padding = Padding.Empty
-            };
+            // الكتابة مستمرة: أي كليك أو حركة ماوس على القايمة مش بتسحب التركيز من الخانة.
+            _list.MouseMove += (_, _) => { };
 
-            _dropDown = new ToolStripDropDown
-            {
-                AutoSize = false,
-                Padding = new Padding(1),
-                Margin = Padding.Empty,
-                DropShadowEnabled = true,
-                BackColor = Color.FromArgb(226, 232, 240),
-                AutoClose = true
-            };
-
-            _dropDown.Items.Add(_host);
+            // نافذة من غير تفعيل: الكتابة تفضل في الخانة والقايمة مفتوحة.
+            _popup = new SuggestForm();
+            _popup.Controls.Add(_list);
+            _popup.Deactivate += (_, _) => Hide();
 
             _timer = new System.Windows.Forms.Timer { Interval = 180 };
             _timer.Tick += (_, _) =>
@@ -91,25 +79,22 @@ namespace SabraForSpareParts
 
             box.InnerKeyDown += OnBoxKeyDown;
 
-            // لو الحقل فقد التركيز (كليك برة) القايمة تتقفل بعد لحظة عشان الكليك على عنصر يلحق.
+            // لو الخانة فقدت التركيز فعلاً (مش بسبب القايمة) القايمة تتقفل.
             box.Leave += (_, _) =>
             {
-                var closer = new System.Windows.Forms.Timer { Interval = 200 };
+                var closer = new System.Windows.Forms.Timer { Interval = 250 };
 
                 closer.Tick += (_, _) =>
                 {
                     closer.Stop();
                     closer.Dispose();
 
-                    if (!_dropDown.Focused)
+                    if (!_box.Focused)
                         Hide();
                 };
 
                 closer.Start();
             };
-
-            // لو اتقفلت بأي طريقة (كليك برة أو Esc) بنصفّر العلم.
-            _dropDown.Closed += (_, _) => AnyOpen = false;
         }
 
         public static clsSuggestPopup Attach(SabraTextBox box, Func<string, IEnumerable<string>> provider)
@@ -119,7 +104,7 @@ namespace SabraForSpareParts
 
         private void OnBoxKeyDown(object sender, KeyEventArgs e)
         {
-            if (!_dropDown.Visible)
+            if (!_popup.Visible)
                 return;
 
             switch (e.KeyCode)
@@ -168,6 +153,13 @@ namespace SabraForSpareParts
 
         private void Suggest()
         {
+            // لو المستخدم ساب الخانة خلاص، مفيش داعي نبحث ولا نعرض.
+            if (!_box.Focused)
+            {
+                Hide();
+                return;
+            }
+
             string text = _box.Text?.Trim() ?? string.Empty;
 
             if (text.Length < MinChars)
@@ -216,22 +208,22 @@ namespace SabraForSpareParts
             _list.Width = Math.Max(_box.Width, MinWidth);
             _list.Height = (rows * RowHeight) + 2;
 
-            _host.Size = _list.Size;
-            _dropDown.Size = new Size(_list.Width + 2, _list.Height + 2);
+            _popup.Size = new Size(_list.Width + 2, _list.Height + 2);
+            _list.Dock = DockStyle.Fill;
 
             Point below = _box.PointToScreen(new Point(0, _box.Height + 2));
             Rectangle area = Screen.FromControl(_box).WorkingArea;
 
             int y = below.Y;
 
-            if (y + _dropDown.Height > area.Bottom)
-                y = _box.PointToScreen(Point.Empty).Y - _dropDown.Height - 2;
+            if (y + _popup.Height > area.Bottom)
+                y = _box.PointToScreen(Point.Empty).Y - _popup.Height - 2;
 
             // في RTL القايمة بتتحاذى مع حد الحقل اليمين مش الشمال.
-            int x = _box.PointToScreen(new Point(_box.Width, 0)).X - _dropDown.Width;
+            int x = _box.PointToScreen(new Point(_box.Width, 0)).X - _popup.Width;
 
-            if (x + _dropDown.Width > area.Right)
-                x = area.Right - _dropDown.Width;
+            if (x + _popup.Width > area.Right)
+                x = area.Right - _popup.Width;
 
             if (x < area.Left)
                 x = area.Left;
@@ -239,20 +231,19 @@ namespace SabraForSpareParts
             if (y < area.Top)
                 y = area.Top;
 
-            if (!_dropDown.Visible)
+            _popup.Location = new Point(x, y);
+
+            if (!_popup.Visible)
             {
-                _dropDown.Show(new Point(x, y));
+                // ShowWithoutActivation: التركيز يفضل في خانة الكتابة.
+                _popup.Show();
                 AnyOpen = true;
-            }
-            else
-            {
-                _dropDown.Location = new Point(x, y);
             }
         }
 
         private void Commit()
         {
-            if (!_dropDown.Visible || _list.SelectedItem == null)
+            if (!_popup.Visible || _list.SelectedItem == null)
                 return;
 
             _suppress = true;
@@ -260,7 +251,9 @@ namespace SabraForSpareParts
             try
             {
                 _box.Text = _list.SelectedItem.ToString();
-                _box.Focus();
+
+                // Text setter بيرجّع المؤشر لأول الخانة، فبنحطه في الآخر.
+                _box.FocusInnerAtEnd();
             }
             finally
             {
@@ -271,10 +264,42 @@ namespace SabraForSpareParts
 
         private void Hide()
         {
-            if (_dropDown.Visible)
-                _dropDown.Close();
+            if (_popup.Visible)
+                _popup.Hide();
 
             AnyOpen = false;
+        }
+
+        /// <summary>
+        /// نافذة القايمة: من غير إطار، ومن غير ما تاخد التركيز من خانة الكتابة
+        /// (WS_EX_NOACTIVATE + ShowWithoutActivation).
+        /// </summary>
+        private sealed class SuggestForm : Form
+        {
+            private const int WS_EX_NOACTIVATE = 0x08000000;
+            private const int WS_EX_TOOLWINDOW = 0x00000080;
+
+            public SuggestForm()
+            {
+                FormBorderStyle = FormBorderStyle.None;
+                ShowInTaskbar = false;
+                StartPosition = FormStartPosition.Manual;
+                BackColor = Color.FromArgb(226, 232, 240);
+                Padding = new Padding(1);
+                TopMost = false;
+            }
+
+            protected override bool ShowWithoutActivation => true;
+
+            protected override CreateParams CreateParams
+            {
+                get
+                {
+                    CreateParams cp = base.CreateParams;
+                    cp.ExStyle |= WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
+                    return cp;
+                }
+            }
         }
 
         private void DrawItem(object sender, DrawItemEventArgs e)

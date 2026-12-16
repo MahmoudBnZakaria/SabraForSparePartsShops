@@ -216,7 +216,9 @@ namespace SabraForSpareParts
             _tabStrip = new Panel
             {
                 Dock = DockStyle.Fill,
-                AutoScroll = false,
+
+                // سكرول أفقي لما التابات تكتر بدل ما تراص فوق بعضها.
+                AutoScroll = true,
                 Margin = new Padding(0),
                 Padding = new Padding(0)
             };
@@ -271,7 +273,21 @@ namespace SabraForSpareParts
             const int rightPadding = 6;
             const int gap = 6;
 
-            int x = _tabStrip.ClientSize.Width - rightPadding;
+            // بنحسب العرض الكلي الأول، ولو أكبر من الشريط بنسيب سكرول أفقي
+            // بدل ما التابات تراص فوق بعضها عند x = 0.
+            int totalWidth = _openTabs
+                .Where(t => t.Header != null)
+                .Sum(t => t.Header.Width + gap) + rightPadding;
+
+            int available = _tabStrip.ClientSize.Width;
+
+            _tabStrip.AutoScrollMinSize = totalWidth > available
+                ? new Size(totalWidth, 0)
+                : Size.Empty;
+
+            int rightEdge = _tabStrip.ClientSize.Width - rightPadding;
+
+            int x = rightEdge;
 
             foreach (OpenTab tab in _openTabs)
             {
