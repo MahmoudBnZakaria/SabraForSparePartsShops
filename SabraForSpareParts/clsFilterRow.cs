@@ -30,20 +30,31 @@ namespace SabraForSpareParts
             if (children.Count < 2)
                 return false;
 
-            // لو الكنترولز موزعة على أكتر من صف (فورم مش صف واحد)، مانلمسهاش.
-            int minY = children.Min(c => c.Top);
-            int maxY = children.Max(c => c.Bottom);
-            int tallest = children.Max(c => c.Height);
+            // بنجمع الكنترولز في صفوف حسب موضعها الرأسي (تسامح ٢٠px).
+            var rows = new List<List<Control>>();
 
-            if (maxY - minY > tallest + maxSpread)
+            foreach (Control child in children.OrderBy(c => c.Top).ThenByDescending(c => c.Left))
+            {
+                List<Control> row = rows.LastOrDefault();
+
+                if (row == null || child.Top - row.Min(c => c.Top) > 20)
+                {
+                    row = new List<Control>();
+                    rows.Add(row);
+                }
+
+                row.Add(child);
+            }
+
+            // لو الصفوف أكتر من ٣ يبقى ده فورم كامل مش صف فلاتر — مانلمسهاش.
+            if (rows.Count > 3)
                 return false;
+
+            int tallest = children.Max(c => c.Height);
 
             // ارتفاع الصف بيجي من أطول كنترول، بحد أدنى 44 وبحد أقصى 64.
             if (rowHeight <= 0)
                 rowHeight = Math.Max(44, Math.Min(tallest, 64));
-
-            // من اليمين للشمال زي الترتيب البصري في الشاشة.
-            children = children.OrderByDescending(c => c.Right).ToList();
 
             var weights = children
                 .Select(c => (float)Math.Max(c.Width, 60))
@@ -51,35 +62,45 @@ namespace SabraForSpareParts
 
             float total = weights.Sum();
 
-            var row = new TableLayoutPanel
+            int columnCount = rows.Max(r => r.Count);
+
+            var table = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 RightToLeft = RightToLeft.Yes,
                 BackColor = Color.Transparent,
-                ColumnCount = children.Count,
-                RowCount = 1,
+                ColumnCount = columnCount,
+                RowCount = rows.Count,
                 Padding = new Padding(16, 16, 16, 16),
                 Margin = Padding.Empty
             };
 
-            row.RowStyles.Add(new RowStyle(SizeType.Absolute, rowHeight));
+            for (int i = 0; i < rows.Count; i++)
+                table.RowStyles.Add(new RowStyle(SizeType.Absolute, rowHeight));
 
-            foreach (float weight in weights)
-                row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, (weight / total) * 100f));
+            for (int i = 0; i < columnCount; i++)
+                table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / columnCount));
 
             panel.Controls.Clear();
 
-            for (int i = 0; i < children.Count; i++)
+            for (int r = 0; r < rows.Count; r++)
             {
-                Control child = children[i];
+                List<Control> rowChildren = rows[r]
+                    .OrderByDescending(c => c.Right)
+                    .ToList();
 
-                child.Dock = DockStyle.Fill;
-                child.Margin = new Padding(4, 0, 4, 0);
+                for (int c = 0; c < rowChildren.Count; c++)
+                {
+                    Control child = rowChildren[c];
 
-                row.Controls.Add(child, i, 0);
+                    child.Dock = DockStyle.Fill;
+                    child.Margin = new Padding(4, 0, 4, 0);
+
+                    table.Controls.Add(child, c, r);
+                }
             }
 
-            panel.Controls.Add(row);
+            panel.Controls.Add(table);
 
             return true;
         }

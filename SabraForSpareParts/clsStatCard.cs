@@ -18,6 +18,9 @@ namespace SabraForSpareParts
         private const int Gap = 4;
         private const int MaxDescriptionLines = 2;
 
+        /// <summary>الليبلات اللي اتربط عليها حدث التحديث (بدل استخدام Tag اللي شاشات تانية بتستخدمه).</summary>
+        private static readonly HashSet<Control> _wired = new HashSet<Control>();
+
         /// <summary>بيمشي على الشاشة ويلاقي صفوف الكروت ويظبطها.</summary>
         public static void FixAll(Control root)
         {
@@ -110,10 +113,8 @@ namespace SabraForSpareParts
             // البيانات بتتحمل بعد كده، فأي تغيير في النص بيعيد الحساب.
             foreach (Control label in labels)
             {
-                if (label.Tag is string marker && marker == "stat-card")
+                if (!_wired.Add(label))
                     continue;
-
-                label.Tag = "stat-card";
 
                 label.TextChanged += (_, _) =>
                 {

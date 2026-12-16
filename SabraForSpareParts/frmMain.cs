@@ -967,6 +967,9 @@ namespace SabraForSpareParts
             // حالة فاضية لكل جدول في الشاشة.
             newScreen.Load += (_, _) => clsEmptyState.AttachAll(newScreen);
 
+            // كليك يمين على الصف = نفس فعل أزرار الصف.
+            newScreen.Load += (_, _) => clsRowMenu.AttachAll(newScreen);
+
             // ترتيب Tab منطقي + التركيز على أول حقل لما الشاشة تفتح.
             newScreen.Load += (_, _) =>
             {

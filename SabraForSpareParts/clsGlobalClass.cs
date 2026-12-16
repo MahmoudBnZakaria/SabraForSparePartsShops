@@ -75,11 +75,12 @@ namespace SabraForSpareParts
 
             if (!hasData)
             {
+                // مفيش بيانات مش «خطأ» — دي معلومة للمستخدم.
                 MessageBox.Show(
-                    "لا توجد بيانات للطباعة.",
+                    "مفيش بيانات للطباعة.",
                     "الطباعة",
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                    MessageBoxIcon.Information);
                 return;
             }
 
@@ -350,10 +351,19 @@ namespace SabraForSpareParts
             if (!string.IsNullOrWhiteSpace(worksheetName))
                 fileNamePrefix = worksheetName + "_" + DateTime.Now.ToString(clsFormat.DatePattern);
 
+            // عدد الصفوف المعروضة فعلاً في الجدول — التصدير بيصدّر المعروض مش كل حاجة في الداتابيز.
+            int displayedRows = dataGridView.Rows
+                .Cast<DataGridViewRow>()
+                .Count(r => !r.IsNewRow);
+
             ExportToExcel(
                 new List<PrintableTable> { new PrintableTable(dataGridView, worksheetName) },
                 fileNamePrefix,
                 notes: null);
+
+            SabraToast.Success(
+                dataGridView.FindForm() ?? (Control)dataGridView,
+                $"تم تصدير {displayedRows:N0} صف (المعروض على الشاشة).");
         }
 
         /// <summary>

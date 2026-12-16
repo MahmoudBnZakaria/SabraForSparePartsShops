@@ -647,8 +647,9 @@ namespace SabraForSpareParts.Screens
             {
                 if (string.IsNullOrWhiteSpace(nameBox.Text))
                 {
-                    MessageBox.Show("اسم القطعة مطلوب.", "تنبيه",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    // تحقق من خانة: تنبيه جنب الخانة نفسها مش رسالة خطأ.
+                    SabraToast.Warning(form, "اسم القطعة مطلوب.");
+                    nameBox.Focus();
                     return;
                 }
 
