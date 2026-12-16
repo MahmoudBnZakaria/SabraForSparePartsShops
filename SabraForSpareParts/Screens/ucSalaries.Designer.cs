@@ -1,4 +1,4 @@
-﻿namespace SabraForSpareParts.Screens
+namespace SabraForSpareParts.Screens
 {
     partial class ucSalaries
     {
@@ -433,20 +433,16 @@
         #endregion
 
         private SabraPanel sabraPanel1;
-        private SabraButton sbtnPurchaseOrder;
         private FontAwesome.Sharp.IconPictureBox icnSalary;
         private SabraLabel slblTitleOfTopPanel;
         private SabraLabel lblMonthAndYear;
         private TableLayoutPanel tableLayoutPanel1;
         private SabraPanel pnlUnpaidInvoices;
         private SabraLabel lblUnpaidInvoicesDisc;
-        private SabraLabel lblTotalPurchases;
         private SabraPanel sabraPanel2;
         private SabraLabel sabraLabel1;
-        private SabraLabel lblNumberOfOrdars;
         private SabraPanel pnlLowStock;
         private SabraLabel lblLowStockPartsDisc;
-        private SabraLabel lblTotalPaid;
         private SabraPanel pnlNetProfit;
         private SabraLabel sabraLabel2;
         private SabraLabel lblNetPaid;

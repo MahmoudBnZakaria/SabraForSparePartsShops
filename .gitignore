@@ -1,3 +1,27 @@
+# Visual Studio
 .vs/
-**/bin/
-**/obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build output
+[Bb]in/
+[Oo]bj/
+*.pdb
+*.cache
+
+# Local machine settings and secrets (never commit these)
+appsettings.Local.json
+*.local.json
+
+# Local backups and database files
+*.bak
+*.mdf
+*.ldf
+database/backups/
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+.idea/

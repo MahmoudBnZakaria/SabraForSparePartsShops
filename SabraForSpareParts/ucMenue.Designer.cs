@@ -1,4 +1,4 @@
-﻿namespace SabraForSpareParts
+namespace SabraForSpareParts
 {
     partial class ucMenue
     {
@@ -1117,7 +1117,6 @@
         }
 
         #endregion
-        private SabraButton sabraButton1;
         private SabraTableLayoutPanel sabraTableLayoutPanel1;
         private SabraLabel lblGeneral;
         private SabraButton btnMainScreen;

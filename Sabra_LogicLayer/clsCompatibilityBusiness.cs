@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer;
+using Sabra.DataLayer;
 using Sabra.DataLayer.Models;
 using System;
 using System.Collections.Generic;
@@ -11,6 +11,9 @@ namespace Sabra.LogicLayer
     public class clsCompatibilityBusiness : clsBusinessBase
     {
         private readonly clsCarCompatibilityDAL _dal = new clsCarCompatibilityDAL();
+
+        public OperationResult<List<CarCompatibility>> GetAll() => Execute(()
+            => OperationResult<List<CarCompatibility>>.Ok(_dal.GetAll()));
 
         public OperationResult<List<CarCompatibility>> GetByPart(int partID) => Execute(()
             => OperationResult<List<CarCompatibility>>.Ok(_dal.GetByPart(partID)));

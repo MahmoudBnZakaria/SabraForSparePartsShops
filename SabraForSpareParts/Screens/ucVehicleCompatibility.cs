@@ -1,14 +1,19 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
+using System.Text.RegularExpressions;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
     public partial class ucVehicleCompatibility : SabraUserControl
     {
-        private readonly List<VehicleCompatibilityMock> _allCompatibilities = new();
+        private readonly List<CompatibilityRow> _allCompatibilities = new();
         private readonly BindingSource _bindingSource = new();
+
+        private readonly clsCompatibilityBusiness _compatibilityBusiness = new clsCompatibilityBusiness();
 
         public ucVehicleCompatibility()
         {
@@ -21,7 +26,9 @@ namespace SabraForSpareParts.Screens
 
         private void ucVehicleCompatibility_Load(object sender, EventArgs e)
         {
-            LoadMockData();
+            LoadCompatibilities();
+
+            BuildImportButton();
 
             SetupBrandFilter();
             SetupGrid();
@@ -30,84 +37,41 @@ namespace SabraForSpareParts.Screens
 
         #endregion
 
-        #region Mock Data
+        #region Load From Database
 
-        private void LoadMockData()
+        /// <summary>بيحمّل كل توافقات السيارات المسجلة من الداتابيز.</summary>
+        private void LoadCompatibilities()
         {
             _allCompatibilities.Clear();
 
-            _allCompatibilities.Add(new VehicleCompatibilityMock
-            {
-                Id = 1,
-                PartName = "فلتر زيت OC90",
-                Brand = "Toyota",
-                Model = "Corolla",
-                StartYear = 2018,
-                EndYear = 2023
-            });
+            var result = _compatibilityBusiness.GetAll();
 
-            _allCompatibilities.Add(new VehicleCompatibilityMock
+            if (!result.Success)
             {
-                Id = 2,
-                PartName = "بوجية BKR6E",
-                Brand = "Kia",
-                Model = "Cerato",
-                StartYear = 2019,
-                EndYear = 2024
-            });
+                MessageBox.Show(
+                    "تعذر تحميل توافقات السيارات.\n\n" + result.Message,
+                    "خطأ",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
 
-            _allCompatibilities.Add(new VehicleCompatibilityMock
+            foreach (var item in result.Data ?? new List<CarCompatibility>())
             {
-                Id = 3,
-                PartName = "ديسك فرامل DF47",
-                Brand = "Hyundai",
-                Model = "Accent",
-                StartYear = 2017,
-                EndYear = 2022
-            });
-
-            _allCompatibilities.Add(new VehicleCompatibilityMock
-            {
-                Id = 4,
-                PartName = "فلتر هواء OF124",
-                Brand = "Renault",
-                Model = "Logan",
-                StartYear = 2016,
-                EndYear = 2021
-            });
-
-            _allCompatibilities.Add(new VehicleCompatibilityMock
-            {
-                Id = 5,
-                PartName = "تيل فرامل BP450",
-                Brand = "Nissan",
-                Model = "Sunny",
-                StartYear = 2018,
-                EndYear = 2023
-            });
-
-            _allCompatibilities.Add(new VehicleCompatibilityMock
-            {
-                Id = 6,
-                PartName = "طقم بواجي NGK",
-                Brand = "Hyundai",
-                Model = "Elantra",
-                StartYear = 2020,
-                EndYear = 2025
-            });
-
-            _allCompatibilities.Add(new VehicleCompatibilityMock
-            {
-                Id = 7,
-                PartName = "فلتر بنزين FF100",
-                Brand = "BMW",
-                Model = "320i",
-                StartYear = 2019,
-                EndYear = 2024
-            });
+                _allCompatibilities.Add(new CompatibilityRow
+                {
+                    CompatibilityID = item.CompatibilityID,
+                    PartID = item.PartID,
+                    PartName = item.PartName ?? string.Empty,
+                    Brand = item.CarMake ?? string.Empty,
+                    Model = item.CarModel ?? string.Empty,
+                    YearRange = item.YearRange ?? string.Empty
+                });
+            }
         }
 
         #endregion
+
 
         #region Brand Filter
 
@@ -212,7 +176,7 @@ namespace SabraForSpareParts.Screens
                         DataGridViewAutoSizeColumnMode.AllCells
                 });
 
-            _bindingSource.DataSource = new List<VehicleCompatibilityMock>();
+            _bindingSource.DataSource = new List<CompatibilityRow>();
 
             sabraDataGridView1.DataSource = _bindingSource;
         }
@@ -223,7 +187,7 @@ namespace SabraForSpareParts.Screens
 
         private void ApplyFilters()
         {
-            IEnumerable<VehicleCompatibilityMock> result =
+            IEnumerable<CompatibilityRow> result =
                 _allCompatibilities;
 
             // =========================================
@@ -280,11 +244,7 @@ namespace SabraForSpareParts.Screens
                 stxbYear.Text.Trim();
 
             if (int.TryParse(yearText, out int year))
-            {
-                result = result.Where(x =>
-                    year >= x.StartYear &&
-                    year <= x.EndYear);
-            }
+                result = result.Where(x => MatchesYear(x, year));
 
             // =========================================
             // عرض النتيجة
@@ -292,6 +252,28 @@ namespace SabraForSpareParts.Screens
 
             _bindingSource.DataSource =
                 result.ToList();
+        }
+
+        /// <summary>
+        /// هل الموديل ده بيشتغل في السنة دي؟ السنة محفوظة كنص حر (مثال "2018-2023").
+        /// السطور اللي مفيهاش سنوات بنعرضها برضه عشان الفلتر مبيخفيش قطعة ناقصة البيانات.
+        /// </summary>
+        private static bool MatchesYear(CompatibilityRow row, int year)
+        {
+            if (string.IsNullOrWhiteSpace(row.YearRange))
+                return true;
+
+            var years = Regex.Matches(row.YearRange, @"\d{4}")
+                .Select(match => int.Parse(match.Value))
+                .ToList();
+
+            if (years.Count == 0)
+                return true;
+
+            if (years.Count == 1)
+                return year == years[0];
+
+            return year >= years.Min() && year <= years.Max();
         }
 
         private void scbxBrand_SelectedIndexChanged(
@@ -346,7 +328,7 @@ namespace SabraForSpareParts.Screens
                 return;
 
             if (sabraDataGridView1.Rows[e.RowIndex]
-                .DataBoundItem is not VehicleCompatibilityMock compatibility)
+                .DataBoundItem is not CompatibilityRow compatibility)
                 return;
 
             string columnName =
@@ -373,466 +355,211 @@ namespace SabraForSpareParts.Screens
         #region Edit
 
         private void EditCompatibility(
-            VehicleCompatibilityMock compatibility)
+            CompatibilityRow compatibility)
         {
-            using Form form = new Form();
+            if (compatibility == null)
+                return;
 
-            form.Text = "تعديل توافق السيارة";
-            form.StartPosition =
-                FormStartPosition.CenterParent;
-
-            form.Width = 450;
-            form.Height = 350;
-
-            form.FormBorderStyle =
-                FormBorderStyle.FixedDialog;
-
-            form.MaximizeBox = false;
-            form.MinimizeBox = false;
-
-            Label lblPart = new Label
+            var existing = new CarCompatibility
             {
-                Text = "اسم القطعة",
-                Left = 30,
-                Top = 30,
-                Width = 100
+                CompatibilityID = compatibility.CompatibilityID,
+                PartID = compatibility.PartID,
+                PartName = compatibility.PartName,
+                CarMake = compatibility.Brand,
+                CarModel = compatibility.Model,
+                YearRange = compatibility.YearRange
             };
 
-            TextBox txtPart = new TextBox
-            {
-                Left = 140,
-                Top = 25,
-                Width = 240,
-                Text = compatibility.PartName
-            };
+            using var form = new frmCompatibilityEdit(existing);
 
-            Label lblBrand = new Label
-            {
-                Text = "شركة السيارة",
-                Left = 30,
-                Top = 80,
-                Width = 100
-            };
+            if (form.ShowDialog(this) != DialogResult.OK || !form.Saved)
+                return;
 
-            TextBox txtBrand = new TextBox
-            {
-                Left = 140,
-                Top = 75,
-                Width = 240,
-                Text = compatibility.Brand
-            };
-
-            Label lblModel = new Label
-            {
-                Text = "الموديل",
-                Left = 30,
-                Top = 130,
-                Width = 100
-            };
-
-            TextBox txtModel = new TextBox
-            {
-                Left = 140,
-                Top = 125,
-                Width = 240,
-                Text = compatibility.Model
-            };
-
-            Label lblStartYear = new Label
-            {
-                Text = "من سنة",
-                Left = 30,
-                Top = 180,
-                Width = 100
-            };
-
-            NumericUpDown numStartYear = new NumericUpDown
-            {
-                Left = 140,
-                Top = 175,
-                Width = 100,
-                Minimum = 1900,
-                Maximum = 2100,
-                Value = compatibility.StartYear
-            };
-
-            Label lblEndYear = new Label
-            {
-                Text = "إلى سنة",
-                Left = 250,
-                Top = 180,
-                Width = 70
-            };
-
-            NumericUpDown numEndYear = new NumericUpDown
-            {
-                Left = 320,
-                Top = 175,
-                Width = 60,
-                Minimum = 1900,
-                Maximum = 2100,
-                Value = compatibility.EndYear
-            };
-
-            Button btnSave = new Button
-            {
-                Text = "حفظ",
-                Left = 140,
-                Top = 230,
-                Width = 110,
-                Height = 35
-            };
-
-            Button btnCancel = new Button
-            {
-                Text = "إلغاء",
-                Left = 270,
-                Top = 230,
-                Width = 110,
-                Height = 35
-            };
-
-            btnSave.Click += (s, e) =>
-            {
-                if (string.IsNullOrWhiteSpace(txtPart.Text))
-                {
-                    MessageBox.Show(
-                        "من فضلك أدخل اسم القطعة.",
-                        "تنبيه",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
-                    return;
-                }
-
-                if (string.IsNullOrWhiteSpace(txtBrand.Text))
-                {
-                    MessageBox.Show(
-                        "من فضلك أدخل شركة السيارة.",
-                        "تنبيه",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
-                    return;
-                }
-
-                if (string.IsNullOrWhiteSpace(txtModel.Text))
-                {
-                    MessageBox.Show(
-                        "من فضلك أدخل الموديل.",
-                        "تنبيه",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
-                    return;
-                }
-
-                if (numStartYear.Value > numEndYear.Value)
-                {
-                    MessageBox.Show(
-                        "سنة البداية يجب أن تكون أقل من أو تساوي سنة النهاية.",
-                        "تنبيه",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
-                    return;
-                }
-
-                compatibility.PartName =
-                    txtPart.Text.Trim();
-
-                compatibility.Brand =
-                    txtBrand.Text.Trim();
-
-                compatibility.Model =
-                    txtModel.Text.Trim();
-
-                compatibility.StartYear =
-                    (int)numStartYear.Value;
-
-                compatibility.EndYear =
-                    (int)numEndYear.Value;
-
-                ApplyFilters();
-
-                MessageBox.Show(
-                    "تم تعديل توافق السيارة بنجاح.",
-                    "تم الحفظ",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-
-                form.DialogResult =
-                    DialogResult.OK;
-
-                form.Close();
-            };
-
-            btnCancel.Click += (s, e) =>
-            {
-                form.DialogResult =
-                    DialogResult.Cancel;
-
-                form.Close();
-            };
-
-            form.Controls.Add(lblPart);
-            form.Controls.Add(txtPart);
-
-            form.Controls.Add(lblBrand);
-            form.Controls.Add(txtBrand);
-
-            form.Controls.Add(lblModel);
-            form.Controls.Add(txtModel);
-
-            form.Controls.Add(lblStartYear);
-            form.Controls.Add(numStartYear);
-
-            form.Controls.Add(lblEndYear);
-            form.Controls.Add(numEndYear);
-
-            form.Controls.Add(btnSave);
-            form.Controls.Add(btnCancel);
-
-            form.ShowDialog();
+            LoadCompatibilities();
+            SetupBrandFilter();
+            ApplyFilters();
         }
 
         #endregion
+
 
         #region Delete
 
         private void DeleteCompatibility(
-            VehicleCompatibilityMock compatibility)
+            CompatibilityRow compatibility)
         {
-            DialogResult result =
-                MessageBox.Show(
-                    $"هل أنت متأكد من حذف توافق القطعة:\n\n" +
-                    $"{compatibility.PartName}\n" +
-                    $"{compatibility.Brand} {compatibility.Model}\n" +
-                    $"{compatibility.Years}",
-                    "تأكيد الحذف",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Warning,
-                    MessageBoxDefaultButton.Button2);
+            var result = MessageBox.Show(
+                $"هل أنت متأكد من حذف توافق القطعة:\n\n" +
+                $"{compatibility.PartName}\n" +
+                $"{compatibility.Brand} {compatibility.Model}\n" +
+                $"{compatibility.YearRange}",
+                "تأكيد الحذف",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2);
 
             if (result != DialogResult.Yes)
                 return;
 
-            _allCompatibilities.Remove(compatibility);
+            var deleteResult = _compatibilityBusiness.Delete(compatibility.CompatibilityID);
 
+            if (!deleteResult.Success)
+            {
+                MessageBox.Show(deleteResult.Message, "تعذر الحذف",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            LoadCompatibilities();
+            SetupBrandFilter();
             ApplyFilters();
-
-            MessageBox.Show(
-                "تم حذف التوافق بنجاح.",
-                "تم الحذف",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
         }
 
         #endregion
 
+
         #region Add Compatibility
+
+        /// <summary>زرار الاستيراد من Excel — بيتعمل في الكود جنب زرار الإضافة.</summary>
+        private void BuildImportButton()
+        {
+            if (sbtnAddCompatability?.Parent == null || _btnImport != null)
+                return;
+
+            _btnImport = new SabraButton
+            {
+                Name = "sbtnImportCompatability",
+                Text = "استيراد من Excel",
+                Size = sbtnAddCompatability.Size,
+                Location = new Point(sbtnAddCompatability.Left + sbtnAddCompatability.Width + 15,
+                                     sbtnAddCompatability.Top),
+                BackColor = Color.FromArgb(51, 65, 85),
+                NormalColor = Color.FromArgb(51, 65, 85),
+                HoverColor = Color.FromArgb(71, 85, 105),
+                BorderColor = Color.FromArgb(71, 85, 105),
+                BorderRadius = sbtnAddCompatability.BorderRadius,
+                BorderSize = sbtnAddCompatability.BorderSize,
+                FlatStyle = FlatStyle.Flat,
+                Font = sbtnAddCompatability.Font,
+                ForeColor = Color.White,
+                IconChar = FontAwesome.Sharp.IconChar.None,
+                TabIndex = sbtnAddCompatability.TabIndex + 1
+            };
+
+            _btnImport.Click += (_, _) => ImportFromExcel();
+
+            sbtnAddCompatability.Parent.Controls.Add(_btnImport);
+        }
+
+        private SabraButton? _btnImport;
+
+        /// <summary>
+        /// استيراد توافق من ملف Excel. الأعمدة: اسم القطعة / باركود / شركة السيارة / الموديل / السنوات.
+        /// كل صف بيمر على نفس تحقق الإضافة اليدوية.
+        /// </summary>
+        private void ImportFromExcel()
+        {
+            var choice = MessageBox.Show(
+                "عايز تستورد ملف جاهز، ولا تحمّل قالب فاضي تملا فيه الأعمدة؟\n\n" +
+                "الأعمدة: اسم القطعة / باركود / شركة السيارة / الموديل / السنوات",
+                "استيراد توافق من Excel",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question);
+
+            if (choice == DialogResult.Cancel)
+                return;
+
+            if (choice == DialogResult.No)
+            {
+                SaveImportTemplate();
+                return;
+            }
+
+            using var dialog = new OpenFileDialog
+            {
+                Title = "اختيار ملف توافق السيارات",
+                Filter = "Excel Files (*.xlsx)|*.xlsx",
+                Multiselect = false
+            };
+
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+                return;
+
+            UseWaitCursor = true;
+
+            try
+            {
+                var result = clsCompatibilityImport.Import(dialog.FileName);
+
+                LoadCompatibilities();
+                SetupBrandFilter();
+                ApplyFilters();
+
+                MessageBox.Show(
+                    result.Summary,
+                    "استيراد التوافق",
+                    MessageBoxButtons.OK,
+                    result.Skipped == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                Sabra.DataLayer.clsLogger.Error(ex, "ucVehicleCompatibility.ImportFromExcel");
+
+                MessageBox.Show(
+                    "تعذر استيراد الملف.\n\n" + ex.Message,
+                    "خطأ في الاستيراد",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            finally
+            {
+                UseWaitCursor = false;
+            }
+        }
+
+        private void SaveImportTemplate()
+        {
+            using var dialog = new SaveFileDialog
+            {
+                Title = "حفظ قالب استيراد التوافق",
+                Filter = "Excel Files (*.xlsx)|*.xlsx",
+                FileName = "قالب-توافق-السيارات.xlsx"
+            };
+
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+                return;
+
+            try
+            {
+                clsCompatibilityImport.SaveTemplate(dialog.FileName);
+
+                MessageBox.Show(
+                    "تم حفظ القالب. املا الأعمدة وارجع استورده.",
+                    "تم حفظ القالب",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                Sabra.DataLayer.clsLogger.Error(ex, "ucVehicleCompatibility.SaveImportTemplate");
+
+                MessageBox.Show("تعذر حفظ القالب:\n\n" + ex.Message, "خطأ",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
 
         private void sbtnAddCompatability_Click(
             object sender,
             EventArgs e)
         {
-            using Form form = new Form();
+            using var form = new frmCompatibilityEdit();
 
-            form.Text = "إضافة توافق سيارة";
-            form.StartPosition =
-                FormStartPosition.CenterParent;
+            if (form.ShowDialog(this) != DialogResult.OK || !form.Saved)
+                return;
 
-            form.Width = 450;
-            form.Height = 350;
-
-            form.FormBorderStyle =
-                FormBorderStyle.FixedDialog;
-
-            form.MaximizeBox = false;
-            form.MinimizeBox = false;
-
-            Label lblPart = new Label
-            {
-                Text = "اسم القطعة",
-                Left = 30,
-                Top = 30,
-                Width = 100
-            };
-
-            TextBox txtPart = new TextBox
-            {
-                Left = 140,
-                Top = 25,
-                Width = 240
-            };
-
-            Label lblBrand = new Label
-            {
-                Text = "شركة السيارة",
-                Left = 30,
-                Top = 80,
-                Width = 100
-            };
-
-            TextBox txtBrand = new TextBox
-            {
-                Left = 140,
-                Top = 75,
-                Width = 240
-            };
-
-            Label lblModel = new Label
-            {
-                Text = "الموديل",
-                Left = 30,
-                Top = 130,
-                Width = 100
-            };
-
-            TextBox txtModel = new TextBox
-            {
-                Left = 140,
-                Top = 125,
-                Width = 240
-            };
-
-            Label lblStartYear = new Label
-            {
-                Text = "من سنة",
-                Left = 30,
-                Top = 180,
-                Width = 100
-            };
-
-            NumericUpDown numStartYear = new NumericUpDown
-            {
-                Left = 140,
-                Top = 175,
-                Width = 100,
-                Minimum = 1900,
-                Maximum = 2100,
-                Value = DateTime.Now.Year
-            };
-
-            Label lblEndYear = new Label
-            {
-                Text = "إلى سنة",
-                Left = 250,
-                Top = 180,
-                Width = 70
-            };
-
-            NumericUpDown numEndYear = new NumericUpDown
-            {
-                Left = 320,
-                Top = 175,
-                Width = 60,
-                Minimum = 1900,
-                Maximum = 2100,
-                Value = DateTime.Now.Year
-            };
-
-            Button btnSave = new Button
-            {
-                Text = "إضافة",
-                Left = 140,
-                Top = 230,
-                Width = 110,
-                Height = 35
-            };
-
-            Button btnCancel = new Button
-            {
-                Text = "إلغاء",
-                Left = 270,
-                Top = 230,
-                Width = 110,
-                Height = 35
-            };
-
-            btnSave.Click += (s, e) =>
-            {
-                if (string.IsNullOrWhiteSpace(txtPart.Text) ||
-                    string.IsNullOrWhiteSpace(txtBrand.Text) ||
-                    string.IsNullOrWhiteSpace(txtModel.Text))
-                {
-                    MessageBox.Show(
-                        "من فضلك أكمل جميع البيانات.",
-                        "تنبيه",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
-                    return;
-                }
-
-                if (numStartYear.Value > numEndYear.Value)
-                {
-                    MessageBox.Show(
-                        "سنة البداية يجب أن تكون أقل من أو تساوي سنة النهاية.",
-                        "تنبيه",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
-                    return;
-                }
-
-                int newId = _allCompatibilities.Count == 0
-                    ? 1
-                    : _allCompatibilities.Max(x => x.Id) + 1;
-
-                _allCompatibilities.Add(
-                    new VehicleCompatibilityMock
-                    {
-                        Id = newId,
-                        PartName = txtPart.Text.Trim(),
-                        Brand = txtBrand.Text.Trim(),
-                        Model = txtModel.Text.Trim(),
-                        StartYear = (int)numStartYear.Value,
-                        EndYear = (int)numEndYear.Value
-                    });
-
-                SetupBrandFilter();
-                ApplyFilters();
-
-                MessageBox.Show(
-                    "تم إضافة توافق السيارة بنجاح.",
-                    "تمت الإضافة",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-
-                form.DialogResult =
-                    DialogResult.OK;
-
-                form.Close();
-            };
-
-            btnCancel.Click += (s, e) =>
-            {
-                form.DialogResult =
-                    DialogResult.Cancel;
-
-                form.Close();
-            };
-
-            form.Controls.Add(lblPart);
-            form.Controls.Add(txtPart);
-
-            form.Controls.Add(lblBrand);
-            form.Controls.Add(txtBrand);
-
-            form.Controls.Add(lblModel);
-            form.Controls.Add(txtModel);
-
-            form.Controls.Add(lblStartYear);
-            form.Controls.Add(numStartYear);
-
-            form.Controls.Add(lblEndYear);
-            form.Controls.Add(numEndYear);
-
-            form.Controls.Add(btnSave);
-            form.Controls.Add(btnCancel);
-
-            form.ShowDialog();
+            LoadCompatibilities();
+            SetupBrandFilter();
+            ApplyFilters();
         }
 
         #endregion
@@ -840,21 +567,22 @@ namespace SabraForSpareParts.Screens
 
     }
 
-    public class VehicleCompatibilityMock
+    /// <summary>صف في شاشة التوافق: نفس أعمدة الجريد، جاي من CarCompatibility.</summary>
+    public class CompatibilityRow
     {
-        public int Id { get; set; }
+        public int CompatibilityID { get; set; }
 
-        public string PartName { get; set; }
+        public int PartID { get; set; }
 
-        public string Brand { get; set; }
+        public string PartName { get; set; } = string.Empty;
 
-        public string Model { get; set; }
+        public string Brand { get; set; } = string.Empty;
 
-        public int StartYear { get; set; }
+        public string Model { get; set; } = string.Empty;
 
-        public int EndYear { get; set; }
+        public string YearRange { get; set; } = string.Empty;
 
-        public string Years =>
-            $"{StartYear}–{EndYear}";
+        /// <summary>عمود «سنوات التشغيل» في الجريد.</summary>
+        public string Years => YearRange;
     }
 }

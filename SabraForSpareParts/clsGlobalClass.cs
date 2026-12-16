@@ -1,4 +1,4 @@
-﻿using ClosedXML.Excel;
+using ClosedXML.Excel;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -132,11 +132,11 @@ namespace SabraForSpareParts
             // الترويسة تظهر في الصفحة الأولى
             if (_currentPage == 1)
             {
-                string systemName = "اسم الشركة";
+                // اسم المحل وبياناته من شاشة الإعدادات — قبل كده كان مكتوب "اسم الشركة" ثابت.
+                var store = clsStoreSettings.Current;
 
-                // السطر الأول: اسم الشركة (يمين) وتاريخ الطباعة (يسار)
                 RectangleF topRowRect = new RectangleF(x, y, totalWidth, 20);
-                e.Graphics.DrawString(systemName, headerFont, Brushes.Black, topRowRect, rightFormat);
+                e.Graphics.DrawString(store.DisplayName, headerFont, Brushes.Black, topRowRect, rightFormat);
 
                 if (_options.ShowDate)
                 {
@@ -144,7 +144,19 @@ namespace SabraForSpareParts
                     e.Graphics.DrawString(dateText, footerFont, Brushes.Black, topRowRect, leftFormat);
                 }
 
-                y += 25; // النزول سطر جديد للعنوان الرئيسي
+                y += 22;
+
+                // سطر بيانات المحل (عنوان / تليفون / سجل تجاري)
+                var contactLine = store.ContactLine();
+
+                if (!string.IsNullOrWhiteSpace(contactLine))
+                {
+                    RectangleF contactRect = new RectangleF(x, y, totalWidth, 18);
+                    e.Graphics.DrawString(contactLine, footerFont, Brushes.Black, contactRect, rightFormat);
+                    y += 20;
+                }
+
+                y += 5; // النزول سطر جديد للعنوان الرئيسي
 
                 // السطر الثاني: عنوان التقرير في المنتصف (يأخذ العرض بالكامل لمنع التداخل)
                 if (!string.IsNullOrWhiteSpace(_options.ReportTitle))
@@ -344,6 +356,13 @@ namespace SabraForSpareParts
             string fileNamePrefix,
             string notes = null)
         {
+            // اسم المحل في ملاحظات الملف المصدَّر
+            var storeName = clsStoreSettings.Current.DisplayName;
+
+            notes = string.IsNullOrWhiteSpace(notes)
+                ? storeName
+                : $"{storeName} — {notes}";
+
             if (tables == null || tables.Count == 0)
                 throw new ArgumentNullException(nameof(tables));
 

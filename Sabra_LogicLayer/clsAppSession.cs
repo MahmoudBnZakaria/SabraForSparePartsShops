@@ -1,4 +1,5 @@
-﻿using Sabra.DataLayer.Models;
+using Sabra.DataLayer;
+using Sabra.DataLayer.Models;
 
 namespace Sabra.LogicLayer
 {
@@ -18,6 +19,10 @@ namespace Sabra.LogicLayer
             (CurrentEmployee.PositionName.Contains("مدير") ||
              CurrentEmployee.PositionName.Contains("Manager"));
 
+        /// <summary>صلاحيات المستخدم الحالي كـBitmask واحد — نفس اللي بيتخزن في Users.Permissions.</summary>
+        public static Permission Permissions =>
+            IsLoggedIn ? (Permission)CurrentUser.Permissions : Permission.None;
+
         /// <summary>المدير عنده كل الصلاحيات، وغيره حسب الـ Bitwise في Users.Permissions.</summary>
         public static bool Has(Permission permission)
         {
@@ -30,12 +35,16 @@ namespace Sabra.LogicLayer
         {
             CurrentUser = user;
             CurrentEmployee = employee;
+
+            // اللوج بيسجل مين عمل إيه، وطبقة البيانات مش شايفة طبقة المنطق.
+            clsAppSessionLite.SetUser(user?.Username);
         }
 
         public static void ClearSession()
         {
             CurrentUser = null;
             CurrentEmployee = null;
+            clsAppSessionLite.Clear();
             clsLookupCache.Clear();
         }
     }

@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
@@ -10,6 +12,13 @@ namespace SabraForSpareParts.Screens
     {
         private readonly List<EmployeeSalary> _employees =
             new List<EmployeeSalary>();
+
+        private readonly clsEmployeeBusiness _employeeBusiness = new clsEmployeeBusiness();
+        private readonly clsPayrollBusiness _payrollBusiness = new clsPayrollBusiness();
+        private readonly clsAdvanceBusiness _advanceBusiness = new clsAdvanceBusiness();
+
+        /// <summary>الشهر المعروض بصيغة yyyy-MM.</summary>
+        private string _monthYear = string.Empty;
 
         public ucSalaries()
         {
@@ -27,174 +36,75 @@ namespace SabraForSpareParts.Screens
 
         private void LoadSalaries()
         {
-            LoadMockData();
+            LoadSalariesFromDatabase();
             LoadSummary();
             LoadEmployeeCards();
         }
 
         #endregion
 
-        #region Mock Data
+        #region Load From Database
 
-        private void LoadMockData()
+        /// <summary>
+        /// بيبني كشف المرتبات من الداتابيز: الموظفين النشطين، سلفهم المستحقة،
+        /// والمرتبات المصروفة الشهر ده.
+        /// </summary>
+        private void LoadSalariesFromDatabase()
         {
+            _monthYear = _payrollBusiness.CurrentMonthYear();
             _employees.Clear();
 
-            _employees.AddRange(new List<EmployeeSalary>
+            var employeesResult = _employeeBusiness.GetAll(activeOnly: true);
+
+            if (!employeesResult.Success)
             {
-                new EmployeeSalary
-                {
-                    Id = 1,
-                    Name = "أحمد محمد",
-                    Role = "مدير",
-                    BasicSalary = 4000,
-                    Advances = 500,
-                    IsPaid = false
-                },
+                MessageBox.Show(employeesResult.Message, "تعذر تحميل الموظفين",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
-                new EmployeeSalary
-                {
-                    Id = 2,
-                    Name = "محمد علي",
-                    Role = "بائع",
-                    BasicSalary = 3500,
-                    Advances = 300,
-                    IsPaid = true
-                },
+            // سلف مستحقة: الموافَق عليها ولسه ما اتسددتش
+            var advancesByEmployee = new Dictionary<int, decimal>();
+            var advancesResult = _advanceBusiness.GetAll();
 
-                new EmployeeSalary
+            if (advancesResult.Success && advancesResult.Data != null)
+            {
+                foreach (var advance in advancesResult.Data)
                 {
-                    Id = 3,
-                    Name = "سارة أحمد",
-                    Role = "محاسبة",
-                    BasicSalary = 4500,
-                    Advances = 0,
-                    IsPaid = false
-                },
+                    if (advance.StatusName != clsSystemNames.AdvApproved)
+                        continue;
 
-                new EmployeeSalary
-                {
-                    Id = 4,
-                    Name = "محمود حسن",
-                    Role = "أمين مخزن",
-                    BasicSalary = 3200,
-                    Advances = 700,
-                    IsPaid = true
-                },
-
-                new EmployeeSalary
-                {
-                    Id = 5,
-                    Name = "عبدالله محمد",
-                    Role = "بائع",
-                    BasicSalary = 3500,
-                    Advances = 500,
-                    IsPaid = false
-                },
-
-                new EmployeeSalary
-                {
-                    Id = 6,
-                    Name = "إبراهيم أحمد",
-                    Role = "سائق",
-                    BasicSalary = 3000,
-                    Advances = 250,
-                    IsPaid = true
-                },
-
-                new EmployeeSalary
-                {
-                    Id = 7,
-                    Name = "خالد حسن",
-                    Role = "مندوب مبيعات",
-                    BasicSalary = 4200,
-                    Advances = 800,
-                    IsPaid = false
-                },
-
-                new EmployeeSalary
-                {
-                    Id = 8,
-                    Name = "مصطفى محمود",
-                    Role = "مخزن",
-                    BasicSalary = 3100,
-                    Advances = 400,
-                    IsPaid = true
-                },
-
-                new EmployeeSalary
-                {
-                    Id = 9,
-                    Name = "عمر أحمد",
-                    Role = "بائع",
-                    BasicSalary = 3400,
-                    Advances = 200,
-                    IsPaid = false
-                },
-
-                new EmployeeSalary
-                {
-                    Id = 10,
-                    Name = "حسن علي",
-                    Role = "سائق",
-                    BasicSalary = 2800,
-                    Advances = 600,
-                    IsPaid = true
-                },
-
-                new EmployeeSalary
-                {
-                    Id = 11,
-                    Name = "ياسر محمود",
-                    Role = "فني صيانة",
-                    BasicSalary = 3800,
-                    Advances = 300,
-                    IsPaid = false
-                },
-
-                new EmployeeSalary
-                {
-                    Id = 12,
-                    Name = "طارق حسن",
-                    Role = "بائع",
-                    BasicSalary = 3600,
-                    Advances = 450,
-                    IsPaid = false
-                },
-
-                new EmployeeSalary
-                {
-                    Id = 13,
-                    Name = "كريم محمد",
-                    Role = "مساعد مخزن",
-                    BasicSalary = 2900,
-                    Advances = 150,
-                    IsPaid = true
-                },
-
-                new EmployeeSalary
-                {
-                    Id = 14,
-                    Name = "أشرف أحمد",
-                    Role = "محاسب",
-                    BasicSalary = 5000,
-                    Advances = 1000,
-                    IsPaid = false
-                },
-
-                new EmployeeSalary
-                {
-                    Id = 15,
-                    Name = "حسام محمود",
-                    Role = "مندوب",
-                    BasicSalary = 4000,
-                    Advances = 350,
-                    IsPaid = true
+                    advancesByEmployee.TryGetValue(advance.EmployeeID, out var current);
+                    advancesByEmployee[advance.EmployeeID] = current + advance.Amount;
                 }
-            });
+            }
+
+            // المرتبات المصروفة الشهر ده
+            var paidEmployeeIds = new HashSet<int>();
+            var payrollResult = _payrollBusiness.GetAll(_monthYear);
+
+            if (payrollResult.Success && payrollResult.Data != null)
+                foreach (var payroll in payrollResult.Data)
+                    paidEmployeeIds.Add(payroll.EmployeeID);
+
+            foreach (var employee in employeesResult.Data ?? new List<Employee>())
+            {
+                advancesByEmployee.TryGetValue(employee.EmployeeID, out var advances);
+
+                _employees.Add(new EmployeeSalary
+                {
+                    Id = employee.EmployeeID,
+                    Name = employee.FullName ?? string.Empty,
+                    Role = employee.PositionName ?? string.Empty,
+                    BasicSalary = employee.BasicSalary,
+                    Advances = advances,
+                    IsPaid = paidEmployeeIds.Contains(employee.EmployeeID)
+                });
+            }
         }
 
         #endregion
+
 
         #region Summary
 
@@ -226,8 +136,9 @@ namespace SabraForSpareParts.Screens
             lblNumberOfEmployees.Text =
                 numberOfEmployees.ToString();
 
-            lblMonthAndYear.Text =
-                DateTime.Today.ToString("MMMM yyyy");
+            lblMonthAndYear.Text = DateTime.TryParse(_monthYear + "-01", out var monthDate)
+                ? monthDate.ToString("MMMM yyyy")
+                : DateTime.Today.ToString("MMMM yyyy");
         }
 
         #endregion
@@ -256,7 +167,11 @@ namespace SabraForSpareParts.Screens
 
                 card.Name = $"salaryCard_{employee.Id}";
 
+                card.EmployeeID = employee.Id;
+
                 card.Margin = new Padding(25);
+
+                card.PayRequested += (_, _) => PaySalary(employee.Id);
 
 
                 sabraFlowLayoutPanelContainerOfCards.Controls.Add(card);
@@ -266,6 +181,154 @@ namespace SabraForSpareParts.Screens
         }
 
         #endregion
+
+        #region Pay Salary
+
+        /// <summary>
+        /// صرف مرتب موظف من الخزنة.
+        /// بيسأل الأول: يخصم السلف المستحقة من المرتب ولا لأ. لو خصم، السلف بتتقفل
+        /// (مسددة) بعد نجاح الصرف، فمش هتتخصم تاني الشهر الجاي.
+        /// </summary>
+        private void PaySalary(int employeeID)
+        {
+            var row = _employees.FirstOrDefault(x => x.Id == employeeID);
+
+            if (row == null)
+                return;
+
+            if (row.IsPaid)
+            {
+                MessageBox.Show($"مرتب {row.Name} لشهر {_monthYear} اتصرف قبل كده.",
+                    "المرتب مصروف", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            decimal deductions = 0m;
+
+            if (row.Advances > 0)
+            {
+                var answer = MessageBox.Show(
+                    $"مرتب {row.Name}\n\n" +
+                    $"الأساسي: {row.BasicSalary:N2} ج\n" +
+                    $"سلف مستحقة: {row.Advances:N2} ج\n\n" +
+                    "عايز تخصم السلف المستحقة من المرتب؟\n" +
+                    "لو خصمت، السلف هتتقفل كمسددة.\n" +
+                    "لو مش عايز، المرتب هيتصرف كامل والسلف تفضل مستحقة.",
+                    "صرف المرتب",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
+
+                if (answer == DialogResult.Cancel)
+                    return;
+
+                if (answer == DialogResult.Yes)
+                    deductions = row.Advances;
+            }
+            else
+            {
+                var confirm = MessageBox.Show(
+                    $"صرف مرتب {row.Name} لشهر {_monthYear}؟\n\nالصافي: {row.BasicSalary:N2} ج",
+                    "صرف المرتب",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
+
+                if (confirm != DialogResult.Yes)
+                    return;
+            }
+
+            // طريقة الدفع: نقدي هي الافتراضية، والمستخدم يقدر يختار غيرها
+            int paymentMethodID = ChoosePaymentMethod();
+
+            if (paymentMethodID <= 0)
+                return;
+
+            var payroll = new Payroll
+            {
+                EmployeeID = employeeID,
+                EmployeeName = row.Name,
+                AmountPaid = row.BasicSalary,
+                Deductions = deductions,
+                Bonuses = 0m,
+                MonthYear = _monthYear,
+                PaymentDate = DateTime.Today
+            };
+
+            var result = _payrollBusiness.ProcessSalary(payroll, paymentMethodID);
+
+            if (!result.Success)
+            {
+                MessageBox.Show(result.Message, "تعذر صرف المرتب",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (deductions > 0)
+                SettleAdvances(employeeID);
+
+            LoadSalaries();
+
+            MessageBox.Show(result.Message, "تم صرف المرتب",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        /// <summary>بيقفل السلف الموافق عليها للموظف كمسددة بعد خصمها من المرتب.</summary>
+        private void SettleAdvances(int employeeID)
+        {
+            var advances = _advanceBusiness.GetAll(employeeID: employeeID);
+
+            if (!advances.Success || advances.Data == null)
+                return;
+
+            foreach (var advance in advances.Data.Where(a => a.StatusName == clsSystemNames.AdvApproved))
+            {
+                var settle = _advanceBusiness.MarkSettled(advance.AdvanceID);
+
+                if (!settle.Success)
+                {
+                    MessageBox.Show(
+                        $"المرتب اتصرف، لكن سلفة رقم {advance.AdvanceID} ماتقفلتش: {settle.Message}\n" +
+                        "اقفلها من شاشة السلف.",
+                        "تنبيه",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+            }
+        }
+
+        /// <summary>اختيار طريقة الدفع من القائمة المرجعية. بيرجع 0 لو المستخدم لغى.</summary>
+        private int ChoosePaymentMethod()
+        {
+            var methods = clsLookupCache.PaymentMethods;
+
+            if (methods == null || methods.Count == 0)
+            {
+                MessageBox.Show("مفيش طرق دفع معرّفة في الداتابيز.", "طرق الدفع",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return 0;
+            }
+
+            if (methods.Count == 1)
+                return methods[0].PaymentMethodID;
+
+            var cash = methods.FirstOrDefault(m => m.MethodName == clsSystemNames.MethodCash);
+
+            var chosen = SabraDialogs.PickFromList(
+                "طريقة الدفع",
+                "هيتصرف المرتب إزاي؟",
+                methods.Select(m => m.MethodName));
+
+            if (string.IsNullOrWhiteSpace(chosen))
+                return 0;
+
+            var match = methods.FirstOrDefault(m => m.MethodName == chosen);
+
+            return match?.PaymentMethodID ?? cash?.PaymentMethodID ?? 0;
+        }
+
+        #endregion
+
 
         #region Refresh
 

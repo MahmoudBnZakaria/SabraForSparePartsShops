@@ -1,4 +1,4 @@
-﻿using Sabra.LogicLayer;
+using Sabra.LogicLayer;
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -42,9 +42,8 @@ namespace SabraForSpareParts
         public frmLogin()
         {
             InitializeComponent();
-            stbxUserName.Text = "m.ibrahim";
-            stbxPassowrd.Text = "admin";
-            
+
+            // ممنوع تعبئة بيانات دخول جاهزة: أي حد يفتح البرنامج كان بيدخل بحساب المدير.
 
             // تخزين المواضع الأصلية لكل Label خاص بالأخطاء
             _originalLabelTops = new Dictionary<Label, int>
@@ -405,5 +404,10 @@ namespace SabraForSpareParts
         }
 
         #endregion
+
+        private void stbxUserName_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

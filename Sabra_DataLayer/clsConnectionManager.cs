@@ -1,40 +1,226 @@
-﻿
-using Microsoft.Data.SqlClient;
-
+﻿using Microsoft.Data.SqlClient;
+using System.Text.Json;
 
 namespace Sabra.DataLayer
 {
+    /// <summary>
+    /// المصدر الوحيد لسلسلة الاتصال بالداتابيز.
+    ///
+    /// ترتيب البحث عن الإعدادات:
+    ///   1. متغير البيئة SABRA_CONNECTION_STRING (للتشغيل من السيرفر أو من سكريبت)
+    ///   2. %LOCALAPPDATA%\SabraForSpareParts\appsettings.json (الملف اللي بتحفظ فيه شاشة الإعداد)
+    ///   3. appsettings.json اللي جنب البرنامج (الملف اللي بيتسلّم مع النسخة)
+    ///   4. الاتصال الافتراضي (SQL Server على نفس الجهاز)
+    ///
+    /// مفيش أي سلسلة اتصال مكتوبة جوه الكود غير الافتراضي ده، ومفيش باسورد متخزن في الكود.
+    /// </summary>
     public static class clsConnectionManager
     {
-        private static string _ConnectionString = @"
-                Server=.;
-                Database=SabraForSparePartsDatabase;
-                Integrated Security=True;
-                TrustServerCertificate=True;";
+        public const string DefaultConnectionString =
+            "Server=.;Database=SabraForSparePartsDatabase;Integrated Security=True;TrustServerCertificate=True;";
 
-        public static string ConnectionString {
-            set => _ConnectionString = value;
-            get => _ConnectionString;
-        }
+        public const string ConnectionStringEnvironmentVariable = "SABRA_CONNECTION_STRING";
+        private const string AppFolderName = "SabraForSpareParts";
+        private const string SettingsFileName = "appsettings.json";
+        private const string ConnectionStringName = "Sabra";
 
-        public static SqlConnection GetConnection() {
-            return new SqlConnection(_ConnectionString);
-        }
+        private static string _connectionString = DefaultConnectionString;
+        private static string _source = "القيمة الافتراضية المدمجة";
 
-        public static bool TestConnection()
+        public static string ConnectionString
         {
-            try
+            get => _connectionString;
+            set
             {
-                using (var conn = GetConnection()) {
-                    conn.Open();
-                    return true;
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    _connectionString = value.Trim();
+                    _source = "تم تعيينها من الكود";
                 }
             }
-            catch {
+        }
+
+        /// <summary>من أين جاءت سلسلة الاتصال الحالية — تظهر في شاشة الإعداد وفي اللوج.</summary>
+        public static string Source => _source;
+
+        public static string LocalAppDataFolder =>
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppFolderName);
+
+        /// <summary>الملف اللي شاشة الإعداد بتحفظ فيه. قابل للكتابة دايماً حتى لو البرنامج في Program Files.</summary>
+        public static string SettingsFilePath => Path.Combine(LocalAppDataFolder, SettingsFileName);
+
+        /// <summary>ملف الإعدادات اللي بيتسلّم جنب البرنامج.</summary>
+        public static string ShippedSettingsFilePath => Path.Combine(AppContext.BaseDirectory, SettingsFileName);
+
+        /// <summary>
+        /// يقرأ الإعدادات من أول مصدر متاح. بيرجع false لو الملف موجود ومش قادر يتقرأ
+        /// (JSON بايظ أو مفيش مفتاح ConnectionStrings:Sabra) — في الحالة دي بيستخدم الافتراضي
+        /// وبيرجع رسالة واضحة بدل ما يقع.
+        /// </summary>
+        public static bool Load(out string? error)
+        {
+            error = null;
+
+            var fromEnvironment = Environment.GetEnvironmentVariable(ConnectionStringEnvironmentVariable);
+            if (!string.IsNullOrWhiteSpace(fromEnvironment))
+            {
+                _connectionString = fromEnvironment.Trim();
+                _source = $"متغير البيئة {ConnectionStringEnvironmentVariable}";
+                return true;
+            }
+
+            foreach (var path in new[] { SettingsFilePath, ShippedSettingsFilePath })
+            {
+                if (!File.Exists(path)) continue;
+
+                var read = TryReadConnectionString(path, out var connectionString, out var readError);
+                if (read && !string.IsNullOrWhiteSpace(connectionString))
+                {
+                    _connectionString = connectionString!.Trim();
+                    _source = path;
+                    return true;
+                }
+
+                if (!read)
+                {
+                    error = readError;
+                    _connectionString = DefaultConnectionString;
+                    _source = "القيمة الافتراضية المدمجة (ملف الإعدادات فيه مشكلة)";
+                    return false;
+                }
+            }
+
+            _connectionString = DefaultConnectionString;
+            _source = "القيمة الافتراضية المدمجة (مفيش ملف إعدادات)";
+            return true;
+        }
+
+        /// <summary>
+        /// يحفظ سلسلة الاتصال في %LOCALAPPDATA% حتى تفضل بعد إعادة التشغيل،
+        /// ويستخدمها في نفس الجلسة فوراً.
+        /// </summary>
+        public static bool Save(string connectionString, out string? error)
+        {
+            error = null;
+
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                error = "سلسلة الاتصال فاضية.";
+                return false;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(LocalAppDataFolder);
+
+                var settings = new AppSettingsFile
+                {
+                    ConnectionStrings = new ConnectionStringsSection { Sabra = connectionString.Trim() }
+                };
+
+                var json = JsonSerializer.Serialize(settings, JsonOptions);
+                File.WriteAllText(SettingsFilePath, json);
+
+                _connectionString = connectionString.Trim();
+                _source = SettingsFilePath;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = $"تعذر حفظ الإعدادات في {SettingsFilePath}: {ex.Message}";
                 return false;
             }
         }
 
+        public static SqlConnection GetConnection() => new SqlConnection(_connectionString);
 
+        public static bool TestConnection(out string? error) => TestConnection(_connectionString, out error);
+
+        public static bool TestConnection(string connectionString, out string? error)
+        {
+            error = null;
+
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                error = "سلسلة الاتصال فاضية.";
+                return false;
+            }
+
+            try
+            {
+                using var conn = new SqlConnection(connectionString);
+                conn.Open();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                return false;
+            }
+        }
+
+        /// <summary>السيرفر واسم الداتابيز فقط — من غير أي باسورد — للعرض في اللوج أو في شاشة الإعداد.</summary>
+        public static string DescribeConnection(string? connectionString = null)
+        {
+            var value = string.IsNullOrWhiteSpace(connectionString) ? _connectionString : connectionString!;
+
+            try
+            {
+                var builder = new SqlConnectionStringBuilder(value);
+                var authentication = builder.IntegratedSecurity ? "Windows" : builder.UserID;
+                return $"السيرفر: {builder.DataSource} — الداتابيز: {builder.InitialCatalog} — الدخول: {authentication}";
+            }
+            catch
+            {
+                return "سلسلة الاتصال غير صالحة.";
+            }
+        }
+
+        private static bool TryReadConnectionString(string path, out string? connectionString, out string? error)
+        {
+            connectionString = null;
+            error = null;
+
+            try
+            {
+                var json = File.ReadAllText(path);
+                var settings = JsonSerializer.Deserialize<AppSettingsFile>(json, JsonOptions);
+
+                if (settings?.ConnectionStrings?.Sabra is { Length: > 0 } value)
+                {
+                    connectionString = value;
+                    return true;
+                }
+
+                error = $"الملف {path} مفيهوش ConnectionStrings:Sabra.";
+                return false;
+            }
+            catch (JsonException ex)
+            {
+                error = $"الملف {path} مش JSON صالح: {ex.Message}";
+                return false;
+            }
+            catch (Exception ex)
+            {
+                error = $"تعذر قراءة {path}: {ex.Message}";
+                return false;
+            }
+        }
+
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true,
+            WriteIndented = true
+        };
+
+        private sealed class AppSettingsFile
+        {
+            public ConnectionStringsSection? ConnectionStrings { get; set; }
+        }
+
+        private sealed class ConnectionStringsSection
+        {
+            public string? Sabra { get; set; }
+        }
     }
 }

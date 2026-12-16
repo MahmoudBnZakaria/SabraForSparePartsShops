@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -8,6 +8,8 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 using Timer = System.Windows.Forms.Timer;
 
 namespace SabraForSpareParts.Screens
@@ -17,6 +19,8 @@ namespace SabraForSpareParts.Screens
         #region Fields
 
         private readonly Timer _backupTimer;
+
+        private readonly clsBackupBusiness _backupBusiness = new clsBackupBusiness();
 
         private SettingsData _settings;
 
@@ -71,6 +75,8 @@ namespace SabraForSpareParts.Screens
                 ApplySettingsToUI();
 
                 ConfigureBackupControls();
+
+                await RefreshDatabaseStatusAsync();
 
                 StartAutomaticBackupTimer();
             }
@@ -486,36 +492,62 @@ namespace SabraForSpareParts.Screens
 
         #region Browse Location
 
-        private void sabraButton1_Click(
+        private async void sabraButton1_Click(
             object sender,
             EventArgs e)
         {
-            using (var dialog = new FolderBrowserDialog())
+            if (_isBackingUp || _isRestoring)
+                return;
+
+            string folder = stbxSaveLocationPath?.Text?.Trim();
+
+            if (string.IsNullOrWhiteSpace(folder))
             {
-                dialog.Description =
-                    "اختر مكان حفظ النسخ الاحتياطية";
-
-                dialog.ShowNewFolderButton = true;
-
-                if (!string.IsNullOrWhiteSpace(
-                    stbxSaveLocationPath?.Text))
+                using var dialog = new FolderBrowserDialog
                 {
-                    string currentPath =
-                        stbxSaveLocationPath.Text.Trim();
+                    Description = "اختر مكان حفظ النسخ الاحتياطية",
+                    ShowNewFolderButton = true
+                };
 
-                    if (Directory.Exists(currentPath))
-                    {
-                        dialog.SelectedPath =
-                            currentPath;
-                    }
-                }
+                if (dialog.ShowDialog() != DialogResult.OK)
+                    return;
 
-                if (dialog.ShowDialog() ==
-                    DialogResult.OK)
-                {
-                    stbxSaveLocationPath.Text =
-                        dialog.SelectedPath;
-                }
+                folder = dialog.SelectedPath;
+                stbxSaveLocationPath.Text = folder;
+            }
+
+            try
+            {
+                _isBackingUp = true;
+                SetControlsEnabled(false);
+
+                string backupFile = await CreateDatabaseBackupAsync(folder);
+
+                _settings.LastBackupDate = DateTime.Now;
+                _settings.LastBackupFile = backupFile;
+                await SaveSettingsAsync(_settings);
+
+                CleanupOldBackups();
+
+                MessageBox.Show(
+                    "تم إنشاء النسخة الاحتياطية وفحصها بنجاح.\n\n" + backupFile,
+                    "تم النسخ الاحتياطي",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "فشل النسخ الاحتياطي.\n\n" + ex.Message,
+                    "خطأ",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            finally
+            {
+                _isBackingUp = false;
+                SetControlsEnabled(true);
+                await RefreshDatabaseStatusAsync();
             }
         }
 
@@ -576,7 +608,9 @@ namespace SabraForSpareParts.Screens
                 await SaveSettingsAsync(_settings);
 
                 MessageBox.Show(
-                    "تم إنشاء نسخة احتياطية داخل مجلد Google Drive بنجاح.",
+                    "تم إنشاء نسخة احتياطية حقيقية في مجلد Google Drive على الجهاز،\n" +
+                    "وهو المجلد اللي تطبيق Google Drive بيرفعه للسحابة.\n\n" +
+                    backupFile,
                     "تم النسخ الاحتياطي",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information
@@ -856,84 +890,85 @@ namespace SabraForSpareParts.Screens
         private async Task<string> CreateDatabaseBackupAsync(
             string destinationFolder)
         {
-            if (string.IsNullOrWhiteSpace(
-                destinationFolder))
-            {
-                throw new Exception(
-                    "لم يتم تحديد مكان النسخة الاحتياطية."
-                );
-            }
+            if (string.IsNullOrWhiteSpace(destinationFolder))
+                throw new InvalidOperationException(
+                    "لم يتم تحديد مكان النسخة الاحتياطية.");
 
-            Directory.CreateDirectory(
-                destinationFolder
-            );
+            SetBackupProgress("بيتم إنشاء النسخة الاحتياطية...");
 
-            string databaseName =
-                "SabraForSpareParts";
-
-            string timestamp =
-                DateTime.Now.ToString(
-                    "yyyyMMdd_HHmmss"
-                );
-
-            string fileName =
-                $"{databaseName}_Backup_{timestamp}.bak";
-
-            string backupPath =
-                Path.Combine(
+            var result = await Task.Run(() =>
+                _backupBusiness.CreateBackup(
                     destinationFolder,
-                    fileName
-                );
+                    percent => SetBackupProgress($"بيتم النسخ... {percent}%")));
 
-            /*
-             * مهم:
-             *
-             * هنا يتم تجهيز مكان ملف الـ Backup.
-             *
-             * إذا كان مشروعك يستخدم SQL Server فعليًا،
-             * استبدل الجزء الموجود هنا باستدعاء
-             * BACKUP DATABASE من Data Access Layer.
-             *
-             * لا نضع Connection String داخل شاشة UI.
-             */
+            if (!result.Success)
+                throw new InvalidOperationException(result.Message);
 
-            await Task.Run(() =>
-            {
-                CreateApplicationBackupFile(
-                    backupPath
-                );
-            });
+            SetBackupProgress(result.Message);
 
-            return backupPath;
+            await RefreshDatabaseStatusAsync();
+
+            return result.Data.FilePath;
         }
 
-        private void CreateApplicationBackupFile(
-            string backupPath)
+        /// <summary>بيحدّث البيانات اللي فوق: اسم الداتابيز، حجمها، وآخر نسخة احتياطية حقيقية.</summary>
+        private async Task RefreshDatabaseStatusAsync()
         {
-            /*
-             * هذا الجزء Placeholder آمن لحد ما تربطه
-             * مع SQL Server Backup الحقيقي.
-             *
-             * الملف يحتوي معلومات تعريفية بدل
-             * إنشاء Backup مزيف بامتداد .bak.
-             *
-             * لا تعتبره SQL Backup صالح للاستعادة.
-             */
+            try
+            {
+                var status = await Task.Run(() => _backupBusiness.GetStatus());
+                if (!status.Success)
+                    return;
 
-            string content =
-                "SabraForSpareParts Backup\r\n" +
-                "Created: " +
-                DateTime.Now.ToString(
-                    "yyyy-MM-dd HH:mm:ss"
-                ) +
-                "\r\n" +
-                "Version: 1.0\r\n";
+                var info = status.Data;
 
-            File.WriteAllText(
-                backupPath,
-                content,
-                Encoding.UTF8
-            );
+                var folder = stbxSaveLocationPath?.Text?.Trim();
+                List<clsBackupFileItem> files = new List<clsBackupFileItem>();
+
+                if (!string.IsNullOrWhiteSpace(folder))
+                {
+                    var list = await Task.Run(() => _backupBusiness.ListBackups(folder));
+                    if (list.Success && list.Data != null)
+                        files = list.Data;
+                }
+
+                var latest = files.FirstOrDefault();
+
+                if (slblCustomerNameAndCreditLimit != null)
+                {
+                    slblCustomerNameAndCreditLimit.Text = latest == null
+                        ? "مفيش نسخة احتياطية بعد"
+                        : "آخر نسخة احتياطية";
+                }
+
+                if (lblDateTimeAndSizeOfTheLastSuccBackUp != null)
+                {
+                    var latestText = latest == null
+                        ? "لسه ماتعملتش أي نسخة في المكان المحدد"
+                        : $"{latest.CreatedAt:dd MMM yyyy - hh:mm tt} | الحجم: {latest.SizeText}";
+
+                    lblDateTimeAndSizeOfTheLastSuccBackUp.Text =
+                        $"{latestText}\nالداتابيز: {info.DatabaseName} — {info.DataSizeMb:0.0} ميجا";
+                }
+            }
+            catch
+            {
+                // عرض حالة الداتابيز مش ضروري عشان الشاشة تشتغل.
+            }
+        }
+
+        private void SetBackupProgress(string message)
+        {
+            if (IsDisposed) return;
+
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action(() => SetBackupProgress(message)));
+                return;
+            }
+
+            if (lblDateTimeAndSizeOfTheLastSuccBackUp != null)
+                lblDateTimeAndSizeOfTheLastSuccBackUp.Text = message;
         }
 
         #endregion
@@ -985,7 +1020,9 @@ namespace SabraForSpareParts.Screens
                             "هل أنت متأكد من استرجاع هذه النسخة؟\n\n" +
                             Path.GetFileName(backupFile) +
                             "\n\n" +
-                            "قد يتم استبدال البيانات الحالية.",
+                            "كل البيانات الحالية هتتستبدل ببيانات النسخة دي،\n" +
+                            "وأي حد تاني فاتح البرنامج هيتقفل عليه.\n" +
+                            "العملية مش قابلة للتراجع بعد ما تبدأ.",
                             "تأكيد الاسترجاع",
                             MessageBoxButtons.YesNo,
                             MessageBoxIcon.Warning
@@ -1031,7 +1068,7 @@ namespace SabraForSpareParts.Screens
 
                         MessageBox.Show(
                             "تم استرجاع النسخة الاحتياطية بنجاح.\n\n" +
-                            "قد تحتاج إلى إعادة تشغيل البرنامج.",
+                            "اقفل البرنامج وافتحه تاني قبل ما تكمل شغل.",
                             "تم الاسترجاع",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Information
@@ -1062,24 +1099,22 @@ namespace SabraForSpareParts.Screens
         {
             if (!File.Exists(backupFile))
                 throw new FileNotFoundException(
-                    "ملف النسخة الاحتياطية غير موجود."
-                );
+                    "ملف النسخة الاحتياطية غير موجود.",
+                    backupFile);
 
-            /*
-             * نفس الملاحظة الخاصة بالـ Backup:
-             *
-             * هنا يجب استدعاء SQL Server RESTORE DATABASE
-             * من Data Access Layer.
-             *
-             * لا يتم تنفيذ Restore حقيقي من داخل
-             * UserControl نفسه.
-             */
+            SetBackupProgress("بتأكد إن الملف نسخة سليمة قبل الاسترجاع...");
 
-            await Task.Run(() =>
-            {
-                // Restore implementation
-                // should be placed in DAL.
-            });
+            var result = await Task.Run(() =>
+                _backupBusiness.RestoreBackup(
+                    backupFile,
+                    message => SetBackupProgress(message)));
+
+            if (!result.Success)
+                throw new InvalidOperationException(result.Message);
+
+            SetBackupProgress(result.Message);
+
+            await RefreshDatabaseStatusAsync();
 
             return true;
         }
@@ -1101,35 +1136,8 @@ namespace SabraForSpareParts.Screens
                 if (!Directory.Exists(folder))
                     return;
 
-                var files =
-                    new DirectoryInfo(folder)
-                        .GetFiles(
-                            "SabraForSpareParts_Backup_*.bak"
-                        )
-                        .OrderByDescending(
-                            x => x.CreationTime
-                        )
-                        .ToList();
-
-                int maxFiles =
-                    _settings.MaxBackupFiles;
-
-                if (maxFiles < 1)
-                    maxFiles = 1;
-
-                foreach (
-                    FileInfo file in
-                    files.Skip(maxFiles))
-                {
-                    try
-                    {
-                        file.Delete();
-                    }
-                    catch
-                    {
-                        // Ignore locked files.
-                    }
-                }
+                // بيستخدم نفس تسمية ملفات clsBackupDAL: {database}_Backup_{timestamp}.bak
+                _backupBusiness.CleanupOldBackups(folder, _settings.MaxBackupFiles);
             }
             catch
             {

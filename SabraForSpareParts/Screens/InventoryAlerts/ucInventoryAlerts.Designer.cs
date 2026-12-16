@@ -1,4 +1,4 @@
-﻿namespace SabraForSpareParts.Screens.InventoryAlerts
+namespace SabraForSpareParts.Screens.InventoryAlerts
 {
     partial class ucInventoryAlerts
     {
@@ -200,7 +200,6 @@
         private FontAwesome.Sharp.IconPictureBox icnDecreasedParts;
         private SabraLabel slblTitleOfTopPanel;
         private SabraLabel lblAlertsCount;
-        private SabraFlowLayoutPanel flowLayoutPanel1;
         private SabraFlowLayoutPanel sabraFlowLayoutPanel1;
         private SabraButton sbtnPrint;
         private SabraButton sbtnExportAsExcel;

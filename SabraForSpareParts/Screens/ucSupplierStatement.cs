@@ -1,47 +1,25 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
     public partial class ucSupplierStatement : SabraUserControl
     {
-        #region Model
-
-        private class SupplierOrder
-        {
-            public int ID { get; set; }
-
-            public string PurchaseOrderNumber { get; set; }
-
-            public DateTime Date { get; set; }
-
-            public decimal Total { get; set; }
-
-            public decimal Paid { get; set; }
-
-            public decimal Remaining
-            {
-                get
-                {
-                    return Total - Paid;
-                }
-            }
-
-            public string Status { get; set; }
-        }
-
-        #endregion
-
-
         #region Fields
 
-        private List<SupplierOrder> _orders;
+        private readonly clsSupplierBusiness _supplierBusiness = new clsSupplierBusiness();
 
-        private string _supplierName = "شركة بوش مصر";
+        private List<SupplierStatementView> _statement = new List<SupplierStatementView>();
+
+        private int _supplierID;
+
+        private string _supplierName = string.Empty;
 
         #endregion
 
@@ -51,8 +29,6 @@ namespace SabraForSpareParts.Screens
         public ucSupplierStatement()
         {
             InitializeComponent();
-
-            InitializeOrders();
 
             ConfigureGrid();
 
@@ -65,67 +41,134 @@ namespace SabraForSpareParts.Screens
 
             dgvSupplierStatement.CellContentClick +=
                 dgvSupplierStatement_CellContentClick;
+
+            if (sbtnSearch != null)
+                sbtnSearch.Click += (_, _) => SearchSupplier();
+
+            if (stbxSearchForCustomer != null)
+                stbxSearchForCustomer.KeyDown += (_, e) =>
+                {
+                    if (e.KeyCode != Keys.Enter) return;
+                    e.SuppressKeyPress = true;
+                    SearchSupplier();
+                };
         }
 
         #endregion
 
 
-        #region Initialize Orders
+        /// <summary>المورد المعروض حالياً (0 لو مفيش).</summary>
+        public int CurrentSupplierID => _supplierID;
 
-        private void InitializeOrders()
+        public string CurrentSupplierName => _supplierName;
+
+        #region Load Supplier
+
+        /// <summary>بيحمّل كشف حساب مورد من الداتابيز. بتتنادى من شاشة الموردين أو من البحث.</summary>
+        public void LoadSupplier(int supplierID)
         {
-            _orders = new List<SupplierOrder>
+            if (supplierID <= 0)
+                return;
+
+            var supplierResult = _supplierBusiness.GetByID(supplierID);
+
+            if (!supplierResult.Success)
             {
-                new SupplierOrder
-                {
-                    ID = 1,
-                    PurchaseOrderNumber = "PO-0045",
-                    Date = new DateTime(2025, 1, 10),
-                    Total = 15200,
-                    Paid = 0,
-                    Status = "مستلم بالكامل"
-                },
+                MessageBox.Show(supplierResult.Message, "تعذر تحميل المورد",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
-                new SupplierOrder
-                {
-                    ID = 2,
-                    PurchaseOrderNumber = "PO-0043",
-                    Date = new DateTime(2025, 1, 2),
-                    Total = 22000,
-                    Paid = 22000,
-                    Status = "مسدد"
-                },
+            _supplierID = supplierID;
+            _supplierName = supplierResult.Data?.SupplierName ?? string.Empty;
 
-                new SupplierOrder
-                {
-                    ID = 3,
-                    PurchaseOrderNumber = "PO-0041",
-                    Date = new DateTime(2024, 12, 25),
-                    Total = 18500,
-                    Paid = 10000,
-                    Status = "جزئي"
-                },
+            var statementResult = _supplierBusiness.GetStatement(supplierID);
 
-                new SupplierOrder
-                {
-                    ID = 4,
-                    PurchaseOrderNumber = "PO-0038",
-                    Date = new DateTime(2024, 12, 15),
-                    Total = 30750,
-                    Paid = 30750,
-                    Status = "مسدد"
-                },
+            if (!statementResult.Success)
+            {
+                _statement = new List<SupplierStatementView>();
+                LoadOrders();
+                UpdateStatementSummary();
 
-                new SupplierOrder
+                MessageBox.Show(statementResult.Message, "تعذر تحميل كشف الحساب",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            // صف واحد لكل أمر شراء. المورد اللي لسه مالوش أوامر بيرجع صف بأمر شراء فاضي.
+            _statement = (statementResult.Data ?? new List<SupplierStatementView>())
+                .Where(row => row.POID.HasValue)
+                .OrderByDescending(row => row.OrderDate)
+                .ToList();
+
+            LoadOrders();
+            UpdateStatementSummary();
+        }
+
+        /// <summary>بحث بالاسم: لو النتيجة واحدة بيفتحها، ولو أكتر بيعرض اختيار.</summary>
+        private void SearchSupplier()
+        {
+            var keyword = stbxSearchForCustomer?.Text?.Trim();
+
+            if (string.IsNullOrWhiteSpace(keyword))
+            {
+                var all = _supplierBusiness.GetAll();
+
+                if (!all.Success || all.Data == null || all.Data.Count == 0)
                 {
-                    ID = 5,
-                    PurchaseOrderNumber = "PO-0034",
-                    Date = new DateTime(2024, 12, 3),
-                    Total = 12800,
-                    Paid = 0,
-                    Status = "مستلم بالكامل"
+                    MessageBox.Show("مفيش موردين مسجلين.", "بحث", MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                    return;
                 }
-            };
+
+                var picked = SabraDialogs.PickFromList(
+                    "اختيار مورد",
+                    "اختار المورد من القائمة:",
+                    all.Data.OrderBy(x => x.SupplierName).Select(x => x.SupplierName));
+
+                if (string.IsNullOrWhiteSpace(picked))
+                    return;
+
+                var match = all.Data.FirstOrDefault(x => x.SupplierName == picked);
+                if (match != null)
+                {
+                    stbxSearchForCustomer.Text = match.SupplierName;
+                    LoadSupplier(match.SupplierID);
+                }
+
+                return;
+            }
+
+            var result = _supplierBusiness.Search(keyword);
+
+            if (!result.Success || result.Data == null || result.Data.Count == 0)
+            {
+                MessageBox.Show($"مفيش مورد اسمه فيه «{keyword}».", "بحث",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (result.Data.Count == 1)
+            {
+                stbxSearchForCustomer.Text = result.Data[0].SupplierName;
+                LoadSupplier(result.Data[0].SupplierID);
+                return;
+            }
+
+            var chosen = SabraDialogs.PickFromList(
+                "اختيار مورد",
+                $"{result.Data.Count} مورد فيه «{keyword}». اختار واحد:",
+                result.Data.OrderBy(x => x.SupplierName).Select(x => x.SupplierName));
+
+            if (string.IsNullOrWhiteSpace(chosen))
+                return;
+
+            var selected = result.Data.FirstOrDefault(x => x.SupplierName == chosen);
+            if (selected == null)
+                return;
+
+            stbxSearchForCustomer.Text = selected.SupplierName;
+            LoadSupplier(selected.SupplierID);
         }
 
         #endregion
@@ -484,61 +527,29 @@ namespace SabraForSpareParts.Screens
 
         private void LoadOrders()
         {
-            DataTable dt =
-                new DataTable();
+            DataTable dt = new DataTable();
 
-            dt.Columns.Add(
-                "ID",
-                typeof(int)
-            );
+            dt.Columns.Add("ID", typeof(int));
+            dt.Columns.Add("PurchaseOrderNumber", typeof(string));
+            dt.Columns.Add("Date", typeof(DateTime));
+            dt.Columns.Add("Total", typeof(decimal));
+            dt.Columns.Add("Paid", typeof(decimal));
+            dt.Columns.Add("Remaining", typeof(decimal));
+            dt.Columns.Add("Status", typeof(string));
 
-            dt.Columns.Add(
-                "PurchaseOrderNumber",
-                typeof(string)
-            );
-
-            dt.Columns.Add(
-                "Date",
-                typeof(DateTime)
-            );
-
-            dt.Columns.Add(
-                "Total",
-                typeof(decimal)
-            );
-
-            dt.Columns.Add(
-                "Paid",
-                typeof(decimal)
-            );
-
-            dt.Columns.Add(
-                "Remaining",
-                typeof(decimal)
-            );
-
-            dt.Columns.Add(
-                "Status",
-                typeof(string)
-            );
-
-
-            foreach (SupplierOrder order in _orders)
+            foreach (var order in _statement)
             {
                 dt.Rows.Add(
-                    order.ID,
-                    order.PurchaseOrderNumber,
-                    order.Date,
-                    order.Total,
-                    order.Paid,
+                    order.POID ?? 0,
+                    $"PO-{order.POID:0000}",
+                    order.OrderDate ?? DateTime.MinValue,
+                    order.TotalAmount,
+                    order.PaidAmount,
                     order.Remaining,
-                    order.Status
-                );
+                    order.POStatus ?? string.Empty);
             }
 
-
-            dgvSupplierStatement.DataSource =
-                dt;
+            dgvSupplierStatement.DataSource = dt;
         }
 
         #endregion
@@ -548,62 +559,29 @@ namespace SabraForSpareParts.Screens
 
         private void UpdateStatementSummary()
         {
-            decimal totalPurchases =
-                _orders.Sum(x => x.Total);
+            var first = _statement.FirstOrDefault();
 
-            decimal totalPaid =
-                _orders.Sum(x => x.Paid);
-
-            decimal debitBalance =
-                _orders.Sum(x => x.Remaining);
-
-            int numberOfOrders =
-                _orders.Count;
-
-
-            // اسم المورد
+            decimal totalPurchases = first?.LifetimePurchases ?? 0m;
+            decimal totalPaid = first?.LifetimePaid ?? 0m;
+            decimal debitBalance = first?.CurrentTotalDebt ?? 0m;
+            int numberOfOrders = first?.TotalOrders ?? 0;
 
             if (lblSupplierName != null)
-            {
-                lblSupplierName.Text =
-                    _supplierName;
-            }
-
-
-            // إجمالي المشتريات
+                lblSupplierName.Text = string.IsNullOrWhiteSpace(_supplierName)
+                    ? "اختار مورد"
+                    : _supplierName;
 
             if (lblTotalPurchases != null)
-            {
-                lblTotalPurchases.Text =
-                    $"{totalPurchases:N0} ج";
-            }
-
-
-            // إجمالي المدفوع
+                lblTotalPurchases.Text = $"{totalPurchases:N0} ج";
 
             if (lblTotalPaid != null)
-            {
-                lblTotalPaid.Text =
-                    $"{totalPaid:N0} ج";
-            }
-
-
-            // الرصيد المدين
+                lblTotalPaid.Text = $"{totalPaid:N0} ج";
 
             if (lblDebitBalance != null)
-            {
-                lblDebitBalance.Text =
-                    $"{debitBalance:N0} ج";
-            }
-
-
-            // عدد الطلبيات
+                lblDebitBalance.Text = $"{debitBalance:N0} ج";
 
             if (lblNumberOfOrdars != null)
-            {
-                lblNumberOfOrdars.Text =
-                    numberOfOrders.ToString("N0");
-            }
+                lblNumberOfOrdars.Text = numberOfOrders.ToString("N0");
         }
 
         #endregion
@@ -831,54 +809,30 @@ namespace SabraForSpareParts.Screens
             object sender,
             DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0)
+            if (e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
 
-            if (e.ColumnIndex < 0)
+            var row = dgvSupplierStatement.Rows[e.RowIndex];
+
+            if (row.Cells["ID"].Value == null ||
+                !int.TryParse(row.Cells["ID"].Value.ToString(), out int poID) ||
+                poID <= 0)
                 return;
 
+            var order = _statement.FirstOrDefault(x => x.POID == poID);
 
-            DataGridViewRow row =
-                dgvSupplierStatement.Rows[e.RowIndex];
-
-
-            string orderNumber =
-                row.Cells["PurchaseOrderNumber"]
-                   .Value?
-                   .ToString();
-
-
-            if (string.IsNullOrWhiteSpace(orderNumber))
+            if (order == null)
                 return;
 
-
-            string columnName =
-                dgvSupplierStatement
-                    .Columns[e.ColumnIndex]
-                    .Name;
-
-
-            // ==========================================
-            // عرض أمر الشراء
-            // ==========================================
-
-            if (columnName == "View")
+            switch (dgvSupplierStatement.Columns[e.ColumnIndex].Name)
             {
-                ShowPurchaseOrder(orderNumber);
+                case "View":
+                    ShowPurchaseOrder(order);
+                    break;
 
-                return;
-            }
-
-
-            // ==========================================
-            // دفع
-            // ==========================================
-
-            if (columnName == "Payment")
-            {
-                PayPurchaseOrder(orderNumber);
-
-                return;
+                case "Payment":
+                    PayPurchaseOrder(order);
+                    break;
             }
         }
 
@@ -887,37 +841,22 @@ namespace SabraForSpareParts.Screens
 
         #region Show Purchase Order
 
-        private void ShowPurchaseOrder(
-            string purchaseOrderNumber)
+        private void ShowPurchaseOrder(SupplierStatementView order)
         {
-            SupplierOrder order =
-                _orders.FirstOrDefault(
-                    x =>
-                        x.PurchaseOrderNumber ==
-                        purchaseOrderNumber
-                );
-
-
             if (order == null)
                 return;
 
-
-            string message =
-                $"أمر الشراء: {order.PurchaseOrderNumber}\n\n" +
-                $"المورد: {_supplierName}\n\n" +
-                $"التاريخ: {order.Date:d/M/yyyy}\n\n" +
-                $"الإجمالي: {order.Total:N0} ج\n\n" +
-                $"المدفوع: {order.Paid:N0} ج\n\n" +
-                $"المتبقي: {order.Remaining:N0} ج\n\n" +
-                $"الحالة: {order.Status}";
-
-
             MessageBox.Show(
-                message,
+                $"أمر الشراء: PO-{order.POID:0000}\n\n" +
+                $"المورد: {_supplierName}\n\n" +
+                $"التاريخ: {order.OrderDate:d/M/yyyy}\n\n" +
+                $"الإجمالي: {order.TotalAmount:N2} ج\n\n" +
+                $"المدفوع: {order.PaidAmount:N2} ج\n\n" +
+                $"المتبقي: {order.Remaining:N2} ج\n\n" +
+                $"الحالة: {order.POStatus}",
                 "تفاصيل أمر الشراء",
                 MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+                MessageBoxIcon.Information);
         }
 
         #endregion
@@ -925,42 +864,67 @@ namespace SabraForSpareParts.Screens
 
         #region Pay Purchase Order
 
-        private void PayPurchaseOrder(
-            string purchaseOrderNumber)
+        /// <summary>
+        /// دفع مستحقات أمر شراء معيّن. الحركة بتتسجل على رصيد المورد
+        /// والسبب فيها رقم أمر الشراء، فبتظهر في سجل الأنشطة.
+        /// </summary>
+        private void PayPurchaseOrder(SupplierStatementView order)
         {
-            SupplierOrder order =
-                _orders.FirstOrDefault(
-                    x =>
-                        x.PurchaseOrderNumber ==
-                        purchaseOrderNumber
-                );
-
-
-            if (order == null)
+            if (order == null || _supplierID <= 0)
                 return;
-
 
             if (order.Remaining <= 0)
             {
-                MessageBox.Show(
-                    "هذا الأمر مسدد بالكامل.",
-                    "الدفع",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
-
+                MessageBox.Show("أمر الشراء ده مسدد بالكامل.", "الدفع",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
+            var input = SabraDialogs.PromptAmountAndReason(
+                "دفع مستحقات مورد",
+                $"أمر الشراء: PO-{order.POID:0000}\n" +
+                $"المورد: {_supplierName}\n" +
+                $"المستحق على أمر الشراء: {order.Remaining:N2} ج",
+                "المبلغ المدفوع");
+
+            if (input == null)
+                return;
+
+            if (input.Amount <= 0)
+            {
+                MessageBox.Show("المبلغ لازم يكون أكبر من صفر.", "بيانات ناقصة",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (input.Amount > order.Remaining)
+            {
+                MessageBox.Show(
+                    $"المبلغ أكبر من المتبقي على أمر الشراء ({order.Remaining:N2} ج).",
+                    "المبلغ كبير",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            var reason = $"{input.Reason} — دفع على أمر الشراء PO-{order.POID:0000}";
+
+            var result = _supplierBusiness.AdjustBalance(_supplierID, -input.Amount, reason);
+
+            if (!result.Success)
+            {
+                MessageBox.Show(result.Message, "تعذر تسجيل الدفعة",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            LoadSupplier(_supplierID);
 
             MessageBox.Show(
-                $"أمر الشراء: {order.PurchaseOrderNumber}\n\n" +
-                $"المورد: {_supplierName}\n\n" +
-                $"المبلغ المستحق: {order.Remaining:N0} ج",
-                "دفع مستحقات المورد",
+                $"تم تسجيل دفعة {input.Amount:N2} ج على أمر الشراء PO-{order.POID:0000}.",
+                "تم الدفع",
                 MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+                MessageBoxIcon.Information);
         }
 
         #endregion
@@ -968,16 +932,23 @@ namespace SabraForSpareParts.Screens
 
         #region New Purchase Order
 
+        public event EventHandler? NewPurchaseOrderRequested;
+
         private void sbtnPurchaseOrder_Click(
             object sender,
             EventArgs e)
         {
-            MessageBox.Show(
-                $"إنشاء أمر شراء جديد\n\nالمورد: {_supplierName}",
-                "أمر شراء جديد",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            if (_supplierID <= 0)
+            {
+                MessageBox.Show(
+                    "اختار مورد الأول عشان تعمل أمر شراء.",
+                    "أمر شراء جديد",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            NewPurchaseOrderRequested?.Invoke(this, EventArgs.Empty);
         }
 
         #endregion

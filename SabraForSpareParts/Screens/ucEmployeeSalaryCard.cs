@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -16,6 +16,16 @@ namespace SabraForSpareParts.Screens
         private decimal _netSalary;
 
         private bool _isPaid;
+
+        #endregion
+
+        #region Data
+
+        /// <summary>رقم الموظف اللي الكارت بيعرضه — الشاشة الأب بتستخدمه في صرف المرتب.</summary>
+        public int EmployeeID { get; set; }
+
+        /// <summary>الشاشة الأب بتسمع الحدث ده وتصرف المرتب من الداتابيز.</summary>
+        public event EventHandler? PayRequested;
 
         #endregion
 
@@ -209,25 +219,8 @@ namespace SabraForSpareParts.Screens
             if (_isPaid)
                 return;
 
-            DialogResult result = MessageBox.Show(
-                $"هل تريد صرف راتب {_employeeName}؟\n\n" +
-                $"الصافي: {_netSalary:N0} ج",
-                "صرف الراتب",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question
-            );
-
-            if (result != DialogResult.Yes)
-                return;
-
-            MarkAsPaid();
-
-            MessageBox.Show(
-                "تم صرف الراتب بنجاح",
-                "صرف الراتب",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            // الكارت مبيصرفش بنفسه: بيرفع الحدث والشاشة الأب هي اللي بتصرف من الداتابيز.
+            PayRequested?.Invoke(this, EventArgs.Empty);
         }
 
         #endregion

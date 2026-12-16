@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using Sabra.DataLayer.DataAccess;
 using Sabra.DataLayer.Models;
 using Sabra.DataLayer.ModelsAndSP;
@@ -72,6 +72,45 @@ namespace Sabra.DataLayer
                 using (var r = cmd.ExecuteReader())
                     return r.Read() ? MapItem(r) : null;
             }
+        }
+
+        /// <summary>
+        /// بحث في الداتابيز بصفحات. بيرجع صفحة واحدة وعدد النتائج الكلي في totalCount،
+        /// فالشاشة مش محتاجة تحمّل كل الأصناف عشان تفلتر.
+        /// </summary>
+        public List<InventoryItem> SearchPaged(string keyword, int? categoryID, int? brandID,
+                                              string stockFilter, int pageNumber, int pageSize,
+                                              out int totalCount)
+        {
+            var list = new List<InventoryItem>();
+
+            using var conn = clsConnectionManager.GetConnection();
+            using var cmd = clsDBHelper.CreateSpCommand(conn, SP.Inventory_SearchPaged);
+
+            clsDBHelper.AddParam(cmd, "@Keyword", string.IsNullOrWhiteSpace(keyword) ? null : keyword.Trim());
+            clsDBHelper.AddParam(cmd, "@CategoryID", categoryID);
+            clsDBHelper.AddParam(cmd, "@BrandID", brandID);
+            clsDBHelper.AddParam(cmd, "@StockFilter", stockFilter);
+            clsDBHelper.AddParam(cmd, "@PageNumber", pageNumber < 1 ? 1 : pageNumber);
+            clsDBHelper.AddParam(cmd, "@PageSize", pageSize < 1 ? 50 : pageSize);
+
+            var total = new SqlParameter("@TotalCount", SqlDbType.Int)
+            {
+                Direction = ParameterDirection.Output
+            };
+            cmd.Parameters.Add(total);
+
+            conn.Open();
+            using (var r = cmd.ExecuteReader())
+                while (r.Read())
+                    list.Add(MapItem(r));
+
+            // لازم نقفل الـreader الأول قبل ما نقرا الـOUTPUT parameter
+            totalCount = total.Value == DBNull.Value || total.Value == null
+                ? list.Count
+                : Convert.ToInt32(total.Value);
+
+            return list;
         }
 
         public List<InventoryItem> Search(string keyword = null, int? categoryID = null,

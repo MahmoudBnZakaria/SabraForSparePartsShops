@@ -1,7 +1,86 @@
-﻿using System;
+using Sabra.LogicLayer;
+using System;
+using System.Collections.Generic;
 
 namespace SabraForSpareParts
 {
+    /// <summary>
+    /// ربط كل شاشة بالوحدة (Module) اللي بتحميها.
+    ///
+    /// الصلاحيات في النظام كله enum واحد بس: Sabra.LogicLayer.Permission،
+    /// وهو نفسه اللي بيتخزن في Users.Permissions واللي طبقة المنطق بتتحقق منه.
+    /// القائمة الجانبية والملاحة بيستخدموا نفس الجدول ده، فمستحيل الواجهة
+    /// والمنطق يتفقوا على حاجة ويختلفوا على غيرها.
+    /// </summary>
+    public static class MenuPermissions
+    {
+        private static readonly Dictionary<MenuScreen, Permission> Map = new Dictionary<MenuScreen, Permission>
+        {
+            // الرئيسية مفتوحة لأي مستخدم داخل
+            { MenuScreen.Main, Permission.None },
+
+            // المخزون
+            { MenuScreen.InventoryList, Permission.Inventory },
+            { MenuScreen.AddPart, Permission.Inventory },
+            { MenuScreen.InventoryAlerts, Permission.Inventory },
+            { MenuScreen.CarCompatibility, Permission.Inventory },
+            { MenuScreen.InventoryTransaction, Permission.Inventory },
+
+            // المبيعات
+            { MenuScreen.NewInvoice, Permission.Sales },
+            { MenuScreen.InvoicesList, Permission.Sales },
+            { MenuScreen.Returns, Permission.Sales },
+            { MenuScreen.Customers, Permission.Sales },
+            { MenuScreen.CustomerStatement, Permission.Sales },
+
+            // المشتريات
+            { MenuScreen.NewPurchaseOrder, Permission.Purchases },
+            { MenuScreen.PurchaseOrdersList, Permission.Purchases },
+            { MenuScreen.ReceiveGoods, Permission.Purchases },
+            { MenuScreen.Suppliers, Permission.Purchases },
+            { MenuScreen.SupplierStatement, Permission.Purchases },
+
+            // الخزنة
+            { MenuScreen.Treasury, Permission.Treasury },
+            { MenuScreen.Expenses, Permission.Treasury },
+            { MenuScreen.CashFlow, Permission.Treasury },
+
+            // المرتبات
+            { MenuScreen.Salaries, Permission.Payroll },
+            { MenuScreen.Advances, Permission.Payroll },
+
+            // التقارير
+            { MenuScreen.Reports, Permission.Reports },
+
+            // الإدارة
+            { MenuScreen.Employees, Permission.UsersAdmin },
+            { MenuScreen.Users, Permission.UsersAdmin },
+            { MenuScreen.Settings, Permission.UsersAdmin },
+            { MenuScreen.Backup, Permission.UsersAdmin },
+            { MenuScreen.ActivityLog, Permission.UsersAdmin }
+        };
+
+        /// <summary>الوحدة اللي بتحمي الشاشة دي.</summary>
+        public static Permission RequiredFor(MenuScreen screen)
+            => Map.TryGetValue(screen, out var permission) ? permission : Permission.None;
+
+        /// <summary>هل المستخدم الحالي مسموح له يفتح الشاشة دي؟</summary>
+        public static bool IsAllowed(MenuScreen screen)
+        {
+            var required = RequiredFor(screen);
+
+            return required == Permission.None || clsAppSession.Has(required);
+        }
+
+        /// <summary>الشاشات المسموح بها للمستخدم الحالي.</summary>
+        public static IEnumerable<MenuScreen> AllowedScreens()
+        {
+            foreach (MenuScreen screen in Enum.GetValues(typeof(MenuScreen)))
+                if (IsAllowed(screen))
+                    yield return screen;
+        }
+    }
+
 
     public static class MenuScreenExtensions
         {

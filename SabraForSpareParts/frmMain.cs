@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.Drawing;
 using Sabra.DataLayer.Models;
 using Sabra.LogicLayer;
 using SabraForSpareParts.Screens;
@@ -126,6 +126,19 @@ namespace SabraForSpareParts
 
         private void LoadScreen(MenuScreen screen)
         {
+            // نفس مصدر الصلاحيات اللي طبقة المنطق بتستخدمه: مفيش شاشة بتفتح
+            // من غير إذن، حتى لو جت من زرار في الشريط العلوي مش من القائمة.
+            if (!MenuPermissions.IsAllowed(screen))
+            {
+                MessageBox.Show(
+                    "مالكش صلاحية فتح الشاشة دي.",
+                    "الصلاحيات",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
             SabraUserControl userControl = GetOrCreateScreen(screen);
 
             if (userControl == null)
@@ -273,6 +286,29 @@ namespace SabraForSpareParts
 
 
             // ==============================
+            // Suppliers
+            // ==============================
+
+            if (screen is ucSuppliers suppliers)
+            {
+                suppliers.OpenScreenWithSupplierData -=
+                    Suppliers_OpenScreenWithSupplierData;
+
+                suppliers.OpenScreenWithSupplierData +=
+                    Suppliers_OpenScreenWithSupplierData;
+            }
+
+            if (screen is ucSupplierStatement supplierStatement)
+            {
+                supplierStatement.NewPurchaseOrderRequested -=
+                    SupplierStatement_NewPurchaseOrderRequested;
+
+                supplierStatement.NewPurchaseOrderRequested +=
+                    SupplierStatement_NewPurchaseOrderRequested;
+            }
+
+
+            // ==============================
             // Customers
             // ==============================
 
@@ -339,6 +375,74 @@ namespace SabraForSpareParts
 
                     break;
             }
+        }
+
+        #endregion
+
+
+        #region Supplier Navigation
+
+        private void Suppliers_OpenScreenWithSupplierData(
+            object sender,
+            ucSuppliers.SupplierEventArgs e)
+        {
+            if (e == null || e.SupplierID <= 0)
+                return;
+
+            switch (e.Action)
+            {
+                case ucSuppliers.SupplierAction.Statement:
+                    OpenSupplierStatement(e.SupplierID);
+                    break;
+
+                case ucSuppliers.SupplierAction.Order:
+                    OpenSupplierOrder(e.SupplierID);
+                    break;
+
+                // الإضافة والدفع بيتعملوا جوه شاشة الموردين نفسها.
+            }
+        }
+
+        private void SupplierStatement_NewPurchaseOrderRequested(
+            object sender,
+            EventArgs e)
+        {
+            if (sender is not ucSupplierStatement statement)
+                return;
+
+            OpenSupplierOrder(statement.CurrentSupplierID);
+        }
+
+        private void OpenSupplierStatement(int supplierID)
+        {
+            if (supplierID <= 0)
+                return;
+
+            var screen = GetOrCreateScreen(MenuScreen.SupplierStatement) as ucSupplierStatement;
+
+            if (screen == null)
+                return;
+
+            screen.LoadSupplier(supplierID);
+
+            ShowScreen(screen);
+
+            UpdateNavigationState(MenuScreen.SupplierStatement);
+        }
+
+        private void OpenSupplierOrder(int supplierID)
+        {
+            var screen = GetOrCreateScreen(MenuScreen.NewPurchaseOrder) as ucNewPurchaseOrder;
+
+            if (screen == null)
+                return;
+
+            if (supplierID > 0)
+                screen.SelectSupplier(supplierID);
+
+            ShowScreen(screen);
+
+            UpdateNavigationState(MenuScreen.NewPurchaseOrder);
         }
 
         #endregion

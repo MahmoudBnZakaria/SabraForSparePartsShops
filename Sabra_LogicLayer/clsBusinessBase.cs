@@ -1,4 +1,5 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
+using Sabra.DataLayer;
 
 
 namespace Sabra.LogicLayer
@@ -8,17 +9,41 @@ namespace Sabra.LogicLayer
         protected static OperationResult Execute(Func<OperationResult> action)
         {
             try { return action(); }
-            catch (LookupMissingException ex) { return OperationResult.Fail(ex.Message); }
-            catch (SqlException ex) { return OperationResult.Fail(Translate(ex)); }
-            catch (Exception ex) { return OperationResult.Fail("حدث خطأ غير متوقع: " + ex.Message); }
+            catch (LookupMissingException ex)
+            {
+                clsLogger.Warning(ex.Message, "lookup");
+                return OperationResult.Fail(ex.Message);
+            }
+            catch (SqlException ex)
+            {
+                clsLogger.Error($"SQL error {ex.Number}: {ex.Message}", ex, "sql");
+                return OperationResult.Fail(Translate(ex));
+            }
+            catch (Exception ex)
+            {
+                clsLogger.Error(ex, "business");
+                return OperationResult.Fail("حدث خطأ غير متوقع: " + ex.Message);
+            }
         }
 
         protected static OperationResult<T> Execute<T>(Func<OperationResult<T>> action)
         {
             try { return action(); }
-            catch (LookupMissingException ex) { return OperationResult<T>.Fail(ex.Message); }
-            catch (SqlException ex) { return OperationResult<T>.Fail(Translate(ex)); }
-            catch (Exception ex) { return OperationResult<T>.Fail("حدث خطأ غير متوقع: " + ex.Message); }
+            catch (LookupMissingException ex)
+            {
+                clsLogger.Warning(ex.Message, "lookup");
+                return OperationResult<T>.Fail(ex.Message);
+            }
+            catch (SqlException ex)
+            {
+                clsLogger.Error($"SQL error {ex.Number}: {ex.Message}", ex, "sql");
+                return OperationResult<T>.Fail(Translate(ex));
+            }
+            catch (Exception ex)
+            {
+                clsLogger.Error(ex, "business");
+                return OperationResult<T>.Fail("حدث خطأ غير متوقع: " + ex.Message);
+            }
         }
 
         protected static string Translate(SqlException ex)

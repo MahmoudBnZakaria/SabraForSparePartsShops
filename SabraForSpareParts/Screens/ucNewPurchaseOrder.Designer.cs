@@ -1,4 +1,4 @@
-﻿namespace SabraForSpareParts.Screens
+namespace SabraForSpareParts.Screens
 {
     partial class ucNewPurchaseOrder
     {
@@ -904,16 +904,11 @@
         private SabraTextBox stbxAddPart;
         private SabraLabel lblTotalPriceOfPurchaseOrders;
         private SabraButton btnSearch;
-        private SabraPanel sabraPanel4;
-        private SabraButton sabraButton1;
-        private SabraButton sabraButton2;
         private SabraButton btnSaveAsDraft;
         private SabraButton btnCancel;
         private SabraPanel pnlNotesPanel;
         private SabraTextBox stbxNotes;
         private SabraLabel sabraLabel2;
-        private FontAwesome.Sharp.IconPictureBox iconPictureBox1;
-        private SabraLabel sabraLabel4;
         private SabraButton sbtnSaveAndSent;
         private SabraPanel spnlLastPanel;
         private SabraDataGridView dgvPurchaseOrderDetails;

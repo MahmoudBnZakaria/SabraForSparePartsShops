@@ -1,24 +1,95 @@
-
-
 // ================================================================
 //  PROGRAM ENTRY POINT
 // ================================================================
+using Sabra.DataLayer;
 using SabraForSpareParts;
+using System.Text;
+
 static class Program
 {
     [STAThread]
     static void Main()
     {
+        // معالج أخطاء عام: أي خطأ مش متوقع بيتسجل في اللوج، والمستخدم بيشوف
+        // رسالة مفهومة فيها مسار اللوج — بدل ما البرنامج يقفل فجأة من غير أثر.
+        Application.ThreadException += (_, e) => HandleFatal(e.Exception, "ui-thread");
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => HandleFatal(e.ExceptionObject as Exception, "appdomain");
+        TaskScheduler.UnobservedTaskException += (_, e) => HandleFatal(e.Exception, "task");
+
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+
+        Application.SetHighDpiMode(HighDpiMode.SystemAware);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.SetHighDpiMode(HighDpiMode.SystemAware);
 
-        // Show login first
-        // using (var login = new LoginForm())
-        // {
-        //     if (login.ShowDialog() != DialogResult.OK) return;
-        // }
+        try
+        {
+            // الإعدادات بتتقري قبل أي حاجة، لأن شاشة الدخول بتضرب الداتابيز على طول.
+            clsConnectionManager.Load(out var configError);
 
-        Application.Run(new frmLogin());
+            clsLogger.Info(
+                $"بدء التشغيل — الإصدار {Application.ProductVersion} — {clsConnectionManager.DescribeConnection()} — المصدر: {clsConnectionManager.Source}",
+                "startup");
+
+            if (!string.IsNullOrWhiteSpace(configError))
+                clsLogger.Warning("مشكلة في ملف الإعدادات: " + configError, "startup");
+
+            if (!clsConnectionManager.TestConnection(out var connectionError))
+            {
+                clsLogger.Warning("الاتصال بالداتابيز فشل عند بدء التشغيل: " + connectionError, "startup");
+
+                var problem = string.IsNullOrWhiteSpace(configError)
+                    ? connectionError
+                    : $"{configError} — {connectionError}";
+
+                using var setup = new frmConnectionSetup(problem);
+                if (setup.ShowDialog() != DialogResult.OK)
+                {
+                    clsLogger.Info("المستخدم أغلق شاشة إعداد الاتصال، البرنامج قفل.", "startup");
+                    return;
+                }
+            }
+
+            Application.Run(new frmLogin());
+        }
+        catch (Exception ex)
+        {
+            HandleFatal(ex, "startup");
+        }
+        finally
+        {
+            clsLogger.Info("البرنامج قفل.", "shutdown");
+        }
+    }
+
+    private static void HandleFatal(Exception? exception, string source)
+    {
+        if (exception == null)
+            return;
+
+        clsLogger.Error(exception, source);
+
+        try
+        {
+            var message = new StringBuilder()
+                .AppendLine("حصل خطأ غير متوقع، والبرنامج محتاج يتقفل.")
+                .AppendLine()
+                .AppendLine(exception.Message)
+                .AppendLine()
+                .AppendLine($"الخطأ اتسجل في الملف ده وابعت الملف للدعم:")
+                .AppendLine(clsLogger.CurrentLogFile)
+                .ToString();
+
+            MessageBox.Show(
+                message,
+                "خطأ غير متوقع",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+        catch (Exception dialogFailure)
+        {
+            // لو حتى الرسالة فشلت، اللوج اتحفظ بالفعل.
+            clsLogger.Error(dialogFailure, "fatal-dialog");
+        }
     }
 }

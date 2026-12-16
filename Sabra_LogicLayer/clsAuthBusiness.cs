@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer;
+using Sabra.DataLayer;
 using Sabra.DataLayer.DataAccess;
 using Sabra.DataLayer.Models;
 using System;
@@ -23,7 +23,11 @@ namespace Sabra.LogicLayer
             var user = _userDAL.GetByUsername(username.Trim());
 
             if (user == null || !PasswordHelper.Verify(password, user.PasswordHash))
+            {
+                // بنسجل اسم المستخدم بس — أبداً كلمة المرور.
+                clsLogger.Warning($"محاولة دخول فاشلة باسم: {username.Trim()}", "login");
                 return OperationResult<User>.Fail("اسم المستخدم أو كلمة المرور غير صحيحة.");
+            }
 
             if (!user.IsActive)
                 return OperationResult<User>.Fail("هذا الحساب موقوف، يرجى مراجعة الإدارة.");
@@ -45,6 +49,7 @@ namespace Sabra.LogicLayer
 
             clsLookupCache.Clear();
             clsAppSession.SetSession(user, employee);
+            clsLogger.Info($"دخول ناجح: {user.Username} ({employee.FullName})", "login");
             return OperationResult<User>.Ok(user, $"مرحباً، {employee.FullName}");
         });
 

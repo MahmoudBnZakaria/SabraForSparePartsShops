@@ -1,4 +1,4 @@
-﻿namespace SabraForSpareParts.Screens
+namespace SabraForSpareParts.Screens
 {
     partial class ucUsers
     {
@@ -194,13 +194,9 @@
         #endregion
 
         private SabraPanel sabraPanel1;
-        private SabraButton sbtnPurchaseOrder;
         private FontAwesome.Sharp.IconPictureBox icnSalary;
         private SabraLabel slblTitleOfTopPanel;
         private SabraLabel lblNumberOfUsers;
-        private SabraLabel lblTotalPurchases;
-        private SabraLabel lblNumberOfOrdars;
-        private SabraLabel lblTotalPaid;
         private SabraFlowLayoutPanel sabraFlowLayoutPanelContainerOfCards;
         private SabraButton sbtnExportAsExcel;
         private SabraButton sbtnAddNewUser;

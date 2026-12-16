@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -21,9 +21,9 @@ namespace SabraForSpareParts.Screens
      *     معنديش ملف الـ Designer بتاعك. الكود بيمسح أي أعمدة قديمة في الجدول
      *     ويبنيها من جديد، فمفيش تعارض هيحصل حتى لو عندك أعمدة متعرفة في الديزاينر.
      *
-     *  2) كل البيانات (القطع - العملاء) دي Mock Data في الذاكرة بس، مفيش اتصال
-     *     حقيقي بقاعدة بيانات. لما تيجي تربط المشروع بالداتابيز الحقيقية،
-     *     دور على التعليقات اللي كاتب جنبها "TODO".
+     *  2) الشاشة متوصلة بالداتابيز: القطع والعملاء من clsInventoryBusiness و
+     *     clsCustomerBusiness، والحفظ بيمر على clsSalesInvoiceBusiness
+     *     (sp_SalesInvoice_Add) اللي بيعمل الفاتورة والمخزون والخزنة في Transaction واحدة.
      *
      *  3) افترضت إن الكنترولز اللي اسمها sabraNumericUpDown... وراثة من
      *     NumericUpDown (يعني عندها خاصية Value, Maximum, Enabled...). لو عندك

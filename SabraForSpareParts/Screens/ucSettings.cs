@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.IO;
 using System.Text.Json;
@@ -12,25 +12,11 @@ namespace SabraForSpareParts.Screens
         // Settings Model
         // =========================================================
 
-        private class StoreSettings
-        {
-            public string StoreName { get; set; }
-            public string Address { get; set; }
-            public string MainEmail { get; set; }
-            public string CommercialRegistrationNumber { get; set; }
-            public string PhoneNumber { get; set; }
-            public int NumberOfDaysForDeadStock { get; set; }
-        }
-
         // =========================================================
         // Current Settings
         // =========================================================
 
-        private StoreSettings _settings;
-        private readonly string _settingsPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "SabraForSpareParts",
-            "store-settings.json");
+        private clsStoreSettings _settings;
 
         // =========================================================
         // Constructor
@@ -58,15 +44,7 @@ namespace SabraForSpareParts.Screens
         {
             try
             {
-                if (File.Exists(_settingsPath))
-                {
-                    _settings = JsonSerializer.Deserialize<StoreSettings>(
-                        File.ReadAllText(_settingsPath)) ?? CreateDefaultSettings();
-                }
-                else
-                {
-                    _settings = CreateDefaultSettings();
-                }
+                _settings = clsStoreSettings.Load();
 
                 // -------------------------------------------------
                 // Fill Controls
@@ -206,10 +184,18 @@ namespace SabraForSpareParts.Screens
                         sabraNumericUpDownNumberOfDaysForDeadStock
                         .Value);
 
-                SaveSettingsToDisk();
+                if (!SaveSettingsToDisk(out var saveError))
+                {
+                    MessageBox.Show(
+                        "تعذر حفظ الإعدادات: " + saveError,
+                        "خطأ",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                    return;
+                }
 
                 MessageBox.Show(
-                    "تم حفظ إعدادات المتجر بنجاح.",
+                    "تم حفظ إعدادات المتجر بنجاح.\nالبيانات دي هتظهر في ترويسة كل تقرير مطبوع.",
                     "تم الحفظ",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -225,30 +211,9 @@ namespace SabraForSpareParts.Screens
             }
         }
 
-        private static StoreSettings CreateDefaultSettings() => new()
+        private bool SaveSettingsToDisk(out string? error)
         {
-            StoreName = string.Empty,
-            Address = string.Empty,
-            MainEmail = string.Empty,
-            CommercialRegistrationNumber = string.Empty,
-            PhoneNumber = string.Empty,
-            NumberOfDaysForDeadStock = 90
-        };
-
-        private void SaveSettingsToDisk()
-        {
-            string directory = Path.GetDirectoryName(_settingsPath);
-            Directory.CreateDirectory(directory);
-            string temporaryPath = _settingsPath + ".tmp";
-            File.WriteAllText(temporaryPath, JsonSerializer.Serialize(_settings, new JsonSerializerOptions
-            {
-                WriteIndented = true
-            }));
-
-            if (File.Exists(_settingsPath))
-                File.Delete(_settingsPath);
-
-            File.Move(temporaryPath, _settingsPath);
+            return _settings.Save(out error);
         }
 
         // =========================================================

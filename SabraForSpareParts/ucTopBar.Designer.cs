@@ -1,4 +1,4 @@
-﻿namespace SabraForSpareParts
+namespace SabraForSpareParts
 {
     partial class ucTopBar
     {
@@ -136,7 +136,7 @@
             Controls.Add(btnNewInvoice);
             Controls.Add(AddNewPart);
             Controls.Add(lblProgramName);
-            MinimumSize = new Size(1493, 83);
+            MinimumSize = new Size(900, 83);
             Name = "ucTopBar";
             Padding = new Padding(0);
             Size = new Size(1495, 83);

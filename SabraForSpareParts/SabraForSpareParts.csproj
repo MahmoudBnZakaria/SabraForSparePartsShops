@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -9,28 +9,19 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Libs\**" />
-    <EmbeddedResource Remove="Libs\**" />
-    <None Remove="Libs\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="FontAwesome.Sharp" Version="6.6.0" />
     <PackageReference Include="LiveChartsCore.SkiaSharpView.WinForms" Version="2.0.5" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Sabra_LogicLayer\Sabra.LogicLayer.csproj" />
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Guna.UI2">
-      <HintPath>..\Libs\Guna.UI2.dll</HintPath>
-    </Reference>
-    <Reference Include="SabraControlLibrary">
-      <HintPath>..\Libs\SabraControlLibrary.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\Sabra_LogicLayer\Sabra.LogicLayer.csproj" />
   </ItemGroup>
 
   <ItemGroup>

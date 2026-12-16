@@ -1,4 +1,4 @@
-﻿using FontAwesome.Sharp;
+using FontAwesome.Sharp;
 using Sabra.LogicLayer;
 using System;
 using System.Collections.Generic;
@@ -32,7 +32,7 @@ namespace SabraForSpareParts
         {
             InitializeComponent();
             BuildMaps();
-            ApplyPermissions((Permissions) clsAppSession.CurrentUser.Permissions);
+            ApplyPermissions(MenuPermissions.AllowedScreens());
             SetActiveButton(MenuScreen.Main);   // Set the default active button to Main
         }
 
@@ -104,24 +104,6 @@ namespace SabraForSpareParts
             UpdateRowsVisibility();
         }
 
-        public void ApplyPermissions(Permissions permissions)
-        {
-            var allowedScreens = new List<MenuScreen>();
-
-            foreach (MenuScreen screen in Enum.GetValues(typeof(MenuScreen)))
-            {
-                if (Enum.TryParse<Permissions>(
-                    screen.ToString(),
-                    true,
-                    out var permission))
-                {
-                    if ((permissions & permission) == permission)
-                        allowedScreens.Add(screen);
-                }
-            }
-
-            ApplyPermissions(allowedScreens);
-        }
         private void UpdateRowsVisibility()
         {
             sabraTableLayoutPanel1.SuspendLayout();

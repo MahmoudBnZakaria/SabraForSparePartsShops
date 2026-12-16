@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
@@ -15,6 +16,11 @@ namespace SabraForSpareParts.Screens
 
         // يمنع تشغيل الفلترة أثناء تجهيز الـ Controls
         private bool _isInitializing = true;
+
+        private readonly clsAuditBusiness _auditBusiness = new clsAuditBusiness();
+
+        /// <summary>أقصى مدة بتحمّل افتراضياً لما مفيش تاريخ محدد (بالأيام).</summary>
+        private const int DefaultWindowDays = 180;
 
         #endregion
 
@@ -37,7 +43,7 @@ namespace SabraForSpareParts.Screens
             {
                 _isInitializing = true;
 
-                CreateMockData();
+                LoadTransactionsFromDatabase();
 
                 SetupDataGridView();
 
@@ -63,196 +69,72 @@ namespace SabraForSpareParts.Screens
 
         #endregion
 
-        #region Mock Data
+        #region Load From Database
 
-        private void CreateMockData()
+        /// <summary>
+        /// بيحمّل سجل حركة المخزون من الداتابيز (sp_AuditLog_GetAll).
+        /// لو المستخدم محدد تاريخ، بيجيب حركات اليوم ده بس؛ وإلا بيجيب آخر 6 شهور.
+        /// الفلترة بالاسم/نوع الحركة/المستخدم بتتعمل على البيانات المحمّلة.
+        /// </summary>
+        private void LoadTransactionsFromDatabase()
         {
-            _transactionsTable = new DataTable();
+            _transactionsTable = CreateEmptyTable();
 
-            _transactionsTable.Columns.Add(
-                "DateTime",
-                typeof(DateTime));
+            DateTime? from = null;
+            DateTime? to = null;
 
-            _transactionsTable.Columns.Add(
-                "PartName",
-                typeof(string));
+            if (sabraDateTimePicker1 != null && sabraDateTimePicker1.Checked)
+            {
+                from = sabraDateTimePicker1.Value.Date;
+                to = from.Value.AddDays(1);
+            }
+            else
+            {
+                from = DateTime.Today.AddDays(-DefaultWindowDays);
+            }
 
-            _transactionsTable.Columns.Add(
-                "MovementType",
-                typeof(string));
+            var result = _auditBusiness.GetAll(from: from, to: to);
 
-            _transactionsTable.Columns.Add(
-                "Change",
-                typeof(int));
+            if (!result.Success)
+            {
+                MessageBox.Show(
+                    "تعذر تحميل سجل حركة المخزون.\n\n" + result.Message,
+                    "خطأ",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
 
-            _transactionsTable.Columns.Add(
-                "Reference",
-                typeof(string));
-
-            _transactionsTable.Columns.Add(
-                "User",
-                typeof(string));
-
-            _transactionsTable.Columns.Add(
-                "Note",
-                typeof(string));
-
-            AddTransaction(
-                new DateTime(2026, 1, 15, 11, 23, 0),
-                "فلتر زيت تويوتا",
-                "بيع",
-                -4,
-                "INV-1084",
-                "أحمد",
-                "—");
-
-            AddTransaction(
-                new DateTime(2026, 1, 15, 10, 0, 0),
-                "بوجية NGK",
-                "بيع",
-                -1,
-                "INV-1083",
-                "سارة",
-                "—");
-
-            AddTransaction(
-                new DateTime(2026, 1, 14, 16, 0, 0),
-                "فلتر زيت تويوتا",
-                "شراء",
-                30,
-                "PO-0045",
-                "خالد",
-                "استلام بضاعة");
-
-            AddTransaction(
-                new DateTime(2026, 1, 13, 11, 0, 0),
-                "فلتر هواء رينو",
-                "مرتجع",
-                1,
-                "RET-001",
-                "أحمد",
-                "غلط في الطلب");
-
-            AddTransaction(
-                new DateTime(2026, 1, 12, 14, 30, 0),
-                "تيل فرامل هيونداي",
-                "بيع",
-                -2,
-                "INV-1082",
-                "سارة",
-                "—");
-
-            AddTransaction(
-                new DateTime(2026, 1, 12, 9, 15, 0),
-                "بطارية فارتا",
-                "شراء",
-                15,
-                "PO-0044",
-                "خالد",
-                "استلام شحنة جديدة");
-
-            AddTransaction(
-                new DateTime(2026, 1, 11, 18, 20, 0),
-                "زيت محرك موبيل",
-                "تعديل",
-                -3,
-                "ADJ-001",
-                "أحمد",
-                "تصحيح كمية المخزون");
-
-            AddTransaction(
-                new DateTime(2026, 1, 10, 12, 45, 0),
-                "فلتر هواء رينو",
-                "مرتجع",
-                2,
-                "RET-002",
-                "سارة",
-                "مرتجع من العميل");
-
-            AddTransaction(
-                new DateTime(2026, 1, 10, 10, 10, 0),
-                "بوجية Bosch",
-                "شراء",
-                50,
-                "PO-0043",
-                "خالد",
-                "توريد جديد");
-
-            AddTransaction(
-                new DateTime(2026, 1, 9, 17, 40, 0),
-                "فلتر زيت تويوتا",
-                "بيع",
-                -6,
-                "INV-1081",
-                "أحمد",
-                "—");
-
-            AddTransaction(
-                new DateTime(2026, 1, 8, 15, 25, 0),
-                "تيل فرامل هيونداي",
-                "شراء",
-                20,
-                "PO-0042",
-                "خالد",
-                "—");
-
-            AddTransaction(
-                new DateTime(2026, 1, 7, 13, 10, 0),
-                "زيت محرك موبيل",
-                "بيع",
-                -5,
-                "INV-1080",
-                "سارة",
-                "—");
-
-            AddTransaction(
-                new DateTime(2026, 1, 6, 11, 50, 0),
-                "بطارية فارتا",
-                "مرتجع",
-                1,
-                "RET-003",
-                "أحمد",
-                "البطارية غير مناسبة");
-
-            AddTransaction(
-                new DateTime(2026, 1, 5, 16, 35, 0),
-                "فلتر هواء رينو",
-                "تعديل",
-                -1,
-                "ADJ-002",
-                "خالد",
-                "تصحيح جرد");
-
-            AddTransaction(
-                new DateTime(2026, 1, 4, 10, 20, 0),
-                "بوجية NGK",
-                "بيع",
-                -3,
-                "INV-1079",
-                "سارة",
-                "—");
+            foreach (var log in result.Data ?? new List<Sabra.DataLayer.Models.AuditLog>())
+            {
+                _transactionsTable.Rows.Add(
+                    log.ActionDate,
+                    log.PartName ?? string.Empty,
+                    log.MovementType ?? string.Empty,
+                    log.QuantityChange,
+                    $"#{log.LogID}",
+                    log.Username ?? string.Empty,
+                    log.Remarks ?? string.Empty);
+            }
         }
 
-        private void AddTransaction(
-            DateTime dateTime,
-            string partName,
-            string movementType,
-            int change,
-            string reference,
-            string user,
-            string note)
+        private static DataTable CreateEmptyTable()
         {
-            _transactionsTable.Rows.Add(
-                dateTime,
-                partName,
-                movementType,
-                change,
-                reference,
-                user,
-                note);
+            var table = new DataTable();
+
+            table.Columns.Add("DateTime", typeof(DateTime));
+            table.Columns.Add("PartName", typeof(string));
+            table.Columns.Add("MovementType", typeof(string));
+            table.Columns.Add("Change", typeof(int));
+            table.Columns.Add("Reference", typeof(string));
+            table.Columns.Add("User", typeof(string));
+            table.Columns.Add("Note", typeof(string));
+
+            return table;
         }
 
         #endregion
+
 
         #region DataGridView
 
@@ -528,20 +410,6 @@ namespace SabraForSpareParts.Screens
                     $"[User] = '{EscapeForRowFilter(user)}'");
             }
 
-            // 4. فلتر التاريخ (اختياري - بيتفعّل بس لما يبقى محدد Checked)
-            if (sabraDateTimePicker1.Checked)
-            {
-                DateTime selectedDate = sabraDateTimePicker1.Value.Date;
-                DateTime nextDate = selectedDate.AddDays(1);
-
-                // صيغة التاريخ المدعومة في RowFilter (culture-invariant)
-                string filterStartDate = selectedDate.ToString("MM/dd/yyyy");
-                string filterEndDate = nextDate.ToString("MM/dd/yyyy");
-
-                filters.Add(
-                    $"[DateTime] >= #{filterStartDate}# AND [DateTime] < #{filterEndDate}#");
-            }
-
             // تجميع الشروط وتطبيقها على الـ DefaultView
             string finalFilter = string.Join(" AND ", filters);
 
@@ -594,7 +462,7 @@ namespace SabraForSpareParts.Screens
                 _isInitializing = false;
             }
 
-            ApplyFilters();
+            ReloadForDateFilter();
         }
 
         #endregion
@@ -709,6 +577,31 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
+            if (_isInitializing)
+                return;
+
+            // التاريخ بيغيّر نطاق التحميل نفسه، مش مجرد فلتر على المعروض.
+            ReloadForDateFilter();
+        }
+
+        private void ReloadForDateFilter()
+        {
+            _isInitializing = true;
+
+            try
+            {
+                LoadTransactionsFromDatabase();
+
+                dgvInventoryTransactions.DataSource = _transactionsTable.DefaultView;
+
+                SetupUsersFilter();
+                SetupMovementFilter();
+            }
+            finally
+            {
+                _isInitializing = false;
+            }
+
             ApplyFilters();
         }
 

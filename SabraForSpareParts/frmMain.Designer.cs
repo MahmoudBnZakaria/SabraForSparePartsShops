@@ -1,4 +1,4 @@
-﻿namespace SabraForSpareParts
+namespace SabraForSpareParts
 {
     partial class frmMain
     {
@@ -108,11 +108,12 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
-            ClientSize = new Size(1804, 1055);
+            ClientSize = new Size(1366, 768);
+            WindowState = FormWindowState.Maximized;
             Controls.Add(pnlBody);
             Controls.Add(ucTopBar1);
             Controls.Add(ucBottomBar1);
-            MinimumSize = new Size(1200, 700);
+            MinimumSize = new Size(1024, 700);
             Name = "frmMain";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Sabra Auto Spare Parts";

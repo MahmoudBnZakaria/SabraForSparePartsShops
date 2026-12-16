@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer;
+using Sabra.DataLayer;
 using Sabra.DataLayer.DataAccess;
 using Sabra.DataLayer.Models;
 using System;
@@ -44,6 +44,17 @@ namespace Sabra.LogicLayer
             => OperationResult<List<InventoryItem>>.Ok(
                    _inventoryDAL.Search(string.IsNullOrWhiteSpace(keyword) ? null : keyword.Trim(),
                                         categoryID, brandID, stockFilter)));
+
+        /// <summary>بحث بصفحات — بيرجع الصفحة وعدد النتائج الكلي.</summary>
+        public OperationResult<(List<InventoryItem> Items, int TotalCount)> SearchPaged(
+            string keyword = null, int? categoryID = null, int? brandID = null,
+            string stockFilter = null, int pageNumber = 1, int pageSize = 50) => Execute(() =>
+        {
+            var items = _inventoryDAL.SearchPaged(keyword, categoryID, brandID, stockFilter,
+                                                 pageNumber, pageSize, out var total);
+
+            return OperationResult<(List<InventoryItem>, int)>.Ok((items, total));
+        });
 
         public OperationResult AddPart(InventoryItem item) => Execute(() =>
         {

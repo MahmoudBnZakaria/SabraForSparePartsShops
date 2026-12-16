@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using Sabra.DataLayer.DataAccess;
 using Sabra.DataLayer.Models;
 using Sabra.DataLayer.ModelsAndSP;
@@ -24,6 +24,21 @@ namespace Sabra.DataLayer
             using (var cmd = clsDBHelper.CreateSpCommand(conn, SP.CarCompatibility_GetByPart))
             {
                 clsDBHelper.AddParam(cmd, "@PartID", partID);
+                conn.Open();
+                using (var r = cmd.ExecuteReader())
+                    while (r.Read())
+                        list.Add(MapItem(r));
+            }
+            return list;
+        }
+
+        /// <summary>كل التوافقات المسجلة — للشاشة اللي بتعرض القائمة كاملة.</summary>
+        public List<CarCompatibility> GetAll()
+        {
+            var list = new List<CarCompatibility>();
+            using (var conn = clsConnectionManager.GetConnection())
+            using (var cmd = clsDBHelper.CreateSpCommand(conn, SP.CarCompatibility_GetAll))
+            {
                 conn.Open();
                 using (var r = cmd.ExecuteReader())
                     while (r.Read())

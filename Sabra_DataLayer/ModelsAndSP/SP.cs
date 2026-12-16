@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -29,6 +29,7 @@ namespace Sabra.DataLayer.ModelsAndSP
         public const string CarCompatibility_Add = "sp_CarCompatibility_Add";
         public const string CarCompatibility_Delete = "sp_CarCompatibility_Delete";
         public const string CarCompatibility_GetByPart = "sp_CarCompatibility_GetByPart";
+        public const string CarCompatibility_GetAll = "sp_CarCompatibility_GetAll";
         public const string CarCompatibility_SearchByCar = "sp_CarCompatibility_SearchByCar";
 
         // Customers
@@ -65,6 +66,7 @@ namespace Sabra.DataLayer.ModelsAndSP
         public const string Inventory_GetByBarcode = "sp_Inventory_GetByBarcode";
         public const string Inventory_GetByID = "sp_Inventory_GetByID";
         public const string Inventory_Search = "sp_Inventory_Search";
+        public const string Inventory_SearchPaged = "sp_Inventory_SearchPaged";
         public const string Inventory_SoftDelete = "sp_Inventory_SoftDelete";
         public const string Inventory_Update = "sp_Inventory_Update";
         public const string Inventory_UpdatePrice = "sp_Inventory_UpdatePrice";

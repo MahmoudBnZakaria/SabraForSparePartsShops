@@ -1,4 +1,4 @@
-﻿namespace SabraForSpareParts.Screens
+namespace SabraForSpareParts.Screens
 {
     partial class ucInventoryTransactions
     {
@@ -465,7 +465,6 @@
         private SabraButton sbtnPrint;
         private SabraButton sbtnExportAsExcel;
         private SabraPanel spnlDataGridViewOPtions;
-        private SabraComboBox scbxBrand;
         private SabraComboBox cstbxMovements;
         private SabraTextBox stxbxPartName;
         private SabraComboBox smbxAllUsers;

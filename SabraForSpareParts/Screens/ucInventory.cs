@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer.Models;
+using Sabra.DataLayer.Models;
 using Sabra.LogicLayer;
 using System;
 using System.Collections.Generic;
@@ -15,16 +15,29 @@ namespace SabraForSpareParts.Screens
     {
         private readonly clsInventoryBusiness _inventoryBusiness = new();
         private readonly List<InventoryItem> _allParts = new();
+
+        /// <summary>أقصى عدد أصناف بيتحمّل في المرة — الباقي بيتجاب بالبحث في الداتابيز.</summary>
+        private const int PageSize = 500;
+
+        /// <summary>عدد الأصناف المطابقة في الداتابيز (مش عدد المعروض على الشاشة).</summary>
+        private int _totalMatchingParts;
         private readonly BindingSource _bindingSource = new();
-
-        private PrintDocument _printDocument;
-        private int _printRowIndex;
-
         public ucInventory()
         {
             InitializeComponent();
 
             Load += ucInventory_Load;
+
+            // Enter في خانة البحث = بحث فوراً (كيبورد فقط)
+            if (stxbxSearch != null)
+            {
+                stxbxSearch.KeyDown += (_, e) =>
+                {
+                    if (e.KeyCode != Keys.Enter) return;
+                    e.SuppressKeyPress = true;
+                    btnSearch?.PerformClick();
+                };
+            }
         }
 
         private void ucInventory_Load(object sender, EventArgs e)
@@ -209,18 +222,69 @@ namespace SabraForSpareParts.Screens
 
         private void LoadInventory()
         {
-            var result = _inventoryBusiness.GetAll();
+            // أول صفحة بس: الشاشة مش بتحمّل كل المخزون في الذاكرة.
+            var result = _inventoryBusiness.SearchPaged(pageNumber: 1, pageSize: PageSize);
+
+            _allParts.Clear();
+
             if (!result.Success)
             {
-                _allParts.Clear();
                 _bindingSource.DataSource = _allParts;
                 MessageBox.Show(result.Message, "تعذر تحميل المخزون",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
+            _allParts.AddRange(result.Data.Items);
+            _totalMatchingParts = result.Data.TotalCount;
+
+            RefreshSummaryCards();
+        }
+
+        /// <summary>
+        /// كروت فوق الشاشة (إجمالي القطع، مخزون منخفض، مخزون صفر) كانت أرقام ثابتة
+        /// في الديزاينر (1 و20000 و22) ومبتتحسبش من الداتابيز أبداً.
+        /// </summary>
+        private void RefreshSummaryCards()
+        {
+            var low = _inventoryBusiness.SearchPaged(stockFilter: "low", pageNumber: 1, pageSize: 1);
+            var zero = _inventoryBusiness.SearchPaged(stockFilter: "zero", pageNumber: 1, pageSize: 1);
+
+            if (lblTotalParts != null)
+                lblTotalParts.Text = _totalMatchingParts.ToString("N0");
+
+            if (lblLowStock != null)
+                lblLowStock.Text = low.Success ? low.Data.TotalCount.ToString("N0") : "-";
+
+            if (lblZeroStock != null)
+                lblZeroStock.Text = zero.Success ? zero.Data.TotalCount.ToString("N0") : "-";
+        }
+
+        /// <summary>
+        /// بحث في الداتابيز كلها (مش في الصفحة المحمّلة بس).
+        /// بيتنادى من زرار «بحث» أو Enter في خانة البحث.
+        /// </summary>
+        private void SearchFromDatabase()
+        {
+            var result = _inventoryBusiness.SearchPaged(
+                keyword: stxbxSearch.Text.Trim(),
+                pageNumber: 1,
+                pageSize: PageSize);
+
+            if (!result.Success)
+            {
+                MessageBox.Show(result.Message, "تعذر البحث",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             _allParts.Clear();
-            _allParts.AddRange(result.Data ?? new List<InventoryItem>());
+            _allParts.AddRange(result.Data.Items);
+            _totalMatchingParts = result.Data.TotalCount;
+
+            SetupFilters();
+            ApplyFilters();
+            RefreshSummaryCards();
         }
 
         #endregion
@@ -308,13 +372,16 @@ namespace SabraForSpareParts.Screens
             ApplyFilters();
         }
 
+        /// <summary>
+        /// بيعرض المعروض من المطابق. لو المطابق أكتر من الصفحة المحمّلة،
+        /// المستخدم بيدوس «بحث» عشان يجيب من الداتابيز كلها.
+        /// </summary>
         private void UpdateResultCount(int count)
         {
-            // لو عندك Label لعدد النتائج حط اسمه هنا
-
-            // مثلا:
-            // slblResultCount.Text =
-            //     $"عدد الأصناف: {count}";
+            if (lblTotalParts != null && _totalMatchingParts > 0 && count < _totalMatchingParts)
+                lblTotalParts.Text = $"{count:N0} / {_totalMatchingParts:N0}";
+            else if (lblTotalParts != null)
+                lblTotalParts.Text = _totalMatchingParts.ToString("N0");
         }
 
         #endregion
@@ -353,7 +420,7 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            ApplyFilters();
+            SearchFromDatabase();
         }
 
         private void scbtnDeleteFilters_Click(

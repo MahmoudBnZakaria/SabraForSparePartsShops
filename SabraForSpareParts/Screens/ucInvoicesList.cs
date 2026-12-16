@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -49,7 +49,7 @@ namespace SabraForSpareParts.Screens
 
         #region Fields
 
-        // بيانات وهمية (Mock Data) - في المشروع الحقيقي هتيجي من طبقة البيانات / قاعدة البيانات
+        // البيانات بتيجي من clsSalesInvoiceBusiness (LoadInvoices) — مفيش بيانات وهمية هنا.
         private List<InvoiceModel> _allInvoices = new();
         private readonly clsSalesInvoiceBusiness _invoiceBusiness = new();
         private readonly clsReturnsBusiness _returnsBusiness = new();

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -1055,6 +1055,21 @@ namespace SabraForSpareParts.Screens
             scbxSupplier.DisplayMember = "SupplierName";
             scbxSupplier.ValueMember = "SupplierID";
             scbxSupplier.SelectedIndex = result.Data?.Count > 0 ? 0 : -1;
+        }
+
+
+        /// <summary>بيختار المورد جاهز — بتتنادى لما تيجي من شاشة الموردين أو كشف الحساب.</summary>
+        public void SelectSupplier(int supplierID)
+        {
+            if (supplierID <= 0)
+                return;
+
+            SetupSupplierComboBox();
+
+            if (scbxSupplier.DataSource == null)
+                return;
+
+            scbxSupplier.SelectedValue = supplierID;
         }
 
 

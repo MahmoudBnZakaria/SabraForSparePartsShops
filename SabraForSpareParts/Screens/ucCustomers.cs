@@ -1,4 +1,4 @@
-﻿using Sabra.DataLayer;
+using Sabra.DataLayer;
 using Sabra.DataLayer.Models;
 using Sabra.LogicLayer;
 
@@ -48,6 +48,17 @@ namespace SabraForSpareParts.Screens
             InitializeComponent();
 
             ConfigureDataGridView();
+
+            // Enter في خانة البحث = بحث فوراً (كيبورد فقط)
+            if (stbxSearchForCustomer != null)
+            {
+                stbxSearchForCustomer.KeyDown += (_, e) =>
+                {
+                    if (e.KeyCode != Keys.Enter) return;
+                    e.SuppressKeyPress = true;
+                    sbtnSearch?.PerformClick();
+                };
+            }
         }
 
         #endregion
@@ -502,8 +513,10 @@ namespace SabraForSpareParts.Screens
                     row.Height = 45;
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                // مش هنوقف الشاشة عشان تنسيق صف، بس بنسيب أثر بدل ما نبلع الخطأ.
+                Sabra.DataLayer.clsLogger.Error(ex, "ucCustomers.DataBindingComplete");
             }
         }
 

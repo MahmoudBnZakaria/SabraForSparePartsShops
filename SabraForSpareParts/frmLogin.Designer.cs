@@ -138,6 +138,7 @@
             stbxUserName.Size = new Size(381, 58);
             stbxUserName.TabIndex = 1;
             stbxUserName.Texts = "";
+            stbxUserName.Load += stbxUserName_Load;
             // 
             // stbnLogin
             // 

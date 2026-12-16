@@ -1,9 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using Sabra.DataLayer.Models;
+using Sabra.LogicLayer;
 
 namespace SabraForSpareParts.Screens
 {
@@ -11,29 +13,44 @@ namespace SabraForSpareParts.Screens
     {
         #region Models
 
-        private class Supplier
+        /// <summary>صف واحد في القائمة: بيانات المورد + إجمالياته من التقارير.</summary>
+        private class SupplierRow
         {
             public int ID { get; set; }
-
-            public string Name { get; set; }
-
-            public string ContactPerson { get; set; }
-
-            public string Phone { get; set; }
-
+            public string Name { get; set; } = string.Empty;
+            public string ContactPerson { get; set; } = string.Empty;
+            public string Phone { get; set; } = string.Empty;
             public decimal TotalPurchases { get; set; }
-
             public decimal Debt { get; set; }
-
-            public DateTime LastOrderDate { get; set; }
+            public DateTime? LastOrderDate { get; set; }
+            public int TotalOrders { get; set; }
         }
+
+        public enum SupplierAction { Add, Statement, Order, Payment, Edit }
+
+        public class SupplierEventArgs : EventArgs
+        {
+            public int SupplierID { get; }
+            public SupplierAction Action { get; }
+
+            public SupplierEventArgs(SupplierAction action, int supplierID = 0)
+            {
+                Action = action;
+                SupplierID = supplierID;
+            }
+        }
+
+        /// <summary>frmMain بيسمع الحدث ده ويفتح الشاشة المناسبة (كشف حساب / طلبية).</summary>
+        public event EventHandler<SupplierEventArgs>? OpenScreenWithSupplierData;
 
         #endregion
 
 
         #region Fields
 
-        private List<Supplier> _suppliers;
+        private readonly clsSupplierBusiness _supplierBusiness = new clsSupplierBusiness();
+
+        private List<SupplierRow> _suppliers = new List<SupplierRow>();
 
         #endregion
 
@@ -44,83 +61,13 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            InitializeSuppliers();
-
             ConfigureSuppliersGrid();
 
             LoadSuppliers();
 
-            UpdateSuppliersCount();
-
             dgvSuppliers.CellFormatting += dgvSuppliers_CellFormatting;
 
             dgvSuppliers.CellContentClick += dgvSuppliers_CellContentClick;
-        }
-
-        #endregion
-
-
-        #region Initialize Data
-
-        private void InitializeSuppliers()
-        {
-            _suppliers = new List<Supplier>
-            {
-                new Supplier
-                {
-                    ID = 1,
-                    Name = "شركة بوش مصر",
-                    ContactPerson = "مهندس سامي",
-                    Phone = "0222345678",
-                    TotalPurchases = 245000,
-                    Debt = 15200,
-                    LastOrderDate = new DateTime(2025, 1, 10)
-                },
-
-                new Supplier
-                {
-                    ID = 2,
-                    Name = "مورد NGK",
-                    ContactPerson = "أستاذ رامي",
-                    Phone = "0233456789",
-                    TotalPurchases = 89000,
-                    Debt = 8400,
-                    LastOrderDate = new DateTime(2025, 1, 8)
-                },
-
-                new Supplier
-                {
-                    ID = 3,
-                    Name = "المستورد العربي",
-                    ContactPerson = "أستاذ وليد",
-                    Phone = "0244567890",
-                    TotalPurchases = 134000,
-                    Debt = 0,
-                    LastOrderDate = new DateTime(2025, 1, 5)
-                },
-
-                new Supplier
-                {
-                    ID = 4,
-                    Name = "شركة المنصور",
-                    ContactPerson = "أستاذ أحمد",
-                    Phone = "0256789012",
-                    TotalPurchases = 178000,
-                    Debt = 22500,
-                    LastOrderDate = new DateTime(2025, 1, 3)
-                },
-
-                new Supplier
-                {
-                    ID = 5,
-                    Name = "شركة التوفيق",
-                    ContactPerson = "أستاذ محمد",
-                    Phone = "0267890123",
-                    TotalPurchases = 97000,
-                    Debt = 0,
-                    LastOrderDate = new DateTime(2024, 12, 29)
-                }
-            };
         }
 
         #endregion
@@ -432,7 +379,71 @@ namespace SabraForSpareParts.Screens
 
         #region Load Suppliers
 
+        /// <summary>
+        /// بيحمّل الموردين من الداتابيز: بيانات المورد من GetAll، والإجماليات وآخر طلبية من GetPerformance.
+        /// </summary>
         private void LoadSuppliers()
+        {
+            try
+            {
+                var allResult = _supplierBusiness.GetAll();
+
+                if (!allResult.Success)
+                {
+                    _suppliers = new List<SupplierRow>();
+                    BindSuppliers();
+                    UpdateSuppliersCount();
+
+                    MessageBox.Show(
+                        "تعذر تحميل قائمة الموردين.\n\n" + allResult.Message,
+                        "خطأ",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+
+                    return;
+                }
+
+                var performanceResult = _supplierBusiness.GetPerformance();
+
+                var performanceById = performanceResult.Success && performanceResult.Data != null
+                    ? performanceResult.Data.ToDictionary(p => p.SupplierID)
+                    : new Dictionary<int, SupplierPerformanceView>();
+
+                _suppliers = (allResult.Data ?? new List<Supplier>())
+                    .Select(supplier =>
+                    {
+                        performanceById.TryGetValue(supplier.SupplierID, out var perf);
+
+                        return new SupplierRow
+                        {
+                            ID = supplier.SupplierID,
+                            Name = supplier.SupplierName ?? string.Empty,
+                            ContactPerson = supplier.ContactPerson ?? string.Empty,
+                            Phone = supplier.PhoneNumber ?? string.Empty,
+                            TotalPurchases = perf?.TotalPurchased ?? 0m,
+                            Debt = perf?.CurrentBalance ?? supplier.SupplierBalance,
+                            LastOrderDate = perf?.LastOrderDate,
+                            TotalOrders = perf?.TotalOrders ?? 0
+                        };
+                    })
+                    .OrderBy(row => row.Name)
+                    .ToList();
+
+                BindSuppliers();
+                UpdateSuppliersCount();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "حصل خطأ أثناء تحميل الموردين.\n\n" + ex.Message,
+                    "خطأ",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>بيربط الصفوف اللي في الذاكرة بالجريد.</summary>
+        private void BindSuppliers()
         {
             DataTable dt = new DataTable();
 
@@ -444,8 +455,7 @@ namespace SabraForSpareParts.Screens
             dt.Columns.Add("Debt", typeof(decimal));
             dt.Columns.Add("LastOrderDate", typeof(DateTime));
 
-
-            foreach (Supplier supplier in _suppliers)
+            foreach (var supplier in _suppliers)
             {
                 dt.Rows.Add(
                     supplier.ID,
@@ -454,10 +464,10 @@ namespace SabraForSpareParts.Screens
                     supplier.Phone,
                     supplier.TotalPurchases,
                     supplier.Debt,
-                    supplier.LastOrderDate
-                );
+                    supplier.LastOrderDate.HasValue
+                        ? (object)supplier.LastOrderDate.Value
+                        : DBNull.Value);
             }
-
 
             dgvSuppliers.DataSource = dt;
         }
@@ -472,8 +482,11 @@ namespace SabraForSpareParts.Screens
             if (lblNumberOfSuppliers == null)
                 return;
 
-            lblNumberOfSuppliers.Text =
-                $"{_suppliers.Count} مورد مسجل";
+            var totalDebt = _suppliers.Sum(row => row.Debt > 0 ? row.Debt : 0m);
+
+            lblNumberOfSuppliers.Text = totalDebt > 0
+                ? $"{_suppliers.Count} مورد مسجل — إجمالي المديونية {totalDebt:N0} ج"
+                : $"{_suppliers.Count} مورد مسجل";
         }
 
         #endregion
@@ -483,12 +496,16 @@ namespace SabraForSpareParts.Screens
 
         private void sbtnAddSupplier_Click(object sender, EventArgs e)
         {
-            MessageBox.Show(
-                "سيتم فتح شاشة إضافة مورد جديد.",
-                "إضافة مورد",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            using var form = new frmSupplierEdit();
+
+            if (form.ShowDialog(this) != DialogResult.OK)
+                return;
+
+            LoadSuppliers();
+
+            OpenScreenWithSupplierData?.Invoke(
+                this,
+                new SupplierEventArgs(SupplierAction.Add, form.SavedSupplier?.SupplierID ?? 0));
         }
 
         #endregion
@@ -612,61 +629,31 @@ namespace SabraForSpareParts.Screens
             object sender,
             DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0)
+            if (e.RowIndex < 0 || e.ColumnIndex < 0)
                 return;
 
-            if (e.ColumnIndex < 0)
+            var row = dgvSuppliers.Rows[e.RowIndex];
+
+            if (row.Cells["ID"].Value == null ||
+                !int.TryParse(row.Cells["ID"].Value.ToString(), out int supplierID) ||
+                supplierID <= 0)
                 return;
 
+            string columnName = dgvSuppliers.Columns[e.ColumnIndex].Name;
 
-            DataGridViewRow row =
-                dgvSuppliers.Rows[e.RowIndex];
-
-
-            string supplierName =
-                row.Cells["SupplierName"].Value?.ToString();
-
-            if (string.IsNullOrWhiteSpace(supplierName))
-                return;
-
-
-            string columnName =
-                dgvSuppliers.Columns[e.ColumnIndex].Name;
-
-
-            // ==========================================
-            // كشف حساب
-            // ==========================================
-
-            if (columnName == "Account")
+            switch (columnName)
             {
-                OpenSupplierStatement(supplierName);
+                case "Account":
+                    OpenSupplierStatement(supplierID);
+                    break;
 
-                return;
-            }
+                case "Order":
+                    CreateSupplierOrder(supplierID);
+                    break;
 
-
-            // ==========================================
-            // طلبية
-            // ==========================================
-
-            if (columnName == "Order")
-            {
-                CreateSupplierOrder(supplierName);
-
-                return;
-            }
-
-
-            // ==========================================
-            // دفع
-            // ==========================================
-
-            if (columnName == "Payment")
-            {
-                PaySupplier(supplierName);
-
-                return;
+                case "Payment":
+                    PaySupplier(supplierID);
+                    break;
             }
         }
 
@@ -675,14 +662,11 @@ namespace SabraForSpareParts.Screens
 
         #region Supplier Statement
 
-        private void OpenSupplierStatement(string supplierName)
+        private void OpenSupplierStatement(int supplierID)
         {
-            MessageBox.Show(
-                $"كشف حساب المورد\n\nالمورد: {supplierName}",
-                "كشف حساب",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            OpenScreenWithSupplierData?.Invoke(
+                this,
+                new SupplierEventArgs(SupplierAction.Statement, supplierID));
         }
 
         #endregion
@@ -690,14 +674,11 @@ namespace SabraForSpareParts.Screens
 
         #region Supplier Order
 
-        private void CreateSupplierOrder(string supplierName)
+        private void CreateSupplierOrder(int supplierID)
         {
-            MessageBox.Show(
-                $"إنشاء طلبية جديدة للمورد\n\nالمورد: {supplierName}",
-                "طلبية جديدة",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            OpenScreenWithSupplierData?.Invoke(
+                this,
+                new SupplierEventArgs(SupplierAction.Order, supplierID));
         }
 
         #endregion
@@ -705,56 +686,71 @@ namespace SabraForSpareParts.Screens
 
         #region Supplier Payment
 
-        private void PaySupplier(string supplierName)
+        /// <summary>
+        /// دفع مستحقات مورد: بينقص مديونيتنا له بمقدار المبلغ، والحركة بتتسجل
+        /// في سجل الأنشطة بسبب مكتوب. مش بيسمح بمبلغ أكبر من المديونية.
+        /// </summary>
+        private void PaySupplier(int supplierID)
         {
-            DataGridViewRow selectedRow =
-                dgvSuppliers
-                    .Rows
-                    .Cast<DataGridViewRow>()
-                    .FirstOrDefault(
-                        r =>
-                            r.Cells["SupplierName"]
-                             .Value?
-                             .ToString() == supplierName
-                    );
+            var supplier = _suppliers.FirstOrDefault(row => row.ID == supplierID);
 
-
-            if (selectedRow == null)
+            if (supplier == null)
                 return;
 
-
-            decimal debt = 0;
-
-
-            if (selectedRow.Cells["Debt"].Value != null)
-            {
-                decimal.TryParse(
-                    selectedRow.Cells["Debt"].Value.ToString(),
-                    out debt
-                );
-            }
-
-
-            if (debt <= 0)
+            if (supplier.Debt <= 0)
             {
                 MessageBox.Show(
-                    "لا توجد مديونية على هذا المورد.",
+                    "مفيش مديونية مستحقة للمورد ده.",
                     "الدفع",
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
+                    MessageBoxIcon.Information);
 
                 return;
             }
 
+            var input = SabraDialogs.PromptAmountAndReason(
+                "دفع مستحقات مورد",
+                $"المورد: {supplier.Name}\nالمديونية الحالية: {supplier.Debt:N2} ج",
+                "المبلغ المدفوع");
+
+            if (input == null)
+                return;
+
+            if (input.Amount <= 0)
+            {
+                MessageBox.Show("المبلغ لازم يكون أكبر من صفر.", "بيانات ناقصة",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (input.Amount > supplier.Debt)
+            {
+                MessageBox.Show(
+                    $"المبلغ أكبر من المديونية ({supplier.Debt:N2} ج). لو عايز تدفع زيادة كدفعة مقدمة، " +
+                    "استخدم تسوية رصيد المورد.",
+                    "المبلغ كبير",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            // delta سالب = بينقص اللي علينا للمورد
+            var result = _supplierBusiness.AdjustBalance(supplierID, -input.Amount, input.Reason);
+
+            if (!result.Success)
+            {
+                MessageBox.Show(result.Message, "تعذر تسجيل الدفعة",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            LoadSuppliers();
 
             MessageBox.Show(
-                $"المورد: {supplierName}\n\n" +
-                $"المديونية الحالية: {debt:N0} ج",
-                "دفع مستحقات المورد",
+                $"تم تسجيل دفعة {input.Amount:N2} ج للمورد {supplier.Name}.",
+                "تم الدفع",
                 MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+                MessageBoxIcon.Information);
         }
 
         #endregion
