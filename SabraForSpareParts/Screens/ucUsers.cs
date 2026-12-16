@@ -462,7 +462,7 @@ namespace SabraForSpareParts.Screens
                     IsActive = user.IsActive,
                     IsFemale = false,
                     CreatedDate = user.CreatedAt,
-                    Permissions = (Permission)user.Permissions
+                    Permissions = user.Permissions
                 };
             }));
 
@@ -846,7 +846,7 @@ namespace SabraForSpareParts.Screens
             var username = new TextBox { Dock = DockStyle.Fill };
             var password = new TextBox { Dock = DockStyle.Fill, UseSystemPasswordChar = true };
             var confirmPassword = new TextBox { Dock = DockStyle.Fill, UseSystemPasswordChar = true };
-            var permissions = CreatePermissionsPanel(Permission.None);
+            var permissions = CreatePermissionsPanel(0);
             var save = new Button { Text = "إنشاء", Width = 90 };
             var cancel = new Button { Text = "إلغاء", Width = 90, DialogResult = DialogResult.Cancel };
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
@@ -880,7 +880,7 @@ namespace SabraForSpareParts.Screens
                 LoadUsers();
         }
 
-        private static FlowLayoutPanel CreatePermissionsPanel(Permission current)
+        private static FlowLayoutPanel CreatePermissionsPanel(int current)
         {
             var panel = new FlowLayoutPanel
             {
@@ -890,15 +890,17 @@ namespace SabraForSpareParts.Screens
                 WrapContents = false
             };
 
-            foreach (Permission permission in Enum.GetValues<Permission>()
-                .Where(permission => permission != Permission.None &&
+            int granted = clsScreenPermissions.Normalize(current);
+
+            foreach (ScreenPermission permission in Enum.GetValues<ScreenPermission>()
+                .Where(permission => permission != ScreenPermission.None &&
                     (((int)permission & ((int)permission - 1)) == 0)))
             {
                 panel.Controls.Add(new CheckBox
                 {
-                    Text = PermissionLabel(permission),
+                    Text = ScreenPermissionMap.Label(permission),
                     Tag = permission,
-                    Checked = (current & permission) == permission,
+                    Checked = (granted & (int)permission) == (int)permission,
                     AutoSize = true
                 });
             }
@@ -920,18 +922,21 @@ namespace SabraForSpareParts.Screens
             _ => permission.ToString()
         };
 
-        private static Permission ReadPermissions(FlowLayoutPanel panel)
+        private static int ReadPermissions(FlowLayoutPanel panel)
         {
-            Permission permissions = Permission.None;
+            int permissions = 0;
+
             foreach (CheckBox checkBox in panel.Controls.OfType<CheckBox>().Where(item => item.Checked))
-                permissions |= (Permission)checkBox.Tag;
-            return permissions;
+                permissions |= (int)(ScreenPermission)checkBox.Tag;
+
+            // علامة إن القيمة بالشكل الجديد (بتمنع اللبس مع القيم القديمة).
+            return permissions | clsScreenPermissions.GranularMarker;
         }
 
-        private bool ShowPermissionsDialog(Permission current, out Permission permissions)
+        private bool ShowPermissionsDialog(int current, out int permissions)
         {
             permissions = current;
-            Permission selectedPermissions = current;
+            int selectedPermissions = current;
             using var form = new Form
             {
                 Text = "تعديل الصلاحيات",
@@ -979,7 +984,7 @@ namespace SabraForSpareParts.Screens
             if (card.Tag is not UserModel user)
                 return;
 
-            if (!ShowPermissionsDialog(user.Permissions, out Permission permissions))
+            if (!ShowPermissionsDialog(user.Permissions, out int permissions))
                 return;
 
             var result = _userBusiness.UpdatePermissions(user.Id, permissions);
@@ -1215,7 +1220,7 @@ namespace SabraForSpareParts.Screens
             public bool IsFemale { get; set; }
 
             public DateTime CreatedDate { get; set; }
-            public Permission Permissions { get; set; }
+            public int Permissions { get; set; }
         }
 
         #endregion

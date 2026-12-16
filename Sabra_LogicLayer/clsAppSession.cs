@@ -28,7 +28,18 @@ namespace Sabra.LogicLayer
         {
             if (!IsLoggedIn) return false;
             if (IsManager) return true;
-            return ((Permission)CurrentUser.Permissions & permission) == permission;
+
+            int stored = CurrentUser.Permissions;
+
+            // لو المستخدم بقى بصلاحيات الشاشات الدقيقة، بنحوّل الوحدة القديمة
+            // لاتحاد الشاشات المقابل ليها ونشوف عنده أي واحدة منها.
+            if (clsScreenPermissions.IsGranular(stored))
+            {
+                int screens = clsScreenPermissions.FromLegacy((int)permission);
+                return (clsScreenPermissions.Normalize(stored) & screens) != 0;
+            }
+
+            return ((Permission)stored & permission) == permission;
         }
 
 

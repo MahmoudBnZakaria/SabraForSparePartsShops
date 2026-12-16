@@ -32,7 +32,7 @@ namespace Sabra.LogicLayer
         });
 
         public OperationResult CreateUser(int employeeID, string username, string password,
-                                          string confirmPassword, Permission permissions = Permission.None) => Execute(() =>
+                                          string confirmPassword, int permissions = 0) => Execute(() =>
                                           {
                                               var guard = RequirePermission(Permission.UsersAdmin, "إنشاء مستخدمين");
                                                           if (!guard.Success) return guard;
@@ -60,13 +60,13 @@ namespace Sabra.LogicLayer
                                                   Username = username,
                                                   PasswordHash = PasswordHelper.Hash(password),
                                                   IsActive = true,
-                                                  Permissions = (int)permissions
+                                                  Permissions = permissions
                                               });
 
                                               return OperationResult.Ok("تم إنشاء حساب المستخدم بنجاح.", newID);
                                           });
 
-        public OperationResult UpdatePermissions(int userID, Permission permissions) => Execute(() =>
+        public OperationResult UpdatePermissions(int userID, int permissions) => Execute(() =>
         {
             var guard = RequirePermission(Permission.UsersAdmin, "تعديل الصلاحيات");
                         if (!guard.Success) return guard;
@@ -74,11 +74,11 @@ namespace Sabra.LogicLayer
             var user = _userDAL.GetByID(userID);
             if (user == null) return OperationResult.Fail("المستخدم غير موجود.");
 
-            _userDAL.UpdatePermissions(userID, (int)permissions);
+            _userDAL.UpdatePermissions(userID, permissions);
 
             if (userID == clsAppSession.UserID)
             {
-                user.Permissions = (int)permissions;
+                user.Permissions = permissions;
                 clsAppSession.SetSession(user, clsAppSession.CurrentEmployee);
             }
 
