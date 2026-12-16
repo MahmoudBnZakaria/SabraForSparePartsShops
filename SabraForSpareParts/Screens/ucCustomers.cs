@@ -127,7 +127,7 @@ namespace SabraForSpareParts.Screens
                 dgvCustomers.RowTemplate.Height = 45;
 
                 dgvCustomers.BackgroundColor =
-                    Color.White;
+                    clsTheme.Surface;
 
                 dgvCustomers.BorderStyle =
                     BorderStyle.None;
@@ -431,7 +431,7 @@ namespace SabraForSpareParts.Screens
                 if (balance > 0)
                 {
                     e.CellStyle.ForeColor =
-                        Color.Red;
+                        clsTheme.DangerBright;
 
                     e.CellStyle.Font =
                         new Font(
@@ -441,7 +441,7 @@ namespace SabraForSpareParts.Screens
                 else if (balance < 0)
                 {
                     e.CellStyle.ForeColor =
-                        Color.Green;
+                        clsTheme.Success;
 
                     e.CellStyle.Font =
                         new Font(
@@ -475,7 +475,7 @@ namespace SabraForSpareParts.Screens
                         "غير محدد";
 
                     e.CellStyle.ForeColor =
-                        Color.Gray;
+                        clsTheme.TextGray;
                 }
                 else
                 {
@@ -528,7 +528,7 @@ namespace SabraForSpareParts.Screens
             if (columnName == "CustomerType")
             {
                 e.CellStyle.ForeColor =
-                    Color.RoyalBlue;
+                    clsTheme.AccentRoyal;
 
                 e.CellStyle.Font =
                     new Font(

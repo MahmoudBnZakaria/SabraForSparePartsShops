@@ -10,8 +10,8 @@ namespace SabraForSpareParts
 {
     public partial class ucMenue : SabraUserControl
     {
-        private static readonly Color NormalBg = Color.FromArgb(15, 23, 42);
-        private static readonly Color ActiveBg = Color.FromArgb(37, 99, 235);
+        private static readonly Color NormalBg = clsTheme.Navy;
+        private static readonly Color ActiveBg = clsTheme.Primary;
 
         private Dictionary<MenuScreen, SabraButton> _screenButtons;
 
@@ -327,16 +327,16 @@ namespace SabraForSpareParts
             if (_activeButton != null)
             {
                 _activeButton.NormalColor = NormalBg;
-                _activeButton.ForeColor = Color.White;
-                _activeButton.IconColor = Color.White;
+                _activeButton.ForeColor = clsTheme.Surface;
+                _activeButton.IconColor = clsTheme.Surface;
             }
 
             // activate the new button's appearance
             if (_screenButtons.TryGetValue(screen, out var button))
             {
                 button.NormalColor = ActiveBg;
-                button.ForeColor = Color.White;
-                button.IconColor = Color.White;
+                button.ForeColor = clsTheme.Surface;
+                button.IconColor = clsTheme.Surface;
                 _activeButton = button;
             }
         }

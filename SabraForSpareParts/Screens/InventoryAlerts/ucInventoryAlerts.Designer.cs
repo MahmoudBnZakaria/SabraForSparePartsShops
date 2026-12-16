@@ -44,9 +44,9 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
             icnDecreasedParts.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             icnDecreasedParts.BackColor = Color.Transparent;
             icnDecreasedParts.Flip = FontAwesome.Sharp.FlipOrientation.Horizontal;
-            icnDecreasedParts.ForeColor = Color.DarkGoldenrod;
+            icnDecreasedParts.ForeColor = clsTheme.WarningDeep;
             icnDecreasedParts.IconChar = FontAwesome.Sharp.IconChar.Warning;
-            icnDecreasedParts.IconColor = Color.DarkGoldenrod;
+            icnDecreasedParts.IconColor = clsTheme.WarningDeep;
             icnDecreasedParts.IconFont = FontAwesome.Sharp.IconFont.Auto;
             icnDecreasedParts.IconSize = 65;
             icnDecreasedParts.Location = new Point(1488, 18);
@@ -58,8 +58,8 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
             // 
             // sabraPanel1
             // 
-            sabraPanel1.BackColor = Color.White;
-            sabraPanel1.BorderColor = Color.LightGray;
+            sabraPanel1.BackColor = clsTheme.Surface;
+            sabraPanel1.BorderColor = clsTheme.BorderGray;
             sabraPanel1.BorderRadius = 15;
             sabraPanel1.BorderSize = 1;
             sabraPanel1.Controls.Add(sbtnExportAsExcel);
@@ -69,12 +69,12 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
             sabraPanel1.Controls.Add(lblAlertsCount);
             sabraPanel1.Dock = DockStyle.Top;
             sabraPanel1.EnableHover = true;
-            sabraPanel1.ForeColor = Color.Black;
+            sabraPanel1.ForeColor = clsTheme.TextStrong;
             sabraPanel1.GradientAngle = 90F;
-            sabraPanel1.GradientBottomColor = Color.White;
-            sabraPanel1.GradientTopColor = Color.White;
-            sabraPanel1.HoverBackColor = Color.FromArgb(245, 248, 255);
-            sabraPanel1.HoverBorderColor = Color.FromArgb(37, 99, 235);
+            sabraPanel1.GradientBottomColor = clsTheme.Surface;
+            sabraPanel1.GradientTopColor = clsTheme.Surface;
+            sabraPanel1.HoverBackColor = clsTheme.SurfaceTint;
+            sabraPanel1.HoverBorderColor = clsTheme.Primary;
             sabraPanel1.HoverBorderSize = 2;
             sabraPanel1.Location = new Point(30, 30);
             sabraPanel1.Name = "sabraPanel1";
@@ -86,8 +86,8 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
             slblTitleOfTopPanel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             slblTitleOfTopPanel.AutoSize = true;
             slblTitleOfTopPanel.BackColor = Color.Transparent;
-            slblTitleOfTopPanel.Font = new Font("Cairo", 18F, FontStyle.Bold);
-            slblTitleOfTopPanel.ForeColor = Color.FromArgb(40, 40, 40);
+            slblTitleOfTopPanel.Font = clsTheme.Font(18F, FontStyle.Bold);
+            slblTitleOfTopPanel.ForeColor = clsTheme.TextBodySoft;
             slblTitleOfTopPanel.Location = new Point(1260, 19);
             slblTitleOfTopPanel.Name = "slblTitleOfTopPanel";
             slblTitleOfTopPanel.RightToLeft = RightToLeft.Yes;
@@ -101,7 +101,7 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
             lblAlertsCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblAlertsCount.AutoSize = true;
             lblAlertsCount.BackColor = Color.Transparent;
-            lblAlertsCount.Font = new Font("Cairo", 12F);
+            lblAlertsCount.Font = clsTheme.Font(12F);
             lblAlertsCount.ForeColor = Color.IndianRed;
             lblAlertsCount.Location = new Point(1140, 32);
             lblAlertsCount.Name = "lblAlertsCount";
@@ -116,7 +116,7 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
             sabraFlowLayoutPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             sabraFlowLayoutPanel1.AutoScroll = true;
             sabraFlowLayoutPanel1.BackColor = SystemColors.Control;
-            sabraFlowLayoutPanel1.BorderColor = Color.DimGray;
+            sabraFlowLayoutPanel1.BorderColor = clsTheme.TextDim;
             sabraFlowLayoutPanel1.BorderRadius = 15;
             sabraFlowLayoutPanel1.BorderSize = 0;
             sabraFlowLayoutPanel1.Location = new Point(30, 160);
@@ -127,23 +127,23 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
             // 
             // sbtnPrint
             // 
-            sbtnPrint.BackColor = Color.DimGray;
-            sbtnPrint.BorderColor = Color.DodgerBlue;
+            sbtnPrint.BackColor = clsTheme.TextDim;
+            sbtnPrint.BorderColor = clsTheme.AccentDodger;
             sbtnPrint.BorderRadius = 20;
             sbtnPrint.BorderSize = 0;
             sbtnPrint.FlatAppearance.BorderSize = 0;
             sbtnPrint.FlatStyle = FlatStyle.Flat;
-            sbtnPrint.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnPrint.ForeColor = Color.White;
-            sbtnPrint.HoverColor = Color.CornflowerBlue;
+            sbtnPrint.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnPrint.ForeColor = clsTheme.Surface;
+            sbtnPrint.HoverColor = clsTheme.AccentSoft;
             sbtnPrint.IconChar = FontAwesome.Sharp.IconChar.Print;
-            sbtnPrint.IconColor = Color.Beige;
+            sbtnPrint.IconColor = clsTheme.SurfaceCream;
             sbtnPrint.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnPrint.IconSize = 30;
             sbtnPrint.ImageAlign = ContentAlignment.MiddleRight;
             sbtnPrint.Location = new Point(204, 32);
             sbtnPrint.Name = "sbtnPrint";
-            sbtnPrint.NormalColor = Color.DimGray;
+            sbtnPrint.NormalColor = clsTheme.TextDim;
             sbtnPrint.Padding = new Padding(10, 0, 10, 0);
             sbtnPrint.Size = new Size(127, 41);
             sbtnPrint.TabIndex = 19;
@@ -154,23 +154,23 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
             // 
             // sbtnExportAsExcel
             // 
-            sbtnExportAsExcel.BackColor = Color.Green;
-            sbtnExportAsExcel.BorderColor = Color.DodgerBlue;
+            sbtnExportAsExcel.BackColor = clsTheme.Success;
+            sbtnExportAsExcel.BorderColor = clsTheme.AccentDodger;
             sbtnExportAsExcel.BorderRadius = 20;
             sbtnExportAsExcel.BorderSize = 0;
             sbtnExportAsExcel.FlatAppearance.BorderSize = 0;
             sbtnExportAsExcel.FlatStyle = FlatStyle.Flat;
-            sbtnExportAsExcel.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnExportAsExcel.ForeColor = Color.White;
-            sbtnExportAsExcel.HoverColor = Color.CornflowerBlue;
+            sbtnExportAsExcel.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnExportAsExcel.ForeColor = clsTheme.Surface;
+            sbtnExportAsExcel.HoverColor = clsTheme.AccentSoft;
             sbtnExportAsExcel.IconChar = FontAwesome.Sharp.IconChar.FileUpload;
-            sbtnExportAsExcel.IconColor = Color.Beige;
+            sbtnExportAsExcel.IconColor = clsTheme.SurfaceCream;
             sbtnExportAsExcel.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnExportAsExcel.IconSize = 30;
             sbtnExportAsExcel.ImageAlign = ContentAlignment.MiddleRight;
             sbtnExportAsExcel.Location = new Point(21, 32);
             sbtnExportAsExcel.Name = "sbtnExportAsExcel";
-            sbtnExportAsExcel.NormalColor = Color.Green;
+            sbtnExportAsExcel.NormalColor = clsTheme.Success;
             sbtnExportAsExcel.Padding = new Padding(10, 0, 10, 0);
             sbtnExportAsExcel.Size = new Size(157, 41);
             sbtnExportAsExcel.TabIndex = 20;

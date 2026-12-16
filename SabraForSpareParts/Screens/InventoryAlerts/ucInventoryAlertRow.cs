@@ -35,15 +35,15 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
                     $"{partName} — مخزون صفر!",
                     $"المخزون الحالي: 0 | الحد الأدنى: {minimumStock}",
                     IconChar.CircleXmark,
-                    Color.FromArgb(220, 38, 38),
-                    Color.FromArgb(254, 242, 242)),
+                    clsTheme.Danger,
+                    clsTheme.DangerTint),
 
                 AlertType.DeadStock => (
                     $"{partName} — مخزون ميت",
                     $"المخزون الحالي: {currentStock} | لم يتم بيع المنتج منذ فترة طويلة",
                     IconChar.BoxArchive,
-                    Color.FromArgb(100, 116, 139),
-                    Color.FromArgb(241, 245, 249)),
+                    clsTheme.TextMuted,
+                    clsTheme.SlatePale),
 
                 _ => throw new ArgumentOutOfRangeException(nameof(alertType), alertType, "نوع التنبيه غير معروف")
             };

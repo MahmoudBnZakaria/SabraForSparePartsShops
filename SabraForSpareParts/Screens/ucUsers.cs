@@ -125,7 +125,7 @@ namespace SabraForSpareParts.Screens
                 new Padding(0);
 
             sabraFlowLayoutPanelContainerOfCards.BackColor =
-                Color.FromArgb(248, 250, 252);
+                clsTheme.SurfaceAlt;
 
             sabraFlowLayoutPanelContainerOfCards.Resize -=
                 sabraFlowLayoutPanelContainerOfCards_Resize;
@@ -340,9 +340,9 @@ namespace SabraForSpareParts.Screens
                 FlatStyle =
                     FlatStyle.Flat,
                 BackColor =
-                    Color.FromArgb(37, 99, 235),
+                    clsTheme.Primary,
                 ForeColor =
-                    Color.White,
+                    clsTheme.Surface,
                 Cursor =
                     Cursors.Hand
             };
@@ -670,7 +670,7 @@ namespace SabraForSpareParts.Screens
             _emptyStatePanel = new Panel
             {
                 Height = 180,
-                BackColor = Color.White,
+                BackColor = clsTheme.Surface,
                 Margin = new Padding(8),
                 Visible = false
             };
@@ -679,7 +679,7 @@ namespace SabraForSpareParts.Screens
             {
                 IconChar = IconChar.UserSlash,
                 IconFont = IconFont.Auto,
-                IconColor = Color.FromArgb(148, 163, 184),
+                IconColor = clsTheme.TextMutedLight,
                 BackColor = Color.Transparent,
                 Size = new Size(55, 55),
                 SizeMode = PictureBoxSizeMode.Zoom,
@@ -690,7 +690,7 @@ namespace SabraForSpareParts.Screens
             {
                 Text = "لا يوجد مستخدمون مطابقون للبحث",
                 Font = FontCairo11Bold,
-                ForeColor = Color.FromArgb(100, 116, 139),
+                ForeColor = clsTheme.TextMuted,
                 AutoSize = false,
                 TextAlign = ContentAlignment.MiddleCenter,
                 RightToLeft = RightToLeft.Yes,
@@ -961,8 +961,8 @@ namespace SabraForSpareParts.Screens
                     AutoSize = false,
                     Width = 380,
                     Height = 60,
-                    ForeColor = Color.FromArgb(190, 35, 35),
-                    Font = new Font("Cairo", 9F, FontStyle.Bold)
+                    ForeColor = clsTheme.DangerDark,
+                    Font = clsTheme.Font(9F, FontStyle.Bold)
                 });
             }
 

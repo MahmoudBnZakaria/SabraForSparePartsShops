@@ -27,7 +27,7 @@
             // 
             // ucBottomBar1
             // 
-            ucBottomBar1.BackColor = Color.FromArgb(15, 23, 42);
+            ucBottomBar1.BackColor = clsTheme.Navy;
             ucBottomBar1.Dock = DockStyle.Bottom;
             ucBottomBar1.Location = new Point(0, 1005);
             ucBottomBar1.Margin = new Padding(0);
@@ -39,11 +39,11 @@
             // 
             ucMenue1.AutoScroll = true;
             ucMenue1.AutoScrollMinSize = new Size(280, 0);
-            ucMenue1.BackColor = Color.FromArgb(15, 23, 42);
+            ucMenue1.BackColor = clsTheme.Navy;
             ucMenue1.BorderColor = Color.Transparent;
             ucMenue1.Dock = DockStyle.Right;
-            ucMenue1.Font = new Font("Cairo", 10F);
-            ucMenue1.ForeColor = Color.FromArgb(40, 40, 40);
+            ucMenue1.Font = clsTheme.Font(10F);
+            ucMenue1.ForeColor = clsTheme.TextBodySoft;
             ucMenue1.Location = new Point(1493, 0);
             ucMenue1.Margin = new Padding(0);
             ucMenue1.Name = "ucMenue1";
@@ -54,18 +54,18 @@
             // 
             // pnlContent
             // 
-            pnlContent.BackColor = Color.WhiteSmoke;
-            pnlContent.BorderColor = Color.LightGray;
+            pnlContent.BackColor = clsTheme.SurfaceSoft;
+            pnlContent.BorderColor = clsTheme.BorderGray;
             pnlContent.BorderRadius = 15;
             pnlContent.BorderSize = 0;
             pnlContent.Dock = DockStyle.Fill;
             pnlContent.EnableHover = true;
-            pnlContent.ForeColor = Color.Black;
+            pnlContent.ForeColor = clsTheme.TextStrong;
             pnlContent.GradientAngle = 90F;
-            pnlContent.GradientBottomColor = Color.White;
-            pnlContent.GradientTopColor = Color.White;
-            pnlContent.HoverBackColor = Color.FromArgb(245, 248, 255);
-            pnlContent.HoverBorderColor = Color.FromArgb(37, 99, 235);
+            pnlContent.GradientBottomColor = clsTheme.Surface;
+            pnlContent.GradientTopColor = clsTheme.Surface;
+            pnlContent.HoverBackColor = clsTheme.SurfaceTint;
+            pnlContent.HoverBorderColor = clsTheme.Primary;
             pnlContent.HoverBorderSize = 2;
             pnlContent.Location = new Point(0, 0);
             pnlContent.Margin = new Padding(0);
@@ -75,7 +75,7 @@
             // 
             // pnlBody
             // 
-            pnlBody.BackColor = Color.WhiteSmoke;
+            pnlBody.BackColor = clsTheme.SurfaceSoft;
             pnlBody.Controls.Add(pnlContent);
             pnlBody.Controls.Add(ucMenue1);
             pnlBody.Dock = DockStyle.Fill;
@@ -88,13 +88,13 @@
             // ucTopBar1
             // 
             ucTopBar1.AutoScroll = true;
-            ucTopBar1.BackColor = Color.White;
-            ucTopBar1.BorderColor = Color.Gray;
+            ucTopBar1.BackColor = clsTheme.Surface;
+            ucTopBar1.BorderColor = clsTheme.TextGray;
             ucTopBar1.BorderSize = 4;
             ucTopBar1.BorderRadius = 0;
             ucTopBar1.Dock = DockStyle.Top;
-            ucTopBar1.Font = new Font("Cairo", 10F);
-            ucTopBar1.ForeColor = Color.FromArgb(40, 40, 40);
+            ucTopBar1.Font = clsTheme.Font(10F);
+            ucTopBar1.ForeColor = clsTheme.TextBodySoft;
             ucTopBar1.Location = new Point(0, 0);
             ucTopBar1.Margin = new Padding(0);
             ucTopBar1.MinimumSize = new Size(0, 83);
@@ -107,7 +107,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.White;
+            BackColor = clsTheme.Surface;
             ClientSize = new Size(1366, 768);
             WindowState = FormWindowState.Maximized;
             Controls.Add(pnlBody);

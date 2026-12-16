@@ -44,7 +44,7 @@
             // lblName
             // 
             lblName.AutoSize = true;
-            lblName.Font = new Font("Cairo", 9.75F);
+            lblName.Font = clsTheme.Font(9.75F);
             lblName.Location = new Point(34, 40);
             lblName.Name = "lblName";
             lblName.Size = new Size(110, 32);
@@ -53,7 +53,7 @@
             // 
             // txtName
             // 
-            txtName.Font = new Font("Cairo", 9.75F);
+            txtName.Font = clsTheme.Font(9.75F);
             txtName.Location = new Point(34, 87);
             txtName.Margin = new Padding(3, 4, 3, 4);
             txtName.Name = "txtName";
@@ -63,7 +63,7 @@
             // lblJob
             // 
             lblJob.AutoSize = true;
-            lblJob.Font = new Font("Cairo", 9.75F);
+            lblJob.Font = clsTheme.Font(9.75F);
             lblJob.Location = new Point(34, 153);
             lblJob.Name = "lblJob";
             lblJob.Size = new Size(73, 32);
@@ -73,7 +73,7 @@
             // cmbJob
             // 
             cmbJob.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbJob.Font = new Font("Cairo", 10F);
+            cmbJob.Font = clsTheme.Font(10F);
             cmbJob.FormattingEnabled = true;
             cmbJob.Location = new Point(34, 200);
             cmbJob.Margin = new Padding(3, 4, 3, 4);
@@ -84,7 +84,7 @@
             // lblDate
             // 
             lblDate.AutoSize = true;
-            lblDate.Font = new Font("Cairo", 9.75F);
+            lblDate.Font = clsTheme.Font(9.75F);
             lblDate.Location = new Point(34, 270);
             lblDate.Name = "lblDate";
             lblDate.Size = new Size(97, 32);
@@ -93,7 +93,7 @@
             // 
             // dtpDate
             // 
-            dtpDate.Font = new Font("Cairo", 9.75F);
+            dtpDate.Font = clsTheme.Font(9.75F);
             dtpDate.Format = DateTimePickerFormat.Short;
             dtpDate.Location = new Point(34, 316);
             dtpDate.Margin = new Padding(3, 4, 3, 4);
@@ -104,7 +104,7 @@
             // lblSalary
             // 
             lblSalary.AutoSize = true;
-            lblSalary.Font = new Font("Cairo", 9.75F);
+            lblSalary.Font = clsTheme.Font(9.75F);
             lblSalary.Location = new Point(34, 383);
             lblSalary.Name = "lblSalary";
             lblSalary.Size = new Size(53, 32);
@@ -113,7 +113,7 @@
             // 
             // txtSalary
             // 
-            txtSalary.Font = new Font("Cairo", 9.75F);
+            txtSalary.Font = clsTheme.Font(9.75F);
             txtSalary.Location = new Point(34, 430);
             txtSalary.Margin = new Padding(3, 4, 3, 4);
             txtSalary.Name = "txtSalary";
@@ -123,7 +123,7 @@
             // lblPhoneNumber
             // 
             lblPhoneNumber.AutoSize = true;
-            lblPhoneNumber.Font = new Font("Cairo", 9.75F);
+            lblPhoneNumber.Font = clsTheme.Font(9.75F);
             lblPhoneNumber.Location = new Point(34, 496);
             lblPhoneNumber.Name = "lblPhoneNumber";
             lblPhoneNumber.Size = new Size(100, 32);
@@ -132,7 +132,7 @@
             // 
             // txtPhoneNumber
             // 
-            txtPhoneNumber.Font = new Font("Cairo", 9.75F);
+            txtPhoneNumber.Font = clsTheme.Font(9.75F);
             txtPhoneNumber.Location = new Point(34, 543);
             txtPhoneNumber.Margin = new Padding(3, 4, 3, 4);
             txtPhoneNumber.Name = "txtPhoneNumber";
@@ -141,10 +141,10 @@
             // 
             // btnSave
             // 
-            btnSave.BackColor = Color.RoyalBlue;
+            btnSave.BackColor = clsTheme.AccentRoyal;
             btnSave.FlatStyle = FlatStyle.Flat;
-            btnSave.Font = new Font("Cairo", 9F, FontStyle.Bold);
-            btnSave.ForeColor = Color.White;
+            btnSave.Font = clsTheme.Font(9F, FontStyle.Bold);
+            btnSave.ForeColor = clsTheme.Surface;
             btnSave.Location = new Point(366, 630);
             btnSave.Margin = new Padding(3, 4, 3, 4);
             btnSave.Name = "btnSave";

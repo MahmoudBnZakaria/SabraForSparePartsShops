@@ -56,8 +56,8 @@
             // 
             lblBasicSalary.AutoSize = true;
             lblBasicSalary.BackColor = Color.Transparent;
-            lblBasicSalary.Font = new Font("Cairo", 12F);
-            lblBasicSalary.ForeColor = Color.DimGray;
+            lblBasicSalary.Font = clsTheme.Font(12F);
+            lblBasicSalary.ForeColor = clsTheme.TextDim;
             lblBasicSalary.Location = new Point(13, 58);
             lblBasicSalary.Name = "lblBasicSalary";
             lblBasicSalary.RightToLeft = RightToLeft.Yes;
@@ -70,7 +70,7 @@
             // 
             sabraLabel7.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             sabraLabel7.BackColor = Color.Transparent;
-            sabraLabel7.Font = new Font("Cairo", 12F);
+            sabraLabel7.Font = clsTheme.Font(12F);
             sabraLabel7.ForeColor = SystemColors.WindowFrame;
             sabraLabel7.Location = new Point(123, 58);
             sabraLabel7.Name = "sabraLabel7";
@@ -84,8 +84,8 @@
             // 
             lblAdvances.AutoSize = true;
             lblAdvances.BackColor = Color.Transparent;
-            lblAdvances.Font = new Font("Cairo", 12F);
-            lblAdvances.ForeColor = Color.DarkGoldenrod;
+            lblAdvances.Font = clsTheme.Font(12F);
+            lblAdvances.ForeColor = clsTheme.WarningDeep;
             lblAdvances.Location = new Point(13, 98);
             lblAdvances.Name = "lblAdvances";
             lblAdvances.RightToLeft = RightToLeft.Yes;
@@ -99,7 +99,7 @@
             sabraLabel2.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             sabraLabel2.AutoSize = true;
             sabraLabel2.BackColor = Color.Transparent;
-            sabraLabel2.Font = new Font("Cairo", 12F);
+            sabraLabel2.Font = clsTheme.Font(12F);
             sabraLabel2.ForeColor = SystemColors.WindowFrame;
             sabraLabel2.Location = new Point(211, 95);
             sabraLabel2.Name = "sabraLabel2";
@@ -113,8 +113,8 @@
             // 
             lblNetSalary.AutoSize = true;
             lblNetSalary.BackColor = Color.Transparent;
-            lblNetSalary.Font = new Font("Cairo", 12F);
-            lblNetSalary.ForeColor = Color.Green;
+            lblNetSalary.Font = clsTheme.Font(12F);
+            lblNetSalary.ForeColor = clsTheme.Success;
             lblNetSalary.Location = new Point(13, 135);
             lblNetSalary.Name = "lblNetSalary";
             lblNetSalary.RightToLeft = RightToLeft.Yes;
@@ -128,7 +128,7 @@
             sabraLabel4.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             sabraLabel4.AutoSize = true;
             sabraLabel4.BackColor = Color.Transparent;
-            sabraLabel4.Font = new Font("Cairo", 12F);
+            sabraLabel4.Font = clsTheme.Font(12F);
             sabraLabel4.ForeColor = SystemColors.WindowFrame;
             sabraLabel4.Location = new Point(206, 132);
             sabraLabel4.Name = "sabraLabel4";
@@ -142,16 +142,16 @@
             // 
             sbtnPay.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             sbtnPay.BackColor = SystemColors.GrayText;
-            sbtnPay.BorderColor = Color.DodgerBlue;
+            sbtnPay.BorderColor = clsTheme.AccentDodger;
             sbtnPay.BorderRadius = 20;
             sbtnPay.BorderSize = 0;
             sbtnPay.FlatAppearance.BorderSize = 0;
             sbtnPay.FlatStyle = FlatStyle.Flat;
-            sbtnPay.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnPay.ForeColor = Color.White;
-            sbtnPay.HoverColor = Color.DimGray;
+            sbtnPay.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnPay.ForeColor = clsTheme.Surface;
+            sbtnPay.HoverColor = clsTheme.TextDim;
             sbtnPay.IconChar = FontAwesome.Sharp.IconChar.Reply;
-            sbtnPay.IconColor = Color.Beige;
+            sbtnPay.IconColor = clsTheme.SurfaceCream;
             sbtnPay.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnPay.IconSize = 30;
             sbtnPay.ImageAlign = ContentAlignment.MiddleRight;
@@ -170,8 +170,8 @@
             AutoScaleDimensions = new SizeF(9F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScrollMinSize = new Size(0, 0);
-            BackColor = Color.White;
-            BorderColor = Color.RoyalBlue;
+            BackColor = clsTheme.Surface;
+            BorderColor = clsTheme.AccentRoyal;
             BorderRadius = 15;
             BorderSize = 1;
             Controls.Add(sbtnPay);

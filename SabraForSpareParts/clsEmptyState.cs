@@ -36,8 +36,8 @@ namespace SabraForSpareParts
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Text = "مفيش نتايج، جرّب كلمة تانية أو امسح الفلاتر.",
-                Font = new Font("Cairo", 11F, FontStyle.Regular),
-                ForeColor = Color.FromArgb(100, 116, 139),
+                Font = clsTheme.Font(11F, FontStyle.Regular),
+                ForeColor = clsTheme.TextMuted,
                 BackColor = grid.BackgroundColor,
                 Visible = false
             };

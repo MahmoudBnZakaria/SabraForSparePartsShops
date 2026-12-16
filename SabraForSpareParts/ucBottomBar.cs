@@ -71,8 +71,8 @@ namespace SabraForSpareParts
                 AutoSize = false,
                 Size = new Size(56, 30),
                 TextAlign = ContentAlignment.MiddleCenter,
-                ForeColor = Color.White,
-                Font = new Font("Cairo", 10F, FontStyle.Bold),
+                ForeColor = clsTheme.Surface,
+                Font = clsTheme.Font(10F, FontStyle.Bold),
                 Margin = new Padding(2, 0, 2, 0)
             };
 
@@ -112,9 +112,9 @@ namespace SabraForSpareParts
                 Text = text,
                 Size = new Size(34, 30),
                 FlatStyle = FlatStyle.Flat,
-                ForeColor = Color.White,
-                BackColor = Color.FromArgb(30, 41, 59),
-                Font = new Font("Cairo", 10F, FontStyle.Bold),
+                ForeColor = clsTheme.Surface,
+                BackColor = clsTheme.SlateStrong,
+                Font = clsTheme.Font(10F, FontStyle.Bold),
                 TabStop = true,
                 Margin = new Padding(2, 0, 2, 0)
             };

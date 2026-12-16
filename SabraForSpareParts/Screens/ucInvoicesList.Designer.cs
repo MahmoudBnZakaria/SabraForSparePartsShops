@@ -83,8 +83,8 @@ namespace SabraForSpareParts.Screens
             // 
             // sabraPanel1
             // 
-            sabraPanel1.BackColor = Color.White;
-            sabraPanel1.BorderColor = Color.LightGray;
+            sabraPanel1.BackColor = clsTheme.Surface;
+            sabraPanel1.BorderColor = clsTheme.BorderGray;
             sabraPanel1.BorderRadius = 15;
             sabraPanel1.BorderSize = 1;
             sabraPanel1.Controls.Add(sbtnAddNewInvoice);
@@ -95,12 +95,12 @@ namespace SabraForSpareParts.Screens
             sabraPanel1.Controls.Add(lblNumberOfInvoices);
             sabraPanel1.Dock = DockStyle.Top;
             sabraPanel1.EnableHover = true;
-            sabraPanel1.ForeColor = Color.Black;
+            sabraPanel1.ForeColor = clsTheme.TextStrong;
             sabraPanel1.GradientAngle = 90F;
-            sabraPanel1.GradientBottomColor = Color.White;
-            sabraPanel1.GradientTopColor = Color.White;
-            sabraPanel1.HoverBackColor = Color.FromArgb(245, 248, 255);
-            sabraPanel1.HoverBorderColor = Color.FromArgb(37, 99, 235);
+            sabraPanel1.GradientBottomColor = clsTheme.Surface;
+            sabraPanel1.GradientTopColor = clsTheme.Surface;
+            sabraPanel1.HoverBackColor = clsTheme.SurfaceTint;
+            sabraPanel1.HoverBorderColor = clsTheme.Primary;
             sabraPanel1.HoverBorderSize = 2;
             sabraPanel1.Location = new Point(10, 10);
             sabraPanel1.Name = "sabraPanel1";
@@ -109,23 +109,23 @@ namespace SabraForSpareParts.Screens
             // 
             // sbtnAddNewInvoice
             // 
-            sbtnAddNewInvoice.BackColor = Color.RoyalBlue;
-            sbtnAddNewInvoice.BorderColor = Color.DodgerBlue;
+            sbtnAddNewInvoice.BackColor = clsTheme.AccentRoyal;
+            sbtnAddNewInvoice.BorderColor = clsTheme.AccentDodger;
             sbtnAddNewInvoice.BorderRadius = 20;
             sbtnAddNewInvoice.BorderSize = 0;
             sbtnAddNewInvoice.FlatAppearance.BorderSize = 0;
             sbtnAddNewInvoice.FlatStyle = FlatStyle.Flat;
-            sbtnAddNewInvoice.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnAddNewInvoice.ForeColor = Color.White;
-            sbtnAddNewInvoice.HoverColor = Color.CornflowerBlue;
+            sbtnAddNewInvoice.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnAddNewInvoice.ForeColor = clsTheme.Surface;
+            sbtnAddNewInvoice.HoverColor = clsTheme.AccentSoft;
             sbtnAddNewInvoice.IconChar = FontAwesome.Sharp.IconChar.Add;
-            sbtnAddNewInvoice.IconColor = Color.White;
+            sbtnAddNewInvoice.IconColor = clsTheme.Surface;
             sbtnAddNewInvoice.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnAddNewInvoice.IconSize = 30;
             sbtnAddNewInvoice.ImageAlign = ContentAlignment.MiddleRight;
             sbtnAddNewInvoice.Location = new Point(47, 20);
             sbtnAddNewInvoice.Name = "sbtnAddNewInvoice";
-            sbtnAddNewInvoice.NormalColor = Color.RoyalBlue;
+            sbtnAddNewInvoice.NormalColor = clsTheme.AccentRoyal;
             sbtnAddNewInvoice.Size = new Size(151, 70);
             sbtnAddNewInvoice.TabIndex = 19;
             sbtnAddNewInvoice.Text = "فاتورة جديدة";
@@ -135,23 +135,23 @@ namespace SabraForSpareParts.Screens
             // 
             // sbtnPrint
             // 
-            sbtnPrint.BackColor = Color.DimGray;
-            sbtnPrint.BorderColor = Color.DodgerBlue;
+            sbtnPrint.BackColor = clsTheme.TextDim;
+            sbtnPrint.BorderColor = clsTheme.AccentDodger;
             sbtnPrint.BorderRadius = 20;
             sbtnPrint.BorderSize = 0;
             sbtnPrint.FlatAppearance.BorderSize = 0;
             sbtnPrint.FlatStyle = FlatStyle.Flat;
-            sbtnPrint.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnPrint.ForeColor = Color.White;
-            sbtnPrint.HoverColor = Color.CornflowerBlue;
+            sbtnPrint.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnPrint.ForeColor = clsTheme.Surface;
+            sbtnPrint.HoverColor = clsTheme.AccentSoft;
             sbtnPrint.IconChar = FontAwesome.Sharp.IconChar.Print;
-            sbtnPrint.IconColor = Color.Beige;
+            sbtnPrint.IconColor = clsTheme.SurfaceCream;
             sbtnPrint.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnPrint.IconSize = 30;
             sbtnPrint.ImageAlign = ContentAlignment.MiddleRight;
             sbtnPrint.Location = new Point(389, 35);
             sbtnPrint.Name = "sbtnPrint";
-            sbtnPrint.NormalColor = Color.DimGray;
+            sbtnPrint.NormalColor = clsTheme.TextDim;
             sbtnPrint.Padding = new Padding(10, 0, 10, 0);
             sbtnPrint.Size = new Size(127, 41);
             sbtnPrint.TabIndex = 18;
@@ -162,23 +162,23 @@ namespace SabraForSpareParts.Screens
             // 
             // sbtnExportAsExcel
             // 
-            sbtnExportAsExcel.BackColor = Color.Green;
-            sbtnExportAsExcel.BorderColor = Color.DodgerBlue;
+            sbtnExportAsExcel.BackColor = clsTheme.Success;
+            sbtnExportAsExcel.BorderColor = clsTheme.AccentDodger;
             sbtnExportAsExcel.BorderRadius = 20;
             sbtnExportAsExcel.BorderSize = 0;
             sbtnExportAsExcel.FlatAppearance.BorderSize = 0;
             sbtnExportAsExcel.FlatStyle = FlatStyle.Flat;
-            sbtnExportAsExcel.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnExportAsExcel.ForeColor = Color.White;
-            sbtnExportAsExcel.HoverColor = Color.CornflowerBlue;
+            sbtnExportAsExcel.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnExportAsExcel.ForeColor = clsTheme.Surface;
+            sbtnExportAsExcel.HoverColor = clsTheme.AccentSoft;
             sbtnExportAsExcel.IconChar = FontAwesome.Sharp.IconChar.FileUpload;
-            sbtnExportAsExcel.IconColor = Color.Beige;
+            sbtnExportAsExcel.IconColor = clsTheme.SurfaceCream;
             sbtnExportAsExcel.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnExportAsExcel.IconSize = 30;
             sbtnExportAsExcel.ImageAlign = ContentAlignment.MiddleRight;
             sbtnExportAsExcel.Location = new Point(218, 35);
             sbtnExportAsExcel.Name = "sbtnExportAsExcel";
-            sbtnExportAsExcel.NormalColor = Color.Green;
+            sbtnExportAsExcel.NormalColor = clsTheme.Success;
             sbtnExportAsExcel.Padding = new Padding(10, 0, 10, 0);
             sbtnExportAsExcel.Size = new Size(157, 41);
             sbtnExportAsExcel.TabIndex = 17;
@@ -192,9 +192,9 @@ namespace SabraForSpareParts.Screens
             icnDecreasedParts.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             icnDecreasedParts.BackColor = Color.Transparent;
             icnDecreasedParts.Flip = FontAwesome.Sharp.FlipOrientation.Horizontal;
-            icnDecreasedParts.ForeColor = Color.RoyalBlue;
+            icnDecreasedParts.ForeColor = clsTheme.AccentRoyal;
             icnDecreasedParts.IconChar = FontAwesome.Sharp.IconChar.FileInvoice;
-            icnDecreasedParts.IconColor = Color.RoyalBlue;
+            icnDecreasedParts.IconColor = clsTheme.AccentRoyal;
             icnDecreasedParts.IconFont = FontAwesome.Sharp.IconFont.Auto;
             icnDecreasedParts.IconSize = 65;
             icnDecreasedParts.Location = new Point(1523, 23);
@@ -209,8 +209,8 @@ namespace SabraForSpareParts.Screens
             slblTitleOfTopPanel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             slblTitleOfTopPanel.AutoSize = true;
             slblTitleOfTopPanel.BackColor = Color.Transparent;
-            slblTitleOfTopPanel.Font = new Font("Cairo", 18F, FontStyle.Bold);
-            slblTitleOfTopPanel.ForeColor = Color.FromArgb(40, 40, 40);
+            slblTitleOfTopPanel.Font = clsTheme.Font(18F, FontStyle.Bold);
+            slblTitleOfTopPanel.ForeColor = clsTheme.TextBodySoft;
             slblTitleOfTopPanel.Location = new Point(1296, 8);
             slblTitleOfTopPanel.Name = "slblTitleOfTopPanel";
             slblTitleOfTopPanel.RightToLeft = RightToLeft.Yes;
@@ -224,7 +224,7 @@ namespace SabraForSpareParts.Screens
             lblNumberOfInvoices.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblNumberOfInvoices.AutoSize = true;
             lblNumberOfInvoices.BackColor = Color.Transparent;
-            lblNumberOfInvoices.Font = new Font("Cairo", 12F);
+            lblNumberOfInvoices.Font = clsTheme.Font(12F);
             lblNumberOfInvoices.ForeColor = SystemColors.WindowFrame;
             lblNumberOfInvoices.Location = new Point(1319, 64);
             lblNumberOfInvoices.Name = "lblNumberOfInvoices";
@@ -237,8 +237,8 @@ namespace SabraForSpareParts.Screens
             // spnlDataGridViewOPtions
             // 
             spnlDataGridViewOPtions.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            spnlDataGridViewOPtions.BackColor = Color.White;
-            spnlDataGridViewOPtions.BorderColor = Color.LightGray;
+            spnlDataGridViewOPtions.BackColor = clsTheme.Surface;
+            spnlDataGridViewOPtions.BorderColor = clsTheme.BorderGray;
             spnlDataGridViewOPtions.BorderRadius = 15;
             spnlDataGridViewOPtions.BorderSize = 1;
             spnlDataGridViewOPtions.Controls.Add(cmbPaymentStatus);
@@ -250,12 +250,12 @@ namespace SabraForSpareParts.Screens
             spnlDataGridViewOPtions.Controls.Add(smbxPeriod);
             spnlDataGridViewOPtions.Controls.Add(stxbxInvoiceNumber);
             spnlDataGridViewOPtions.EnableHover = true;
-            spnlDataGridViewOPtions.ForeColor = Color.Black;
+            spnlDataGridViewOPtions.ForeColor = clsTheme.TextStrong;
             spnlDataGridViewOPtions.GradientAngle = 90F;
-            spnlDataGridViewOPtions.GradientBottomColor = Color.White;
-            spnlDataGridViewOPtions.GradientTopColor = Color.White;
-            spnlDataGridViewOPtions.HoverBackColor = Color.FromArgb(245, 248, 255);
-            spnlDataGridViewOPtions.HoverBorderColor = Color.FromArgb(37, 99, 235);
+            spnlDataGridViewOPtions.GradientBottomColor = clsTheme.Surface;
+            spnlDataGridViewOPtions.GradientTopColor = clsTheme.Surface;
+            spnlDataGridViewOPtions.HoverBackColor = clsTheme.SurfaceTint;
+            spnlDataGridViewOPtions.HoverBorderColor = clsTheme.Primary;
             spnlDataGridViewOPtions.HoverBorderSize = 2;
             spnlDataGridViewOPtions.Location = new Point(10, 271);
             spnlDataGridViewOPtions.Margin = new Padding(20);
@@ -266,12 +266,12 @@ namespace SabraForSpareParts.Screens
             // cmbPaymentStatus
             // 
             cmbPaymentStatus.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            cmbPaymentStatus.BackColor = Color.WhiteSmoke;
+            cmbPaymentStatus.BackColor = clsTheme.SurfaceSoft;
             cmbPaymentStatus.DrawMode = DrawMode.OwnerDrawFixed;
             cmbPaymentStatus.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPaymentStatus.FlatStyle = FlatStyle.Flat;
-            cmbPaymentStatus.Font = new Font("Cairo", 10F);
-            cmbPaymentStatus.ForeColor = Color.FromArgb(64, 64, 64);
+            cmbPaymentStatus.Font = clsTheme.Font(10F);
+            cmbPaymentStatus.ForeColor = clsTheme.TextBody;
             cmbPaymentStatus.FormattingEnabled = true;
             cmbPaymentStatus.ItemHeight = 30;
             cmbPaymentStatus.Items.AddRange(new object[] { "كل الحالات", "مدفوع بالكامل", "مدفوع جزئي", "آجل" });
@@ -287,8 +287,8 @@ namespace SabraForSpareParts.Screens
             sabraLabel4.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             sabraLabel4.AutoSize = true;
             sabraLabel4.BackColor = Color.Transparent;
-            sabraLabel4.Font = new Font("Cairo Black", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel4.ForeColor = Color.DimGray;
+            sabraLabel4.Font = clsTheme.FontBlack(10.2F, FontStyle.Bold);
+            sabraLabel4.ForeColor = clsTheme.TextDim;
             sabraLabel4.Location = new Point(1005, 41);
             sabraLabel4.Margin = new Padding(0);
             sabraLabel4.Name = "sabraLabel4";
@@ -303,8 +303,8 @@ namespace SabraForSpareParts.Screens
             sabraLabel3.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             sabraLabel3.AutoSize = true;
             sabraLabel3.BackColor = Color.Transparent;
-            sabraLabel3.Font = new Font("Cairo Black", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel3.ForeColor = Color.DimGray;
+            sabraLabel3.Font = clsTheme.FontBlack(10.2F, FontStyle.Bold);
+            sabraLabel3.ForeColor = clsTheme.TextDim;
             sabraLabel3.Location = new Point(667, 41);
             sabraLabel3.Margin = new Padding(0);
             sabraLabel3.Name = "sabraLabel3";
@@ -318,66 +318,66 @@ namespace SabraForSpareParts.Screens
             // 
             dtpTo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             dtpTo.BackColor = Color.Transparent;
-            dtpTo.BorderColor = Color.FromArgb(220, 225, 230);
+            dtpTo.BorderColor = clsTheme.BorderSoft;
             dtpTo.BorderRadius = 12;
             dtpTo.BorderSize = 1;
             dtpTo.Checked = true;
             dtpTo.DateFormat = "dddd، dd MMMM yyyy";
-            dtpTo.FocusedBorderColor = Color.FromArgb(0, 120, 212);
-            dtpTo.Font = new Font("Cairo", 10F);
+            dtpTo.FocusedBorderColor = clsTheme.AccentBlue;
+            dtpTo.Font = clsTheme.Font(10F);
             dtpTo.Location = new Point(389, 37);
             dtpTo.MinimumSize = new Size(180, 45);
             dtpTo.Name = "dtpTo";
             dtpTo.RightToLeft = RightToLeft.Yes;
             dtpTo.ShowCheckBox = false;
             dtpTo.Size = new Size(275, 45);
-            dtpTo.SkinColor = Color.White;
+            dtpTo.SkinColor = clsTheme.Surface;
             dtpTo.TabIndex = 19;
-            dtpTo.TextColor = Color.FromArgb(45, 45, 45);
+            dtpTo.TextColor = clsTheme.TextBodyDim;
             dtpTo.Value = new DateTime(2026, 8, 30, 0, 0, 0, 0);
             // 
             // dtpFrom
             // 
             dtpFrom.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             dtpFrom.BackColor = Color.Transparent;
-            dtpFrom.BorderColor = Color.FromArgb(220, 225, 230);
+            dtpFrom.BorderColor = clsTheme.BorderSoft;
             dtpFrom.BorderRadius = 12;
             dtpFrom.BorderSize = 1;
             dtpFrom.Checked = true;
             dtpFrom.DateFormat = "dddd، dd MMMM yyyy";
-            dtpFrom.FocusedBorderColor = Color.FromArgb(0, 120, 212);
-            dtpFrom.Font = new Font("Cairo", 10F);
+            dtpFrom.FocusedBorderColor = clsTheme.AccentBlue;
+            dtpFrom.Font = clsTheme.Font(10F);
             dtpFrom.Location = new Point(727, 37);
             dtpFrom.MinimumSize = new Size(180, 45);
             dtpFrom.Name = "dtpFrom";
             dtpFrom.RightToLeft = RightToLeft.Yes;
             dtpFrom.ShowCheckBox = false;
             dtpFrom.Size = new Size(275, 45);
-            dtpFrom.SkinColor = Color.White;
+            dtpFrom.SkinColor = clsTheme.Surface;
             dtpFrom.TabIndex = 15;
-            dtpFrom.TextColor = Color.FromArgb(45, 45, 45);
+            dtpFrom.TextColor = clsTheme.TextBodyDim;
             dtpFrom.Value = new DateTime(2026, 8, 30, 0, 0, 0, 0);
             // 
             // btnSearch
             // 
             btnSearch.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
-            btnSearch.BackColor = Color.RoyalBlue;
-            btnSearch.BorderColor = Color.DodgerBlue;
+            btnSearch.BackColor = clsTheme.AccentRoyal;
+            btnSearch.BorderColor = clsTheme.AccentDodger;
             btnSearch.BorderRadius = 10;
             btnSearch.BorderSize = 0;
             btnSearch.FlatAppearance.BorderSize = 0;
             btnSearch.FlatStyle = FlatStyle.Flat;
-            btnSearch.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            btnSearch.ForeColor = Color.White;
-            btnSearch.HoverColor = Color.CornflowerBlue;
+            btnSearch.Font = clsTheme.Font(10F, FontStyle.Bold);
+            btnSearch.ForeColor = clsTheme.Surface;
+            btnSearch.HoverColor = clsTheme.AccentSoft;
             btnSearch.IconChar = FontAwesome.Sharp.IconChar.Search;
-            btnSearch.IconColor = Color.White;
+            btnSearch.IconColor = clsTheme.Surface;
             btnSearch.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnSearch.IconSize = 30;
             btnSearch.ImageAlign = ContentAlignment.MiddleRight;
             btnSearch.Location = new Point(13, 31);
             btnSearch.Name = "btnSearch";
-            btnSearch.NormalColor = Color.RoyalBlue;
+            btnSearch.NormalColor = clsTheme.AccentRoyal;
             btnSearch.Size = new Size(117, 70);
             btnSearch.TabIndex = 18;
             btnSearch.Text = "بحث";
@@ -388,12 +388,12 @@ namespace SabraForSpareParts.Screens
             // smbxPeriod
             // 
             smbxPeriod.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            smbxPeriod.BackColor = Color.WhiteSmoke;
+            smbxPeriod.BackColor = clsTheme.SurfaceSoft;
             smbxPeriod.DrawMode = DrawMode.OwnerDrawFixed;
             smbxPeriod.DropDownStyle = ComboBoxStyle.DropDownList;
             smbxPeriod.FlatStyle = FlatStyle.Flat;
-            smbxPeriod.Font = new Font("Cairo", 10F);
-            smbxPeriod.ForeColor = Color.FromArgb(64, 64, 64);
+            smbxPeriod.Font = clsTheme.Font(10F);
+            smbxPeriod.ForeColor = clsTheme.TextBody;
             smbxPeriod.FormattingEnabled = true;
             smbxPeriod.ItemHeight = 30;
             smbxPeriod.Items.AddRange(new object[] { "كل الفترات", "اليوم", "هذا الإسبوع", "هذا الشهر " });
@@ -407,10 +407,10 @@ namespace SabraForSpareParts.Screens
             // stxbxInvoiceNumber
             // 
             stxbxInvoiceNumber.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            stxbxInvoiceNumber.BackColor = Color.WhiteSmoke;
+            stxbxInvoiceNumber.BackColor = clsTheme.SurfaceSoft;
             stxbxInvoiceNumber.BorderSize = 2;
-            stxbxInvoiceNumber.Font = new Font("Cairo", 10F);
-            stxbxInvoiceNumber.ForeColor = Color.FromArgb(64, 64, 64);
+            stxbxInvoiceNumber.Font = clsTheme.Font(10F);
+            stxbxInvoiceNumber.ForeColor = clsTheme.TextBody;
             stxbxInvoiceNumber.Location = new Point(1345, 38);
             stxbxInvoiceNumber.Name = "stxbxInvoiceNumber";
             stxbxInvoiceNumber.Padding = new Padding(10, 7, 10, 7);
@@ -428,20 +428,20 @@ namespace SabraForSpareParts.Screens
             // 
             // pnlUnpaidInvoices
             // 
-            pnlUnpaidInvoices.BackColor = Color.White;
-            pnlUnpaidInvoices.BorderColor = Color.LightGray;
+            pnlUnpaidInvoices.BackColor = clsTheme.Surface;
+            pnlUnpaidInvoices.BorderColor = clsTheme.BorderGray;
             pnlUnpaidInvoices.BorderRadius = 15;
             pnlUnpaidInvoices.BorderSize = 1;
             pnlUnpaidInvoices.Controls.Add(iconPictureBox4);
             pnlUnpaidInvoices.Controls.Add(lblUnpaidInvoicesDisc);
             pnlUnpaidInvoices.Controls.Add(lblTotalInvoice);
             pnlUnpaidInvoices.EnableHover = true;
-            pnlUnpaidInvoices.ForeColor = Color.Black;
+            pnlUnpaidInvoices.ForeColor = clsTheme.TextStrong;
             pnlUnpaidInvoices.GradientAngle = 90F;
-            pnlUnpaidInvoices.GradientBottomColor = Color.White;
-            pnlUnpaidInvoices.GradientTopColor = Color.White;
-            pnlUnpaidInvoices.HoverBackColor = Color.FromArgb(245, 248, 255);
-            pnlUnpaidInvoices.HoverBorderColor = Color.FromArgb(37, 99, 235);
+            pnlUnpaidInvoices.GradientBottomColor = clsTheme.Surface;
+            pnlUnpaidInvoices.GradientTopColor = clsTheme.Surface;
+            pnlUnpaidInvoices.HoverBackColor = clsTheme.SurfaceTint;
+            pnlUnpaidInvoices.HoverBorderColor = clsTheme.Primary;
             pnlUnpaidInvoices.HoverBorderSize = 2;
             pnlUnpaidInvoices.Location = new Point(1280, 16);
             pnlUnpaidInvoices.Margin = new Padding(16);
@@ -454,9 +454,9 @@ namespace SabraForSpareParts.Screens
             iconPictureBox4.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             iconPictureBox4.BackColor = Color.Transparent;
             iconPictureBox4.Flip = FontAwesome.Sharp.FlipOrientation.Horizontal;
-            iconPictureBox4.ForeColor = Color.RoyalBlue;
+            iconPictureBox4.ForeColor = clsTheme.AccentRoyal;
             iconPictureBox4.IconChar = FontAwesome.Sharp.IconChar.FileInvoiceDollar;
-            iconPictureBox4.IconColor = Color.RoyalBlue;
+            iconPictureBox4.IconColor = clsTheme.AccentRoyal;
             iconPictureBox4.IconFont = FontAwesome.Sharp.IconFont.Auto;
             iconPictureBox4.IconSize = 65;
             iconPictureBox4.Location = new Point(227, 12);
@@ -471,8 +471,8 @@ namespace SabraForSpareParts.Screens
             lblUnpaidInvoicesDisc.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblUnpaidInvoicesDisc.AutoSize = true;
             lblUnpaidInvoicesDisc.BackColor = Color.Transparent;
-            lblUnpaidInvoicesDisc.Font = new Font("Cairo", 10F);
-            lblUnpaidInvoicesDisc.ForeColor = Color.DimGray;
+            lblUnpaidInvoicesDisc.Font = clsTheme.Font(10F);
+            lblUnpaidInvoicesDisc.ForeColor = clsTheme.TextDim;
             lblUnpaidInvoicesDisc.Location = new Point(65, 46);
             lblUnpaidInvoicesDisc.Margin = new Padding(0);
             lblUnpaidInvoicesDisc.Name = "lblUnpaidInvoicesDisc";
@@ -486,8 +486,8 @@ namespace SabraForSpareParts.Screens
             // 
             lblTotalInvoice.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblTotalInvoice.BackColor = Color.Transparent;
-            lblTotalInvoice.Font = new Font("Cairo", 12F, FontStyle.Bold);
-            lblTotalInvoice.ForeColor = Color.RoyalBlue;
+            lblTotalInvoice.Font = clsTheme.Font(12F, FontStyle.Bold);
+            lblTotalInvoice.ForeColor = clsTheme.AccentRoyal;
             lblTotalInvoice.IsTitle = true;
             lblTotalInvoice.Location = new Point(5, 14);
             lblTotalInvoice.Margin = new Padding(0);
@@ -501,20 +501,20 @@ namespace SabraForSpareParts.Screens
             // 
             // pnlLowStock
             // 
-            pnlLowStock.BackColor = Color.White;
-            pnlLowStock.BorderColor = Color.LightGray;
+            pnlLowStock.BackColor = clsTheme.Surface;
+            pnlLowStock.BorderColor = clsTheme.BorderGray;
             pnlLowStock.BorderRadius = 15;
             pnlLowStock.BorderSize = 1;
             pnlLowStock.Controls.Add(lblLowStockPartsDisc);
             pnlLowStock.Controls.Add(lblTotalSales);
             pnlLowStock.Controls.Add(iconPictureBox1);
             pnlLowStock.EnableHover = true;
-            pnlLowStock.ForeColor = Color.Black;
+            pnlLowStock.ForeColor = clsTheme.TextStrong;
             pnlLowStock.GradientAngle = 90F;
-            pnlLowStock.GradientBottomColor = Color.White;
-            pnlLowStock.GradientTopColor = Color.White;
-            pnlLowStock.HoverBackColor = Color.FromArgb(245, 248, 255);
-            pnlLowStock.HoverBorderColor = Color.FromArgb(37, 99, 235);
+            pnlLowStock.GradientBottomColor = clsTheme.Surface;
+            pnlLowStock.GradientTopColor = clsTheme.Surface;
+            pnlLowStock.HoverBackColor = clsTheme.SurfaceTint;
+            pnlLowStock.HoverBorderColor = clsTheme.Primary;
             pnlLowStock.HoverBorderSize = 2;
             pnlLowStock.Location = new Point(884, 15);
             pnlLowStock.Margin = new Padding(15);
@@ -527,8 +527,8 @@ namespace SabraForSpareParts.Screens
             lblLowStockPartsDisc.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblLowStockPartsDisc.AutoSize = true;
             lblLowStockPartsDisc.BackColor = Color.Transparent;
-            lblLowStockPartsDisc.Font = new Font("Cairo Black", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblLowStockPartsDisc.ForeColor = Color.DimGray;
+            lblLowStockPartsDisc.Font = clsTheme.FontBlack(10.2F, FontStyle.Bold);
+            lblLowStockPartsDisc.ForeColor = clsTheme.TextDim;
             lblLowStockPartsDisc.Location = new Point(85, 47);
             lblLowStockPartsDisc.Margin = new Padding(0);
             lblLowStockPartsDisc.Name = "lblLowStockPartsDisc";
@@ -542,8 +542,8 @@ namespace SabraForSpareParts.Screens
             // 
             lblTotalSales.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblTotalSales.BackColor = Color.Transparent;
-            lblTotalSales.Font = new Font("Cairo", 12F, FontStyle.Bold);
-            lblTotalSales.ForeColor = Color.Green;
+            lblTotalSales.Font = clsTheme.Font(12F, FontStyle.Bold);
+            lblTotalSales.ForeColor = clsTheme.Success;
             lblTotalSales.IsTitle = true;
             lblTotalSales.Location = new Point(24, 14);
             lblTotalSales.Margin = new Padding(0);
@@ -560,9 +560,9 @@ namespace SabraForSpareParts.Screens
             iconPictureBox1.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             iconPictureBox1.BackColor = Color.Transparent;
             iconPictureBox1.Flip = FontAwesome.Sharp.FlipOrientation.Horizontal;
-            iconPictureBox1.ForeColor = Color.Green;
+            iconPictureBox1.ForeColor = clsTheme.Success;
             iconPictureBox1.IconChar = FontAwesome.Sharp.IconChar.MoneyBills;
-            iconPictureBox1.IconColor = Color.Green;
+            iconPictureBox1.IconColor = clsTheme.Success;
             iconPictureBox1.IconFont = FontAwesome.Sharp.IconFont.Auto;
             iconPictureBox1.IconSize = 60;
             iconPictureBox1.Location = new Point(237, 7);
@@ -574,20 +574,20 @@ namespace SabraForSpareParts.Screens
             // 
             // pnlNetProfit
             // 
-            pnlNetProfit.BackColor = Color.White;
-            pnlNetProfit.BorderColor = Color.LightGray;
+            pnlNetProfit.BackColor = clsTheme.Surface;
+            pnlNetProfit.BorderColor = clsTheme.BorderGray;
             pnlNetProfit.BorderRadius = 15;
             pnlNetProfit.BorderSize = 1;
             pnlNetProfit.Controls.Add(sabraLabel2);
             pnlNetProfit.Controls.Add(lblCollected);
             pnlNetProfit.Controls.Add(iconPictureBox3);
             pnlNetProfit.EnableHover = true;
-            pnlNetProfit.ForeColor = Color.Black;
+            pnlNetProfit.ForeColor = clsTheme.TextStrong;
             pnlNetProfit.GradientAngle = 90F;
-            pnlNetProfit.GradientBottomColor = Color.White;
-            pnlNetProfit.GradientTopColor = Color.White;
-            pnlNetProfit.HoverBackColor = Color.FromArgb(245, 248, 255);
-            pnlNetProfit.HoverBorderColor = Color.FromArgb(37, 99, 235);
+            pnlNetProfit.GradientBottomColor = clsTheme.Surface;
+            pnlNetProfit.GradientTopColor = clsTheme.Surface;
+            pnlNetProfit.HoverBackColor = clsTheme.SurfaceTint;
+            pnlNetProfit.HoverBorderColor = clsTheme.Primary;
             pnlNetProfit.HoverBorderSize = 2;
             pnlNetProfit.Location = new Point(487, 15);
             pnlNetProfit.Margin = new Padding(15);
@@ -600,8 +600,8 @@ namespace SabraForSpareParts.Screens
             sabraLabel2.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             sabraLabel2.AutoSize = true;
             sabraLabel2.BackColor = Color.Transparent;
-            sabraLabel2.Font = new Font("Cairo Black", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel2.ForeColor = Color.DimGray;
+            sabraLabel2.Font = clsTheme.FontBlack(10.2F, FontStyle.Bold);
+            sabraLabel2.ForeColor = clsTheme.TextDim;
             sabraLabel2.Location = new Point(97, 47);
             sabraLabel2.Margin = new Padding(0);
             sabraLabel2.Name = "sabraLabel2";
@@ -615,8 +615,8 @@ namespace SabraForSpareParts.Screens
             // 
             lblCollected.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblCollected.BackColor = Color.Transparent;
-            lblCollected.Font = new Font("Cairo", 12F, FontStyle.Bold);
-            lblCollected.ForeColor = Color.Green;
+            lblCollected.Font = clsTheme.Font(12F, FontStyle.Bold);
+            lblCollected.ForeColor = clsTheme.Success;
             lblCollected.IsTitle = true;
             lblCollected.Location = new Point(38, 14);
             lblCollected.Margin = new Padding(0);
@@ -633,9 +633,9 @@ namespace SabraForSpareParts.Screens
             iconPictureBox3.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             iconPictureBox3.BackColor = Color.Transparent;
             iconPictureBox3.Flip = FontAwesome.Sharp.FlipOrientation.Horizontal;
-            iconPictureBox3.ForeColor = Color.Green;
+            iconPictureBox3.ForeColor = clsTheme.Success;
             iconPictureBox3.IconChar = FontAwesome.Sharp.IconChar.MoneyBill1;
-            iconPictureBox3.IconColor = Color.Green;
+            iconPictureBox3.IconColor = clsTheme.Success;
             iconPictureBox3.IconFont = FontAwesome.Sharp.IconFont.Auto;
             iconPictureBox3.IconSize = 60;
             iconPictureBox3.Location = new Point(240, 7);
@@ -647,20 +647,20 @@ namespace SabraForSpareParts.Screens
             // 
             // sabraPanel2
             // 
-            sabraPanel2.BackColor = Color.White;
-            sabraPanel2.BorderColor = Color.LightGray;
+            sabraPanel2.BackColor = clsTheme.Surface;
+            sabraPanel2.BorderColor = clsTheme.BorderGray;
             sabraPanel2.BorderRadius = 15;
             sabraPanel2.BorderSize = 1;
             sabraPanel2.Controls.Add(sabraLabel1);
             sabraPanel2.Controls.Add(lblOutstandingDebts);
             sabraPanel2.Controls.Add(iconPictureBox2);
             sabraPanel2.EnableHover = true;
-            sabraPanel2.ForeColor = Color.Black;
+            sabraPanel2.ForeColor = clsTheme.TextStrong;
             sabraPanel2.GradientAngle = 90F;
-            sabraPanel2.GradientBottomColor = Color.White;
-            sabraPanel2.GradientTopColor = Color.White;
-            sabraPanel2.HoverBackColor = Color.FromArgb(245, 248, 255);
-            sabraPanel2.HoverBorderColor = Color.FromArgb(37, 99, 235);
+            sabraPanel2.GradientBottomColor = clsTheme.Surface;
+            sabraPanel2.GradientTopColor = clsTheme.Surface;
+            sabraPanel2.HoverBackColor = clsTheme.SurfaceTint;
+            sabraPanel2.HoverBorderColor = clsTheme.Primary;
             sabraPanel2.HoverBorderSize = 2;
             sabraPanel2.Location = new Point(90, 15);
             sabraPanel2.Margin = new Padding(15);
@@ -673,8 +673,8 @@ namespace SabraForSpareParts.Screens
             sabraLabel1.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             sabraLabel1.AutoSize = true;
             sabraLabel1.BackColor = Color.Transparent;
-            sabraLabel1.Font = new Font("Cairo Black", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel1.ForeColor = Color.DimGray;
+            sabraLabel1.Font = clsTheme.FontBlack(10.2F, FontStyle.Bold);
+            sabraLabel1.ForeColor = clsTheme.TextDim;
             sabraLabel1.Location = new Point(83, 47);
             sabraLabel1.Margin = new Padding(0);
             sabraLabel1.Name = "sabraLabel1";
@@ -688,7 +688,7 @@ namespace SabraForSpareParts.Screens
             // 
             lblOutstandingDebts.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblOutstandingDebts.BackColor = Color.Transparent;
-            lblOutstandingDebts.Font = new Font("Cairo", 12F, FontStyle.Bold);
+            lblOutstandingDebts.Font = clsTheme.Font(12F, FontStyle.Bold);
             lblOutstandingDebts.ForeColor = Color.DarkRed;
             lblOutstandingDebts.IsTitle = true;
             lblOutstandingDebts.Location = new Point(44, 14);
@@ -706,9 +706,9 @@ namespace SabraForSpareParts.Screens
             iconPictureBox2.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             iconPictureBox2.BackColor = Color.Transparent;
             iconPictureBox2.Flip = FontAwesome.Sharp.FlipOrientation.Horizontal;
-            iconPictureBox2.ForeColor = Color.Brown;
+            iconPictureBox2.ForeColor = clsTheme.DangerBrown;
             iconPictureBox2.IconChar = FontAwesome.Sharp.IconChar.MoneyCheckDollar;
-            iconPictureBox2.IconColor = Color.Brown;
+            iconPictureBox2.IconColor = clsTheme.DangerBrown;
             iconPictureBox2.IconFont = FontAwesome.Sharp.IconFont.Auto;
             iconPictureBox2.IconSize = 60;
             iconPictureBox2.Location = new Point(240, 7);
@@ -746,71 +746,71 @@ namespace SabraForSpareParts.Screens
             dgvInvoicesList.AllowUserToAddRows = false;
             dgvInvoicesList.AllowUserToDeleteRows = false;
             dgvInvoicesList.AllowUserToResizeRows = false;
-            dataGridViewCellStyle1.BackColor = Color.FromArgb(248, 250, 252);
-            dataGridViewCellStyle1.ForeColor = Color.FromArgb(51, 65, 85);
-            dataGridViewCellStyle1.SelectionBackColor = Color.FromArgb(30, 58, 138);
-            dataGridViewCellStyle1.SelectionForeColor = Color.White;
+            dataGridViewCellStyle1.BackColor = clsTheme.SurfaceAlt;
+            dataGridViewCellStyle1.ForeColor = clsTheme.SlateMid;
+            dataGridViewCellStyle1.SelectionBackColor = clsTheme.PrimaryDark;
+            dataGridViewCellStyle1.SelectionForeColor = clsTheme.Surface;
             dgvInvoicesList.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
             dgvInvoicesList.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             dgvInvoicesList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvInvoicesList.BackgroundColor = Color.White;
+            dgvInvoicesList.BackgroundColor = clsTheme.Surface;
             dgvInvoicesList.BorderStyle = BorderStyle.None;
-            dgvInvoicesList.ButtonBackColor = Color.White;
-            dgvInvoicesList.ButtonForeColor = Color.FromArgb(51, 65, 85);
-            dgvInvoicesList.ButtonHoverColor = Color.FromArgb(238, 242, 255);
+            dgvInvoicesList.ButtonBackColor = clsTheme.Surface;
+            dgvInvoicesList.ButtonForeColor = clsTheme.SlateMid;
+            dgvInvoicesList.ButtonHoverColor = clsTheme.PrimaryTint;
             dgvInvoicesList.CellBorderStyle = DataGridViewCellBorderStyle.None;
             dgvInvoicesList.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle2.BackColor = Color.FromArgb(248, 250, 252);
-            dataGridViewCellStyle2.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            dataGridViewCellStyle2.ForeColor = Color.FromArgb(30, 41, 59);
+            dataGridViewCellStyle2.BackColor = clsTheme.SurfaceAlt;
+            dataGridViewCellStyle2.Font = clsTheme.Font(10F, FontStyle.Bold);
+            dataGridViewCellStyle2.ForeColor = clsTheme.SlateStrong;
             dataGridViewCellStyle2.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle2.SelectionBackColor = Color.FromArgb(248, 250, 252);
-            dataGridViewCellStyle2.SelectionForeColor = Color.FromArgb(30, 41, 59);
+            dataGridViewCellStyle2.SelectionBackColor = clsTheme.SurfaceAlt;
+            dataGridViewCellStyle2.SelectionForeColor = clsTheme.SlateStrong;
             dataGridViewCellStyle2.WrapMode = DataGridViewTriState.True;
             dgvInvoicesList.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             dgvInvoicesList.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle3.BackColor = Color.White;
-            dataGridViewCellStyle3.Font = new Font("Cairo", 10F);
-            dataGridViewCellStyle3.ForeColor = Color.FromArgb(51, 65, 85);
+            dataGridViewCellStyle3.BackColor = clsTheme.Surface;
+            dataGridViewCellStyle3.Font = clsTheme.Font(10F);
+            dataGridViewCellStyle3.ForeColor = clsTheme.SlateMid;
             dataGridViewCellStyle3.Padding = new Padding(8, 0, 8, 0);
-            dataGridViewCellStyle3.SelectionBackColor = Color.FromArgb(30, 58, 138);
-            dataGridViewCellStyle3.SelectionForeColor = Color.White;
+            dataGridViewCellStyle3.SelectionBackColor = clsTheme.PrimaryDark;
+            dataGridViewCellStyle3.SelectionForeColor = clsTheme.Surface;
             dataGridViewCellStyle3.WrapMode = DataGridViewTriState.False;
             dgvInvoicesList.DefaultCellStyle = dataGridViewCellStyle3;
-            dgvInvoicesList.EditableCellBackColor = Color.White;
-            dgvInvoicesList.EditableCellBorderColor = Color.FromArgb(203, 213, 225);
+            dgvInvoicesList.EditableCellBackColor = clsTheme.Surface;
+            dgvInvoicesList.EditableCellBorderColor = clsTheme.BorderStrong;
             dgvInvoicesList.EditMode = DataGridViewEditMode.EditOnEnter;
             dgvInvoicesList.EnableHeadersVisualStyles = false;
-            dgvInvoicesList.Font = new Font("Cairo", 10F);
-            dgvInvoicesList.GridColor = Color.FromArgb(226, 232, 240);
-            dgvInvoicesList.GridLineCustomColor = Color.FromArgb(226, 232, 240);
-            dgvInvoicesList.HeaderBackColor = Color.FromArgb(248, 250, 252);
-            dgvInvoicesList.HeaderForeColor = Color.FromArgb(30, 41, 59);
+            dgvInvoicesList.Font = clsTheme.Font(10F);
+            dgvInvoicesList.GridColor = clsTheme.Border;
+            dgvInvoicesList.GridLineCustomColor = clsTheme.Border;
+            dgvInvoicesList.HeaderBackColor = clsTheme.SurfaceAlt;
+            dgvInvoicesList.HeaderForeColor = clsTheme.SlateStrong;
             dgvInvoicesList.HeaderHeight = 4;
-            dgvInvoicesList.HoverBackColor = Color.FromArgb(241, 245, 249);
+            dgvInvoicesList.HoverBackColor = clsTheme.SlatePale;
             dgvInvoicesList.Location = new Point(10, 424);
             dgvInvoicesList.MultiSelect = false;
             dgvInvoicesList.Name = "dgvInvoicesList";
             dgvInvoicesList.ReadOnly = true;
             dgvInvoicesList.RightToLeft = RightToLeft.Yes;
-            dgvInvoicesList.RowAlternateBackColor = Color.FromArgb(248, 250, 252);
-            dgvInvoicesList.RowBackColor = Color.White;
-            dgvInvoicesList.RowForeColor = Color.FromArgb(51, 65, 85);
+            dgvInvoicesList.RowAlternateBackColor = clsTheme.SurfaceAlt;
+            dgvInvoicesList.RowBackColor = clsTheme.Surface;
+            dgvInvoicesList.RowForeColor = clsTheme.SlateMid;
             dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle4.BackColor = SystemColors.Control;
-            dataGridViewCellStyle4.Font = new Font("Cairo", 10F);
+            dataGridViewCellStyle4.Font = clsTheme.Font(10F);
             dataGridViewCellStyle4.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle4.SelectionBackColor = Color.FromArgb(30, 58, 138);
-            dataGridViewCellStyle4.SelectionForeColor = Color.White;
+            dataGridViewCellStyle4.SelectionBackColor = clsTheme.PrimaryDark;
+            dataGridViewCellStyle4.SelectionForeColor = clsTheme.Surface;
             dataGridViewCellStyle4.WrapMode = DataGridViewTriState.True;
             dgvInvoicesList.RowHeadersDefaultCellStyle = dataGridViewCellStyle4;
             dgvInvoicesList.RowHeadersVisible = false;
             dgvInvoicesList.RowHeadersWidth = 51;
             dgvInvoicesList.RowTemplate.Height = 42;
-            dgvInvoicesList.SelectionBackColor = Color.FromArgb(30, 58, 138);
-            dgvInvoicesList.SelectionForeColor = Color.White;
+            dgvInvoicesList.SelectionBackColor = clsTheme.PrimaryDark;
+            dgvInvoicesList.SelectionForeColor = clsTheme.Surface;
             dgvInvoicesList.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvInvoicesList.Size = new Size(1608, 603);
             dgvInvoicesList.TabIndex = 15;

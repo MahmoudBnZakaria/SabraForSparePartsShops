@@ -26,7 +26,7 @@
             // lblPositionName
             // 
             this.lblPositionName.AutoSize = true;
-            this.lblPositionName.Font = new System.Drawing.Font("Cairo", 10F);
+            this.lblPositionName.Font = clsTheme.Font(10F);
             this.lblPositionName.Location = new System.Drawing.Point(25, 25);
             this.lblPositionName.Name = "lblPositionName";
             this.lblPositionName.Size = new System.Drawing.Size(85, 26);
@@ -35,7 +35,7 @@
             // 
             // txtPositionName
             // 
-            this.txtPositionName.Font = new System.Drawing.Font("Cairo", 10F);
+            this.txtPositionName.Font = clsTheme.Font(10F);
             this.txtPositionName.Location = new System.Drawing.Point(25, 55);
             this.txtPositionName.Name = "txtPositionName";
             this.txtPositionName.Size = new System.Drawing.Size(330, 32);
@@ -43,11 +43,11 @@
             // 
             // btnSave
             // 
-            this.btnSave.BackColor = System.Drawing.Color.RoyalBlue;
+            this.btnSave.BackColor = clsTheme.AccentRoyal;
             this.btnSave.FlatAppearance.BorderSize = 0;
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSave.Font = new System.Drawing.Font("Cairo", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnSave.ForeColor = System.Drawing.Color.White;
+            this.btnSave.Font = clsTheme.Font(9.5F, FontStyle.Bold);
+            this.btnSave.ForeColor = clsTheme.Surface;
             this.btnSave.Location = new System.Drawing.Point(255, 110);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(100, 38);
@@ -58,11 +58,11 @@
             // 
             // btnCancel
             // 
-            this.btnCancel.BackColor = System.Drawing.Color.Gray;
+            this.btnCancel.BackColor = clsTheme.TextGray;
             this.btnCancel.FlatAppearance.BorderSize = 0;
             this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCancel.Font = new System.Drawing.Font("Cairo", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnCancel.ForeColor = System.Drawing.Color.White;
+            this.btnCancel.Font = clsTheme.Font(9.5F, FontStyle.Bold);
+            this.btnCancel.ForeColor = clsTheme.Surface;
             this.btnCancel.Location = new System.Drawing.Point(145, 110);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(100, 38);

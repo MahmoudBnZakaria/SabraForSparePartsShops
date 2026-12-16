@@ -584,7 +584,7 @@ namespace SabraForSpareParts.Screens
             {
                 case "بيع":
                     e.CellStyle.ForeColor =
-                        Color.Firebrick;
+                        clsTheme.DangerDeep;
                     break;
 
                 case "شراء":
@@ -599,7 +599,7 @@ namespace SabraForSpareParts.Screens
 
                 case "تعديل":
                     e.CellStyle.ForeColor =
-                        Color.RoyalBlue;
+                        clsTheme.AccentRoyal;
                     break;
             }
 

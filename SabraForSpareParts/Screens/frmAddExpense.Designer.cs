@@ -35,7 +35,7 @@
             // lblCategory
             // 
             this.lblCategory.AutoSize = true;
-            this.lblCategory.Font = new System.Drawing.Font("Cairo", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCategory.Font = clsTheme.Font(9.75F, FontStyle.Regular);
             this.lblCategory.Location = new System.Drawing.Point(30, 25);
             this.lblCategory.Name = "lblCategory";
             this.lblCategory.Size = new System.Drawing.Size(91, 24);
@@ -46,7 +46,7 @@
             // 
             this.cmbCategory.DisplayMember = "CategoryName";
             this.cmbCategory.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbCategory.Font = new System.Drawing.Font("Cairo", 10F);
+            this.cmbCategory.Font = clsTheme.Font(10F);
             this.cmbCategory.FormattingEnabled = true;
             this.cmbCategory.Location = new System.Drawing.Point(30, 60);
             this.cmbCategory.Name = "cmbCategory";
@@ -57,7 +57,7 @@
             // lblDate
             // 
             this.lblDate.AutoSize = true;
-            this.lblDate.Font = new System.Drawing.Font("Cairo", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblDate.Font = clsTheme.Font(9.75F, FontStyle.Regular);
             this.lblDate.Location = new System.Drawing.Point(30, 110);
             this.lblDate.Name = "lblDate";
             this.lblDate.Size = new System.Drawing.Size(45, 24);
@@ -66,7 +66,7 @@
             // 
             // dtpDate
             // 
-            this.dtpDate.Font = new System.Drawing.Font("Cairo", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dtpDate.Font = clsTheme.Font(9.75F, FontStyle.Regular);
             this.dtpDate.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpDate.Location = new System.Drawing.Point(30, 145);
             this.dtpDate.Name = "dtpDate";
@@ -76,7 +76,7 @@
             // lblAmount
             // 
             this.lblAmount.AutoSize = true;
-            this.lblAmount.Font = new System.Drawing.Font("Cairo", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblAmount.Font = clsTheme.Font(9.75F, FontStyle.Regular);
             this.lblAmount.Location = new System.Drawing.Point(30, 195);
             this.lblAmount.Name = "lblAmount";
             this.lblAmount.Size = new System.Drawing.Size(45, 24);
@@ -85,7 +85,7 @@
             // 
             // txtAmount
             // 
-            this.txtAmount.Font = new System.Drawing.Font("Cairo", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtAmount.Font = clsTheme.Font(9.75F, FontStyle.Regular);
             this.txtAmount.Location = new System.Drawing.Point(30, 230);
             this.txtAmount.Name = "txtAmount";
             this.txtAmount.Size = new System.Drawing.Size(440, 32);
@@ -94,7 +94,7 @@
             // lblPaidBy
             // 
             this.lblPaidBy.AutoSize = true;
-            this.lblPaidBy.Font = new System.Drawing.Font("Cairo", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblPaidBy.Font = clsTheme.Font(9.75F, FontStyle.Regular);
             this.lblPaidBy.Location = new System.Drawing.Point(30, 280);
             this.lblPaidBy.Name = "lblPaidBy";
             this.lblPaidBy.Size = new System.Drawing.Size(76, 24);
@@ -105,7 +105,7 @@
             // 
             this.cmbPaidBy.DisplayMember = "FullName";
             this.cmbPaidBy.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbPaidBy.Font = new System.Drawing.Font("Cairo", 10F);
+            this.cmbPaidBy.Font = clsTheme.Font(10F);
             this.cmbPaidBy.FormattingEnabled = true;
             this.cmbPaidBy.Location = new System.Drawing.Point(30, 315);
             this.cmbPaidBy.Name = "cmbPaidBy";
@@ -116,7 +116,7 @@
             // lblPaymentMethod
             // 
             this.lblPaymentMethod.AutoSize = true;
-            this.lblPaymentMethod.Font = new System.Drawing.Font("Cairo", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblPaymentMethod.Font = clsTheme.Font(9.75F, FontStyle.Regular);
             this.lblPaymentMethod.Location = new System.Drawing.Point(30, 365);
             this.lblPaymentMethod.Name = "lblPaymentMethod";
             this.lblPaymentMethod.Size = new System.Drawing.Size(71, 24);
@@ -127,7 +127,7 @@
             // 
             this.cmbPaymentMethod.DisplayMember = "MethodName";
             this.cmbPaymentMethod.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbPaymentMethod.Font = new System.Drawing.Font("Cairo", 10F);
+            this.cmbPaymentMethod.Font = clsTheme.Font(10F);
             this.cmbPaymentMethod.FormattingEnabled = true;
             this.cmbPaymentMethod.Location = new System.Drawing.Point(30, 400);
             this.cmbPaymentMethod.Name = "cmbPaymentMethod";
@@ -138,7 +138,7 @@
             // lblNotes
             // 
             this.lblNotes.AutoSize = true;
-            this.lblNotes.Font = new System.Drawing.Font("Cairo", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNotes.Font = clsTheme.Font(9.75F, FontStyle.Regular);
             this.lblNotes.Location = new System.Drawing.Point(30, 450);
             this.lblNotes.Name = "lblNotes";
             this.lblNotes.Size = new System.Drawing.Size(58, 24);
@@ -147,7 +147,7 @@
             // 
             // txtNotes
             // 
-            this.txtNotes.Font = new System.Drawing.Font("Cairo", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtNotes.Font = clsTheme.Font(9.75F, FontStyle.Regular);
             this.txtNotes.Location = new System.Drawing.Point(30, 485);
             this.txtNotes.Name = "txtNotes";
             this.txtNotes.Size = new System.Drawing.Size(440, 32);
@@ -155,10 +155,10 @@
             // 
             // btnSave
             // 
-            this.btnSave.BackColor = System.Drawing.Color.RoyalBlue;
+            this.btnSave.BackColor = clsTheme.AccentRoyal;
             this.btnSave.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSave.Font = new System.Drawing.Font("Cairo", 9F, System.Drawing.FontStyle.Bold);
-            this.btnSave.ForeColor = System.Drawing.Color.White;
+            this.btnSave.Font = clsTheme.Font(9F, FontStyle.Bold);
+            this.btnSave.ForeColor = clsTheme.Surface;
             this.btnSave.Location = new System.Drawing.Point(340, 525);
             this.btnSave.Name = "btnSave";
             this.btnSave.Size = new System.Drawing.Size(130, 40);

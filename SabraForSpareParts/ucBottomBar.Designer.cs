@@ -38,8 +38,8 @@
             // lblUser
             // 
             lblUser.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            lblUser.Font = new Font("Cairo", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblUser.ForeColor = Color.FromArgb(92, 115, 134);
+            lblUser.Font = clsTheme.Font(10F, FontStyle.Regular);
+            lblUser.ForeColor = clsTheme.SlateMuted;
             lblUser.Location = new Point(1176, 0);
             lblUser.Name = "lblUser";
             lblUser.Size = new Size(264, 38);
@@ -50,8 +50,8 @@
             // lblCurrentScreenName
             // 
             lblCurrentScreenName.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            lblCurrentScreenName.Font = new Font("Cairo", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblCurrentScreenName.ForeColor = Color.FromArgb(92, 115, 134);
+            lblCurrentScreenName.Font = clsTheme.Font(10F, FontStyle.Regular);
+            lblCurrentScreenName.ForeColor = clsTheme.SlateMuted;
             lblCurrentScreenName.Location = new Point(608, 0);
             lblCurrentScreenName.Name = "lblCurrentScreenName";
             lblCurrentScreenName.Size = new Size(517, 38);
@@ -63,7 +63,7 @@
             // 
             lblTime.AutoSize = true;
             lblTime.Font = new Font("Cairo", 16.2F, FontStyle.Regular, GraphicsUnit.Point, 178);
-            lblTime.ForeColor = Color.FromArgb(92, 115, 134);
+            lblTime.ForeColor = clsTheme.SlateMuted;
             lblTime.Location = new Point(3, -4);
             lblTime.Name = "lblTime";
             lblTime.Size = new Size(131, 53);
@@ -79,7 +79,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(15, 23, 42);
+            BackColor = clsTheme.Navy;
             Controls.Add(lblTime);
             Controls.Add(lblCurrentScreenName);
             Controls.Add(lblUser);

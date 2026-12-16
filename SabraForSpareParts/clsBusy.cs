@@ -31,8 +31,8 @@ namespace SabraForSpareParts
                 AutoSize = false,
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Cairo", 12F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(37, 99, 235)
+                Font = clsTheme.Font(12F, FontStyle.Bold),
+                ForeColor = clsTheme.Primary
             };
 
             overlay.Controls.Add(label);

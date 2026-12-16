@@ -168,7 +168,7 @@ namespace SabraForSpareParts
                 }
 
                 // رسم خط فاصل سميك أسفل الترويسة
-                e.Graphics.DrawLine(new Pen(Color.Black, 2), x, y, x + totalWidth, y);
+                e.Graphics.DrawLine(new Pen(clsTheme.TextStrong, 2), x, y, x + totalWidth, y);
 
                 y += 30; // مسافة كبيرة ومريحة قبل طباعة عنوان الجدول "القطع المطلوبة"
             }

@@ -187,8 +187,8 @@ namespace SabraForSpareParts
             {
                 Text = "مفيش فلاتر مفعّلة",
                 AutoSize = true,
-                Font = new Font(clsAppFonts.FamilyName, 9F, FontStyle.Regular),
-                ForeColor = Color.FromArgb(148, 163, 184),
+                Font = clsTheme.Font(9F, FontStyle.Regular),
+                ForeColor = clsTheme.TextMutedLight,
                 Margin = new Padding(4, 6, 4, 0)
             };
         }
@@ -203,7 +203,7 @@ namespace SabraForSpareParts
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(232, 240, 254),
                 ForeColor = Color.FromArgb(29, 78, 216),
-                Font = new Font(clsAppFonts.FamilyName, 9F, FontStyle.Bold),
+                Font = clsTheme.Font(9F, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 Margin = new Padding(4, 3, 4, 3),
                 Padding = new Padding(8, 0, 8, 0),
@@ -229,7 +229,7 @@ namespace SabraForSpareParts
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(254, 226, 226),
                 ForeColor = Color.FromArgb(185, 28, 28),
-                Font = new Font(clsAppFonts.FamilyName, 9F, FontStyle.Bold),
+                Font = clsTheme.Font(9F, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 Margin = new Padding(12, 3, 4, 3),
                 Padding = new Padding(8, 0, 8, 0),

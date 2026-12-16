@@ -72,10 +72,10 @@ namespace SabraForSpareParts
 
             DoubleBuffered = true;
 
-            Font = new Font("Cairo", 10F, FontStyle.Regular);
+            Font = clsTheme.Font(10F, FontStyle.Regular);
 
-            BackColor = Color.WhiteSmoke;
-            ForeColor = Color.FromArgb(40, 40, 40);
+            BackColor = clsTheme.SurfaceSoft;
+            ForeColor = clsTheme.TextBodySoft;
 
             Margin = new Padding(0);
             // التخطيط الداخلي (clsScreenLayout) بيضيف ٢٨ من كل ناحية، فكان الإجمالي ٣٨.

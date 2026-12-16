@@ -13,9 +13,9 @@ namespace SabraForSpareParts
     {
         private int borderSize = 0;
         private int borderRadius = 20;
-        private Color borderColor = Color.DodgerBlue;
-        private Color hoverColor = Color.CornflowerBlue;
-        private Color normalColor = Color.RoyalBlue;
+        private Color borderColor = clsTheme.AccentDodger;
+        private Color hoverColor = clsTheme.AccentSoft;
+        private Color normalColor = clsTheme.AccentRoyal;
 
         [Category("Custom Properties")]
         public int BorderSize
@@ -63,7 +63,7 @@ namespace SabraForSpareParts
             this.FlatAppearance.BorderSize = 0;
             this.Size = new Size(150, 40);
             this.BackColor = normalColor;
-            this.ForeColor = Color.White;
+            this.ForeColor = clsTheme.Surface;
             this.Font = new Font("Cairo", 10F, FontStyle.Bold, GraphicsUnit.Point);
         }
 

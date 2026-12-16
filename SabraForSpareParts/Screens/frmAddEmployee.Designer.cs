@@ -36,7 +36,7 @@
             // lblName
             // 
             lblName.AutoSize = true;
-            lblName.Font = new Font("Cairo", 10F);
+            lblName.Font = clsTheme.Font(10F);
             lblName.Location = new Point(30, 20);
             lblName.Name = "lblName";
             lblName.Size = new Size(110, 32);
@@ -45,7 +45,7 @@
             // 
             // txtName
             // 
-            txtName.Font = new Font("Cairo", 10F);
+            txtName.Font = clsTheme.Font(10F);
             txtName.Location = new Point(30, 50);
             txtName.Name = "txtName";
             txtName.Size = new Size(420, 39);
@@ -54,7 +54,7 @@
             // lblJob
             // 
             lblJob.AutoSize = true;
-            lblJob.Font = new Font("Cairo", 10F);
+            lblJob.Font = clsTheme.Font(10F);
             lblJob.Location = new Point(30, 95);
             lblJob.Name = "lblJob";
             lblJob.Size = new Size(73, 32);
@@ -64,7 +64,7 @@
             // cmbJob
             // 
             cmbJob.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbJob.Font = new Font("Cairo", 10F);
+            cmbJob.Font = clsTheme.Font(10F);
             cmbJob.FormattingEnabled = true;
             cmbJob.Location = new Point(30, 125);
             cmbJob.Name = "cmbJob";
@@ -74,7 +74,7 @@
             // lblDate
             // 
             lblDate.AutoSize = true;
-            lblDate.Font = new Font("Cairo", 10F);
+            lblDate.Font = clsTheme.Font(10F);
             lblDate.Location = new Point(30, 170);
             lblDate.Name = "lblDate";
             lblDate.Size = new Size(97, 32);
@@ -83,7 +83,7 @@
             // 
             // dtpDate
             // 
-            dtpDate.Font = new Font("Cairo", 10F);
+            dtpDate.Font = clsTheme.Font(10F);
             dtpDate.Format = DateTimePickerFormat.Short;
             dtpDate.Location = new Point(30, 200);
             dtpDate.Name = "dtpDate";
@@ -93,7 +93,7 @@
             // lblSalary
             // 
             lblSalary.AutoSize = true;
-            lblSalary.Font = new Font("Cairo", 10F);
+            lblSalary.Font = clsTheme.Font(10F);
             lblSalary.Location = new Point(30, 245);
             lblSalary.Name = "lblSalary";
             lblSalary.Size = new Size(53, 32);
@@ -102,7 +102,7 @@
             // 
             // txtSalary
             // 
-            txtSalary.Font = new Font("Cairo", 10F);
+            txtSalary.Font = clsTheme.Font(10F);
             txtSalary.Location = new Point(30, 275);
             txtSalary.Name = "txtSalary";
             txtSalary.Size = new Size(420, 39);
@@ -111,7 +111,7 @@
             // lblPhoneNumber
             // 
             lblPhoneNumber.AutoSize = true;
-            lblPhoneNumber.Font = new Font("Cairo", 10F);
+            lblPhoneNumber.Font = clsTheme.Font(10F);
             lblPhoneNumber.Location = new Point(30, 320);
             lblPhoneNumber.Name = "lblPhoneNumber";
             lblPhoneNumber.Size = new Size(100, 32);
@@ -120,7 +120,7 @@
             // 
             // txtPhoneNumber
             // 
-            txtPhoneNumber.Font = new Font("Cairo", 10F);
+            txtPhoneNumber.Font = clsTheme.Font(10F);
             txtPhoneNumber.Location = new Point(30, 350);
             txtPhoneNumber.Name = "txtPhoneNumber";
             txtPhoneNumber.Size = new Size(420, 39);
@@ -129,7 +129,7 @@
             // lblNationalID
             // 
             lblNationalID.AutoSize = true;
-            lblNationalID.Font = new Font("Cairo", 10F);
+            lblNationalID.Font = clsTheme.Font(10F);
             lblNationalID.Location = new Point(30, 395);
             lblNationalID.Name = "lblNationalID";
             lblNationalID.Size = new Size(111, 32);
@@ -138,7 +138,7 @@
             // 
             // txtNationalID
             // 
-            txtNationalID.Font = new Font("Cairo", 10F);
+            txtNationalID.Font = clsTheme.Font(10F);
             txtNationalID.Location = new Point(30, 425);
             txtNationalID.Name = "txtNationalID";
             txtNationalID.Size = new Size(420, 39);
@@ -146,11 +146,11 @@
             // 
             // btnSave
             // 
-            btnSave.BackColor = Color.RoyalBlue;
+            btnSave.BackColor = clsTheme.AccentRoyal;
             btnSave.FlatAppearance.BorderSize = 0;
             btnSave.FlatStyle = FlatStyle.Flat;
-            btnSave.Font = new Font("Cairo", 9F, FontStyle.Bold);
-            btnSave.ForeColor = Color.White;
+            btnSave.Font = clsTheme.Font(9F, FontStyle.Bold);
+            btnSave.ForeColor = clsTheme.Surface;
             btnSave.Location = new Point(350, 480);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(100, 40);
@@ -163,8 +163,8 @@
             // 
             AddPosition.BackColor = SystemColors.Control;
             AddPosition.FlatStyle = FlatStyle.Flat;
-            AddPosition.Font = new Font("Cairo", 9F, FontStyle.Bold);
-            AddPosition.ForeColor = Color.Black;
+            AddPosition.Font = clsTheme.Font(9F, FontStyle.Bold);
+            AddPosition.ForeColor = clsTheme.TextStrong;
             AddPosition.Location = new Point(30, 474);
             AddPosition.Margin = new Padding(3, 4, 3, 4);
             AddPosition.Name = "AddPosition";

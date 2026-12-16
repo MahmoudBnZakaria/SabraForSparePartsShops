@@ -37,23 +37,23 @@
             // 
             // sbtnPurchaseOrder
             // 
-            sbtnPurchaseOrder.BackColor = Color.RoyalBlue;
-            sbtnPurchaseOrder.BorderColor = Color.DodgerBlue;
+            sbtnPurchaseOrder.BackColor = clsTheme.AccentRoyal;
+            sbtnPurchaseOrder.BorderColor = clsTheme.AccentDodger;
             sbtnPurchaseOrder.BorderRadius = 20;
             sbtnPurchaseOrder.BorderSize = 0;
             sbtnPurchaseOrder.FlatAppearance.BorderSize = 0;
             sbtnPurchaseOrder.FlatStyle = FlatStyle.Flat;
-            sbtnPurchaseOrder.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnPurchaseOrder.ForeColor = Color.White;
-            sbtnPurchaseOrder.HoverColor = Color.CornflowerBlue;
+            sbtnPurchaseOrder.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnPurchaseOrder.ForeColor = clsTheme.Surface;
+            sbtnPurchaseOrder.HoverColor = clsTheme.AccentSoft;
             sbtnPurchaseOrder.IconChar = FontAwesome.Sharp.IconChar.MoneyBill1;
-            sbtnPurchaseOrder.IconColor = Color.Beige;
+            sbtnPurchaseOrder.IconColor = clsTheme.SurfaceCream;
             sbtnPurchaseOrder.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnPurchaseOrder.IconSize = 35;
             sbtnPurchaseOrder.ImageAlign = ContentAlignment.MiddleRight;
             sbtnPurchaseOrder.Location = new Point(21, 19);
             sbtnPurchaseOrder.Name = "sbtnPurchaseOrder";
-            sbtnPurchaseOrder.NormalColor = Color.RoyalBlue;
+            sbtnPurchaseOrder.NormalColor = clsTheme.AccentRoyal;
             sbtnPurchaseOrder.Padding = new Padding(10, 0, 10, 0);
             sbtnPurchaseOrder.Size = new Size(153, 55);
             sbtnPurchaseOrder.TabIndex = 10;
@@ -65,7 +65,7 @@
             // icnDecreasedParts
             // 
             icnDecreasedParts.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            icnDecreasedParts.BackColor = Color.FromArgb(254, 242, 242);
+            icnDecreasedParts.BackColor = clsTheme.DangerTint;
             icnDecreasedParts.Flip = FontAwesome.Sharp.FlipOrientation.Horizontal;
             icnDecreasedParts.ForeColor = Color.FromArgb(232, 18, 36);
             icnDecreasedParts.IconChar = FontAwesome.Sharp.IconChar.Warning;
@@ -85,8 +85,8 @@
             lblInventoryInfo.BackColor = Color.Transparent;
             lblInventoryInfo.BorderColor = Color.Transparent;
             lblInventoryInfo.BorderRadius = 0;
-            lblInventoryInfo.Font = new Font("Cairo", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblInventoryInfo.ForeColor = Color.FromArgb(71, 85, 105);
+            lblInventoryInfo.Font = clsTheme.Font(9F, FontStyle.Regular);
+            lblInventoryInfo.ForeColor = clsTheme.SlateSoft;
             lblInventoryInfo.Location = new Point(1174, 51);
             lblInventoryInfo.Name = "lblInventoryInfo";
             lblInventoryInfo.RightToLeft = RightToLeft.Yes;
@@ -99,9 +99,9 @@
             // 
             slblAlertRowTiltle.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             slblAlertRowTiltle.BackColor = Color.Transparent;
-            slblAlertRowTiltle.BorderColor = Color.Black;
-            slblAlertRowTiltle.Font = new Font("Cairo", 10F);
-            slblAlertRowTiltle.ForeColor = Color.Black;
+            slblAlertRowTiltle.BorderColor = clsTheme.TextStrong;
+            slblAlertRowTiltle.Font = clsTheme.Font(10F);
+            slblAlertRowTiltle.ForeColor = clsTheme.TextStrong;
             slblAlertRowTiltle.Location = new Point(1116, 19);
             slblAlertRowTiltle.Margin = new Padding(0);
             slblAlertRowTiltle.Name = "slblAlertRowTiltle";
@@ -116,7 +116,7 @@
             AutoScaleDimensions = new SizeF(9F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScrollMinSize = new Size(0, 0);
-            BackColor = Color.White;
+            BackColor = clsTheme.Surface;
             BorderRadius = 20;
             Controls.Add(slblAlertRowTiltle);
             Controls.Add(lblInventoryInfo);

@@ -24,15 +24,15 @@ namespace SabraForSpareParts.Screens
 
             if (stockQty == 0)
             {
-                lblStock.ForeColor = Color.FromArgb(220, 38, 38);
+                lblStock.ForeColor = clsTheme.Danger;
             }
             else if (stockQty <= 2)
             {
-                lblStock.ForeColor = Color.FromArgb(220, 38, 38);
+                lblStock.ForeColor = clsTheme.Danger;
             }
             else
             {
-                lblStock.ForeColor = Color.FromArgb(217, 119, 6);
+                lblStock.ForeColor = clsTheme.Warning;
             }
         }
     }

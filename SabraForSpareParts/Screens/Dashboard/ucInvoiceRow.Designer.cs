@@ -39,8 +39,8 @@
             lblCustomerName.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblCustomerName.AutoSize = true;
             lblCustomerName.BackColor = Color.Transparent;
-            lblCustomerName.Font = new Font("Cairo", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblCustomerName.ForeColor = Color.FromArgb(71, 85, 105);
+            lblCustomerName.Font = clsTheme.Font(9F, FontStyle.Regular);
+            lblCustomerName.ForeColor = clsTheme.SlateSoft;
             lblCustomerName.Location = new Point(153, 8);
             lblCustomerName.Name = "lblCustomerName";
             lblCustomerName.RightToLeft = RightToLeft.Yes;
@@ -53,8 +53,8 @@
             // 
             lblAmount.AutoSize = true;
             lblAmount.BackColor = Color.Transparent;
-            lblAmount.Font = new Font("Cairo", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblAmount.ForeColor = Color.FromArgb(15, 23, 42);
+            lblAmount.Font = clsTheme.Font(9F, FontStyle.Bold);
+            lblAmount.ForeColor = clsTheme.Navy;
             lblAmount.Location = new Point(76, 7);
             lblAmount.Name = "lblAmount";
             lblAmount.RightToLeft = RightToLeft.Yes;
@@ -66,11 +66,11 @@
             // lblInvoiceID
             // 
             lblInvoiceID.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblInvoiceID.BackColor = Color.FromArgb(239, 246, 255);
+            lblInvoiceID.BackColor = clsTheme.InfoTint;
             lblInvoiceID.BorderColor = Color.Transparent;
             lblInvoiceID.BorderRadius = 14;
-            lblInvoiceID.Font = new Font("Cairo", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblInvoiceID.ForeColor = Color.FromArgb(37, 99, 235);
+            lblInvoiceID.Font = clsTheme.Font(8.5F, FontStyle.Bold);
+            lblInvoiceID.ForeColor = clsTheme.Primary;
             lblInvoiceID.Location = new Point(244, 9);
             lblInvoiceID.Name = "lblInvoiceID";
             lblInvoiceID.RightToLeft = RightToLeft.Yes;
@@ -84,7 +84,7 @@
             lblStatus.BackColor = Color.FromArgb(236, 253, 245);
             lblStatus.BorderColor = Color.Transparent;
             lblStatus.BorderRadius = 14;
-            lblStatus.Font = new Font("Cairo", 8.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblStatus.Font = clsTheme.Font(8.5F, FontStyle.Bold);
             lblStatus.ForeColor = Color.FromArgb(5, 150, 105);
             lblStatus.Location = new Point(10, 8);
             lblStatus.Name = "lblStatus";
@@ -98,7 +98,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.White;
+            BackColor = clsTheme.Surface;
             Controls.Add(lblStatus);
             Controls.Add(lblInvoiceID);
             Controls.Add(lblAmount);

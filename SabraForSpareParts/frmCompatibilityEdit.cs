@@ -59,9 +59,9 @@ namespace SabraForSpareParts
             MinimizeBox = false;
             ShowInTaskbar = false;
             ClientSize = new Size(540, 400);
-            BackColor = Color.FromArgb(15, 23, 42);
-            ForeColor = Color.WhiteSmoke;
-            Font = new Font(CairoFontName, 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            BackColor = clsTheme.Navy;
+            ForeColor = clsTheme.SurfaceSoft;
+            Font = clsTheme.Font(11F, FontStyle.Regular);
             RightToLeft = RightToLeft.Yes;
             RightToLeftLayout = true;
             KeyPreview = true;
@@ -79,9 +79,9 @@ namespace SabraForSpareParts
                 Location = new Point(20, 82),
                 Size = new Size(490, 30),
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Font = new Font(CairoFontName, 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0),
-                BackColor = Color.FromArgb(30, 41, 59),
-                ForeColor = Color.WhiteSmoke,
+                Font = clsTheme.Font(10.5F, FontStyle.Regular),
+                BackColor = clsTheme.SlateStrong,
+                ForeColor = clsTheme.SurfaceSoft,
                 TabIndex = 0,
                 AccessibleName = "القطعة"
             };
@@ -119,7 +119,7 @@ namespace SabraForSpareParts
             var lblYearsHint = MakeLabel("مثال: 2018-2023 أو 2019", 9F, FontStyle.Regular);
             lblYearsHint.Location = new Point(275, 214);
             lblYearsHint.Size = new Size(235, 22);
-            lblYearsHint.ForeColor = Color.FromArgb(148, 163, 184);
+            lblYearsHint.ForeColor = clsTheme.TextMutedLight;
 
             _lblStatus = MakeLabel(string.Empty, 9.5F, FontStyle.Regular);
             _lblStatus.Location = new Point(20, 250);
@@ -260,26 +260,26 @@ namespace SabraForSpareParts
         {
             Text = text,
             Font = new Font(CairoFontName, size, style, GraphicsUnit.Point, 0),
-            ForeColor = Color.WhiteSmoke,
+            ForeColor = clsTheme.SurfaceSoft,
             BackColor = Color.Transparent,
             AutoSize = false
         };
 
         private static TextBox MakeTextBox() => new()
         {
-            Font = new Font(CairoFontName, 11F, FontStyle.Regular, GraphicsUnit.Point, 0),
-            BackColor = Color.FromArgb(30, 41, 59),
-            ForeColor = Color.WhiteSmoke,
+            Font = clsTheme.Font(11F, FontStyle.Regular),
+            BackColor = clsTheme.SlateStrong,
+            ForeColor = clsTheme.SurfaceSoft,
             BorderStyle = BorderStyle.FixedSingle
         };
 
         private static Button MakeButton(string text, bool primary) => new()
         {
             Text = text,
-            Font = new Font(CairoFontName, 10F, FontStyle.Bold, GraphicsUnit.Point, 0),
+            Font = clsTheme.Font(10F, FontStyle.Bold),
             FlatStyle = FlatStyle.Flat,
-            BackColor = primary ? Color.FromArgb(37, 99, 235) : Color.FromArgb(51, 65, 85),
-            ForeColor = Color.WhiteSmoke,
+            BackColor = primary ? clsTheme.Primary : clsTheme.SlateMid,
+            ForeColor = clsTheme.SurfaceSoft,
             UseVisualStyleBackColor = true
         };
     }

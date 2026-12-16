@@ -104,9 +104,9 @@ namespace SabraForSpareParts.Screens
             if (columnName == "Remaining")
             {
                 if (decimal.TryParse(e.Value.ToString(), out decimal remaining) && remaining > 0)
-                    e.CellStyle.ForeColor = Color.Red;
+                    e.CellStyle.ForeColor = clsTheme.DangerBright;
                 else
-                    e.CellStyle.ForeColor = Color.Black;
+                    e.CellStyle.ForeColor = clsTheme.TextStrong;
 
                 e.CellStyle.Font = new Font(dgvPurchaseOrdars.Font, FontStyle.Bold);
             }
@@ -119,7 +119,7 @@ namespace SabraForSpareParts.Screens
                 if (e.Value.ToString() == "مستلم بالكامل")
                 {
                     e.CellStyle.BackColor = Color.LightGreen;
-                    e.CellStyle.ForeColor = Color.DarkGreen;
+                    e.CellStyle.ForeColor = clsTheme.SuccessDeep;
                 }
                 else
                 {

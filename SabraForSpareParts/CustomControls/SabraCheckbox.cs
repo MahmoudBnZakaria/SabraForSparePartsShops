@@ -20,16 +20,10 @@ namespace SabraForSpareParts
             // Basic Settings
             AutoSize = true;
             BackColor = Color.Transparent;
-            ForeColor = Color.White;
+            ForeColor = clsTheme.Surface;
 
             // Font
-            Font = new Font(
-                "Cairo",
-                10.2F,
-                FontStyle.Regular,
-                GraphicsUnit.Point,
-                0
-            );
+            Font = clsTheme.Font(10.2F, FontStyle.Regular);
 
             // Appearance
             FlatStyle = FlatStyle.Standard;

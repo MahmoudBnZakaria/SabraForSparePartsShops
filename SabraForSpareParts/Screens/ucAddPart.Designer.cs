@@ -82,8 +82,8 @@
             // 
             // spnSave
             // 
-            spnSave.BackColor = Color.White;
-            spnSave.BorderColor = Color.LightGray;
+            spnSave.BackColor = clsTheme.Surface;
+            spnSave.BorderColor = clsTheme.BorderGray;
             spnSave.BorderRadius = 15;
             spnSave.BorderSize = 1;
             spnSave.Controls.Add(sbtnSave);
@@ -91,12 +91,12 @@
             spnSave.Controls.Add(stbnCancel);
             spnSave.Dock = DockStyle.Bottom;
             spnSave.EnableHover = true;
-            spnSave.ForeColor = Color.Black;
+            spnSave.ForeColor = clsTheme.TextStrong;
             spnSave.GradientAngle = 90F;
-            spnSave.GradientBottomColor = Color.White;
-            spnSave.GradientTopColor = Color.White;
-            spnSave.HoverBackColor = Color.FromArgb(245, 248, 255);
-            spnSave.HoverBorderColor = Color.FromArgb(37, 99, 235);
+            spnSave.GradientBottomColor = clsTheme.Surface;
+            spnSave.GradientTopColor = clsTheme.Surface;
+            spnSave.HoverBackColor = clsTheme.SurfaceTint;
+            spnSave.HoverBorderColor = clsTheme.Primary;
             spnSave.HoverBorderSize = 2;
             spnSave.Location = new Point(10, 990);
             spnSave.Margin = new Padding(0);
@@ -106,23 +106,23 @@
             // 
             // sbtnSave
             // 
-            sbtnSave.BackColor = Color.Green;
-            sbtnSave.BorderColor = Color.DodgerBlue;
+            sbtnSave.BackColor = clsTheme.Success;
+            sbtnSave.BorderColor = clsTheme.AccentDodger;
             sbtnSave.BorderRadius = 20;
             sbtnSave.BorderSize = 0;
             sbtnSave.FlatAppearance.BorderSize = 0;
             sbtnSave.FlatStyle = FlatStyle.Flat;
-            sbtnSave.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnSave.ForeColor = Color.White;
-            sbtnSave.HoverColor = Color.CornflowerBlue;
+            sbtnSave.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnSave.ForeColor = clsTheme.Surface;
+            sbtnSave.HoverColor = clsTheme.AccentSoft;
             sbtnSave.IconChar = FontAwesome.Sharp.IconChar.Save;
-            sbtnSave.IconColor = Color.Beige;
+            sbtnSave.IconColor = clsTheme.SurfaceCream;
             sbtnSave.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnSave.IconSize = 30;
             sbtnSave.ImageAlign = ContentAlignment.MiddleRight;
             sbtnSave.Location = new Point(1247, 21);
             sbtnSave.Name = "sbtnSave";
-            sbtnSave.NormalColor = Color.Green;
+            sbtnSave.NormalColor = clsTheme.Success;
             sbtnSave.Padding = new Padding(10, 0, 10, 0);
             sbtnSave.Size = new Size(175, 82);
             sbtnSave.TabIndex = 9;
@@ -133,22 +133,22 @@
             // 
             // sbtnSaveAndAdd
             // 
-            sbtnSaveAndAdd.BackColor = Color.RoyalBlue;
-            sbtnSaveAndAdd.BorderColor = Color.DodgerBlue;
+            sbtnSaveAndAdd.BackColor = clsTheme.AccentRoyal;
+            sbtnSaveAndAdd.BorderColor = clsTheme.AccentDodger;
             sbtnSaveAndAdd.BorderRadius = 20;
             sbtnSaveAndAdd.BorderSize = 0;
             sbtnSaveAndAdd.FlatAppearance.BorderSize = 0;
             sbtnSaveAndAdd.FlatStyle = FlatStyle.Flat;
-            sbtnSaveAndAdd.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnSaveAndAdd.ForeColor = Color.White;
-            sbtnSaveAndAdd.HoverColor = Color.CornflowerBlue;
+            sbtnSaveAndAdd.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnSaveAndAdd.ForeColor = clsTheme.Surface;
+            sbtnSaveAndAdd.HoverColor = clsTheme.AccentSoft;
             sbtnSaveAndAdd.IconChar = FontAwesome.Sharp.IconChar.ArrowRotateLeft;
-            sbtnSaveAndAdd.IconColor = Color.White;
+            sbtnSaveAndAdd.IconColor = clsTheme.Surface;
             sbtnSaveAndAdd.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnSaveAndAdd.ImageAlign = ContentAlignment.MiddleRight;
             sbtnSaveAndAdd.Location = new Point(1013, 21);
             sbtnSaveAndAdd.Name = "sbtnSaveAndAdd";
-            sbtnSaveAndAdd.NormalColor = Color.RoyalBlue;
+            sbtnSaveAndAdd.NormalColor = clsTheme.AccentRoyal;
             sbtnSaveAndAdd.Size = new Size(220, 82);
             sbtnSaveAndAdd.TabIndex = 8;
             sbtnSaveAndAdd.Tag = "15";
@@ -158,23 +158,23 @@
             // 
             // stbnCancel
             // 
-            stbnCancel.BackColor = Color.DimGray;
-            stbnCancel.BorderColor = Color.DodgerBlue;
+            stbnCancel.BackColor = clsTheme.TextDim;
+            stbnCancel.BorderColor = clsTheme.AccentDodger;
             stbnCancel.BorderRadius = 20;
             stbnCancel.BorderSize = 0;
             stbnCancel.FlatAppearance.BorderSize = 0;
             stbnCancel.FlatStyle = FlatStyle.Flat;
-            stbnCancel.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            stbnCancel.ForeColor = Color.White;
-            stbnCancel.HoverColor = Color.CornflowerBlue;
+            stbnCancel.Font = clsTheme.Font(10F, FontStyle.Bold);
+            stbnCancel.ForeColor = clsTheme.Surface;
+            stbnCancel.HoverColor = clsTheme.AccentSoft;
             stbnCancel.IconChar = FontAwesome.Sharp.IconChar.DeleteLeft;
-            stbnCancel.IconColor = Color.Beige;
+            stbnCancel.IconColor = clsTheme.SurfaceCream;
             stbnCancel.IconFont = FontAwesome.Sharp.IconFont.Auto;
             stbnCancel.IconSize = 30;
             stbnCancel.ImageAlign = ContentAlignment.MiddleRight;
             stbnCancel.Location = new Point(880, 42);
             stbnCancel.Name = "stbnCancel";
-            stbnCancel.NormalColor = Color.DimGray;
+            stbnCancel.NormalColor = clsTheme.TextDim;
             stbnCancel.Padding = new Padding(10, 0, 10, 0);
             stbnCancel.Size = new Size(127, 41);
             stbnCancel.TabIndex = 7;
@@ -186,20 +186,20 @@
             // 
             // spnlTopPanel
             // 
-            spnlTopPanel.BackColor = Color.White;
-            spnlTopPanel.BorderColor = Color.LightGray;
+            spnlTopPanel.BackColor = clsTheme.Surface;
+            spnlTopPanel.BorderColor = clsTheme.BorderGray;
             spnlTopPanel.BorderRadius = 15;
             spnlTopPanel.BorderSize = 1;
             spnlTopPanel.Controls.Add(sbtnClearForm);
             spnlTopPanel.Controls.Add(slblTitleOfTopPanel);
             spnlTopPanel.Dock = DockStyle.Top;
             spnlTopPanel.EnableHover = true;
-            spnlTopPanel.ForeColor = Color.Black;
+            spnlTopPanel.ForeColor = clsTheme.TextStrong;
             spnlTopPanel.GradientAngle = 90F;
-            spnlTopPanel.GradientBottomColor = Color.White;
-            spnlTopPanel.GradientTopColor = Color.White;
-            spnlTopPanel.HoverBackColor = Color.FromArgb(245, 248, 255);
-            spnlTopPanel.HoverBorderColor = Color.FromArgb(37, 99, 235);
+            spnlTopPanel.GradientBottomColor = clsTheme.Surface;
+            spnlTopPanel.GradientTopColor = clsTheme.Surface;
+            spnlTopPanel.HoverBackColor = clsTheme.SurfaceTint;
+            spnlTopPanel.HoverBorderColor = clsTheme.Primary;
             spnlTopPanel.HoverBorderSize = 2;
             spnlTopPanel.Location = new Point(10, 10);
             spnlTopPanel.Margin = new Padding(0);
@@ -209,23 +209,23 @@
             // 
             // sbtnClearForm
             // 
-            sbtnClearForm.BackColor = Color.DimGray;
-            sbtnClearForm.BorderColor = Color.DodgerBlue;
+            sbtnClearForm.BackColor = clsTheme.TextDim;
+            sbtnClearForm.BorderColor = clsTheme.AccentDodger;
             sbtnClearForm.BorderRadius = 20;
             sbtnClearForm.BorderSize = 0;
             sbtnClearForm.FlatAppearance.BorderSize = 0;
             sbtnClearForm.FlatStyle = FlatStyle.Flat;
-            sbtnClearForm.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnClearForm.ForeColor = Color.White;
-            sbtnClearForm.HoverColor = Color.CornflowerBlue;
+            sbtnClearForm.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnClearForm.ForeColor = clsTheme.Surface;
+            sbtnClearForm.HoverColor = clsTheme.AccentSoft;
             sbtnClearForm.IconChar = FontAwesome.Sharp.IconChar.DeleteLeft;
-            sbtnClearForm.IconColor = Color.Beige;
+            sbtnClearForm.IconColor = clsTheme.SurfaceCream;
             sbtnClearForm.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnClearForm.IconSize = 30;
             sbtnClearForm.ImageAlign = ContentAlignment.MiddleRight;
             sbtnClearForm.Location = new Point(39, 39);
             sbtnClearForm.Name = "sbtnClearForm";
-            sbtnClearForm.NormalColor = Color.DimGray;
+            sbtnClearForm.NormalColor = clsTheme.TextDim;
             sbtnClearForm.Padding = new Padding(10, 0, 10, 0);
             sbtnClearForm.Size = new Size(127, 41);
             sbtnClearForm.TabIndex = 6;
@@ -239,9 +239,9 @@
             slblTitleOfTopPanel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             slblTitleOfTopPanel.AutoSize = true;
             slblTitleOfTopPanel.BackColor = Color.Transparent;
-            slblTitleOfTopPanel.BorderColor = Color.Black;
-            slblTitleOfTopPanel.Font = new Font("Cairo", 12F, FontStyle.Bold);
-            slblTitleOfTopPanel.ForeColor = Color.Black;
+            slblTitleOfTopPanel.BorderColor = clsTheme.TextStrong;
+            slblTitleOfTopPanel.Font = clsTheme.Font(12F, FontStyle.Bold);
+            slblTitleOfTopPanel.ForeColor = clsTheme.TextStrong;
             slblTitleOfTopPanel.IsTitle = true;
             slblTitleOfTopPanel.Location = new Point(1350, 46);
             slblTitleOfTopPanel.Margin = new Padding(0);
@@ -255,8 +255,8 @@
             // sabraPanel1
             // 
             sabraPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            sabraPanel1.BackColor = Color.White;
-            sabraPanel1.BorderColor = Color.LightGray;
+            sabraPanel1.BackColor = clsTheme.Surface;
+            sabraPanel1.BorderColor = clsTheme.BorderGray;
             sabraPanel1.BorderRadius = 15;
             sabraPanel1.BorderSize = 1;
             sabraPanel1.Controls.Add(addBrand);
@@ -278,12 +278,12 @@
             sabraPanel1.Controls.Add(panel1);
             sabraPanel1.Controls.Add(slblBasicInfoTitle);
             sabraPanel1.EnableHover = true;
-            sabraPanel1.ForeColor = Color.Black;
+            sabraPanel1.ForeColor = clsTheme.TextStrong;
             sabraPanel1.GradientAngle = 90F;
-            sabraPanel1.GradientBottomColor = Color.White;
-            sabraPanel1.GradientTopColor = Color.White;
-            sabraPanel1.HoverBackColor = Color.White;
-            sabraPanel1.HoverBorderColor = Color.White;
+            sabraPanel1.GradientBottomColor = clsTheme.Surface;
+            sabraPanel1.GradientTopColor = clsTheme.Surface;
+            sabraPanel1.HoverBackColor = clsTheme.Surface;
+            sabraPanel1.HoverBorderColor = clsTheme.Surface;
             sabraPanel1.HoverBorderSize = 2;
             sabraPanel1.Location = new Point(10, 180);
             sabraPanel1.Margin = new Padding(20);
@@ -293,7 +293,7 @@
             // 
             // addBrand
             // 
-            addBrand.BackColor = Color.WhiteSmoke;
+            addBrand.BackColor = clsTheme.SurfaceSoft;
             addBrand.IconChar = FontAwesome.Sharp.IconChar.Add;
             addBrand.IconColor = SystemColors.ButtonShadow;
             addBrand.IconFont = FontAwesome.Sharp.IconFont.Auto;
@@ -307,7 +307,7 @@
             // 
             // addClassification
             // 
-            addClassification.BackColor = Color.WhiteSmoke;
+            addClassification.BackColor = clsTheme.SurfaceSoft;
             addClassification.IconChar = FontAwesome.Sharp.IconChar.Add;
             addClassification.IconColor = SystemColors.ButtonShadow;
             addClassification.IconFont = FontAwesome.Sharp.IconFont.Auto;
@@ -321,12 +321,12 @@
             // 
             // scbxClassification
             // 
-            scbxClassification.BackColor = Color.WhiteSmoke;
+            scbxClassification.BackColor = clsTheme.SurfaceSoft;
             scbxClassification.DrawMode = DrawMode.OwnerDrawFixed;
             scbxClassification.DropDownStyle = ComboBoxStyle.DropDownList;
             scbxClassification.FlatStyle = FlatStyle.Flat;
-            scbxClassification.Font = new Font("Cairo", 10F);
-            scbxClassification.ForeColor = Color.FromArgb(64, 64, 64);
+            scbxClassification.Font = clsTheme.Font(10F);
+            scbxClassification.ForeColor = clsTheme.TextBody;
             scbxClassification.FormattingEnabled = true;
             scbxClassification.ItemHeight = 30;
             scbxClassification.Items.AddRange(new object[] { "فلاتر", "بواجي", "فرامل", "تعليق", "تيل وسوائل" });
@@ -339,12 +339,12 @@
             // 
             // scbxBrand
             // 
-            scbxBrand.BackColor = Color.WhiteSmoke;
+            scbxBrand.BackColor = clsTheme.SurfaceSoft;
             scbxBrand.DrawMode = DrawMode.OwnerDrawFixed;
             scbxBrand.DropDownStyle = ComboBoxStyle.DropDownList;
             scbxBrand.FlatStyle = FlatStyle.Flat;
-            scbxBrand.Font = new Font("Cairo", 10F);
-            scbxBrand.ForeColor = Color.FromArgb(64, 64, 64);
+            scbxBrand.Font = clsTheme.Font(10F);
+            scbxBrand.ForeColor = clsTheme.TextBody;
             scbxBrand.FormattingEnabled = true;
             scbxBrand.ItemHeight = 30;
             // بتتملى من الداتابيز وقت التحميل (clsLookupDAL) — مفيش بيانات مكتوبة هنا.
@@ -357,12 +357,12 @@
             // 
             // scbxUnitOfSale
             // 
-            scbxUnitOfSale.BackColor = Color.WhiteSmoke;
+            scbxUnitOfSale.BackColor = clsTheme.SurfaceSoft;
             scbxUnitOfSale.DrawMode = DrawMode.OwnerDrawFixed;
             scbxUnitOfSale.DropDownStyle = ComboBoxStyle.DropDownList;
             scbxUnitOfSale.FlatStyle = FlatStyle.Flat;
-            scbxUnitOfSale.Font = new Font("Cairo", 10F);
-            scbxUnitOfSale.ForeColor = Color.FromArgb(64, 64, 64);
+            scbxUnitOfSale.Font = clsTheme.Font(10F);
+            scbxUnitOfSale.ForeColor = clsTheme.TextBody;
             scbxUnitOfSale.FormattingEnabled = true;
             scbxUnitOfSale.ItemHeight = 30;
             scbxUnitOfSale.Items.AddRange(new object[] { "قطعة", "زوج", "طقم", "لتر", "متر" });
@@ -377,8 +377,8 @@
             // 
             sabraLabel7.AutoSize = true;
             sabraLabel7.BackColor = Color.Transparent;
-            sabraLabel7.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel7.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel7.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel7.ForeColor = clsTheme.TextBody;
             sabraLabel7.Location = new Point(308, 95);
             sabraLabel7.Name = "sabraLabel7";
             sabraLabel7.RightToLeft = RightToLeft.Yes;
@@ -390,10 +390,10 @@
             // stbxTechnicalNum
             // 
             stbxTechnicalNum.BackColor = SystemColors.Window;
-            stbxTechnicalNum.BorderColor = Color.DarkGray;
+            stbxTechnicalNum.BorderColor = clsTheme.TextGrayDark;
             stbxTechnicalNum.BorderSize = 2;
-            stbxTechnicalNum.Font = new Font("Cairo", 10F);
-            stbxTechnicalNum.ForeColor = Color.FromArgb(64, 64, 64);
+            stbxTechnicalNum.Font = clsTheme.Font(10F);
+            stbxTechnicalNum.ForeColor = clsTheme.TextBody;
             stbxTechnicalNum.Location = new Point(141, 130);
             stbxTechnicalNum.Name = "stbxTechnicalNum";
             stbxTechnicalNum.Padding = new Padding(10, 7, 10, 7);
@@ -410,8 +410,8 @@
             // 
             sabraLabel6.AutoSize = true;
             sabraLabel6.BackColor = Color.Transparent;
-            sabraLabel6.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel6.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel6.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel6.ForeColor = clsTheme.TextBody;
             sabraLabel6.Location = new Point(216, 200);
             sabraLabel6.Name = "sabraLabel6";
             sabraLabel6.RightToLeft = RightToLeft.Yes;
@@ -424,8 +424,8 @@
             // 
             sabraLabel5.AutoSize = true;
             sabraLabel5.BackColor = Color.Transparent;
-            sabraLabel5.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel5.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel5.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel5.ForeColor = clsTheme.TextBody;
             sabraLabel5.Location = new Point(663, 95);
             sabraLabel5.Name = "sabraLabel5";
             sabraLabel5.RightToLeft = RightToLeft.Yes;
@@ -438,8 +438,8 @@
             // 
             sabraLabel4.AutoSize = true;
             sabraLabel4.BackColor = Color.Transparent;
-            sabraLabel4.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel4.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel4.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel4.ForeColor = clsTheme.TextBody;
             sabraLabel4.Location = new Point(564, 200);
             sabraLabel4.Name = "sabraLabel4";
             sabraLabel4.RightToLeft = RightToLeft.Yes;
@@ -452,8 +452,8 @@
             // 
             sabraLabel3.AutoSize = true;
             sabraLabel3.BackColor = Color.Transparent;
-            sabraLabel3.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel3.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel3.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel3.ForeColor = clsTheme.TextBody;
             sabraLabel3.Location = new Point(947, 200);
             sabraLabel3.Name = "sabraLabel3";
             sabraLabel3.RightToLeft = RightToLeft.Yes;
@@ -466,8 +466,8 @@
             // 
             sabraLabel2.AutoSize = true;
             sabraLabel2.BackColor = Color.Transparent;
-            sabraLabel2.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel2.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel2.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel2.ForeColor = clsTheme.TextBody;
             sabraLabel2.Location = new Point(1361, 200);
             sabraLabel2.Name = "sabraLabel2";
             sabraLabel2.RightToLeft = RightToLeft.Yes;
@@ -480,8 +480,8 @@
             // 
             sabraLabel1.AutoSize = true;
             sabraLabel1.BackColor = Color.Transparent;
-            sabraLabel1.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel1.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel1.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel1.ForeColor = clsTheme.TextBody;
             sabraLabel1.Location = new Point(1345, 95);
             sabraLabel1.Name = "sabraLabel1";
             sabraLabel1.RightToLeft = RightToLeft.Yes;
@@ -492,12 +492,12 @@
             // 
             // scbxSupplier
             // 
-            scbxSupplier.BackColor = Color.WhiteSmoke;
+            scbxSupplier.BackColor = clsTheme.SurfaceSoft;
             scbxSupplier.DrawMode = DrawMode.OwnerDrawFixed;
             scbxSupplier.DropDownStyle = ComboBoxStyle.DropDownList;
             scbxSupplier.FlatStyle = FlatStyle.Flat;
-            scbxSupplier.Font = new Font("Cairo", 10F);
-            scbxSupplier.ForeColor = Color.FromArgb(64, 64, 64);
+            scbxSupplier.Font = clsTheme.Font(10F);
+            scbxSupplier.ForeColor = clsTheme.TextBody;
             scbxSupplier.FormattingEnabled = true;
             scbxSupplier.ItemHeight = 30;
             // بتتملى من الداتابيز وقت التحميل (clsSupplierDAL) — مفيش بيانات مكتوبة هنا.
@@ -511,10 +511,10 @@
             // stxbxParcode
             // 
             stxbxParcode.BackColor = SystemColors.Window;
-            stxbxParcode.BorderColor = Color.DarkGray;
+            stxbxParcode.BorderColor = clsTheme.TextGrayDark;
             stxbxParcode.BorderSize = 2;
-            stxbxParcode.Font = new Font("Cairo", 10F);
-            stxbxParcode.ForeColor = Color.FromArgb(64, 64, 64);
+            stxbxParcode.Font = clsTheme.Font(10F);
+            stxbxParcode.ForeColor = clsTheme.TextBody;
             stxbxParcode.Location = new Point(470, 130);
             stxbxParcode.Name = "stxbxParcode";
             stxbxParcode.Padding = new Padding(10, 7, 10, 7);
@@ -530,10 +530,10 @@
             // stxbxPartName
             // 
             stxbxPartName.BackColor = SystemColors.Window;
-            stxbxPartName.BorderColor = Color.DarkGray;
+            stxbxPartName.BorderColor = clsTheme.TextGrayDark;
             stxbxPartName.BorderRadius = 12;
-            stxbxPartName.Font = new Font("Cairo", 10F);
-            stxbxPartName.ForeColor = Color.FromArgb(64, 64, 64);
+            stxbxPartName.Font = clsTheme.Font(10F);
+            stxbxPartName.ForeColor = clsTheme.TextBody;
             stxbxPartName.Location = new Point(761, 130);
             stxbxPartName.Name = "stxbxPartName";
             stxbxPartName.Padding = new Padding(10, 7, 10, 7);
@@ -550,7 +550,7 @@
             // panel1
             // 
             panel1.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            panel1.BackColor = Color.LightGray;
+            panel1.BackColor = clsTheme.BorderGray;
             panel1.Location = new Point(3, 55);
             panel1.Name = "panel1";
             panel1.Size = new Size(1474, 1);
@@ -560,8 +560,8 @@
             // 
             slblBasicInfoTitle.AutoSize = true;
             slblBasicInfoTitle.BackColor = Color.Transparent;
-            slblBasicInfoTitle.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            slblBasicInfoTitle.ForeColor = Color.FromArgb(64, 64, 64);
+            slblBasicInfoTitle.Font = clsTheme.Font(10F, FontStyle.Bold);
+            slblBasicInfoTitle.ForeColor = clsTheme.TextBody;
             slblBasicInfoTitle.Location = new Point(1320, 20);
             slblBasicInfoTitle.Name = "slblBasicInfoTitle";
             slblBasicInfoTitle.RightToLeft = RightToLeft.Yes;
@@ -573,8 +573,8 @@
             // sabraPanel2
             // 
             sabraPanel2.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            sabraPanel2.BackColor = Color.White;
-            sabraPanel2.BorderColor = Color.LightGray;
+            sabraPanel2.BackColor = clsTheme.Surface;
+            sabraPanel2.BorderColor = clsTheme.BorderGray;
             sabraPanel2.BorderRadius = 15;
             sabraPanel2.BorderSize = 1;
             sabraPanel2.Controls.Add(sabraButton2);
@@ -597,12 +597,12 @@
             sabraPanel2.Controls.Add(panel2);
             sabraPanel2.Controls.Add(sabraLabel8);
             sabraPanel2.EnableHover = true;
-            sabraPanel2.ForeColor = Color.Black;
+            sabraPanel2.ForeColor = clsTheme.TextStrong;
             sabraPanel2.GradientAngle = 90F;
-            sabraPanel2.GradientBottomColor = Color.White;
-            sabraPanel2.GradientTopColor = Color.White;
-            sabraPanel2.HoverBackColor = Color.White;
-            sabraPanel2.HoverBorderColor = Color.White;
+            sabraPanel2.GradientBottomColor = clsTheme.Surface;
+            sabraPanel2.GradientTopColor = clsTheme.Surface;
+            sabraPanel2.HoverBackColor = clsTheme.Surface;
+            sabraPanel2.HoverBorderColor = clsTheme.Surface;
             sabraPanel2.HoverBorderSize = 2;
             sabraPanel2.Location = new Point(13, 570);
             sabraPanel2.Margin = new Padding(20);
@@ -612,23 +612,23 @@
             // 
             // sabraButton2
             // 
-            sabraButton2.BackColor = Color.RoyalBlue;
-            sabraButton2.BorderColor = Color.DodgerBlue;
+            sabraButton2.BackColor = clsTheme.AccentRoyal;
+            sabraButton2.BorderColor = clsTheme.AccentDodger;
             sabraButton2.BorderRadius = 20;
             sabraButton2.BorderSize = 0;
             sabraButton2.FlatAppearance.BorderSize = 0;
             sabraButton2.FlatStyle = FlatStyle.Flat;
-            sabraButton2.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sabraButton2.ForeColor = Color.White;
-            sabraButton2.HoverColor = Color.CornflowerBlue;
+            sabraButton2.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sabraButton2.ForeColor = clsTheme.Surface;
+            sabraButton2.HoverColor = clsTheme.AccentSoft;
             sabraButton2.IconChar = FontAwesome.Sharp.IconChar.Search;
-            sabraButton2.IconColor = Color.White;
+            sabraButton2.IconColor = clsTheme.Surface;
             sabraButton2.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sabraButton2.IconSize = 30;
             sabraButton2.ImageAlign = ContentAlignment.MiddleRight;
             sabraButton2.Location = new Point(1002, 296);
             sabraButton2.Name = "sabraButton2";
-            sabraButton2.NormalColor = Color.RoyalBlue;
+            sabraButton2.NormalColor = clsTheme.AccentRoyal;
             sabraButton2.Padding = new Padding(10, 0, 10, 0);
             sabraButton2.Size = new Size(58, 39);
             sabraButton2.TabIndex = 31;
@@ -639,8 +639,8 @@
             // 
             sabraLabel15.AutoSize = true;
             sabraLabel15.BackColor = Color.Transparent;
-            sabraLabel15.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel15.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel15.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel15.ForeColor = clsTheme.TextBody;
             sabraLabel15.Location = new Point(833, 261);
             sabraLabel15.Name = "sabraLabel15";
             sabraLabel15.RightToLeft = RightToLeft.Yes;
@@ -652,10 +652,10 @@
             // stbxNotes
             // 
             stbxNotes.BackColor = SystemColors.Window;
-            stbxNotes.BorderColor = Color.DarkGray;
+            stbxNotes.BorderColor = clsTheme.TextGrayDark;
             stbxNotes.BorderSize = 2;
-            stbxNotes.Font = new Font("Cairo", 10F);
-            stbxNotes.ForeColor = Color.FromArgb(64, 64, 64);
+            stbxNotes.Font = clsTheme.Font(10F);
+            stbxNotes.ForeColor = clsTheme.TextBody;
             stbxNotes.Location = new Point(428, 296);
             stbxNotes.Name = "stbxNotes";
             stbxNotes.Padding = new Padding(10, 7, 10, 7);
@@ -673,8 +673,8 @@
             // 
             sabraLabel16.AutoSize = true;
             sabraLabel16.BackColor = Color.Transparent;
-            sabraLabel16.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel16.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel16.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel16.ForeColor = clsTheme.TextBody;
             sabraLabel16.Location = new Point(1295, 262);
             sabraLabel16.Name = "sabraLabel16";
             sabraLabel16.RightToLeft = RightToLeft.Yes;
@@ -686,10 +686,10 @@
             // stbxAlternativePart
             // 
             stbxAlternativePart.BackColor = SystemColors.Window;
-            stbxAlternativePart.BorderColor = Color.DarkGray;
+            stbxAlternativePart.BorderColor = clsTheme.TextGrayDark;
             stbxAlternativePart.BorderSize = 2;
-            stbxAlternativePart.Font = new Font("Cairo", 10F);
-            stbxAlternativePart.ForeColor = Color.FromArgb(64, 64, 64);
+            stbxAlternativePart.Font = clsTheme.Font(10F);
+            stbxAlternativePart.ForeColor = clsTheme.TextBody;
             stbxAlternativePart.Location = new Point(1074, 296);
             stbxAlternativePart.Name = "stbxAlternativePart";
             stbxAlternativePart.Padding = new Padding(10, 7, 10, 7);
@@ -706,7 +706,7 @@
             // panel3
             // 
             panel3.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            panel3.BackColor = Color.LightGray;
+            panel3.BackColor = clsTheme.BorderGray;
             panel3.Location = new Point(3, 242);
             panel3.Name = "panel3";
             panel3.Size = new Size(1471, 1);
@@ -716,8 +716,8 @@
             // 
             sabraLabel14.AutoSize = true;
             sabraLabel14.BackColor = Color.Transparent;
-            sabraLabel14.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sabraLabel14.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel14.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sabraLabel14.ForeColor = clsTheme.TextBody;
             sabraLabel14.Location = new Point(1320, 207);
             sabraLabel14.Name = "sabraLabel14";
             sabraLabel14.RightToLeft = RightToLeft.Yes;
@@ -730,8 +730,8 @@
             // 
             sabraLabel13.AutoSize = true;
             sabraLabel13.BackColor = Color.Transparent;
-            sabraLabel13.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel13.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel13.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel13.ForeColor = clsTheme.TextBody;
             sabraLabel13.Location = new Point(129, 82);
             sabraLabel13.Name = "sabraLabel13";
             sabraLabel13.RightToLeft = RightToLeft.Yes;
@@ -743,10 +743,10 @@
             // stbxMiniAmount
             // 
             stbxMiniAmount.BackColor = SystemColors.Window;
-            stbxMiniAmount.BorderColor = Color.DarkGray;
+            stbxMiniAmount.BorderColor = clsTheme.TextGrayDark;
             stbxMiniAmount.BorderSize = 2;
-            stbxMiniAmount.Font = new Font("Cairo", 10F);
-            stbxMiniAmount.ForeColor = Color.FromArgb(64, 64, 64);
+            stbxMiniAmount.Font = clsTheme.Font(10F);
+            stbxMiniAmount.ForeColor = clsTheme.TextBody;
             stbxMiniAmount.Location = new Point(36, 117);
             stbxMiniAmount.Name = "stbxMiniAmount";
             stbxMiniAmount.Padding = new Padding(10, 7, 10, 7);
@@ -763,8 +763,8 @@
             // 
             sabraLabel12.AutoSize = true;
             sabraLabel12.BackColor = Color.Transparent;
-            sabraLabel12.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel12.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel12.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel12.ForeColor = clsTheme.TextBody;
             sabraLabel12.Location = new Point(723, 82);
             sabraLabel12.Name = "sabraLabel12";
             sabraLabel12.RightToLeft = RightToLeft.Yes;
@@ -776,10 +776,10 @@
             // stbxSellPrice
             // 
             stbxSellPrice.BackColor = SystemColors.Window;
-            stbxSellPrice.BorderColor = Color.DarkGray;
+            stbxSellPrice.BorderColor = clsTheme.TextGrayDark;
             stbxSellPrice.BorderSize = 2;
-            stbxSellPrice.Font = new Font("Cairo", 10F);
-            stbxSellPrice.ForeColor = Color.FromArgb(64, 64, 64);
+            stbxSellPrice.Font = clsTheme.Font(10F);
+            stbxSellPrice.ForeColor = clsTheme.TextBody;
             stbxSellPrice.Location = new Point(540, 117);
             stbxSellPrice.Name = "stbxSellPrice";
             stbxSellPrice.Padding = new Padding(10, 7, 10, 7);
@@ -796,8 +796,8 @@
             // 
             sabraLabel11.AutoSize = true;
             sabraLabel11.BackColor = Color.Transparent;
-            sabraLabel11.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel11.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel11.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel11.ForeColor = clsTheme.TextBody;
             sabraLabel11.Location = new Point(960, 82);
             sabraLabel11.Name = "sabraLabel11";
             sabraLabel11.RightToLeft = RightToLeft.Yes;
@@ -810,8 +810,8 @@
             // 
             sabraLabel10.AutoSize = true;
             sabraLabel10.BackColor = Color.Transparent;
-            sabraLabel10.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel10.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel10.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel10.ForeColor = clsTheme.TextBody;
             sabraLabel10.Location = new Point(400, 82);
             sabraLabel10.Name = "sabraLabel10";
             sabraLabel10.RightToLeft = RightToLeft.Yes;
@@ -823,10 +823,10 @@
             // stbxProfitPercentage
             // 
             stbxProfitPercentage.BackColor = SystemColors.Window;
-            stbxProfitPercentage.BorderColor = Color.DarkGray;
+            stbxProfitPercentage.BorderColor = clsTheme.TextGrayDark;
             stbxProfitPercentage.BorderSize = 2;
-            stbxProfitPercentage.Font = new Font("Cairo", 10F);
-            stbxProfitPercentage.ForeColor = Color.FromArgb(64, 64, 64);
+            stbxProfitPercentage.Font = clsTheme.Font(10F);
+            stbxProfitPercentage.ForeColor = clsTheme.TextBody;
             stbxProfitPercentage.Location = new Point(831, 117);
             stbxProfitPercentage.Name = "stbxProfitPercentage";
             stbxProfitPercentage.Padding = new Padding(10, 7, 10, 7);
@@ -842,10 +842,10 @@
             // stbxCurrentAmount
             // 
             stbxCurrentAmount.BackColor = SystemColors.Window;
-            stbxCurrentAmount.BorderColor = Color.DarkGray;
+            stbxCurrentAmount.BorderColor = clsTheme.TextGrayDark;
             stbxCurrentAmount.BorderSize = 2;
-            stbxCurrentAmount.Font = new Font("Cairo", 10F);
-            stbxCurrentAmount.ForeColor = Color.FromArgb(64, 64, 64);
+            stbxCurrentAmount.Font = clsTheme.Font(10F);
+            stbxCurrentAmount.ForeColor = clsTheme.TextBody;
             stbxCurrentAmount.Location = new Point(259, 117);
             stbxCurrentAmount.Name = "stbxCurrentAmount";
             stbxCurrentAmount.Padding = new Padding(10, 7, 10, 7);
@@ -862,8 +862,8 @@
             // 
             sabraLabel9.AutoSize = true;
             sabraLabel9.BackColor = Color.Transparent;
-            sabraLabel9.Font = new Font("Cairo Medium", 10.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            sabraLabel9.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel9.Font = clsTheme.FontMedium(10.2F, FontStyle.Bold);
+            sabraLabel9.ForeColor = clsTheme.TextBody;
             sabraLabel9.Location = new Point(1368, 82);
             sabraLabel9.Name = "sabraLabel9";
             sabraLabel9.RightToLeft = RightToLeft.Yes;
@@ -875,14 +875,14 @@
             // stbxPurchasePrice
             // 
             stbxPurchasePrice.BackColor = SystemColors.Window;
-            stbxPurchasePrice.BorderColor = Color.DarkGray;
+            stbxPurchasePrice.BorderColor = clsTheme.TextGrayDark;
             stbxPurchasePrice.BorderSize = 2;
-            stbxPurchasePrice.Font = new Font("Cairo", 10F);
-            stbxPurchasePrice.ForeColor = Color.FromArgb(64, 64, 64);
+            stbxPurchasePrice.Font = clsTheme.Font(10F);
+            stbxPurchasePrice.ForeColor = clsTheme.TextBody;
             stbxPurchasePrice.Location = new Point(1130, 117);
             stbxPurchasePrice.Name = "stbxPurchasePrice";
             stbxPurchasePrice.Padding = new Padding(10, 7, 10, 7);
-            stbxPurchasePrice.PlaceholderColor = Color.DimGray;
+            stbxPurchasePrice.PlaceholderColor = clsTheme.TextDim;
             stbxPurchasePrice.PlaceholderText = "11";
             stbxPurchasePrice.RightToLeft = RightToLeft.Yes;
             stbxPurchasePrice.SelectedText = "";
@@ -896,7 +896,7 @@
             // panel2
             // 
             panel2.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            panel2.BackColor = Color.LightGray;
+            panel2.BackColor = clsTheme.BorderGray;
             panel2.Location = new Point(6, 83);
             panel2.Name = "panel2";
             panel2.Size = new Size(1471, 1);
@@ -906,8 +906,8 @@
             // 
             sabraLabel8.AutoSize = true;
             sabraLabel8.BackColor = Color.Transparent;
-            sabraLabel8.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sabraLabel8.ForeColor = Color.FromArgb(64, 64, 64);
+            sabraLabel8.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sabraLabel8.ForeColor = clsTheme.TextBody;
             sabraLabel8.Location = new Point(1300, 18);
             sabraLabel8.Name = "sabraLabel8";
             sabraLabel8.RightToLeft = RightToLeft.Yes;

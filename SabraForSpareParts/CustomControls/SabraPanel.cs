@@ -13,15 +13,15 @@ namespace SabraForSpareParts
     {
         private int borderRadius = 15;
         private int borderSize = 0;
-        private Color borderColor = Color.LightGray;
+        private Color borderColor = clsTheme.BorderGray;
 
-        private Color gradientTopColor = Color.White;
-        private Color gradientBottomColor = Color.White;
+        private Color gradientTopColor = clsTheme.Surface;
+        private Color gradientBottomColor = clsTheme.Surface;
         private float gradientAngle = 90F;
 
         private bool enableHover = true;
-        private Color hoverBackColor = Color.FromArgb(245, 248, 255);
-        private Color hoverBorderColor = Color.FromArgb(37, 99, 235);
+        private Color hoverBackColor = clsTheme.SurfaceTint;
+        private Color hoverBorderColor = clsTheme.Primary;
         private int hoverBorderSize = 2;
 
         private Color normalBackColor;
@@ -99,8 +99,8 @@ namespace SabraForSpareParts
             DoubleBuffered = true;
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
 
-            BackColor = Color.White;
-            ForeColor = Color.Black;
+            BackColor = clsTheme.Surface;
+            ForeColor = clsTheme.TextStrong;
             Size = new Size(200, 150);
 
             normalBackColor = BackColor;

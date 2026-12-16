@@ -16,10 +16,10 @@ namespace SabraForSpareParts.Controls
         // =====================================================
 
         public Color MenuBackColor { get; set; } =
-            Color.White;
+            clsTheme.Surface;
 
         public Color MenuTextColor { get; set; } =
-            Color.FromArgb(45, 45, 45);
+            clsTheme.TextBodyDim;
 
         public Color HoverColor { get; set; } =
             Color.FromArgb(235, 242, 250);
@@ -50,10 +50,7 @@ namespace SabraForSpareParts.Controls
 
         private void InitializeMenu()
         {
-            Font = new Font(
-                "Cairo",
-                10F,
-                FontStyle.Regular);
+            Font = clsTheme.Font(10F, FontStyle.Regular);
 
             RightToLeft = RightToLeft.Yes;
 
@@ -100,10 +97,7 @@ namespace SabraForSpareParts.Controls
         {
             var item = new ToolStripMenuItem(text)
             {
-                Font = new Font(
-                    "Cairo",
-                    10F,
-                    FontStyle.Regular),
+                Font = clsTheme.Font(10F, FontStyle.Regular),
 
                 Image = image,
 
@@ -131,10 +125,7 @@ namespace SabraForSpareParts.Controls
         {
             var item = new ToolStripMenuItem(text)
             {
-                Font = new Font(
-                    "Cairo",
-                    10F,
-                    FontStyle.Regular),
+                Font = clsTheme.Font(10F, FontStyle.Regular),
 
                 CheckOnClick = true,
 
@@ -312,13 +303,10 @@ namespace SabraForSpareParts.Controls
             e.TextColor =
                 e.Item.Enabled
                     ? _menu.MenuTextColor
-                    : Color.LightGray;
+                    : clsTheme.BorderGray;
 
             e.TextFont =
-                new Font(
-                    "Cairo",
-                    10F,
-                    FontStyle.Regular);
+                clsTheme.Font(10F, FontStyle.Regular);
 
             base.OnRenderItemText(e);
         }
@@ -392,7 +380,7 @@ namespace SabraForSpareParts.Controls
             Color borderColor =
                 enabled
                     ? _menu.AccentColor
-                    : Color.LightGray;
+                    : clsTheme.BorderGray;
 
 
             // ================================================

@@ -210,7 +210,7 @@ namespace SabraForSpareParts.Screens
             dgvInvoice.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             dgvInvoice.GridColor = Color.FromArgb(235, 235, 235);
 
-            dgvInvoice.BackgroundColor = Color.White;
+            dgvInvoice.BackgroundColor = clsTheme.Surface;
 
             dgvInvoice.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
 
@@ -221,19 +221,19 @@ namespace SabraForSpareParts.Screens
                 Color.FromArgb(60, 60, 60);
 
             dgvInvoice.ColumnHeadersDefaultCellStyle.Font =
-                new Font("Cairo", 10F, FontStyle.Bold);
+                clsTheme.Font(10F, FontStyle.Bold);
 
             dgvInvoice.ColumnHeadersDefaultCellStyle.Alignment =
                 DataGridViewContentAlignment.MiddleCenter;
 
             dgvInvoice.DefaultCellStyle.Font =
-                new Font("Cairo", 9.5F);
+                clsTheme.Font(9.5F);
 
             dgvInvoice.DefaultCellStyle.SelectionBackColor =
                 Color.FromArgb(240, 247, 255);
 
             dgvInvoice.DefaultCellStyle.SelectionForeColor =
-                Color.FromArgb(40, 40, 40);
+                clsTheme.TextBodySoft;
 
             dgvInvoice.DefaultCellStyle.Padding =
                 new Padding(5, 2, 5, 2);
@@ -351,9 +351,9 @@ namespace SabraForSpareParts.Screens
             {
                 Alignment = DataGridViewContentAlignment.MiddleCenter,
                 ForeColor = Color.FromArgb(190, 190, 190),
-                BackColor = Color.White,
+                BackColor = clsTheme.Surface,
                 SelectionForeColor = Color.FromArgb(220, 53, 69),
-                SelectionBackColor = Color.White,
+                SelectionBackColor = clsTheme.Surface,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold)
             };
 
@@ -684,21 +684,21 @@ namespace SabraForSpareParts.Screens
 
         private void ResetPaymentButtonStyles(SabraButton btn)
         {
-            btn.NormalColor = Color.White;
-            btn.BackColor = Color.White;
-            btn.ForeColor = Color.DimGray;
-            btn.BorderColor = Color.DimGray;
+            btn.NormalColor = clsTheme.Surface;
+            btn.BackColor = clsTheme.Surface;
+            btn.ForeColor = clsTheme.TextDim;
+            btn.BorderColor = clsTheme.TextDim;
             btn.BorderSize = 1;
-            btn.HoverColor = Color.CornflowerBlue;
+            btn.HoverColor = clsTheme.AccentSoft;
             btn.Invalidate();
         }
 
         private void SetSelectedPaymentButtonStyle(SabraButton btn)
         {
-            btn.NormalColor = Color.CornflowerBlue;
-            btn.BackColor = Color.CornflowerBlue;
-            btn.ForeColor = Color.White;
-            btn.BorderColor = Color.CornflowerBlue;
+            btn.NormalColor = clsTheme.AccentSoft;
+            btn.BackColor = clsTheme.AccentSoft;
+            btn.ForeColor = clsTheme.Surface;
+            btn.BorderColor = clsTheme.AccentSoft;
             btn.BorderSize = 1;
             btn.HoverColor = Color.FromArgb(70, 130, 210);
             btn.Invalidate();

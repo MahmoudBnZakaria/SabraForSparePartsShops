@@ -19,7 +19,7 @@ namespace SabraForSpareParts
         private const int MinWidth = 220;
         private const int MinChars = 2;
 
-        private static readonly Color AccentColor = Color.FromArgb(37, 99, 235);
+        private static readonly Color AccentColor = clsTheme.Primary;
 
         /// <summary>مفتوحة حاليًا؟ (فلتر الكيبورد بيستخدمها عشان Enter يختار مش ينقل).</summary>
         public static bool AnyOpen { get; private set; }
@@ -44,10 +44,10 @@ namespace SabraForSpareParts
                 DrawMode = DrawMode.OwnerDrawFixed,
                 ItemHeight = RowHeight,
                 BorderStyle = BorderStyle.None,
-                Font = new Font("Cairo", 10F),
+                Font = clsTheme.Font(10F),
                 RightToLeft = RightToLeft.Yes,
                 IntegralHeight = false,
-                BackColor = Color.White
+                BackColor = clsTheme.Surface
             };
 
             _list.DrawItem += DrawItem;
@@ -284,7 +284,7 @@ namespace SabraForSpareParts
                 FormBorderStyle = FormBorderStyle.None;
                 ShowInTaskbar = false;
                 StartPosition = FormStartPosition.Manual;
-                BackColor = Color.FromArgb(226, 232, 240);
+                BackColor = clsTheme.Border;
                 Padding = new Padding(1);
                 TopMost = false;
             }
@@ -309,7 +309,7 @@ namespace SabraForSpareParts
 
             bool selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
 
-            using (var back = new SolidBrush(selected ? AccentColor : Color.White))
+            using (var back = new SolidBrush(selected ? AccentColor : clsTheme.Surface))
                 e.Graphics.FillRectangle(back, e.Bounds);
 
             string text = _list.Items[e.Index]?.ToString() ?? string.Empty;
@@ -324,7 +324,7 @@ namespace SabraForSpareParts
                 text,
                 _list.Font,
                 rect,
-                selected ? Color.White : Color.FromArgb(33, 41, 54),
+                selected ? clsTheme.Surface : Color.FromArgb(33, 41, 54),
                 flags);
         }
     }

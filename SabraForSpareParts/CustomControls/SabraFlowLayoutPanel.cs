@@ -14,7 +14,7 @@ namespace SabraForSpareParts
         // الحقول (Fields)
         private int borderSize = 0;
         private int borderRadius = 15;
-        private Color borderColor = Color.DodgerBlue;
+        private Color borderColor = clsTheme.AccentDodger;
 
         // الخصائص (Properties) اللي هتظهر في الديزاينر
         [Category("Sabra Custom Properties")]
@@ -42,7 +42,7 @@ namespace SabraForSpareParts
         public SabraFlowLayoutPanel()
         {
             this.BorderStyle = BorderStyle.None; // بنلغي البوردر العادي بتاع الويندوز
-            this.BackColor = Color.White;
+            this.BackColor = clsTheme.Surface;
 
             // عشان نمنع الـ Flickering (الرعشة) وقت الرسم
             this.DoubleBuffered = true;

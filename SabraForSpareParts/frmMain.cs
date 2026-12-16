@@ -21,8 +21,8 @@ namespace SabraForSpareParts
         private ContextMenuStrip _userMenu;
 
         // ألوان التابات من هوية البرنامج.
-        private static readonly Color TabActiveColor = Color.FromArgb(37, 99, 235);
-        private static readonly Color TabInactiveColor = Color.FromArgb(30, 41, 59);
+        private static readonly Color TabActiveColor = clsTheme.Primary;
+        private static readonly Color TabInactiveColor = clsTheme.SlateStrong;
 
         private readonly ToolTip _tabToolTip = new ToolTip();
 
@@ -232,7 +232,7 @@ namespace SabraForSpareParts
                 Dock = DockStyle.Fill,
                 Margin = new Padding(0),
                 Padding = new Padding(0),
-                BackColor = Color.WhiteSmoke,
+                BackColor = clsTheme.SurfaceSoft,
 
                 // الشاشات مرسومة على لوحة أكبر من مساحة العرض على 1366،
                 // فالسكرول هنا هو اللي بيمنع قص المحتوى.
@@ -250,7 +250,7 @@ namespace SabraForSpareParts
                 RowCount = 2,
                 Margin = new Padding(0),
                 Padding = new Padding(0),
-                BackColor = Color.WhiteSmoke
+                BackColor = clsTheme.SurfaceSoft
             };
 
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -312,7 +312,7 @@ namespace SabraForSpareParts
         /// </summary>
         private Panel CreateTabHeader(OpenTab tab, string title)
         {
-            var titleFont = new Font("Cairo", 9.5F, FontStyle.Bold);
+            var titleFont = clsTheme.Font(9.5F, FontStyle.Bold);
 
             int textWidth = TextRenderer.MeasureText(title, titleFont).Width;
 
@@ -334,14 +334,14 @@ namespace SabraForSpareParts
             var close = new Label
             {
                 Text = "✕",
-                Font = new Font("Cairo", 10F, FontStyle.Bold),
+                Font = clsTheme.Font(10F, FontStyle.Bold),
                 Left = 4,
                 Top = 2,
                 Width = 28,
                 Height = 28,
                 TextAlign = ContentAlignment.MiddleCenter,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(203, 213, 225),
+                ForeColor = clsTheme.BorderStrong,
                 Cursor = Cursors.Hand
             };
 
@@ -349,13 +349,13 @@ namespace SabraForSpareParts
             close.MouseEnter += (_, _) =>
             {
                 close.BackColor = Color.FromArgb(254, 226, 226);
-                close.ForeColor = Color.FromArgb(190, 35, 35);
+                close.ForeColor = clsTheme.DangerDark;
             };
 
             close.MouseLeave += (_, _) =>
             {
                 close.BackColor = Color.Transparent;
-                close.ForeColor = Color.FromArgb(203, 213, 225);
+                close.ForeColor = clsTheme.BorderStrong;
             };
 
             _tabToolTip.SetToolTip(close, "قفل الشاشة");
@@ -372,7 +372,7 @@ namespace SabraForSpareParts
                 RightToLeft = RightToLeft.Yes,
                 AutoEllipsis = true,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(203, 213, 225),
+                ForeColor = clsTheme.BorderStrong,
                 Cursor = Cursors.Hand
             };
 
@@ -414,8 +414,8 @@ namespace SabraForSpareParts
 
                 tab.Header.BackColor = active ? TabActiveColor : TabInactiveColor;
                 // الخلفية غامقة في الحالتين، فالنص فاتح دايماً.
-                tab.Title.ForeColor = active ? Color.White : Color.FromArgb(203, 213, 225);
-                tab.Close.ForeColor = active ? Color.White : Color.FromArgb(203, 213, 225);
+                tab.Title.ForeColor = active ? clsTheme.Surface : clsTheme.BorderStrong;
+                tab.Close.ForeColor = active ? clsTheme.Surface : clsTheme.BorderStrong;
             }
         }
 

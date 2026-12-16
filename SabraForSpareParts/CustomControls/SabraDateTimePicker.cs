@@ -19,10 +19,10 @@ namespace SabraForSpareParts
 
         private SabraCalendarPopup calendarPopup;
 
-        private Color borderColor = Color.FromArgb(220, 225, 230);
-        private Color focusedBorderColor = Color.FromArgb(0, 120, 212);
-        private Color skinColor = Color.White;
-        private Color textColor = Color.FromArgb(45, 45, 45);
+        private Color borderColor = clsTheme.BorderSoft;
+        private Color focusedBorderColor = clsTheme.AccentBlue;
+        private Color skinColor = clsTheme.Surface;
+        private Color textColor = clsTheme.TextBodyDim;
         private Color disabledTextColor = Color.FromArgb(190, 190, 190);
 
         private int borderRadius = 12;
@@ -42,7 +42,7 @@ namespace SabraForSpareParts
             DoubleBuffered = true;
             ResizeRedraw = true;
 
-            Font = new Font("Cairo", 10F);
+            Font = clsTheme.Font(10F);
             Size = new Size(250, 52);
             MinimumSize = new Size(180, 45);
 

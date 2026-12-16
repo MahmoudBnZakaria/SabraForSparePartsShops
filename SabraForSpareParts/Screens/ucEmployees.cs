@@ -85,10 +85,10 @@ namespace SabraForSpareParts.Screens
                 DataGridViewAutoSizeRowsMode.None;
 
             dgvEmployee.ColumnHeadersDefaultCellStyle.Font =
-                new Font("Cairo", 10, FontStyle.Bold);
+                clsTheme.Font(10F, FontStyle.Bold);
 
             dgvEmployee.DefaultCellStyle.Font =
-                new Font("Cairo", 9);
+                clsTheme.Font(9F);
 
             dgvEmployee.DefaultCellStyle.Alignment =
                 DataGridViewContentAlignment.MiddleCenter;
@@ -320,15 +320,12 @@ namespace SabraForSpareParts.Screens
             row.Cells["colStatus"]
                 .Style.ForeColor =
                 isActive
-                    ? Color.Green
-                    : Color.Red;
+                    ? clsTheme.Success
+                    : clsTheme.DangerBright;
 
             row.Cells["colStatus"]
                 .Style.Font =
-                new Font(
-                    "Cairo",
-                    9,
-                    FontStyle.Bold);
+                clsTheme.Font(9F, FontStyle.Bold);
         }
 
 
@@ -489,10 +486,7 @@ namespace SabraForSpareParts.Screens
                 AutoSize = true,
 
                 Font =
-                    new Font(
-                        "Cairo",
-                        10,
-                        FontStyle.Bold),
+                    clsTheme.Font(10F, FontStyle.Bold),
 
                 ForeColor =
                     Color.FromArgb(
@@ -508,9 +502,7 @@ namespace SabraForSpareParts.Screens
             return new TextBox
             {
                 Font =
-                    new Font(
-                        "Cairo",
-                        10),
+                    clsTheme.Font(10F),
 
                 Height = 35,
 

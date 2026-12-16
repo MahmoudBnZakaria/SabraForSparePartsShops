@@ -13,12 +13,12 @@ namespace SabraForSpareParts
 
         private int borderRadius = 8;
         private int borderSize = 0;
-        private Color borderColor = Color.DodgerBlue;
+        private Color borderColor = clsTheme.AccentDodger;
 
         private bool isTitle = false;
 
         private bool required = false;
-        private Color requiredColor = Color.Red;
+        private Color requiredColor = clsTheme.DangerBright;
 
         #endregion
 
@@ -79,8 +79,8 @@ namespace SabraForSpareParts
                 isTitle = value;
 
                 Font = isTitle
-                    ? new Font("Cairo", 12F, FontStyle.Bold)
-                    : new Font("Cairo", 10F, FontStyle.Regular);
+                    ? clsTheme.Font(12F, FontStyle.Bold)
+                    : clsTheme.Font(10F, FontStyle.Regular);
 
                 Invalidate();
             }
@@ -178,7 +178,7 @@ namespace SabraForSpareParts
 
             BackColor = Color.Transparent;
 
-            ForeColor = Color.FromArgb(64, 64, 64);
+            ForeColor = clsTheme.TextBody;
 
             RightToLeft = RightToLeft.Yes;
 

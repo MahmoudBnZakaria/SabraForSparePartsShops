@@ -45,8 +45,8 @@
             lblPOInfo.BorderColor = Color.Transparent;
             lblPOInfo.BorderRadius = 0;
             lblPOInfo.BorderSize = 0;
-            lblPOInfo.Font = new Font("Cairo", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblPOInfo.ForeColor = Color.FromArgb(71, 85, 105); // لون رمادي كحلي أنيق
+            lblPOInfo.Font = clsTheme.Font(9F, FontStyle.Regular);
+            lblPOInfo.ForeColor = clsTheme.SlateSoft; // لون رمادي كحلي أنيق
             lblPOInfo.Location = new Point(110, 10);
             lblPOInfo.Name = "lblPOInfo";
             lblPOInfo.Size = new Size(225, 24);
@@ -63,8 +63,8 @@
             lblAmount.BorderColor = Color.Transparent;
             lblAmount.BorderRadius = 0;
             lblAmount.BorderSize = 0;
-            lblAmount.Font = new Font("Cairo", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblAmount.ForeColor = Color.FromArgb(30, 41, 59); // أسود داكن
+            lblAmount.Font = clsTheme.Font(9.5F, FontStyle.Bold);
+            lblAmount.ForeColor = clsTheme.SlateStrong; // أسود داكن
             lblAmount.Location = new Point(10, 8);
             lblAmount.Name = "lblAmount";
             lblAmount.Size = new Size(80, 30);
@@ -75,15 +75,15 @@
             // 
             // sabraPanel1 (الخط الفاصل)
             // 
-            sabraPanel1.BackColor = Color.FromArgb(226, 232, 240);
+            sabraPanel1.BackColor = clsTheme.Border;
             sabraPanel1.BorderColor = Color.Transparent;
             sabraPanel1.BorderRadius = 0;
             sabraPanel1.BorderSize = 0;
             sabraPanel1.Dock = DockStyle.Bottom;
             sabraPanel1.EnableHover = false;
             sabraPanel1.GradientAngle = 90F;
-            sabraPanel1.GradientBottomColor = Color.FromArgb(226, 232, 240);
-            sabraPanel1.GradientTopColor = Color.FromArgb(226, 232, 240);
+            sabraPanel1.GradientBottomColor = clsTheme.Border;
+            sabraPanel1.GradientTopColor = clsTheme.Border;
             sabraPanel1.Location = new Point(0, 44);
             sabraPanel1.Name = "sabraPanel1";
             sabraPanel1.Size = new Size(346, 1); // خط رفيع بارتفاع 1 بيكسل
@@ -94,7 +94,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.White;
+            BackColor = clsTheme.Surface;
             Controls.Add(sabraPanel1);
             Controls.Add(lblAmount);
             Controls.Add(lblPOInfo);

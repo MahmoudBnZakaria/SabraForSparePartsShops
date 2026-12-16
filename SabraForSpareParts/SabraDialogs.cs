@@ -66,7 +66,7 @@ namespace SabraForSpareParts
                 Maximum = 999_999_999m,
                 Minimum = 0m,
                 Value = initialValue,
-                Font = new Font(CairoFontName, 11F, FontStyle.Regular, GraphicsUnit.Point, 0),
+                Font = clsTheme.Font(11F, FontStyle.Regular),
                 TextAlign = HorizontalAlignment.Left
             };
 
@@ -113,7 +113,7 @@ namespace SabraForSpareParts
                 Maximum = 999_999_999m,
                 Minimum = 0m,
                 Value = initialAmount,
-                Font = new Font(CairoFontName, 11F, FontStyle.Regular, GraphicsUnit.Point, 0),
+                Font = clsTheme.Font(11F, FontStyle.Regular),
                 TextAlign = HorizontalAlignment.Left
             };
 
@@ -128,7 +128,7 @@ namespace SabraForSpareParts
             var lblHint = CreateLabel("السبب مطلوب — بيسجل في سجل الأنشطة.", 9F, FontStyle.Regular);
             lblHint.Location = new Point(190, 138);
             lblHint.Size = new Size(250, 22);
-            lblHint.ForeColor = Color.FromArgb(148, 163, 184);
+            lblHint.ForeColor = clsTheme.TextMutedLight;
 
             var btnOk = CreateButton("موافق", true);
             btnOk.Location = new Point(20, 180);
@@ -179,9 +179,9 @@ namespace SabraForSpareParts
             {
                 Location = new Point(20, 58),
                 Size = new Size(430, 260),
-                Font = new Font(CairoFontName, 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0),
-                BackColor = Color.FromArgb(30, 41, 59),
-                ForeColor = Color.WhiteSmoke,
+                Font = clsTheme.Font(10.5F, FontStyle.Regular),
+                BackColor = clsTheme.SlateStrong,
+                ForeColor = clsTheme.SurfaceSoft,
                 BorderStyle = BorderStyle.FixedSingle,
                 IntegralHeight = false,
                 RightToLeft = RightToLeft.Yes
@@ -227,7 +227,7 @@ namespace SabraForSpareParts
         {
             int width = 480;
 
-            var measureFont = new Font(CairoFontName, 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            var measureFont = clsTheme.Font(10.5F, FontStyle.Regular);
             Size measured = TextRenderer.MeasureText(
                 message ?? string.Empty,
                 measureFont,
@@ -283,9 +283,9 @@ namespace SabraForSpareParts
             MaximizeBox = false,
             MinimizeBox = false,
             ShowInTaskbar = false,
-            BackColor = Color.FromArgb(15, 23, 42),
-            ForeColor = Color.WhiteSmoke,
-            Font = new Font(CairoFontName, 11F, FontStyle.Regular, GraphicsUnit.Point, 0),
+            BackColor = clsTheme.Navy,
+            ForeColor = clsTheme.SurfaceSoft,
+            Font = clsTheme.Font(11F, FontStyle.Regular),
             RightToLeft = RightToLeft.Yes,
             RightToLeftLayout = true,
             KeyPreview = true
@@ -295,26 +295,26 @@ namespace SabraForSpareParts
         {
             Text = text,
             Font = new Font(CairoFontName, size, style, GraphicsUnit.Point, 0),
-            ForeColor = Color.WhiteSmoke,
+            ForeColor = clsTheme.SurfaceSoft,
             BackColor = Color.Transparent,
             AutoSize = false
         };
 
         private static TextBox CreateTextBox() => new()
         {
-            Font = new Font(CairoFontName, 11F, FontStyle.Regular, GraphicsUnit.Point, 0),
-            BackColor = Color.FromArgb(30, 41, 59),
-            ForeColor = Color.WhiteSmoke,
+            Font = clsTheme.Font(11F, FontStyle.Regular),
+            BackColor = clsTheme.SlateStrong,
+            ForeColor = clsTheme.SurfaceSoft,
             BorderStyle = BorderStyle.FixedSingle
         };
 
         private static Button CreateButton(string text, bool primary) => new()
         {
             Text = text,
-            Font = new Font(CairoFontName, 10F, FontStyle.Bold, GraphicsUnit.Point, 0),
+            Font = clsTheme.Font(10F, FontStyle.Bold),
             FlatStyle = FlatStyle.Flat,
-            BackColor = primary ? Color.FromArgb(37, 99, 235) : Color.FromArgb(51, 65, 85),
-            ForeColor = Color.WhiteSmoke,
+            BackColor = primary ? clsTheme.Primary : clsTheme.SlateMid,
+            ForeColor = clsTheme.SurfaceSoft,
             UseVisualStyleBackColor = false
         };
     }

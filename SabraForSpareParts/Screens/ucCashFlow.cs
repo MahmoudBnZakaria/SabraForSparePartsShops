@@ -239,8 +239,8 @@ namespace SabraForSpareParts.Screens
 
             lblMonthlyNet.ForeColor =
                 netFlow >= 0
-                    ? Color.Green
-                    : Color.Red;
+                    ? clsTheme.Success
+                    : clsTheme.DangerBright;
         }
 
         #endregion

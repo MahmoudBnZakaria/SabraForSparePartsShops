@@ -27,17 +27,17 @@ namespace SabraForSpareParts.Screens
 
                 case "جزئي":
                     lblStatus.BackColor = Color.FromArgb(255, 251, 235);   // أصفر فاتح
-                    lblStatus.ForeColor = Color.FromArgb(217, 119, 6);    // برتقالي/ذهبي
+                    lblStatus.ForeColor = clsTheme.Warning;    // برتقالي/ذهبي
                     break;
 
                 case "آجل":
-                    lblStatus.BackColor = Color.FromArgb(254, 242, 242);   // أحمر فاتح
-                    lblStatus.ForeColor = Color.FromArgb(220, 38, 38);    // أحمر غامق
+                    lblStatus.BackColor = clsTheme.DangerTint;   // أحمر فاتح
+                    lblStatus.ForeColor = clsTheme.Danger;    // أحمر غامق
                     break;
 
                 default:
-                    lblStatus.BackColor = Color.FromArgb(241, 245, 249);
-                    lblStatus.ForeColor = Color.FromArgb(100, 116, 139);
+                    lblStatus.BackColor = clsTheme.SlatePale;
+                    lblStatus.ForeColor = clsTheme.TextMuted;
                     break;
             }
         }

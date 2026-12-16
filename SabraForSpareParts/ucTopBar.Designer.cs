@@ -41,9 +41,9 @@
             // 
             lblProgramName.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             lblProgramName.AutoSize = true;
-            lblProgramName.BackColor = Color.White;
-            lblProgramName.Font = new Font("Cairo Black", 13.7999992F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblProgramName.ForeColor = Color.FromArgb(15, 23, 42);
+            lblProgramName.BackColor = clsTheme.Surface;
+            lblProgramName.Font = clsTheme.FontBlack(13.7999992F, FontStyle.Bold);
+            lblProgramName.ForeColor = clsTheme.Navy;
             lblProgramName.Location = new Point(1213, 15);
             lblProgramName.Name = "lblProgramName";
             lblProgramName.Size = new Size(282, 43);
@@ -52,10 +52,10 @@
             // 
             // AddNewPart
             // 
-            AddNewPart.BackColor = Color.White;
+            AddNewPart.BackColor = clsTheme.Surface;
             AddNewPart.ForeColor = Color.Violet;
             AddNewPart.IconChar = FontAwesome.Sharp.IconChar.Add;
-            AddNewPart.IconColor = Color.RoyalBlue;
+            AddNewPart.IconColor = clsTheme.AccentRoyal;
             AddNewPart.IconFont = FontAwesome.Sharp.IconFont.Auto;
             AddNewPart.Location = new Point(486, 9);
             AddNewPart.Name = "AddNewPart";
@@ -66,9 +66,9 @@
             // 
             // btnNewInvoice
             // 
-            btnNewInvoice.BackColor = Color.White;
+            btnNewInvoice.BackColor = clsTheme.Surface;
             btnNewInvoice.IconChar = FontAwesome.Sharp.IconChar.FileInvoiceDollar;
-            btnNewInvoice.IconColor = Color.RoyalBlue;
+            btnNewInvoice.IconColor = clsTheme.AccentRoyal;
             btnNewInvoice.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnNewInvoice.Location = new Point(414, 9);
             btnNewInvoice.Name = "btnNewInvoice";
@@ -79,9 +79,9 @@
             // 
             // btnInverntoryAlerts
             // 
-            btnInverntoryAlerts.BackColor = Color.White;
+            btnInverntoryAlerts.BackColor = clsTheme.Surface;
             btnInverntoryAlerts.IconChar = FontAwesome.Sharp.IconChar.Warning;
-            btnInverntoryAlerts.IconColor = Color.RoyalBlue;
+            btnInverntoryAlerts.IconColor = clsTheme.AccentRoyal;
             btnInverntoryAlerts.IconFont = FontAwesome.Sharp.IconFont.Auto;
             btnInverntoryAlerts.Location = new Point(342, 9);
             btnInverntoryAlerts.Name = "btnInverntoryAlerts";
@@ -92,10 +92,10 @@
             // 
             // fwPbxUserAvatar
             // 
-            fwPbxUserAvatar.BackColor = Color.White;
-            fwPbxUserAvatar.ForeColor = Color.RoyalBlue;
+            fwPbxUserAvatar.BackColor = clsTheme.Surface;
+            fwPbxUserAvatar.ForeColor = clsTheme.AccentRoyal;
             fwPbxUserAvatar.IconChar = FontAwesome.Sharp.IconChar.UserLarge;
-            fwPbxUserAvatar.IconColor = Color.RoyalBlue;
+            fwPbxUserAvatar.IconColor = clsTheme.AccentRoyal;
             fwPbxUserAvatar.IconFont = FontAwesome.Sharp.IconFont.Auto;
             fwPbxUserAvatar.IconSize = 45;
             fwPbxUserAvatar.Location = new Point(200, 20);
@@ -107,12 +107,12 @@
             // 
             // slblUsername
             // 
-            slblUsername.BackColor = Color.White;
-            slblUsername.BorderColor = Color.DimGray;
+            slblUsername.BackColor = clsTheme.Surface;
+            slblUsername.BorderColor = clsTheme.TextDim;
             slblUsername.BorderRadius = 20;
             slblUsername.BorderSize = 1;
-            slblUsername.Font = new Font("Cairo", 15F);
-            slblUsername.ForeColor = Color.RoyalBlue;
+            slblUsername.Font = clsTheme.Font(15F);
+            slblUsername.ForeColor = clsTheme.AccentRoyal;
             slblUsername.Location = new Point(18, 15);
             slblUsername.Name = "slblUsername";
             slblUsername.RightToLeft = RightToLeft.Yes;
@@ -126,8 +126,8 @@
             AutoScaleDimensions = new SizeF(9F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScrollMinSize = new Size(0, 0);
-            BackColor = Color.White;
-            BorderColor = Color.Gray;
+            BackColor = clsTheme.Surface;
+            BorderColor = clsTheme.TextGray;
             BorderRadius = 15;
             BorderSize = 3;
             Controls.Add(slblUsername);

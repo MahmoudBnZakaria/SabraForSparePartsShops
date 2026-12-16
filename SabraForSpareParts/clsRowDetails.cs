@@ -38,7 +38,7 @@ namespace SabraForSpareParts
                 Width = 520,
                 Height = Math.Min(140 + (columns.Count * 34), 640),
                 RightToLeft = RightToLeft.Yes,
-                Font = new Font("Cairo", 10F)
+                Font = clsTheme.Font(10F)
             };
 
             var table = new TableLayoutPanel
@@ -62,7 +62,7 @@ namespace SabraForSpareParts
                     Text = column.HeaderText,
                     Dock = DockStyle.Fill,
                     TextAlign = ContentAlignment.MiddleRight,
-                    ForeColor = Color.FromArgb(100, 116, 139)
+                    ForeColor = clsTheme.TextMuted
                 });
 
                 table.Controls.Add(new Label
@@ -70,8 +70,8 @@ namespace SabraForSpareParts
                     Text = Convert.ToString(row.Cells[column.Index].FormattedValue) ?? string.Empty,
                     Dock = DockStyle.Fill,
                     TextAlign = ContentAlignment.MiddleRight,
-                    Font = new Font("Cairo", 10F, FontStyle.Bold),
-                    ForeColor = Color.FromArgb(30, 41, 59)
+                    Font = clsTheme.Font(10F, FontStyle.Bold),
+                    ForeColor = clsTheme.SlateStrong
                 });
             }
 

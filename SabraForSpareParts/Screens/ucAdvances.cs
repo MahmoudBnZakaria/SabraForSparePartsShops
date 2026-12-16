@@ -193,13 +193,10 @@ namespace SabraForSpareParts.Screens
         private void ConfigureGridFonts()
         {
             dgvAdvances.DefaultCellStyle.Font =
-                new Font("Cairo", 10F);
+                clsTheme.Font(10F);
 
             dgvAdvances.ColumnHeadersDefaultCellStyle.Font =
-                new Font(
-                    "Cairo",
-                    10F,
-                    FontStyle.Bold);
+                clsTheme.Font(10F, FontStyle.Bold);
         }
 
 

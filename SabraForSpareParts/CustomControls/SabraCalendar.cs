@@ -31,9 +31,9 @@ namespace SabraForSpareParts
 
         private readonly TableLayoutPanel daysPanel;
 
-        private Color primaryColor = Color.FromArgb(0, 120, 212);
+        private Color primaryColor = clsTheme.AccentBlue;
         private Color hoverColor = Color.FromArgb(235, 242, 250);
-        private Color textColor = Color.FromArgb(45, 45, 45);
+        private Color textColor = clsTheme.TextBodyDim;
 
         public event EventHandler<DateTime> DateSelected;
 
@@ -49,7 +49,7 @@ namespace SabraForSpareParts
 
             Width = 420;
             Height = 470;
-            BackColor = Color.White;
+            BackColor = clsTheme.Surface;
 
             RightToLeft = rtl ? RightToLeft.Yes : RightToLeft.No;
             RightToLeftLayout = rtl;
@@ -60,9 +60,9 @@ namespace SabraForSpareParts
             {
                 Dock = DockStyle.Fill,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Cairo", 12F, FontStyle.Bold),
+                Font = clsTheme.Font(12F, FontStyle.Bold),
                 ForeColor = textColor,
-                BackColor = Color.White,
+                BackColor = clsTheme.Surface,
                 Cursor = Cursors.Hand,
                 TabStop = false
             };
@@ -206,7 +206,7 @@ namespace SabraForSpareParts
                     Text = dayNames[i],
                     Dock = DockStyle.Fill,
                     TextAlign = ContentAlignment.MiddleCenter,
-                    Font = new Font("Cairo", 9F, FontStyle.Bold),
+                    Font = clsTheme.Font(9F, FontStyle.Bold),
                     ForeColor = Color.FromArgb(130, 135, 145)
                 };
                 daysPanel.Controls.Add(dayLabel, i, 0);
@@ -252,12 +252,12 @@ namespace SabraForSpareParts
                 {
                     Text = monthDate.ToString("MMMM", arabicCulture),
                     Dock = DockStyle.Fill,
-                    Font = new Font("Cairo", 10F, FontStyle.Regular),
+                    Font = clsTheme.Font(10F, FontStyle.Regular),
                     FlatStyle = FlatStyle.Flat,
                     Margin = new Padding(3),
                     Cursor = Cursors.Hand,
-                    BackColor = (monthIndex == displayedMonth.Month) ? primaryColor : Color.White,
-                    ForeColor = (monthIndex == displayedMonth.Month) ? Color.White : textColor
+                    BackColor = (monthIndex == displayedMonth.Month) ? primaryColor : clsTheme.Surface,
+                    ForeColor = (monthIndex == displayedMonth.Month) ? clsTheme.Surface : textColor
                 };
                 btnMonth.FlatAppearance.BorderSize = 0;
 
@@ -297,12 +297,12 @@ namespace SabraForSpareParts
                 {
                     Text = year.ToString(),
                     Dock = DockStyle.Fill,
-                    Font = new Font("Cairo", 10F, FontStyle.Bold),
+                    Font = clsTheme.Font(10F, FontStyle.Bold),
                     FlatStyle = FlatStyle.Flat,
                     Margin = new Padding(3),
                     Cursor = Cursors.Hand,
-                    BackColor = (year == displayedMonth.Year) ? primaryColor : Color.White,
-                    ForeColor = (year == displayedMonth.Year) ? Color.White : textColor
+                    BackColor = (year == displayedMonth.Year) ? primaryColor : clsTheme.Surface,
+                    ForeColor = (year == displayedMonth.Year) ? clsTheme.Surface : textColor
                 };
                 btnYear.FlatAppearance.BorderSize = 0;
 
@@ -328,7 +328,7 @@ namespace SabraForSpareParts
                 Dock = DockStyle.Fill,
                 FlatStyle = FlatStyle.Flat,
                 FlatAppearance = { BorderSize = 0 },
-                BackColor = Color.White,
+                BackColor = clsTheme.Surface,
                 ForeColor = textColor,
                 Cursor = Cursors.Hand,
                 TabStop = false
@@ -340,12 +340,12 @@ namespace SabraForSpareParts
             return new Button
             {
                 Text = text,
-                Font = new Font("Cairo", 9.5F),
+                Font = clsTheme.Font(9.5F),
                 Dock = DockStyle.Fill,
                 FlatStyle = FlatStyle.Flat,
                 FlatAppearance = { BorderSize = 0 },
                 BackColor = text == "اليوم" ? primaryColor : Color.FromArgb(245, 247, 249),
-                ForeColor = text == "اليوم" ? Color.White : textColor,
+                ForeColor = text == "اليوم" ? clsTheme.Surface : textColor,
                 Cursor = Cursors.Hand,
                 Margin = new Padding(5, 0, 5, 0)
             };
@@ -360,14 +360,14 @@ namespace SabraForSpareParts
             {
                 Text = date.Day.ToString(),
                 Dock = DockStyle.Fill,
-                Font = new Font("Cairo", 9.5F, FontStyle.Regular),
+                Font = clsTheme.Font(9.5F, FontStyle.Regular),
                 FlatStyle = FlatStyle.Flat,
                 FlatAppearance = { BorderSize = 0 },
                 Margin = new Padding(4),
                 Cursor = Cursors.Hand,
                 Tag = date,
-                BackColor = isSelected ? primaryColor : Color.White,
-                ForeColor = isSelected ? Color.White : textColor
+                BackColor = isSelected ? primaryColor : clsTheme.Surface,
+                ForeColor = isSelected ? clsTheme.Surface : textColor
             };
 
             if (isToday && !isSelected)
@@ -377,7 +377,7 @@ namespace SabraForSpareParts
             }
 
             button.MouseEnter += (s, e) => { if (!isSelected) button.BackColor = hoverColor; };
-            button.MouseLeave += (s, e) => { if (!isSelected) button.BackColor = Color.White; };
+            button.MouseLeave += (s, e) => { if (!isSelected) button.BackColor = clsTheme.Surface; };
             button.Click += DayButton_Click;
 
             return button;

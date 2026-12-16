@@ -13,8 +13,8 @@ namespace SabraForSpareParts
     {
         #region Fields
 
-        private Color _borderColor = Color.FromArgb(218, 222, 225);
-        private Color _borderFocusColor = Color.FromArgb(52, 152, 219);
+        private Color _borderColor = clsTheme.BorderLight;
+        private Color _borderFocusColor = clsTheme.AccentSky;
         private bool _isFocused = false;
 
         #endregion
@@ -42,8 +42,8 @@ namespace SabraForSpareParts
         public SabraNumericUpDown()
         {
             this.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
-            this.ForeColor = Color.FromArgb(64, 64, 64);
-            this.BackColor = Color.White;
+            this.ForeColor = clsTheme.TextBody;
+            this.BackColor = clsTheme.Surface;
         }
 
         #endregion

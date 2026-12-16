@@ -290,10 +290,10 @@ namespace SabraForSpareParts.Screens
                 Tag = "profit-lock",
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter,
-                ForeColor = Color.DimGray,
-                BackColor = Color.White,
+                ForeColor = clsTheme.TextDim,
+                BackColor = clsTheme.Surface,
                 RightToLeft = RightToLeft.Yes,
-                Font = new Font("Cairo", 10F, FontStyle.Regular)
+                Font = clsTheme.Font(10F, FontStyle.Regular)
             };
 
             panel.Controls.Add(notice);

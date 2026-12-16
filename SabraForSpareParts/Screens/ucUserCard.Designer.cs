@@ -41,10 +41,10 @@
             // fwPbxUserAvatar
             // 
             fwPbxUserAvatar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            fwPbxUserAvatar.BackColor = Color.WhiteSmoke;
-            fwPbxUserAvatar.ForeColor = Color.RoyalBlue;
+            fwPbxUserAvatar.BackColor = clsTheme.SurfaceSoft;
+            fwPbxUserAvatar.ForeColor = clsTheme.AccentRoyal;
             fwPbxUserAvatar.IconChar = FontAwesome.Sharp.IconChar.UserLarge;
-            fwPbxUserAvatar.IconColor = Color.RoyalBlue;
+            fwPbxUserAvatar.IconColor = clsTheme.AccentRoyal;
             fwPbxUserAvatar.IconFont = FontAwesome.Sharp.IconFont.Auto;
             fwPbxUserAvatar.IconSize = 76;
             fwPbxUserAvatar.Location = new Point(206, 13);
@@ -58,8 +58,8 @@
             // 
             slblName.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             slblName.BackColor = Color.Transparent;
-            slblName.Font = new Font("Cairo", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            slblName.ForeColor = Color.FromArgb(40, 40, 40);
+            slblName.Font = clsTheme.Font(10.8F, FontStyle.Bold);
+            slblName.ForeColor = clsTheme.TextBodySoft;
             slblName.Location = new Point(102, 92);
             slblName.Name = "slblName";
             slblName.RightToLeft = RightToLeft.Yes;
@@ -73,7 +73,7 @@
             // 
             lblUsername.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblUsername.BackColor = Color.Transparent;
-            lblUsername.Font = new Font("Cairo", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblUsername.Font = clsTheme.Font(10.2F, FontStyle.Regular);
             lblUsername.ForeColor = SystemColors.WindowFrame;
             lblUsername.Location = new Point(164, 132);
             lblUsername.Name = "lblUsername";
@@ -87,12 +87,12 @@
             // slblRole
             // 
             slblRole.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            slblRole.BackColor = Color.FromArgb(240, 253, 244);
-            slblRole.BorderColor = Color.Green;
+            slblRole.BackColor = clsTheme.SuccessTint;
+            slblRole.BorderColor = clsTheme.Success;
             slblRole.BorderRadius = 20;
             slblRole.BorderSize = 1;
-            slblRole.Font = new Font("Cairo", 10F);
-            slblRole.ForeColor = Color.Green;
+            slblRole.Font = clsTheme.Font(10F);
+            slblRole.ForeColor = clsTheme.Success;
             slblRole.Location = new Point(130, 184);
             slblRole.Name = "slblRole";
             slblRole.RightToLeft = RightToLeft.Yes;
@@ -105,11 +105,11 @@
             // lblIsActive
             // 
             lblIsActive.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            lblIsActive.BackColor = Color.FromArgb(239, 246, 255);
+            lblIsActive.BackColor = clsTheme.InfoTint;
             lblIsActive.BorderColor = SystemColors.GrayText;
             lblIsActive.BorderRadius = 20;
             lblIsActive.BorderSize = 1;
-            lblIsActive.Font = new Font("Cairo", 10F);
+            lblIsActive.Font = clsTheme.Font(10F);
             lblIsActive.ForeColor = Color.FromArgb(50, 109, 236);
             lblIsActive.Location = new Point(13, 184);
             lblIsActive.Name = "lblIsActive";
@@ -123,24 +123,24 @@
             // sbtnEdit
             // 
             sbtnEdit.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            sbtnEdit.BackColor = Color.White;
-            sbtnEdit.BorderColor = Color.DimGray;
+            sbtnEdit.BackColor = clsTheme.Surface;
+            sbtnEdit.BorderColor = clsTheme.TextDim;
             sbtnEdit.BorderRadius = 20;
             sbtnEdit.BorderSize = 1;
             sbtnEdit.FlatAppearance.BorderSize = 0;
             sbtnEdit.FlatStyle = FlatStyle.Flat;
-            sbtnEdit.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnEdit.ForeColor = Color.DimGray;
-            sbtnEdit.HoverColor = Color.CornflowerBlue;
+            sbtnEdit.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnEdit.ForeColor = clsTheme.TextDim;
+            sbtnEdit.HoverColor = clsTheme.AccentSoft;
             sbtnEdit.IconChar = FontAwesome.Sharp.IconChar.None;
-            sbtnEdit.IconColor = Color.Beige;
+            sbtnEdit.IconColor = clsTheme.SurfaceCream;
             sbtnEdit.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnEdit.IconSize = 30;
             sbtnEdit.ImageAlign = ContentAlignment.MiddleRight;
             sbtnEdit.Location = new Point(183, 234);
             sbtnEdit.MaximumSize = new Size(150, 41);
             sbtnEdit.Name = "sbtnEdit";
-            sbtnEdit.NormalColor = Color.White;
+            sbtnEdit.NormalColor = clsTheme.Surface;
             sbtnEdit.Padding = new Padding(10, 0, 10, 0);
             sbtnEdit.Size = new Size(102, 41);
             sbtnEdit.TabIndex = 47;
@@ -152,24 +152,24 @@
             // sbtnPassword
             // 
             sbtnPassword.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            sbtnPassword.BackColor = Color.White;
-            sbtnPassword.BorderColor = Color.DimGray;
+            sbtnPassword.BackColor = clsTheme.Surface;
+            sbtnPassword.BorderColor = clsTheme.TextDim;
             sbtnPassword.BorderRadius = 20;
             sbtnPassword.BorderSize = 1;
             sbtnPassword.FlatAppearance.BorderSize = 0;
             sbtnPassword.FlatStyle = FlatStyle.Flat;
-            sbtnPassword.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnPassword.ForeColor = Color.DimGray;
-            sbtnPassword.HoverColor = Color.CornflowerBlue;
+            sbtnPassword.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnPassword.ForeColor = clsTheme.TextDim;
+            sbtnPassword.HoverColor = clsTheme.AccentSoft;
             sbtnPassword.IconChar = FontAwesome.Sharp.IconChar.None;
-            sbtnPassword.IconColor = Color.Beige;
+            sbtnPassword.IconColor = clsTheme.SurfaceCream;
             sbtnPassword.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnPassword.IconSize = 30;
             sbtnPassword.ImageAlign = ContentAlignment.MiddleRight;
             sbtnPassword.Location = new Point(13, 234);
             sbtnPassword.MaximumSize = new Size(150, 41);
             sbtnPassword.Name = "sbtnPassword";
-            sbtnPassword.NormalColor = Color.White;
+            sbtnPassword.NormalColor = clsTheme.Surface;
             sbtnPassword.Padding = new Padding(10, 0, 10, 0);
             sbtnPassword.Size = new Size(150, 41);
             sbtnPassword.TabIndex = 48;

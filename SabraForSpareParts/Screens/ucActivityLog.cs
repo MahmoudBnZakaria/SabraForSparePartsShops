@@ -96,7 +96,7 @@ namespace SabraForSpareParts.Screens
         private void ConfigurePage()
         {
             RightToLeft = RightToLeft.Yes;
-            BackColor = Color.White;
+            BackColor = clsTheme.Surface;
         }
 
 
@@ -175,7 +175,7 @@ namespace SabraForSpareParts.Screens
 
             dgvLogActivity.RowHeadersVisible = false;
 
-            dgvLogActivity.BackgroundColor = Color.White;
+            dgvLogActivity.BackgroundColor = clsTheme.Surface;
             dgvLogActivity.BorderStyle = BorderStyle.None;
 
             dgvLogActivity.CellBorderStyle =
@@ -207,7 +207,7 @@ namespace SabraForSpareParts.Screens
                 Color.FromArgb(45, 55, 72);
 
             dgvLogActivity.DefaultCellStyle.BackColor =
-                Color.White;
+                clsTheme.Surface;
 
             dgvLogActivity.DefaultCellStyle.SelectionBackColor =
                 Color.FromArgb(235, 242, 255);

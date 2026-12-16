@@ -350,7 +350,7 @@ namespace SabraForSpareParts.Screens
             {
                 Location = new Point(74, 143),
                 Size = new Size(268, 40),
-                Font = new Font("Cairo", 12F),
+                Font = clsTheme.Font(12F),
                 Value = DateTime.Today,
                 RightToLeft = RightToLeft.Yes,
                 TabIndex = 0

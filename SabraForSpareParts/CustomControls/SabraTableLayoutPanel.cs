@@ -65,7 +65,7 @@ namespace SabraForSpareParts
 
             // Appearance
             BackColor = Color.Transparent;
-            ForeColor = Color.FromArgb(40, 40, 40);
+            ForeColor = clsTheme.TextBodySoft;
 
             // Layout
             Dock = DockStyle.Fill;

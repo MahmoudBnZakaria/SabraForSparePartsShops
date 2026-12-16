@@ -197,11 +197,7 @@ namespace SabraForSpareParts.Screens
                     Alignment =
                         DataGridViewContentAlignment.MiddleCenter,
 
-                    Font = new Font(
-                        "Cairo",
-                        10F,
-                        FontStyle.Bold
-                    ),
+                    Font = clsTheme.Font(10F, FontStyle.Bold),
 
                     WrapMode =
                         DataGridViewTriState.False
@@ -215,10 +211,7 @@ namespace SabraForSpareParts.Screens
             dgvPurchaseOrderDetails.DefaultCellStyle =
                 new DataGridViewCellStyle
                 {
-                    Font = new Font(
-                        "Cairo",
-                        9.5F
-                    ),
+                    Font = clsTheme.Font(9.5F),
 
                     Alignment =
                         DataGridViewContentAlignment.MiddleCenter,
@@ -227,13 +220,13 @@ namespace SabraForSpareParts.Screens
                         Color.FromArgb(235, 241, 255),
 
                     SelectionForeColor =
-                        Color.Black,
+                        clsTheme.TextStrong,
 
                     BackColor =
-                        Color.White,
+                        clsTheme.Surface,
 
                     ForeColor =
-                        Color.FromArgb(45, 45, 45),
+                        clsTheme.TextBodyDim,
 
                     Padding =
                         new Padding(5, 0, 5, 0)
@@ -401,22 +394,18 @@ namespace SabraForSpareParts.Screens
                                 DataGridViewContentAlignment.MiddleCenter,
 
                             ForeColor =
-                                Color.FromArgb(190, 35, 35),
+                                clsTheme.DangerDark,
 
                             SelectionForeColor =
-                                Color.FromArgb(190, 35, 35),
+                                clsTheme.DangerDark,
 
                             BackColor =
-                                Color.White,
+                                clsTheme.Surface,
 
                             SelectionBackColor =
                                 Color.FromArgb(250, 250, 250),
 
-                            Font = new Font(
-                                "Cairo",
-                                8.5F,
-                                FontStyle.Bold
-                            )
+                            Font = clsTheme.Font(8.5F, FontStyle.Bold)
                         }
                 }
             );
@@ -677,13 +666,9 @@ namespace SabraForSpareParts.Screens
                 TextRenderer.DrawText(
                     e.Graphics,
                     "حذف",
-                    new Font(
-                        "Cairo",
-                        8.5F,
-                        FontStyle.Bold
-                    ),
+                    clsTheme.Font(8.5F, FontStyle.Bold),
                     e.CellBounds,
-                    Color.FromArgb(190, 35, 35),
+                    clsTheme.DangerDark,
                     TextFormatFlags.HorizontalCenter |
                     TextFormatFlags.VerticalCenter |
                     TextFormatFlags.NoPadding
@@ -842,10 +827,7 @@ namespace SabraForSpareParts.Screens
 
                     Height = 230,
 
-                    Font = new Font(
-                        "Cairo",
-                        10F
-                    ),
+                    Font = clsTheme.Font(10F),
 
                     DisplayMember =
                         nameof(InventoryItem.PartName),
@@ -1461,10 +1443,7 @@ namespace SabraForSpareParts.Screens
 
                     Text = prompt,
 
-                    Font = new Font(
-                        "Cairo",
-                        9.5F
-                    )
+                    Font = clsTheme.Font(9.5F)
                 };
 
 
@@ -1481,10 +1460,7 @@ namespace SabraForSpareParts.Screens
 
                     Text = defaultValue,
 
-                    Font = new Font(
-                        "Cairo",
-                        9.5F
-                    ),
+                    Font = clsTheme.Font(9.5F),
 
                     RightToLeft =
                         RightToLeft.Yes

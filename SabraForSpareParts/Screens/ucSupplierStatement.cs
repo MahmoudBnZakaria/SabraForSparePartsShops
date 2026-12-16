@@ -238,7 +238,7 @@ namespace SabraForSpareParts.Screens
                 RightToLeft.Yes;
 
             dgvSupplierStatement.BackgroundColor =
-                Color.White;
+                clsTheme.Surface;
 
             dgvSupplierStatement.BorderStyle =
                 BorderStyle.None;
@@ -264,13 +264,13 @@ namespace SabraForSpareParts.Screens
             // ==========================================
 
             dgvSupplierStatement.ColumnHeadersDefaultCellStyle.BackColor =
-                Color.FromArgb(248, 250, 252);
+                clsTheme.SurfaceAlt;
 
             dgvSupplierStatement.ColumnHeadersDefaultCellStyle.ForeColor =
-                Color.FromArgb(40, 50, 65);
+                clsTheme.TextHeading;
 
             dgvSupplierStatement.ColumnHeadersDefaultCellStyle.Font =
-                new Font("Cairo", 10, FontStyle.Bold);
+                clsTheme.Font(10F, FontStyle.Bold);
 
             dgvSupplierStatement.ColumnHeadersDefaultCellStyle.Alignment =
                 DataGridViewContentAlignment.MiddleCenter;
@@ -281,13 +281,13 @@ namespace SabraForSpareParts.Screens
             // ==========================================
 
             dgvSupplierStatement.DefaultCellStyle.BackColor =
-                Color.White;
+                clsTheme.Surface;
 
             dgvSupplierStatement.DefaultCellStyle.ForeColor =
-                Color.FromArgb(40, 50, 65);
+                clsTheme.TextHeading;
 
             dgvSupplierStatement.DefaultCellStyle.Font =
-                new Font("Cairo", 9.5f);
+                clsTheme.Font(9.5F);
 
             dgvSupplierStatement.DefaultCellStyle.Alignment =
                 DataGridViewContentAlignment.MiddleCenter;
@@ -296,7 +296,7 @@ namespace SabraForSpareParts.Screens
                 Color.FromArgb(247, 249, 252);
 
             dgvSupplierStatement.DefaultCellStyle.SelectionForeColor =
-                Color.FromArgb(40, 50, 65);
+                clsTheme.TextHeading;
 
 
             // ==========================================
@@ -322,7 +322,7 @@ namespace SabraForSpareParts.Screens
                 110;
 
             purchaseOrderColumn.DefaultCellStyle.Font =
-                new Font("Cairo", 9.5f, FontStyle.Bold);
+                clsTheme.Font(9.5F, FontStyle.Bold);
 
             dgvSupplierStatement.Columns.Add(
                 purchaseOrderColumn
@@ -504,13 +504,13 @@ namespace SabraForSpareParts.Screens
                 FlatStyle.Flat;
 
             viewColumn.DefaultCellStyle.BackColor =
-                Color.White;
+                clsTheme.Surface;
 
             viewColumn.DefaultCellStyle.SelectionBackColor =
-                Color.White;
+                clsTheme.Surface;
 
             viewColumn.DefaultCellStyle.ForeColor =
-                Color.FromArgb(75, 90, 110);
+                clsTheme.SlateFaint;
 
             dgvSupplierStatement.Columns.Add(
                 viewColumn
@@ -546,13 +546,13 @@ namespace SabraForSpareParts.Screens
                 FlatStyle.Flat;
 
             paymentColumn.DefaultCellStyle.BackColor =
-                Color.White;
+                clsTheme.Surface;
 
             paymentColumn.DefaultCellStyle.SelectionBackColor =
-                Color.White;
+                clsTheme.Surface;
 
             paymentColumn.DefaultCellStyle.ForeColor =
-                Color.FromArgb(75, 90, 110);
+                clsTheme.SlateFaint;
 
             dgvSupplierStatement.Columns.Add(
                 paymentColumn
@@ -723,14 +723,10 @@ namespace SabraForSpareParts.Screens
                     if (remaining > 0)
                     {
                         e.CellStyle.ForeColor =
-                            Color.FromArgb(220, 38, 38);
+                            clsTheme.Danger;
 
                         e.CellStyle.Font =
-                            new Font(
-                                "Cairo",
-                                9,
-                                FontStyle.Bold
-                            );
+                            clsTheme.Font(9F, FontStyle.Bold);
                     }
                     else
                     {
@@ -754,17 +750,13 @@ namespace SabraForSpareParts.Screens
                 if (status == "مستلم بالكامل")
                 {
                     e.CellStyle.ForeColor =
-                        Color.FromArgb(37, 99, 235);
+                        clsTheme.Primary;
 
                     e.CellStyle.BackColor =
-                        Color.FromArgb(239, 246, 255);
+                        clsTheme.InfoTint;
 
                     e.CellStyle.Font =
-                        new Font(
-                            "Cairo",
-                            9,
-                            FontStyle.Bold
-                        );
+                        clsTheme.Font(9F, FontStyle.Bold);
                 }
                 else if (status == "مسدد")
                 {
@@ -772,29 +764,21 @@ namespace SabraForSpareParts.Screens
                         Color.FromArgb(22, 163, 74);
 
                     e.CellStyle.BackColor =
-                        Color.FromArgb(240, 253, 244);
+                        clsTheme.SuccessTint;
 
                     e.CellStyle.Font =
-                        new Font(
-                            "Cairo",
-                            9,
-                            FontStyle.Bold
-                        );
+                        clsTheme.Font(9F, FontStyle.Bold);
                 }
                 else if (status == "جزئي")
                 {
                     e.CellStyle.ForeColor =
-                        Color.FromArgb(217, 119, 6);
+                        clsTheme.Warning;
 
                     e.CellStyle.BackColor =
                         Color.FromArgb(255, 251, 235);
 
                     e.CellStyle.Font =
-                        new Font(
-                            "Cairo",
-                            9,
-                            FontStyle.Bold
-                        );
+                        clsTheme.Font(9F, FontStyle.Bold);
                 }
             }
         }

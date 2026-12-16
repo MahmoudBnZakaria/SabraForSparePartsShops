@@ -135,7 +135,7 @@ namespace SabraForSpareParts.Screens
             }
         }
 
-        private Color _inactiveColor = Color.FromArgb(100, 116, 139);
+        private Color _inactiveColor = clsTheme.TextMuted;
 
         [Category("Appearance")]
         public Color InactiveColor
@@ -149,7 +149,7 @@ namespace SabraForSpareParts.Screens
         }
 
         private Color _cardHoverColor =
-            Color.FromArgb(248, 250, 252);
+            clsTheme.SurfaceAlt;
 
         [Category("Appearance")]
         public Color CardHoverColor
@@ -158,7 +158,7 @@ namespace SabraForSpareParts.Screens
             set => _cardHoverColor = value;
         }
 
-        private Color _cardNormalColor = Color.White;
+        private Color _cardNormalColor = clsTheme.Surface;
 
         [Category("Appearance")]
         public Color CardNormalColor
@@ -178,14 +178,14 @@ namespace SabraForSpareParts.Screens
 
         private void ConfigureCard()
         {
-            BackColor = Color.White;
+            BackColor = clsTheme.Surface;
             Cursor = Cursors.Hand;
 
             DoubleBuffered = true;
 
             if (fwPbxUserAvatar != null)
             {
-                fwPbxUserAvatar.BackColor = Color.White;
+                fwPbxUserAvatar.BackColor = clsTheme.Surface;
             }
 
             UpdateUI();
@@ -261,7 +261,7 @@ namespace SabraForSpareParts.Screens
 
             fwPbxUserAvatar.IconColor = IsFemale
                 ? Color.FromArgb(219, 39, 119)
-                : Color.FromArgb(37, 99, 235);
+                : clsTheme.Primary;
         }
 
         private void UpdateStatusColor()

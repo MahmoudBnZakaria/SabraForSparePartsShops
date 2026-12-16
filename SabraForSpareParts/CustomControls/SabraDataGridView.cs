@@ -13,25 +13,25 @@ namespace SabraForSpareParts
     public class SabraDataGridView : DataGridView
     {
         #region Colors
-        private Color _headerBackColor = Color.FromArgb(248, 250, 252);
-        private Color _headerForeColor = Color.FromArgb(30, 41, 59);
+        private Color _headerBackColor = clsTheme.SurfaceAlt;
+        private Color _headerForeColor = clsTheme.SlateStrong;
 
-        private Color _rowBackColor = Color.White;
-        private Color _rowAlternateBackColor = Color.FromArgb(248, 250, 252);
+        private Color _rowBackColor = clsTheme.Surface;
+        private Color _rowAlternateBackColor = clsTheme.SurfaceAlt;
 
-        private Color _rowForeColor = Color.FromArgb(51, 65, 85);
+        private Color _rowForeColor = clsTheme.SlateMid;
 
-        private Color _selectionBackColor = Color.FromArgb(30, 58, 138);
-        private Color _selectionForeColor = Color.White;
+        private Color _selectionBackColor = clsTheme.PrimaryDark;
+        private Color _selectionForeColor = clsTheme.Surface;
 
-        private Color _hoverBackColor = Color.FromArgb(241, 245, 249);
-        private Color _gridLineColor = Color.FromArgb(226, 232, 240);
+        private Color _hoverBackColor = clsTheme.SlatePale;
+        private Color _gridLineColor = clsTheme.Border;
 
         // دول دلوقتي بيمثلوا لون الزرار "الافتراضي" (Kind = Default) بس،
         // كل Kind تاني (Primary/Success/Danger/Warning) ليه باليتة لون ثابتة جاهزة.
-        private Color _buttonBackColor = Color.FromArgb(241, 245, 249);
-        private Color _buttonForeColor = Color.FromArgb(51, 65, 85);
-        private Color _buttonHoverColor = Color.FromArgb(226, 232, 240);
+        private Color _buttonBackColor = clsTheme.SlatePale;
+        private Color _buttonForeColor = clsTheme.SlateMid;
+        private Color _buttonHoverColor = clsTheme.Border;
         #endregion
 
         #region Editable Columns
@@ -39,8 +39,8 @@ namespace SabraForSpareParts
         private readonly HashSet<string> _editableColumnNames =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        private Color _editableCellBackColor = Color.White;
-        private Color _editableCellBorderColor = Color.FromArgb(203, 213, 225);
+        private Color _editableCellBackColor = clsTheme.Surface;
+        private Color _editableCellBorderColor = clsTheme.BorderStrong;
 
         [Category("Sabra Appearance")]
         [Description("لون خلفية الخانة القابلة للتعديل")]
@@ -278,7 +278,7 @@ namespace SabraForSpareParts
 
             BorderStyle = BorderStyle.None;
 
-            BackgroundColor = Color.White;
+            BackgroundColor = clsTheme.Surface;
 
             EnableHeadersVisualStyles = false;
 
@@ -429,9 +429,9 @@ namespace SabraForSpareParts
                 if (e.Value != null && decimal.TryParse(e.Value.ToString(), out decimal quantity))
                 {
                     if (quantity <= 0)
-                        e.CellStyle.ForeColor = Color.FromArgb(220, 38, 38);
+                        e.CellStyle.ForeColor = clsTheme.Danger;
                     else if (quantity < 5)
-                        e.CellStyle.ForeColor = Color.FromArgb(217, 119, 6);
+                        e.CellStyle.ForeColor = clsTheme.Warning;
                     else
                         e.CellStyle.ForeColor = Color.FromArgb(22, 163, 74);
 
@@ -529,7 +529,7 @@ namespace SabraForSpareParts
             string text = e.Value.ToString();
             bool selected = e.RowIndex >= 0 && Rows[e.RowIndex].Cells[e.ColumnIndex].Selected;
 
-            Color chipBackColor = selected ? Color.FromArgb(191, 219, 254) : Color.FromArgb(239, 246, 255);
+            Color chipBackColor = selected ? Color.FromArgb(191, 219, 254) : clsTheme.InfoTint;
             Color chipForeColor = Color.FromArgb(30, 64, 175);
 
             Rectangle bounds = new Rectangle(

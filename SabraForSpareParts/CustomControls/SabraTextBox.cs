@@ -27,7 +27,7 @@ namespace SabraForSpareParts
 
         #region Fields
 
-        private Color borderColor = Color.DodgerBlue;
+        private Color borderColor = clsTheme.AccentDodger;
         private Color borderFocusColor = Color.DeepSkyBlue;
 
         private int borderRadius = 10;
@@ -36,7 +36,7 @@ namespace SabraForSpareParts
         private bool underlinedStyle = false;
         private bool isFocused = false;
 
-        private Color placeholderColor = Color.DarkGray;
+        private Color placeholderColor = clsTheme.TextGrayDark;
         private string placeholderText = "";
         private bool isPlaceholder = false;
         private bool isPassword = false;
@@ -49,7 +49,7 @@ namespace SabraForSpareParts
         private TextBox textBox1;
 
         private bool required = false;
-        private Color requiredColor = Color.Red;
+        private Color requiredColor = clsTheme.DangerBright;
         #endregion
 
         // ==============================
@@ -562,9 +562,9 @@ namespace SabraForSpareParts
 
             Size = new Size(250, 40);
 
-            BackColor = Color.White;
+            BackColor = clsTheme.Surface;
 
-            ForeColor = Color.FromArgb(64, 64, 64);
+            ForeColor = clsTheme.TextBody;
 
             RightToLeft = RightToLeft.Yes;
 

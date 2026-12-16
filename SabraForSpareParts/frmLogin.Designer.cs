@@ -48,8 +48,8 @@
             slblTitleSabra.AutoSize = true;
             slblTitleSabra.BackColor = Color.Transparent;
             slblTitleSabra.BorderColor = Color.DeepSkyBlue;
-            slblTitleSabra.Font = new Font("Cairo", 24F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            slblTitleSabra.ForeColor = Color.White;
+            slblTitleSabra.Font = clsTheme.Font(24F, FontStyle.Regular);
+            slblTitleSabra.ForeColor = clsTheme.Surface;
             slblTitleSabra.Location = new Point(455, 33);
             slblTitleSabra.Name = "slblTitleSabra";
             slblTitleSabra.RightToLeft = RightToLeft.Yes;
@@ -63,8 +63,8 @@
             slblTitleForSpare.AutoSize = true;
             slblTitleForSpare.BackColor = Color.Transparent;
             slblTitleForSpare.BorderColor = Color.DeepSkyBlue;
-            slblTitleForSpare.Font = new Font("Cairo", 24F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            slblTitleForSpare.ForeColor = Color.White;
+            slblTitleForSpare.Font = clsTheme.Font(24F, FontStyle.Regular);
+            slblTitleForSpare.ForeColor = clsTheme.Surface;
             slblTitleForSpare.Location = new Point(455, 118);
             slblTitleForSpare.Name = "slblTitleForSpare";
             slblTitleForSpare.RightToLeft = RightToLeft.Yes;
@@ -78,8 +78,8 @@
             slblTitleCarParats.AutoSize = true;
             slblTitleCarParats.BackColor = Color.Transparent;
             slblTitleCarParats.BorderColor = Color.DeepSkyBlue;
-            slblTitleCarParats.Font = new Font("Cairo", 24F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            slblTitleCarParats.ForeColor = Color.White;
+            slblTitleCarParats.Font = clsTheme.Font(24F, FontStyle.Regular);
+            slblTitleCarParats.ForeColor = clsTheme.Surface;
             slblTitleCarParats.Location = new Point(455, 193);
             slblTitleCarParats.Name = "slblTitleCarParats";
             slblTitleCarParats.RightToLeft = RightToLeft.Yes;
@@ -92,9 +92,9 @@
             // 
             slblEnglishTitle.AutoSize = true;
             slblEnglishTitle.BackColor = Color.Transparent;
-            slblEnglishTitle.BorderColor = Color.FromArgb(15, 23, 42);
+            slblEnglishTitle.BorderColor = clsTheme.Navy;
             slblEnglishTitle.Font = new Font("Century Schoolbook", 10.8F, FontStyle.Italic, GraphicsUnit.Point, 0);
-            slblEnglishTitle.ForeColor = Color.White;
+            slblEnglishTitle.ForeColor = clsTheme.Surface;
             slblEnglishTitle.Location = new Point(505, 287);
             slblEnglishTitle.Name = "slblEnglishTitle";
             slblEnglishTitle.RightToLeft = RightToLeft.Yes;
@@ -107,9 +107,9 @@
             // 
             slblAppVersion.AutoSize = true;
             slblAppVersion.BackColor = Color.Transparent;
-            slblAppVersion.BorderColor = Color.FromArgb(15, 23, 42);
+            slblAppVersion.BorderColor = clsTheme.Navy;
             slblAppVersion.Font = new Font("Copperplate Gothic Light", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            slblAppVersion.ForeColor = Color.White;
+            slblAppVersion.ForeColor = clsTheme.Surface;
             slblAppVersion.Location = new Point(589, 332);
             slblAppVersion.Name = "slblAppVersion";
             slblAppVersion.RightToLeft = RightToLeft.Yes;
@@ -120,12 +120,12 @@
             // 
             // stbxUserName
             // 
-            stbxUserName.BackColor = Color.FromArgb(15, 23, 42);
-            stbxUserName.BorderColor = Color.DarkGray;
-            stbxUserName.BorderFocusColor = Color.White;
+            stbxUserName.BackColor = clsTheme.Navy;
+            stbxUserName.BorderColor = clsTheme.TextGrayDark;
+            stbxUserName.BorderFocusColor = clsTheme.Surface;
             stbxUserName.BorderSize = 3;
-            stbxUserName.Font = new Font("Cairo", 13.7999992F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            stbxUserName.ForeColor = Color.White;
+            stbxUserName.Font = clsTheme.Font(13.7999992F, FontStyle.Regular);
+            stbxUserName.ForeColor = clsTheme.Surface;
             stbxUserName.Location = new Point(18, 51);
             stbxUserName.Name = "stbxUserName";
             stbxUserName.Padding = new Padding(10, 7, 25, 7);
@@ -141,21 +141,21 @@
             // 
             // stbnLogin
             // 
-            stbnLogin.BackColor = Color.DimGray;
+            stbnLogin.BackColor = clsTheme.TextDim;
             stbnLogin.BorderColor = Color.FloralWhite;
             stbnLogin.BorderRadius = 20;
             stbnLogin.BorderSize = 0;
             stbnLogin.FlatAppearance.BorderSize = 0;
             stbnLogin.FlatStyle = FlatStyle.Flat;
-            stbnLogin.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            stbnLogin.ForeColor = Color.White;
-            stbnLogin.HoverColor = Color.White;
+            stbnLogin.Font = clsTheme.Font(10F, FontStyle.Bold);
+            stbnLogin.ForeColor = clsTheme.Surface;
+            stbnLogin.HoverColor = clsTheme.Surface;
             stbnLogin.IconChar = FontAwesome.Sharp.IconChar.LockOpen;
-            stbnLogin.IconColor = Color.FromArgb(15, 23, 42);
+            stbnLogin.IconColor = clsTheme.Navy;
             stbnLogin.IconFont = FontAwesome.Sharp.IconFont.Auto;
             stbnLogin.Location = new Point(18, 287);
             stbnLogin.Name = "stbnLogin";
-            stbnLogin.NormalColor = Color.DimGray;
+            stbnLogin.NormalColor = clsTheme.TextDim;
             stbnLogin.Size = new Size(228, 60);
             stbnLogin.TabIndex = 15;
             stbnLogin.UseVisualStyleBackColor = false;
@@ -163,21 +163,21 @@
             // 
             // sbtnCancelLogin
             // 
-            sbtnCancelLogin.BackColor = Color.DimGray;
+            sbtnCancelLogin.BackColor = clsTheme.TextDim;
             sbtnCancelLogin.BorderColor = Color.FloralWhite;
             sbtnCancelLogin.BorderRadius = 20;
             sbtnCancelLogin.BorderSize = 0;
             sbtnCancelLogin.FlatAppearance.BorderSize = 0;
             sbtnCancelLogin.FlatStyle = FlatStyle.Flat;
-            sbtnCancelLogin.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnCancelLogin.ForeColor = Color.White;
-            sbtnCancelLogin.HoverColor = Color.White;
+            sbtnCancelLogin.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnCancelLogin.ForeColor = clsTheme.Surface;
+            sbtnCancelLogin.HoverColor = clsTheme.Surface;
             sbtnCancelLogin.IconChar = FontAwesome.Sharp.IconChar.X;
-            sbtnCancelLogin.IconColor = Color.FromArgb(15, 23, 42);
+            sbtnCancelLogin.IconColor = clsTheme.Navy;
             sbtnCancelLogin.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnCancelLogin.Location = new Point(269, 287);
             sbtnCancelLogin.Name = "sbtnCancelLogin";
-            sbtnCancelLogin.NormalColor = Color.DimGray;
+            sbtnCancelLogin.NormalColor = clsTheme.TextDim;
             sbtnCancelLogin.Size = new Size(120, 60);
             sbtnCancelLogin.TabIndex = 16;
             sbtnCancelLogin.UseVisualStyleBackColor = false;
@@ -185,12 +185,12 @@
             // 
             // stbxPassowrd
             // 
-            stbxPassowrd.BackColor = Color.FromArgb(15, 23, 42);
-            stbxPassowrd.BorderColor = Color.DarkGray;
-            stbxPassowrd.BorderFocusColor = Color.White;
+            stbxPassowrd.BackColor = clsTheme.Navy;
+            stbxPassowrd.BorderColor = clsTheme.TextGrayDark;
+            stbxPassowrd.BorderFocusColor = clsTheme.Surface;
             stbxPassowrd.BorderSize = 3;
-            stbxPassowrd.Font = new Font("Cairo", 13.7999992F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            stbxPassowrd.ForeColor = Color.White;
+            stbxPassowrd.Font = clsTheme.Font(13.7999992F, FontStyle.Regular);
+            stbxPassowrd.ForeColor = clsTheme.Surface;
             stbxPassowrd.Location = new Point(18, 162);
             stbxPassowrd.Name = "stbxPassowrd";
             stbxPassowrd.Padding = new Padding(10, 7, 25, 7);
@@ -208,8 +208,8 @@
             // cbxPasswordVisibility
             // 
             cbxPasswordVisibility.AutoSize = true;
-            cbxPasswordVisibility.Font = new Font("Cairo", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            cbxPasswordVisibility.ForeColor = Color.White;
+            cbxPasswordVisibility.Font = clsTheme.Font(10.2F, FontStyle.Regular);
+            cbxPasswordVisibility.ForeColor = clsTheme.Surface;
             cbxPasswordVisibility.Location = new Point(18, 232);
             cbxPasswordVisibility.Name = "cbxPasswordVisibility";
             cbxPasswordVisibility.Size = new Size(155, 36);
@@ -222,8 +222,8 @@
             // 
             slblWrongPassword.AutoSize = true;
             slblWrongPassword.BackColor = Color.Transparent;
-            slblWrongPassword.Font = new Font("Cairo", 12F);
-            slblWrongPassword.ForeColor = Color.Red;
+            slblWrongPassword.Font = clsTheme.Font(12F);
+            slblWrongPassword.ForeColor = clsTheme.DangerBright;
             slblWrongPassword.Location = new Point(27, 123);
             slblWrongPassword.Name = "slblWrongPassword";
             slblWrongPassword.RightToLeft = RightToLeft.Yes;
@@ -237,8 +237,8 @@
             // 
             slblUserIsNotExist.AutoSize = true;
             slblUserIsNotExist.BackColor = Color.Transparent;
-            slblUserIsNotExist.Font = new Font("Cairo", 12F);
-            slblUserIsNotExist.ForeColor = Color.Red;
+            slblUserIsNotExist.Font = clsTheme.Font(12F);
+            slblUserIsNotExist.ForeColor = clsTheme.DangerBright;
             slblUserIsNotExist.Location = new Point(27, 9);
             slblUserIsNotExist.Name = "slblUserIsNotExist";
             slblUserIsNotExist.RightToLeft = RightToLeft.Yes;
@@ -252,8 +252,8 @@
             // 
             slblGeneralError.AutoSize = true;
             slblGeneralError.BackColor = Color.Transparent;
-            slblGeneralError.Font = new Font("Cairo", 12F);
-            slblGeneralError.ForeColor = Color.Red;
+            slblGeneralError.Font = clsTheme.Font(12F);
+            slblGeneralError.ForeColor = clsTheme.DangerBright;
             slblGeneralError.Location = new Point(328, 9);
             slblGeneralError.Name = "slblGeneralError";
             slblGeneralError.RightToLeft = RightToLeft.Yes;
@@ -267,7 +267,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(15, 23, 42);
+            BackColor = clsTheme.Navy;
             ClientSize = new Size(811, 372);
             ControlBox = false;
             Controls.Add(slblGeneralError);

@@ -14,7 +14,7 @@ namespace SabraForSpareParts
     {
         #region Fields
 
-        private Color borderColor = Color.DodgerBlue;
+        private Color borderColor = clsTheme.AccentDodger;
         private Color borderFocusColor = Color.DeepSkyBlue;
 
         private int borderSize = 1;
@@ -23,12 +23,12 @@ namespace SabraForSpareParts
         private bool underlinedStyle = false;
         private bool isFocused = false;
 
-        private Color arrowColor = Color.DodgerBlue;
+        private Color arrowColor = clsTheme.AccentDodger;
 
         private int defaultSelectedIndex = 0;
 
         private bool required = false;
-        private Color requiredColor = Color.Red;
+        private Color requiredColor = clsTheme.DangerBright;
         #endregion
 
         // ==============================
@@ -203,8 +203,8 @@ namespace SabraForSpareParts
 
             this.FlatStyle = FlatStyle.Flat;
 
-            this.BackColor = Color.White;
-            this.ForeColor = Color.FromArgb(64, 64, 64);
+            this.BackColor = clsTheme.Surface;
+            this.ForeColor = clsTheme.TextBody;
 
             this.RightToLeft = RightToLeft.Yes;
 

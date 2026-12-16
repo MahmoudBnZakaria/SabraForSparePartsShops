@@ -76,10 +76,10 @@ namespace SabraForSpareParts.Screens
         #region Styling
 
         private Color _hoverBackColor =
-            Color.FromArgb(248, 250, 252);
+            clsTheme.SurfaceAlt;
 
         private Color _normalBackColor =
-            Color.White;
+            clsTheme.Surface;
 
         [Category("Appearance")]
         [Description("لون الخلفية عند مرور الماوس")]

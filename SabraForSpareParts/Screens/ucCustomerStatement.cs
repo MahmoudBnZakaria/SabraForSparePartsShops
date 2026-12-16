@@ -311,7 +311,7 @@ namespace SabraForSpareParts.Screens
                     DataGridViewContentAlignment.MiddleCenter;
 
                 dgvCustomerStatement.BackgroundColor =
-                    Color.White;
+                    clsTheme.Surface;
 
                 dgvCustomerStatement.BorderStyle =
                     BorderStyle.None;
@@ -462,7 +462,7 @@ namespace SabraForSpareParts.Screens
                 else if (status.Contains("آجل"))
                 {
                     e.CellStyle.ForeColor =
-                        Color.Firebrick;
+                        clsTheme.DangerDeep;
 
                     e.CellStyle.Font =
                         new Font(
@@ -480,7 +480,7 @@ namespace SabraForSpareParts.Screens
                     if (remaining > 0)
                     {
                         e.CellStyle.ForeColor =
-                            Color.Firebrick;
+                            clsTheme.DangerDeep;
 
                         e.CellStyle.Font =
                             new Font(

@@ -15,13 +15,13 @@ namespace SabraForSpareParts
         private const int DurationMs = 2600;
 
         private static readonly Font ToastFont =
-            new Font(clsAppFonts.FamilyName, 10F, FontStyle.Bold);
+            clsTheme.Font(10F, FontStyle.Bold);
 
         public static void Success(Control anchor, string message)
-            => Show(anchor, message, Color.FromArgb(37, 99, 235));
+            => Show(anchor, message, clsTheme.Primary);
 
         public static void Info(Control anchor, string message)
-            => Show(anchor, message, Color.FromArgb(71, 85, 105));
+            => Show(anchor, message, clsTheme.SlateSoft);
 
         public static void Warning(Control anchor, string message)
             => Show(anchor, message, Color.FromArgb(180, 83, 9));
@@ -57,7 +57,7 @@ namespace SabraForSpareParts
             {
                 Text = message,
                 Dock = DockStyle.Fill,
-                ForeColor = Color.White,
+                ForeColor = clsTheme.Surface,
                 Font = ToastFont,
                 TextAlign = ContentAlignment.MiddleCenter,
                 RightToLeft = RightToLeft.Yes,

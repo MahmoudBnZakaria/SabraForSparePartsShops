@@ -41,8 +41,8 @@ namespace SabraForSpareParts.Screens
             // 
             // sabraPanel1
             // 
-            sabraPanel1.BackColor = Color.White;
-            sabraPanel1.BorderColor = Color.LightGray;
+            sabraPanel1.BackColor = clsTheme.Surface;
+            sabraPanel1.BorderColor = clsTheme.BorderGray;
             sabraPanel1.BorderRadius = 15;
             sabraPanel1.BorderSize = 1;
             sabraPanel1.Controls.Add(sbtnAddNewUser);
@@ -52,12 +52,12 @@ namespace SabraForSpareParts.Screens
             sabraPanel1.Controls.Add(lblNumberOfUsers);
             sabraPanel1.Dock = DockStyle.Top;
             sabraPanel1.EnableHover = true;
-            sabraPanel1.ForeColor = Color.Black;
+            sabraPanel1.ForeColor = clsTheme.TextStrong;
             sabraPanel1.GradientAngle = 90F;
-            sabraPanel1.GradientBottomColor = Color.White;
-            sabraPanel1.GradientTopColor = Color.White;
-            sabraPanel1.HoverBackColor = Color.FromArgb(245, 248, 255);
-            sabraPanel1.HoverBorderColor = Color.FromArgb(37, 99, 235);
+            sabraPanel1.GradientBottomColor = clsTheme.Surface;
+            sabraPanel1.GradientTopColor = clsTheme.Surface;
+            sabraPanel1.HoverBackColor = clsTheme.SurfaceTint;
+            sabraPanel1.HoverBorderColor = clsTheme.Primary;
             sabraPanel1.HoverBorderSize = 2;
             sabraPanel1.Location = new Point(10, 10);
             sabraPanel1.Name = "sabraPanel1";
@@ -66,23 +66,23 @@ namespace SabraForSpareParts.Screens
             // 
             // sbtnAddNewUser
             // 
-            sbtnAddNewUser.BackColor = Color.RoyalBlue;
-            sbtnAddNewUser.BorderColor = Color.DodgerBlue;
+            sbtnAddNewUser.BackColor = clsTheme.AccentRoyal;
+            sbtnAddNewUser.BorderColor = clsTheme.AccentDodger;
             sbtnAddNewUser.BorderRadius = 20;
             sbtnAddNewUser.BorderSize = 0;
             sbtnAddNewUser.FlatAppearance.BorderSize = 0;
             sbtnAddNewUser.FlatStyle = FlatStyle.Flat;
-            sbtnAddNewUser.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnAddNewUser.ForeColor = Color.White;
-            sbtnAddNewUser.HoverColor = Color.CornflowerBlue;
+            sbtnAddNewUser.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnAddNewUser.ForeColor = clsTheme.Surface;
+            sbtnAddNewUser.HoverColor = clsTheme.AccentSoft;
             sbtnAddNewUser.IconChar = FontAwesome.Sharp.IconChar.Add;
-            sbtnAddNewUser.IconColor = Color.White;
+            sbtnAddNewUser.IconColor = clsTheme.Surface;
             sbtnAddNewUser.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnAddNewUser.IconSize = 30;
             sbtnAddNewUser.ImageAlign = ContentAlignment.MiddleRight;
             sbtnAddNewUser.Location = new Point(34, 23);
             sbtnAddNewUser.Name = "sbtnAddNewUser";
-            sbtnAddNewUser.NormalColor = Color.RoyalBlue;
+            sbtnAddNewUser.NormalColor = clsTheme.AccentRoyal;
             sbtnAddNewUser.Size = new Size(165, 70);
             sbtnAddNewUser.TabIndex = 20;
             sbtnAddNewUser.Text = "إضافة مستخدم";
@@ -92,23 +92,23 @@ namespace SabraForSpareParts.Screens
             // 
             // sbtnExportAsExcel
             // 
-            sbtnExportAsExcel.BackColor = Color.Green;
-            sbtnExportAsExcel.BorderColor = Color.DodgerBlue;
+            sbtnExportAsExcel.BackColor = clsTheme.Success;
+            sbtnExportAsExcel.BorderColor = clsTheme.AccentDodger;
             sbtnExportAsExcel.BorderRadius = 20;
             sbtnExportAsExcel.BorderSize = 0;
             sbtnExportAsExcel.FlatAppearance.BorderSize = 0;
             sbtnExportAsExcel.FlatStyle = FlatStyle.Flat;
-            sbtnExportAsExcel.Font = new Font("Cairo", 10F, FontStyle.Bold);
-            sbtnExportAsExcel.ForeColor = Color.White;
-            sbtnExportAsExcel.HoverColor = Color.CornflowerBlue;
+            sbtnExportAsExcel.Font = clsTheme.Font(10F, FontStyle.Bold);
+            sbtnExportAsExcel.ForeColor = clsTheme.Surface;
+            sbtnExportAsExcel.HoverColor = clsTheme.AccentSoft;
             sbtnExportAsExcel.IconChar = FontAwesome.Sharp.IconChar.FileUpload;
-            sbtnExportAsExcel.IconColor = Color.Beige;
+            sbtnExportAsExcel.IconColor = clsTheme.SurfaceCream;
             sbtnExportAsExcel.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnExportAsExcel.IconSize = 30;
             sbtnExportAsExcel.ImageAlign = ContentAlignment.MiddleRight;
             sbtnExportAsExcel.Location = new Point(233, 26);
             sbtnExportAsExcel.Name = "sbtnExportAsExcel";
-            sbtnExportAsExcel.NormalColor = Color.Green;
+            sbtnExportAsExcel.NormalColor = clsTheme.Success;
             sbtnExportAsExcel.Padding = new Padding(10, 0, 10, 0);
             sbtnExportAsExcel.Size = new Size(157, 65);
             sbtnExportAsExcel.TabIndex = 19;
@@ -122,8 +122,8 @@ namespace SabraForSpareParts.Screens
             slblTitleOfTopPanel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             slblTitleOfTopPanel.AutoSize = true;
             slblTitleOfTopPanel.BackColor = Color.Transparent;
-            slblTitleOfTopPanel.Font = new Font("Cairo", 18F, FontStyle.Bold);
-            slblTitleOfTopPanel.ForeColor = Color.FromArgb(40, 40, 40);
+            slblTitleOfTopPanel.Font = clsTheme.Font(18F, FontStyle.Bold);
+            slblTitleOfTopPanel.ForeColor = clsTheme.TextBodySoft;
             slblTitleOfTopPanel.Location = new Point(1017, 5);
             slblTitleOfTopPanel.Name = "slblTitleOfTopPanel";
             slblTitleOfTopPanel.RightToLeft = RightToLeft.Yes;
@@ -137,9 +137,9 @@ namespace SabraForSpareParts.Screens
             icnSalary.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             icnSalary.BackColor = Color.Transparent;
             icnSalary.Flip = FontAwesome.Sharp.FlipOrientation.Horizontal;
-            icnSalary.ForeColor = Color.RoyalBlue;
+            icnSalary.ForeColor = clsTheme.AccentRoyal;
             icnSalary.IconChar = FontAwesome.Sharp.IconChar.UserGear;
-            icnSalary.IconColor = Color.RoyalBlue;
+            icnSalary.IconColor = clsTheme.AccentRoyal;
             icnSalary.IconFont = FontAwesome.Sharp.IconFont.Auto;
             icnSalary.IconSize = 65;
             icnSalary.Location = new Point(1373, 23);
@@ -153,7 +153,7 @@ namespace SabraForSpareParts.Screens
             // 
             lblNumberOfUsers.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblNumberOfUsers.BackColor = Color.Transparent;
-            lblNumberOfUsers.Font = new Font("Cairo", 12F);
+            lblNumberOfUsers.Font = clsTheme.Font(12F);
             lblNumberOfUsers.ForeColor = SystemColors.WindowFrame;
             lblNumberOfUsers.Location = new Point(1134, 56);
             lblNumberOfUsers.Name = "lblNumberOfUsers";
@@ -168,7 +168,7 @@ namespace SabraForSpareParts.Screens
             // 
             sabraFlowLayoutPanelContainerOfCards.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             sabraFlowLayoutPanelContainerOfCards.AutoScroll = true;
-            sabraFlowLayoutPanelContainerOfCards.BackColor = Color.WhiteSmoke;
+            sabraFlowLayoutPanelContainerOfCards.BackColor = clsTheme.SurfaceSoft;
             sabraFlowLayoutPanelContainerOfCards.BorderColor = Color.Transparent;
             sabraFlowLayoutPanelContainerOfCards.BorderRadius = 20;
             sabraFlowLayoutPanelContainerOfCards.BorderSize = 1;

@@ -51,9 +51,9 @@ namespace SabraForSpareParts
             MaximizeBox = false;
             MinimizeBox = false;
             ClientSize = new Size(560, 470);
-            BackColor = Color.FromArgb(15, 23, 42);
-            ForeColor = Color.WhiteSmoke;
-            Font = new Font(CairoFontName, 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            BackColor = clsTheme.Navy;
+            ForeColor = clsTheme.SurfaceSoft;
+            Font = clsTheme.Font(11F, FontStyle.Regular);
             RightToLeft = RightToLeft.Yes;
             RightToLeftLayout = true;
             KeyPreview = true;
@@ -63,7 +63,7 @@ namespace SabraForSpareParts
             lblTitle.Size = new Size(500, 34);
 
             var lblHint = MakeLabel("دي نفس البيانات اللي بتتكتب في SQL Server Management Studio.", 9.5F, FontStyle.Regular);
-            lblHint.ForeColor = Color.FromArgb(148, 163, 184);
+            lblHint.ForeColor = clsTheme.TextMutedLight;
             lblHint.Location = new Point(24, 54);
             lblHint.Size = new Size(500, 24);
 
@@ -94,7 +94,7 @@ namespace SabraForSpareParts
                 Size = new Size(500, 26),
                 TabIndex = 2,
                 Checked = true,
-                ForeColor = Color.WhiteSmoke,
+                ForeColor = clsTheme.SurfaceSoft,
                 AccessibleName = "دخول ويندوز"
             };
             _rdoWindowsAuth.CheckedChanged += (_, _) => ApplyAuthenticationMode();
@@ -105,7 +105,7 @@ namespace SabraForSpareParts
                 Location = new Point(24, 246),
                 Size = new Size(500, 26),
                 TabIndex = 3,
-                ForeColor = Color.WhiteSmoke,
+                ForeColor = clsTheme.SurfaceSoft,
                 AccessibleName = "دخول SQL Server"
             };
             _rdoSqlAuth.CheckedChanged += (_, _) => ApplyAuthenticationMode();
@@ -134,7 +134,7 @@ namespace SabraForSpareParts
             _lblStatus = MakeLabel(string.Empty, 10F, FontStyle.Regular);
             _lblStatus.Location = new Point(24, 348);
             _lblStatus.Size = new Size(500, 44);
-            _lblStatus.ForeColor = Color.FromArgb(148, 163, 184);
+            _lblStatus.ForeColor = clsTheme.TextMutedLight;
 
             _btnTest = MakeButton("اختبار الاتصال", 0);
             _btnTest.Location = new Point(24, 400);
@@ -146,7 +146,7 @@ namespace SabraForSpareParts
             _btnSave.Location = new Point(184, 400);
             _btnSave.Size = new Size(150, 40);
             _btnSave.TabIndex = 7;
-            _btnSave.BackColor = Color.FromArgb(37, 99, 235);
+            _btnSave.BackColor = clsTheme.Primary;
             _btnSave.Click += (_, _) => SaveAndClose();
 
             _btnCancel = MakeButton("إلغاء", 2);
@@ -185,16 +185,16 @@ namespace SabraForSpareParts
         {
             Text = text,
             Font = new Font(CairoFontName, size, style, GraphicsUnit.Point, 0),
-            ForeColor = Color.WhiteSmoke,
+            ForeColor = clsTheme.SurfaceSoft,
             AutoSize = false,
             BackColor = Color.Transparent
         };
 
         private TextBox MakeTextBox() => new()
         {
-            Font = new Font(CairoFontName, 11F, FontStyle.Regular, GraphicsUnit.Point, 0),
-            BackColor = Color.FromArgb(30, 41, 59),
-            ForeColor = Color.WhiteSmoke,
+            Font = clsTheme.Font(11F, FontStyle.Regular),
+            BackColor = clsTheme.SlateStrong,
+            ForeColor = clsTheme.SurfaceSoft,
             BorderStyle = BorderStyle.FixedSingle,
             RightToLeft = RightToLeft.No
         };
@@ -202,10 +202,10 @@ namespace SabraForSpareParts
         private Button MakeButton(string text, int index) => new()
         {
             Text = text,
-            Font = new Font(CairoFontName, 10F, FontStyle.Bold, GraphicsUnit.Point, 0),
+            Font = clsTheme.Font(10F, FontStyle.Bold),
             FlatStyle = FlatStyle.Flat,
-            BackColor = Color.FromArgb(51, 65, 85),
-            ForeColor = Color.WhiteSmoke,
+            BackColor = clsTheme.SlateMid,
+            ForeColor = clsTheme.SurfaceSoft,
             TabIndex = index,
             UseVisualStyleBackColor = false
         };
@@ -339,7 +339,7 @@ namespace SabraForSpareParts
         private void SetStatus(string message, bool isError)
         {
             _lblStatus.Text = message;
-            _lblStatus.ForeColor = isError ? Color.FromArgb(248, 113, 113) : Color.FromArgb(148, 163, 184);
+            _lblStatus.ForeColor = isError ? Color.FromArgb(248, 113, 113) : clsTheme.TextMutedLight;
         }
     }
 }

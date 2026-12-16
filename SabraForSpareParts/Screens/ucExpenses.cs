@@ -363,15 +363,10 @@ namespace SabraForSpareParts.Screens
                 DataGridViewContentAlignment.MiddleCenter;
 
             dgvExpenses.DefaultCellStyle.Font =
-                new Font(
-                    "Cairo",
-                    10F);
+                clsTheme.Font(10F);
 
             dgvExpenses.ColumnHeadersDefaultCellStyle.Font =
-                new Font(
-                    "Cairo",
-                    10F,
-                    FontStyle.Bold);
+                clsTheme.Font(10F, FontStyle.Bold);
 
 
             AddTextColumn(
@@ -846,10 +841,7 @@ namespace SabraForSpareParts.Screens
                     true,
 
                 Font =
-                    new Font(
-                        "Cairo",
-                        10,
-                        FontStyle.Bold),
+                    clsTheme.Font(10F, FontStyle.Bold),
 
                 ForeColor =
                     Color.FromArgb(
@@ -865,9 +857,7 @@ namespace SabraForSpareParts.Screens
             return new TextBox
             {
                 Font =
-                    new Font(
-                        "Cairo",
-                        10),
+                    clsTheme.Font(10F),
 
                 Height =
                     35,
