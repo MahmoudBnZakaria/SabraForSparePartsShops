@@ -306,6 +306,7 @@ namespace SabraForSpareParts.Screens
             _rootLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
+                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
                 ColumnCount = 1,
                 RowCount = 2,
                 Margin = new Padding(0),

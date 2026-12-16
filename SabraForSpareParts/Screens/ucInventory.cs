@@ -52,9 +52,8 @@ namespace SabraForSpareParts.Screens
             // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
             clsFilterRow.Build(spnlDataGridViewOPtions);
 
-            // كروت الإجماليات كانت بإحداثيات ثابتة جوه خلية ارتفاعها ٩٦،
-            // فهي أطول من الخلية فبتتقص من فوق وتتداخل مع بعضها.
-            FixCardsRow();
+            // الحاوية الجديدة (كروت/فلاتر/شيبس/جدول) بتتبني بالكود.
+            BuildRootLayout();
 
             AttachActiveFilters();
 
@@ -130,14 +129,26 @@ namespace SabraForSpareParts.Screens
             cmbInventoryStatus.SelectedIndex = 0;
         }
 
+        // حاوية الشاشة (كود بالكامل — مفيش اعتماد على أي ستايل من المصمم).
+        private TableLayoutPanel _rootLayout;
+
+        // صف الكروت: ٥ خلايا متساوية، كل كارت في خلية.
+        private TableLayoutPanel _cardsRow;
+
         /// <summary>
-        /// صف كروت الإجماليات: الكروت بقت خلايا في الجدول (Dock = Fill) بنفس
-        /// الارتفاع والهوامش، وارتفاع الصف على قد أطول كارت + هوامشه.
+        /// الشاشة بتتبني بالكود بالكامل:
+        /// الهيدر Dock = Top بره الحاوية، وجوه الحاوية ٤ صفوف:
+        /// كروت (Absolute بارتفاع أطول كارت + هوامشه) / فلاتر (AutoSize) /
+        /// شيبس (Absolute ٣٤) / جدول (الباقي). الحاوية القديمة بتتشال من الشاشة.
         /// </summary>
-        private void FixCardsRow()
+        private void BuildRootLayout()
         {
-            if (sabraTableLayoutPanel1 == null)
+            if (_rootLayout != null || sabraDataGridView1 == null)
                 return;
+
+            // الحاوية القديمة بتتشال خالص، وكل اللي جواها بيتنقل للحاوية الجديدة.
+            if (sabraTableLayoutPanel1 != null)
+                Controls.Remove(sabraTableLayoutPanel1);
 
             Control[] cards = { pnlUnpaidInvoices, sabraPanel1, pnlLowStock, pnlNetProfit, pnlSales };
 
@@ -145,28 +156,114 @@ namespace SabraForSpareParts.Screens
 
             foreach (Control card in cards)
             {
-                if (card == null)
-                    continue;
-
-                tallest = Math.Max(tallest, card.Height);
+                if (card != null)
+                    tallest = Math.Max(tallest, card.Height);
             }
 
             if (tallest <= 0)
-                tallest = 96;
+                tallest = clsMetrics.StatCardHeight;
 
-            var margin = new Padding(8);
+            var cardMargin = new Padding(8);
+
+            // صف الكروت: ٥ أعمدة متساوية.
+            _cardsRow = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                // FixedSize صريحة: أي كنترول لازم يتحط في خلية موجودة،
+                // فمفيش أعمدة بتتضاف لوحدها وبتضاعف الشبكة.
+                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
+                ColumnCount = cards.Length,
+                RowCount = 1,
+                Margin = new Padding(0),
+                Padding = new Padding(0),
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            for (int i = 0; i < _cardsRow.ColumnCount; i++)
+                _cardsRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / _cardsRow.ColumnCount));
+
+            _cardsRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            int column = 0;
 
             foreach (Control card in cards)
             {
                 if (card == null)
                     continue;
 
+                if (card.Parent != null)
+                    card.Parent.Controls.Remove(card);
+
                 card.Dock = DockStyle.Fill;
-                card.Margin = margin;
+                card.Margin = cardMargin;
+
+                _cardsRow.Controls.Add(card, column, 0);
+                column++;
             }
 
-            if (sabraTableLayoutPanel1.RowStyles.Count > 0)
-                sabraTableLayoutPanel1.RowStyles[0].Height = tallest + margin.Vertical;
+            _rootLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
+                ColumnCount = 1,
+                RowCount = 4,
+                Margin = new Padding(0),
+                Padding = clsMetrics.Screen,
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
+            // كروت: ارتفاع أطول كارت + هوامشه.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, tallest + cardMargin.Vertical));
+            // فلاتر: على قد محتواها.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            // شريط الفلاتر المفعّلة.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));
+            // الجدول: بياخد الباقي كله.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            if (spnlDataGridViewOPtions != null)
+            {
+                if (spnlDataGridViewOPtions.Parent != null)
+                    spnlDataGridViewOPtions.Parent.Controls.Remove(spnlDataGridViewOPtions);
+
+                spnlDataGridViewOPtions.Dock = DockStyle.Fill;
+                spnlDataGridViewOPtions.Margin = clsMetrics.Row;
+            }
+
+            if (sabraDataGridView1.Parent != null)
+                sabraDataGridView1.Parent.Controls.Remove(sabraDataGridView1);
+
+            sabraDataGridView1.Dock = DockStyle.Fill;
+            sabraDataGridView1.Margin = new Padding(0);
+
+            _rootLayout.Controls.Add(_cardsRow, 0, 0);
+
+            if (spnlDataGridViewOPtions != null)
+                _rootLayout.Controls.Add(spnlDataGridViewOPtions, 0, 1);
+
+            _rootLayout.Controls.Add(sabraDataGridView1, 0, 3);
+
+            // الهيدر بره الحاوية فوق.
+            if (spnlTopPanel != null)
+            {
+                if (spnlTopPanel.Parent != null)
+                    spnlTopPanel.Parent.Controls.Remove(spnlTopPanel);
+
+                spnlTopPanel.Dock = DockStyle.Top;
+                spnlTopPanel.Margin = new Padding(0);
+            }
+
+            Controls.Add(_rootLayout);
+
+            if (spnlTopPanel != null)
+            {
+                Controls.Add(spnlTopPanel);
+                spnlTopPanel.BringToFront();
+            }
         }
 
         private void SetupGrid()
@@ -200,13 +297,15 @@ namespace SabraForSpareParts.Screens
                 CreateTextColumn(
                     "Barcode",
                     "Barcode",
-                    "الباركود"));
+                    "الباركود",
+                    12F));
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
                     "TechnicalNumber",
                     "TechnicalNumber",
-                    "الرقم الفني"));
+                    "الرقم الفني",
+                    12F));
 
             sabraDataGridView1.Columns.Add(
                 new DataGridViewTextBoxColumn
@@ -214,8 +313,9 @@ namespace SabraForSpareParts.Screens
                     Name = "PartName",
                     DataPropertyName = "PartName",
                     HeaderText = "اسم القطعة",
-                    AutoSizeMode =
-                        DataGridViewAutoSizeColumnMode.Fill
+                    AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
+                    FillWeight = 24F,
+                    MinimumWidth = 120
                 });
 
             // بند ٦٥: التصنيف والماركة في عمود واحد بدل عمودين.
@@ -226,26 +326,31 @@ namespace SabraForSpareParts.Screens
                     Name = "CategoryBrand",
                     DataPropertyName = "CategoryName",
                     HeaderText = "التصنيف / الماركة",
-                    AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+                    AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
+                    FillWeight = 20F,
+                    MinimumWidth = 110
                 });
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
                     "CurrentStock",
                     "CurrentStock",
-                    "الكمية"));
+                    "الكمية",
+                    9F));
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
                     "MinLimit",
                     "MinLimit",
-                    "الحد الأدنى"));
+                    "الحد الأدنى",
+                    9F));
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
                     "SellingPrice",
                     "SellingPrice",
-                    "سعر البيع"));
+                    "سعر البيع",
+                    11F));
 
             sabraDataGridView1.Columns["SellingPrice"].DefaultCellStyle.Format = "N2";
 
@@ -279,15 +384,18 @@ namespace SabraForSpareParts.Screens
         private DataGridViewTextBoxColumn CreateTextColumn(
             string name,
             string dataPropertyName,
-            string headerText)
+            string headerText,
+            float fillWeight = 10F)
         {
+            // كل الأعمدة Fill بأوزان، فمفيش سكرول أفقي ومفيش عمود بيتقص.
             return new DataGridViewTextBoxColumn
             {
                 Name = name,
                 DataPropertyName = dataPropertyName,
                 HeaderText = headerText,
-                AutoSizeMode =
-                    DataGridViewAutoSizeColumnMode.AllCells
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
+                FillWeight = fillWeight,
+                MinimumWidth = 70
             };
         }
 
@@ -503,34 +611,17 @@ namespace SabraForSpareParts.Screens
         /// </summary>
         private void AttachActiveFilters()
         {
-            if (_activeFilters != null || sabraTableLayoutPanel1 == null || sabraDataGridView1 == null)
+            if (_activeFilters != null || _rootLayout == null || sabraDataGridView1 == null)
                 return;
 
             Panel strip = clsActiveFilters.CreateStrip();
+
             strip.Dock = DockStyle.Fill;
+            strip.Margin = clsMetrics.Row;
 
-            // الصفوف بتتبني هنا بشكل محدد ومش معتمدة على ستايلات المصمم:
-            // كروت (Absolute) / فلاتر (AutoSize) / شيبس (34) / جدول (الباقي).
-            float cardsHeight = sabraTableLayoutPanel1.RowStyles.Count > 0
-                ? sabraTableLayoutPanel1.RowStyles[0].Height
-                : 0;
-
-            if (cardsHeight <= 0)
-                cardsHeight = clsMetrics.StatCardRow;
-
-            sabraTableLayoutPanel1.RowCount = 4;
-            sabraTableLayoutPanel1.RowStyles.Clear();
-            sabraTableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, cardsHeight));
-            sabraTableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            sabraTableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));
-            sabraTableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-            sabraTableLayoutPanel1.SetRow(sabraDataGridView1, 3);
-            // الإسبان بياخد عدد الأعمدة من الحاوية نفسها مش رقم ثابت.
-            sabraTableLayoutPanel1.SetColumnSpan(
-                strip,
-                Math.Max(1, sabraTableLayoutPanel1.ColumnCount));
-            sabraTableLayoutPanel1.Controls.Add(strip, 0, 2);
+            // شريط الفلاتر المفعّلة في صفه (الصف التالت: 0 كروت، 1 فلاتر، 2 شيبس، 3 جدول).
+            _rootLayout.SetColumnSpan(strip, Math.Max(1, _rootLayout.ColumnCount));
+            _rootLayout.Controls.Add(strip, 0, 2);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, ApplyFilters)
