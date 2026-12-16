@@ -71,6 +71,9 @@ namespace SabraForSpareParts
         {
             InitializeComponent();
 
+            // حد أدنى معقول للنافذة: أقل من كده الشاشات بتزنق.
+            MinimumSize = new Size(clsMetrics.MinWindowWidth, clsMetrics.MinWindowHeight);
+
             Icon = clsAppIcon.Load();
 
             InitializeNavigation();
@@ -733,6 +736,33 @@ namespace SabraForSpareParts
 
         #region اختصارات الكيبورد وشاشة كاملة
 
+        /// <summary>
+        /// الاختصارات كانت موجودة في الكود ومفيش مكان في الواجهة بيقولها.
+        /// F1 بيعرض القايمة.
+        /// </summary>
+        private void ShowShortcuts()
+        {
+            const string text =
+                "الاختصارات:\n\n" +
+                "Ctrl + T   تاب جديد\n" +
+                "Ctrl + W   قفل الشاشة الحالية\n" +
+                "Ctrl + Tab التاب اللي بعده\n" +
+                "Ctrl + S   حفظ (في الشاشات اللي فيها حفظ)\n" +
+                "Ctrl + +   تكبير\n" +
+                "Ctrl + -   تصغير\n" +
+                "Ctrl + 0   رجوع لـ 100%\n" +
+                "F5         تحديث الشاشة الحالية\n" +
+                "F11        ملء الشاشة\n" +
+                "Esc        إلغاء أو قفل النافذة المفتوحة\n" +
+                "F1         القايمة دي";
+
+            MessageBox.Show(
+                text,
+                "اختصارات الكيبورد",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+
         /// <summary>Esc: يلغي تحديد الجدول اللي عليه التركيز بدل ما يقفل الشاشة.</summary>
         /// <summary>
         /// بتظبط عرض الشاشة على عرض المساحة المتاحة. الكنترولز المرسومة بـAnchor
@@ -805,6 +835,10 @@ namespace SabraForSpareParts
 
                 case Keys.Control | Keys.Shift | Keys.Tab:
                     CycleTab(-1);
+                    return true;
+
+                case Keys.F1:
+                    ShowShortcuts();
                     return true;
 
                 case Keys.F5:
@@ -1456,7 +1490,34 @@ namespace SabraForSpareParts
 
             clsZoomStore.Set(GetLoggedInUserName(), percent);
 
-            RebuildActiveScreenAtZoom();
+            // الزووم بيتطبق على كل التابات المفتوحة، مش على التاب الحالي بس:
+            // قبل كده كل تاب كان بيفضل بنسبة مختلفة عن التاني.
+            RebuildOpenTabsAtZoom();
+        }
+
+        /// <summary>بيعيد بناء كل التابات المفتوحة بالنسبة الجديدة.</summary>
+        private void RebuildOpenTabsAtZoom()
+        {
+            if (_openTabs.Count == 0)
+            {
+                RebuildActiveScreenAtZoom();
+                return;
+            }
+
+            MenuScreen current = _currentScreen == null
+                ? MenuScreen.Main
+                : (_openTabs.FirstOrDefault(t => ReferenceEquals(t.Content, _currentScreen))?.Screen ?? MenuScreen.Main);
+
+            foreach (OpenTab tab in _openTabs.ToList())
+            {
+                _currentScreen = tab.Content;
+
+                RebuildActiveScreenAtZoom();
+            }
+
+            // نرجع للتاب اللي المستخدم واقف عليه.
+            if (_tabsByScreen.TryGetValue(current, out OpenTab active))
+                ActivateTab(active);
         }
 
         private void RebuildActiveScreenAtZoom()

@@ -9,6 +9,9 @@ namespace SabraForSpareParts.Screens
         public ucInvoiceRow()
         {
             InitializeComponent();
+
+            // الصف كان بإحداثيات ثابتة؛ بقى جدول بنسب من التصميم الأصلي.
+            clsAutoGrid.Build(this);
         }
 
         public void SetData(int invoiceId, string customerName, decimal amount, string status)
@@ -20,7 +23,7 @@ namespace SabraForSpareParts.Screens
 
             switch (status)
             {
-                case "مسدد":
+                case clsStatusNames.Paid:
                     lblStatus.BackColor = Color.FromArgb(236, 253, 245);   // أخضر فاتح
                     lblStatus.ForeColor = Color.FromArgb(5, 150, 105);   // أخضر غامق
                     break;

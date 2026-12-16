@@ -11,6 +11,9 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            // الصف كان بإحداثيات ثابتة؛ بقى جدول بنسب من التصميم الأصلي.
+            clsAutoGrid.Build(this);
+
             this.Cursor = Cursors.Hand;
 
             this.MouseEnter += ucBestSellingItemsRow_MouseEnter;

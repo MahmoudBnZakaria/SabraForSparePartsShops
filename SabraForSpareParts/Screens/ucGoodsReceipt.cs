@@ -28,14 +28,67 @@ namespace SabraForSpareParts.Screens
 
         private SabraDateTimePicker _receiptDatePicker;
 
+        // حاوية صفوف الشاشة.
+        private TableLayoutPanel _rootLayout;
+
         public ucGoodsReceipt()
         {
             InitializeComponent();
 
             BuildReceiptDatePicker();
 
+            BuildRootLayout();
+
             // مهم حتى لا يتكرر تحميل الصفحة أكثر من مرة
             this.Load += ucGoodsReceipt_Load;
+        }
+
+        /// <summary>
+        /// الشاشة كانت: هيدر دوك، كارت الاستلام عند ١٥٩ بارتفاع ٦٦١، وشريط
+        /// الأزرار عند ٩٠٣ — يعني بعد الكارت بشريط فراغ، والشاشة أطول من محتواها.
+        /// بقت حاوية واحدة: هيدر، كارت الاستلام (بيمتد)، وشريط الأزرار بارتفاعه.
+        /// </summary>
+        private void BuildRootLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            _rootLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                Margin = new Padding(0),
+                Padding = clsMetrics.Screen,
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel1.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel3.Height) + clsMetrics.RowGap));
+
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
+
+            Control[] rows = { sabraPanel1, sabraPanel2, sabraPanel3 };
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Control child = rows[i];
+
+                if (child == null)
+                    continue;
+
+                Controls.Remove(child);
+
+                child.Dock = DockStyle.Fill;
+                child.Anchor = AnchorStyles.None;
+                child.Margin = clsMetrics.Row;
+
+                _rootLayout.Controls.Add(child, 0, i);
+            }
         }
 
         #region Load

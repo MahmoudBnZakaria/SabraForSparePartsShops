@@ -49,6 +49,9 @@ namespace SabraForSpareParts.Screens
         private Label _emptyStateLabel;
 
         // Card Layout
+        // حاوية صفوف الشاشة.
+        private TableLayoutPanel _rootLayout;
+
         private const int CardHeight = 235;
         private const int MinimumCardWidth = 300;
 
@@ -89,6 +92,8 @@ namespace SabraForSpareParts.Screens
         private void InitializePage()
         {
             ConfigureCardsContainer();
+
+            BuildRootLayout();
             CreateSearchControls();
             ConfigureAddButton();
             ConfigureSearchDebounce();
@@ -107,6 +112,51 @@ namespace SabraForSpareParts.Screens
         #endregion
 
         #region Cards Container
+
+
+        /// <summary>
+        /// حاوية الكروت كانت بإحداثيات ثابتة (١٣، ١٤٨) بارتفاع ٧٢٣؛ بقت صف في حاوية الشاشة.
+        /// </summary>
+        private void BuildRootLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            _rootLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                Margin = new Padding(0),
+                Padding = clsMetrics.Screen,
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel1.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
+
+            Control[] rows = { sabraPanel1, sabraFlowLayoutPanelContainerOfCards };
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Control child = rows[i];
+
+                if (child == null)
+                    continue;
+
+                Controls.Remove(child);
+
+                child.Dock = DockStyle.Fill;
+                child.Anchor = AnchorStyles.None;
+                child.Margin = clsMetrics.Row;
+
+                _rootLayout.Controls.Add(child, 0, i);
+            }
+        }
 
         private void ConfigureCardsContainer()
         {
@@ -755,9 +805,10 @@ namespace SabraForSpareParts.Screens
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 45));
             var employee = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, DataSource = availableEmployees, DisplayMember = "FullName", ValueMember = "EmployeeID", Dock = DockStyle.Fill };
-            var username = new TextBox { Dock = DockStyle.Fill };
-            var password = new TextBox { Dock = DockStyle.Fill, UseSystemPasswordChar = true };
-            var confirmPassword = new TextBox { Dock = DockStyle.Fill, UseSystemPasswordChar = true };
+            // SabraTextBox بدل TextBox العادي: نفس حدود وألوان وخط باقي الحقول.
+            var username = new SabraTextBox { Dock = DockStyle.Fill };
+            var password = new SabraTextBox { Dock = DockStyle.Fill, PasswordChar = true };
+            var confirmPassword = new SabraTextBox { Dock = DockStyle.Fill, PasswordChar = true };
             var permissions = CreatePermissionsPanel(0);
             var save = new Button { Text = "إنشاء", Width = 90 };
             var cancel = new Button { Text = "إلغاء", Width = 90, DialogResult = DialogResult.Cancel };
@@ -949,8 +1000,8 @@ namespace SabraForSpareParts.Screens
             var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 3 };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35));
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65));
-            var password = new TextBox { UseSystemPasswordChar = true, Dock = DockStyle.Fill };
-            var confirm = new TextBox { UseSystemPasswordChar = true, Dock = DockStyle.Fill };
+            var password = new SabraTextBox { PasswordChar = true, Dock = DockStyle.Fill };
+            var confirm = new SabraTextBox { PasswordChar = true, Dock = DockStyle.Fill };
             var save = new Button { Text = "حفظ", Width = 80 };
             var cancel = new Button { Text = "إلغاء", Width = 80, DialogResult = DialogResult.Cancel };
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };

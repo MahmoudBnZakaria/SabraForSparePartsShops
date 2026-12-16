@@ -328,6 +328,9 @@ namespace SabraForSpareParts
             ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
 
             // Both لكن الشريط الأفقي بيختفي تلقائيًا لو مش محتاج (سلوك DataGridView).
+            // ملاحظة: ScrollBars مالوش قيمة Auto في WinForms (None/Horizontal/Vertical/Both بس)،
+            // فالشريط الأفقي بيظهر لما الأعمدة تزيد عن العرض. الحل الحقيقي إن أعراض الأعمدة
+            // تبقى Fill (وهو الافتراضي عندنا) بدل تصغير الـenum.
             ScrollBars = ScrollBars.Both;
 
             ShowCellToolTips = true;

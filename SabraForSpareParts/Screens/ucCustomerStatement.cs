@@ -22,6 +22,9 @@ namespace SabraForSpareParts.Screens
         private Customer _customer;
 
         // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
+        // حاوية صفوف الشاشة.
+        private TableLayoutPanel _rootLayout;
+
         private clsActiveFilters _activeFilters;
 
 
@@ -108,9 +111,60 @@ namespace SabraForSpareParts.Screens
 
             clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblCustomerName);
 
+            BuildRootLayout();
+
+
+
+
             AttachActiveFilters();
 
             this.Load += ucCustomerStatement_Load;
+        }
+
+        /// <summary>
+        /// هيدر وكروت وجدول بإحداثيات ثابتة؛ بقت حاوية بصفوف وشريط الشيبس صف جواها.
+        /// </summary>
+        private void BuildRootLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            _rootLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 4,
+                Margin = new Padding(0),
+                Padding = clsMetrics.Screen,
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel1.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, tableLayoutPanel1.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
+
+            Control[] rows = { sabraPanel1, tableLayoutPanel1, null, dgvCustomerStatement };
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Control child = rows[i];
+
+                if (child == null)
+                    continue;
+
+                Controls.Remove(child);
+
+                child.Dock = DockStyle.Fill;
+                child.Anchor = AnchorStyles.None;
+                child.Margin = clsMetrics.Row;
+
+                _rootLayout.Controls.Add(child, 0, i);
+            }
         }
 
         #endregion
@@ -261,7 +315,14 @@ namespace SabraForSpareParts.Screens
             if (_activeFilters != null || dgvCustomerStatement == null)
                 return;
 
-            Panel strip = clsActiveFilters.PlaceAbove(dgvCustomerStatement);
+            Panel strip = clsActiveFilters.CreateStrip();
+
+            // الشريط بياخد صف في الحاوية بدل إحداثيات فوق الجدول.
+            strip.Dock = DockStyle.Fill;
+            strip.Margin = clsMetrics.Row;
+
+            if (_rootLayout != null)
+                _rootLayout.Controls.Add(strip, 0, 2);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, () => { })

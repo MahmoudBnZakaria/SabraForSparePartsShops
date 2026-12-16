@@ -10,6 +10,9 @@ namespace SabraForSpareParts.Screens
     public partial class ucAddPart : SabraUserControl
     {
 
+        // حاوية صفوف الشاشة.
+        private TableLayoutPanel _rootLayout;
+
         private readonly clsInventoryBusiness _inventoryBusiness =
             new clsInventoryBusiness();
 
@@ -18,9 +21,61 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            BuildRootLayout();
+
+
+
+
             ConfigureControls();
             LoadLookups();
             WireEvents();
+        }
+
+        /// <summary>
+        /// الشاشة كانت: هيدر فوق، فورمين بإحداثيات ثابتة (١٨٠ و٥٧٠)، وشريط حفظ ملزوق تحت. بقت حاوية بصفوف ومساحة مرنة بين الفورم وشريط الحفظ.
+        /// </summary>
+        private void BuildRootLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            _rootLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 5,
+                Margin = new Padding(0),
+                Padding = clsMetrics.Screen,
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, spnlTopPanel.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel1.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel2.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, spnSave.Height) + clsMetrics.RowGap));
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
+
+            Control[] rows = { spnlTopPanel, sabraPanel1, sabraPanel2, null, spnSave };
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Control child = rows[i];
+
+                if (child == null)
+                    continue;
+
+                Controls.Remove(child);
+
+                child.Dock = DockStyle.Fill;
+                child.Anchor = AnchorStyles.None;
+                child.Margin = clsMetrics.Row;
+
+                _rootLayout.Controls.Add(child, 0, i);
+            }
         }
 
 

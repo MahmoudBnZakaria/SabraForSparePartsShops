@@ -44,6 +44,10 @@ namespace SabraForSpareParts.Screens
         // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
         private clsActiveFilters _activeFilters;
 
+        // حاوية صفوف الشاشة.
+        private TableLayoutPanel _rootLayout;
+
+
 
         #endregion
 
@@ -61,6 +65,8 @@ namespace SabraForSpareParts.Screens
             clsCardLayout.StackPair(pnlLowStock, lblLowStockPartsDisc, lblReleaseFees);
 
             AttachActiveFilters();
+
+            BuildRootLayout();
 
             Load += ucExpenses_Load;
 
@@ -531,12 +537,67 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// شريط الفلاتر المفعّلة: التصنيف والفترة، وكل واحد بيتشال لوحده.
         /// </summary>
+        /// <summary>
+        /// المصروفات كانت زي الفواتير قبل الإصلاح: كروت وفلاتر وجدول
+        /// بإحداثيات ثابتة، فبينهم فراغات ثابتة والجدول مش بياخد المساحة.
+        /// </summary>
+        private void BuildRootLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            _rootLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 5,
+                Margin = new Padding(0),
+                Padding = clsMetrics.Screen,
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel1.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, tableLayoutPanel1.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, spnlDataGridViewOPtions.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
+
+            Control[] rows = { sabraPanel1, tableLayoutPanel1, spnlDataGridViewOPtions, null, dgvExpenses };
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Control child = rows[i];
+
+                if (child == null)
+                    continue;
+
+                Controls.Remove(child);
+
+                child.Dock = DockStyle.Fill;
+                child.Anchor = AnchorStyles.None;
+                child.Margin = clsMetrics.Row;
+
+                _rootLayout.Controls.Add(child, 0, i);
+            }
+        }
+
         private void AttachActiveFilters()
         {
             if (_activeFilters != null || dgvExpenses == null)
                 return;
 
-            Panel strip = clsActiveFilters.PlaceAbove(dgvExpenses);
+            Panel strip = clsActiveFilters.CreateStrip();
+
+            strip.Dock = DockStyle.Fill;
+            strip.Margin = clsMetrics.Row;
+
+            if (_rootLayout != null)
+                _rootLayout.Controls.Add(strip, 0, 3);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, LoadExpenses)

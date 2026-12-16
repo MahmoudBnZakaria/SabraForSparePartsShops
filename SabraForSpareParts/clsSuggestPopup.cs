@@ -61,6 +61,10 @@ namespace SabraForSpareParts
             _popup.Controls.Add(_list);
             _popup.Deactivate += (_, _) => Hide();
 
+            // القايمة كانت بتفضل مفتوحة فوق الشاشة بعد ما الحقل يفقد التركيز،
+            // لأن الإغلاق كان معتمد على Deactivate بس.
+            box.LostFocus += (_, _) => Hide();
+
             _timer = new System.Windows.Forms.Timer { Interval = 180 };
             _timer.Tick += (_, _) =>
             {

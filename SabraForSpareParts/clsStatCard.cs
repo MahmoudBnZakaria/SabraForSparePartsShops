@@ -16,7 +16,7 @@ namespace SabraForSpareParts
     {
         private const int Padding = 8;
         private const int Gap = 4;
-        private const int MaxDescriptionLines = 2;
+        private const int MaxDescriptionLines = 3;
 
         /// <summary>الليبلات اللي اتربط عليها حدث التحديث (بدل استخدام Tag اللي شاشات تانية بتستخدمه).</summary>
         private static readonly HashSet<Control> _wired = new HashSet<Control>();

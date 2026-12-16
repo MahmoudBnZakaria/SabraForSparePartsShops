@@ -124,7 +124,7 @@ namespace SabraForSpareParts.Screens
                 ColumnCount = 1,
                 RowCount = 5,
                 Margin = new Padding(0),
-                Padding = new Padding(10),
+                Padding = clsMetrics.Screen,
                 BackColor = Color.Transparent,
                 RightToLeft = RightToLeft.Yes
             };
@@ -136,8 +136,8 @@ namespace SabraForSpareParts.Screens
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 104F)); // كروت الإجماليات
             _rootLayout.RowStyles.Add(new RowStyle(
                 SizeType.Absolute,
-                Math.Max(60, spnlDataGridViewOPtions.Height) + 8)); // صف الفلاتر
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));  // الفلاتر المفعّلة
+                Math.Max(60, spnlDataGridViewOPtions.Height) + clsMetrics.RowGap)); // صف الفلاتر
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));  // الفلاتر المفعّلة
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));  // الجدول
 
             Controls.Add(_rootLayout);
@@ -163,7 +163,7 @@ namespace SabraForSpareParts.Screens
 
                 child.Dock = DockStyle.Fill;
                 child.Anchor = AnchorStyles.None;
-                child.Margin = new Padding(0, 0, 0, 8);
+                child.Margin = clsMetrics.Row;
 
                 _rootLayout.Controls.Add(child, 0, i);
             }
@@ -313,7 +313,7 @@ namespace SabraForSpareParts.Screens
             if (e.Value == null) return;
 
             var text = e.Value.ToString();
-            if (text == "مسدد")
+            if (clsStatusNames.Is(text, clsStatusNames.Paid))
                 e.CellStyle.ForeColor = Color.FromArgb(46, 125, 50);   // أخضر
             else if (text == "جزئي")
                 e.CellStyle.ForeColor = Color.FromArgb(237, 108, 2);   // برتقالي
@@ -457,7 +457,7 @@ namespace SabraForSpareParts.Screens
             // الشريط بياخد مكانه كصف في الحاوية، مش بإحداثيات ثابتة،
             // عشان عرضه يفضل عرض الشاشة مهما اتغير حجم النافذة.
             strip.Dock = DockStyle.Fill;
-            strip.Margin = new Padding(0, 0, 0, 8);
+            strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
                 _rootLayout.Controls.Add(strip, 0, 3);

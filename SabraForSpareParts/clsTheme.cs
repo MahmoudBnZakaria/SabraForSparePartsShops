@@ -46,11 +46,11 @@ namespace SabraForSpareParts
         /// <summary>نص أساسي (الحالة الشائعة).</summary>
         public static readonly Color TextBody = Color.FromArgb(64, 64, 64);
 
-        /// <summary>نص أساسي بدرجة أغمق.</summary>
-        public static readonly Color TextBodySoft = Color.FromArgb(40, 40, 40);
+        /// <summary>نص أساسي بدرجة أغمق — مدموج في TextBody (قرار بند ٨٠).</summary>
+        public static readonly Color TextBodySoft = TextBody;
 
-        /// <summary>نص أساسي بدرجة أفتح.</summary>
-        public static readonly Color TextBodyDim = Color.FromArgb(45, 45, 45);
+        /// <summary>نص أساسي بدرجة أفتح — مدموج في TextBody (قرار بند ٨٠).</summary>
+        public static readonly Color TextBodyDim = TextBody;
 
         /// <summary>نص ثانوي/تفسيري.</summary>
         public static readonly Color TextMuted = Color.FromArgb(100, 116, 139);
@@ -181,17 +181,44 @@ namespace SabraForSpareParts
 
         #region الخطوط
 
-        /// <summary>الخط الأساسي بحجم معيّن.</summary>
+        /// <summary>
+        /// سلم المقاسات المعتمد (قرار بند ٨٢): ٩ / ١٠ / ١٢ / ١٥ / ٢٤.
+        /// أي مقاس بيتقرب لأقرب درجة في السلم، فمهما كتبنا مقاس في الشاشات
+        /// الناتج بيبقى من السلم ده.
+        /// </summary>
+        private static readonly float[] SizeScale = { 9F, 10F, 12F, 15F, 24F };
+
+        /// <summary>بيقرب المقاس المطلوب لأقرب درجة في السلم.</summary>
+        public static float SnapSize(float size)
+        {
+            float best = SizeScale[0];
+            float bestDelta = float.MaxValue;
+
+            foreach (float candidate in SizeScale)
+            {
+                float delta = System.Math.Abs(candidate - size);
+
+                if (delta < bestDelta)
+                {
+                    bestDelta = delta;
+                    best = candidate;
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>الخط الأساسي بحجم من السلم.</summary>
         public static Font Font(float size, FontStyle style = FontStyle.Regular)
-            => new Font(Family, size, style, GraphicsUnit.Point, 0);
+            => new Font(Family, SnapSize(size), style, GraphicsUnit.Point, 0);
 
         /// <summary>وزن متوسط.</summary>
         public static Font FontMedium(float size, FontStyle style = FontStyle.Bold)
-            => new Font("Cairo Medium", size, style, GraphicsUnit.Point, 0);
+            => new Font("Cairo Medium", SnapSize(size), style, GraphicsUnit.Point, 0);
 
         /// <summary>وزن تقيل للعناوين الكبيرة.</summary>
         public static Font FontBlack(float size, FontStyle style = FontStyle.Bold)
-            => new Font("Cairo Black", size, style, GraphicsUnit.Point, 0);
+            => new Font("Cairo Black", SnapSize(size), style, GraphicsUnit.Point, 0);
 
         #endregion
     }

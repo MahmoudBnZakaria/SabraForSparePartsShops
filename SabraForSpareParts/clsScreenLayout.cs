@@ -113,6 +113,106 @@ namespace SabraForSpareParts
 namespace SabraForSpareParts
 {
     /// <summary>
+    /// ترتيب صف/كارت صغير كان مرسوم بإحداثيات مطلقة: بيجمع الكنترولز في صفوف
+    /// حسب موضعها الرأسي، وكل صف بيتحول لجدول بنسب من عرض التصميم الأصلي.
+    /// بيستخدم مقاييس clsMetrics عشان المسافات تبقى واحدة في كل الكروت.
+    /// </summary>
+    internal static class clsAutoGrid
+    {
+        public static bool Build(Control host, int tolerance = 12)
+        {
+            if (host == null || host.Controls.Count < 2)
+                return false;
+
+            if (host.Controls.OfType<TableLayoutPanel>().Any())
+                return false;
+
+            var children = host.Controls.Cast<Control>().ToList();
+
+            var rows = new List<List<Control>>();
+
+            foreach (Control child in children.OrderBy(c => c.Top).ThenByDescending(c => c.Right))
+            {
+                List<Control> row = rows.LastOrDefault();
+
+                if (row == null || child.Top - row.Min(c => c.Top) > tolerance)
+                {
+                    row = new List<Control>();
+                    rows.Add(row);
+                }
+
+                row.Add(child);
+            }
+
+            if (rows.Count == 0)
+                return false;
+
+            var root = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = rows.Count,
+                Margin = new Padding(0),
+                Padding = new Padding(clsMetrics.CardPadding),
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
+            host.Controls.Clear();
+
+            foreach (List<Control> row in rows)
+            {
+                int rowHeight = Math.Max(1, row.Max(c => c.Height));
+
+                root.RowStyles.Add(new RowStyle(SizeType.Absolute, rowHeight + clsMetrics.RowGap / 2));
+
+                if (row.Count == 1)
+                {
+                    Control single = row[0];
+                    single.Dock = DockStyle.Fill;
+                    single.Margin = new Padding(0);
+                    root.Controls.Add(single, 0, root.RowStyles.Count - 1);
+                    continue;
+                }
+
+                var line = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    ColumnCount = row.Count,
+                    RowCount = 1,
+                    Margin = new Padding(0),
+                    Padding = new Padding(0),
+                    BackColor = Color.Transparent,
+                    RightToLeft = RightToLeft.Yes
+                };
+
+                line.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+                // نِسب الأعمدة من عرض التصميم الأصلي، عشان ترتيب الكارت مايتغيرش.
+                float total = row.Sum(c => Math.Max(c.Width, 40));
+
+                foreach (Control child in row.OrderByDescending(c => c.Right))
+                {
+                    float percent = Math.Max(10F, (Math.Max(child.Width, 40) / total) * 100F);
+                    line.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, percent));
+
+                    child.Dock = DockStyle.Fill;
+                    child.Margin = new Padding(0, 0, clsMetrics.RowGap / 2, 0);
+                    line.Controls.Add(child);
+                }
+
+                root.Controls.Add(line, 0, root.RowStyles.Count - 1);
+            }
+
+            host.Controls.Add(root);
+
+            return true;
+        }
+    }
+
+    /// <summary>
     /// ترتيب كنترولين كانوا محطوطين فوق بعض في نفس المكان (زي عنوان الشاشة
     /// وتعليقه): بيتحطوا في جدول صفين فوق بعض في نفس الموضع، فمستحيل يتقاطعوا
     /// وباقي الشاشة ما بتتغيرش.

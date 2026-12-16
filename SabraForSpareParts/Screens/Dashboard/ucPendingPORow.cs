@@ -15,6 +15,9 @@ namespace SabraForSpareParts.Screens
         public ucPendingPORow()
         {
             InitializeComponent();
+
+            // الصف كان بإحداثيات ثابتة؛ بقى جدول بنسب من التصميم الأصلي.
+            clsAutoGrid.Build(this);
         }
         public void SetData(int poCode, string supplierName, decimal amount)
         {

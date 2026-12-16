@@ -15,6 +15,9 @@ namespace SabraForSpareParts.Screens
         public ucAlertRow()
         {
             InitializeComponent();
+
+            // الصف كان بإحداثيات ثابتة؛ بقى جدول بنسب من التصميم الأصلي.
+            clsAutoGrid.Build(this);
         }
 
         public void SetData(string productName, int stockQty)

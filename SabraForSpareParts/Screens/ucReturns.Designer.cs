@@ -110,7 +110,7 @@
             sbtnPrint.ForeColor = clsTheme.Surface;
             sbtnPrint.HoverColor = clsTheme.AccentSoft;
             sbtnPrint.IconChar = FontAwesome.Sharp.IconChar.Print;
-            sbtnPrint.IconColor = clsTheme.SurfaceCream;
+            sbtnPrint.IconColor = clsTheme.Surface;
             sbtnPrint.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnPrint.IconSize = 30;
             sbtnPrint.ImageAlign = ContentAlignment.MiddleRight;
@@ -137,7 +137,7 @@
             sbtnExportAsExcel.ForeColor = clsTheme.Surface;
             sbtnExportAsExcel.HoverColor = clsTheme.AccentSoft;
             sbtnExportAsExcel.IconChar = FontAwesome.Sharp.IconChar.FileUpload;
-            sbtnExportAsExcel.IconColor = clsTheme.SurfaceCream;
+            sbtnExportAsExcel.IconColor = clsTheme.Surface;
             sbtnExportAsExcel.IconFont = FontAwesome.Sharp.IconFont.Auto;
             sbtnExportAsExcel.IconSize = 30;
             sbtnExportAsExcel.ImageAlign = ContentAlignment.MiddleRight;

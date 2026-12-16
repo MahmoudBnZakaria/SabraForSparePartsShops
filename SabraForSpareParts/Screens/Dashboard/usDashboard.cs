@@ -16,6 +16,10 @@ namespace SabraForSpareParts.Screens
 {
     public partial class usDashboard : SabraUserControl
     {
+        // حاوية صفوف الشاشة.
+        private TableLayoutPanel _rootLayout;
+
+
 
         /// <summary>
         /// بيتنادى كل مرة الشاشة ترجع تظهر للمستخدم (بعد أول فتحة)،
@@ -52,7 +56,56 @@ namespace SabraForSpareParts.Screens
         public usDashboard()
         {
             InitializeComponent();
+
+            BuildRootLayout();
+
+
+
             LoadDashboardData();
+        }
+
+        /// <summary>
+        /// اللوحة كانت هيدر فوق وجدول كروت/رسوم بمقاس ثابت؛ بقت صفوف في حاوية واحدة.
+        /// </summary>
+        private void BuildRootLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            _rootLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                Margin = new Padding(0),
+                Padding = clsMetrics.Screen,
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, spnlTopPanel.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
+
+            Control[] rows = { spnlTopPanel, tableLayoutPanel1 };
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Control child = rows[i];
+
+                if (child == null)
+                    continue;
+
+                Controls.Remove(child);
+
+                child.Dock = DockStyle.Fill;
+                child.Anchor = AnchorStyles.None;
+                child.Margin = clsMetrics.Row;
+
+                _rootLayout.Controls.Add(child, 0, i);
+            }
         }
 
         private System.Windows.Forms.Timer _refreshTimer;
@@ -211,7 +264,7 @@ namespace SabraForSpareParts.Screens
         private void LoadPendingOrders()
         {
             var POStatuses = _lookUpDAL.GetAllPOStatuses();
-            var status = POStatuses.FirstOrDefault(s => s.StatusName == "قيد الانتظار");
+            var status = POStatuses.FirstOrDefault(s => clsStatusNames.Is(s.StatusName, clsStatusNames.Pending));
             var pendingOrders = _purchaseOrderBusiness.GetAll(null, status?.StatusID);
 
             if (pendingOrders != null)

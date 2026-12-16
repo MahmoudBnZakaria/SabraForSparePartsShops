@@ -34,6 +34,9 @@ namespace SabraForSpareParts.Screens
         public ucEmployeeSalaryCard()
         {
             InitializeComponent();
+
+            // الكارت كان بإحداثيات ثابتة؛ بقى جدول بنسب من التصميم الأصلي.
+            clsAutoGrid.Build(this);
         }
 
         public ucEmployeeSalaryCard(

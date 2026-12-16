@@ -52,6 +52,9 @@ namespace SabraForSpareParts.Screens
         }
 
         private PaymentKind _selectedPaymentKind = PaymentKind.Transfer;
+
+        // هل المستخدم اختار طريقة دفع بنفسه؟ الحفظ بيرفض لو لأ.
+        private bool _paymentKindChosen;
         private bool _isUpdatingTotals = false;
         private decimal _currentNetTotal = 0;
         private readonly clsInventoryBusiness _inventoryBusiness = new();
@@ -148,15 +151,15 @@ namespace SabraForSpareParts.Screens
                 ColumnCount = 1,
                 RowCount = 4,
                 Margin = new Padding(0),
-                Padding = new Padding(10),
+                Padding = clsMetrics.Screen,
                 BackColor = Color.Transparent,
                 RightToLeft = RightToLeft.Yes
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel1.Height) + 8));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, spnlCustomer.Height) + 8));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel2.Height) + 8));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel1.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, spnlCustomer.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel2.Height) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             // الجدول على اليمين واللوحة الجانبية على الشمال (زي التصميم).
@@ -191,7 +194,7 @@ namespace SabraForSpareParts.Screens
 
                 child.Dock = DockStyle.Fill;
                 child.Anchor = AnchorStyles.None;
-                child.Margin = new Padding(0, 0, 0, 8);
+                child.Margin = clsMetrics.Row;
 
                 _rootLayout.Controls.Add(child, 0, i);
             }
@@ -256,9 +259,9 @@ namespace SabraForSpareParts.Screens
             sabraNumericUpDownPrice.Value = 0;
             sabraNumericUpDownِAmountPaid.Value = 0;
 
-            // الافتراضي نقدي — «تحويل» كانت بتتحدد لوحدها أول ما الشاشة تفتح.
-            PaymentMethod_Click(btnCash, EventArgs.Empty);
-
+            // مفيش طريقة دفع افتراضية: قبل كده كانت «تحويل» بتتحدد لوحدها
+            // (وبعدها «نقدي»)، فالفاتورة الكاش كانت بتتسجل بغير ما المستخدم يختار.
+            // دلوقتي المستخدم لازم يدوس على طريقة الدفع، والحفظ بيرفض لو مفيش اختيار.
             RecalculateTotals();
         }
 
@@ -728,6 +731,7 @@ namespace SabraForSpareParts.Screens
             SetSelectedPaymentButtonStyle(clickedButton);
 
             _selectedPaymentKind = kind;
+            _paymentKindChosen = true;
 
             bool isCredit = kind == PaymentKind.Credit;
 
@@ -1000,6 +1004,13 @@ namespace SabraForSpareParts.Screens
 
         private bool ValidateInvoiceBeforeSave()
         {
+            if (!_paymentKindChosen)
+            {
+                SabraToast.Warning(this, "اختر طريقة الدفع الأول: نقدي، تحويل، أو آجل.");
+                btnCash.Focus();
+                return false;
+            }
+
             if (dgvInvoice.Rows.Count == 0)
             {
                 MessageBox.Show("لا يمكن حفظ فاتورة فارغة، من فضلك أضف قطعة واحدة على الأقل.",

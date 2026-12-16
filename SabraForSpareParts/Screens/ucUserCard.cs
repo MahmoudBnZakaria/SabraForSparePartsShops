@@ -12,6 +12,9 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
+            // الكارت كان بإحداثيات ثابتة؛ بقى جدول بنسب من التصميم الأصلي.
+            clsAutoGrid.Build(this);
+
             ConfigureCard();
             WireEvents();
 

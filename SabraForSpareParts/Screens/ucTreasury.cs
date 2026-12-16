@@ -25,6 +25,10 @@ namespace SabraForSpareParts.Screens
             new List<TreasuryTransaction>();
         private readonly clsTreasuryBusiness _treasuryBusiness = new();
 
+        // حاوية صفوف الشاشة.
+        private TableLayoutPanel _rootLayout;
+
+
         // شريط الفلاتر المفعّلة (شيبس + مسح الكل)
         private clsActiveFilters _activeFilters;
 
@@ -42,7 +46,89 @@ namespace SabraForSpareParts.Screens
             sbtnWithdrawal.Click += sbtnWithdrawal_Click;
             sbtnDeposit.Click += sbtnDeposit_Click;
 
+            BuildRootLayout();
+
             AttachActiveFilters();
+        }
+
+        /// <summary>
+        /// الخزنة كانت: هيدر دوك، صف بحث دوك، لوحة جانبية دوك شمال، وجدول
+        /// بإحداثيات ثابتة (٤٠٦، ٢٣٩). الارتفاع والموضع الثابتين هما اللي
+        /// كانوا بيسيبوا فراغ ويمنعوا الجدول إنه ياخد المساحة.
+        /// </summary>
+        private void BuildRootLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            _rootLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                Margin = new Padding(0),
+                Padding = clsMetrics.Screen,
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel1.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Max(60, sabraPanel2.Height) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            // الصف الأخير: الجدول + اللوحة الجانبية.
+            var body = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                Margin = new Padding(0),
+                Padding = new Padding(0),
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
+
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Math.Max(300, sabraPanel3.Width) + 12));
+            body.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
+
+            Control[] rows = { sabraPanel1, sabraPanel2 };
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Control child = rows[i];
+
+                if (child == null)
+                    continue;
+
+                Controls.Remove(child);
+
+                child.Dock = DockStyle.Fill;
+                child.Anchor = AnchorStyles.None;
+                child.Margin = clsMetrics.Row;
+
+                _rootLayout.Controls.Add(child, 0, i);
+            }
+
+            Controls.Remove(dgvTreasury);
+            Controls.Remove(sabraPanel3);
+
+            dgvTreasury.Dock = DockStyle.Fill;
+            dgvTreasury.Anchor = AnchorStyles.None;
+            dgvTreasury.Margin = new Padding(0, 0, 12, 0);
+
+            sabraPanel3.Dock = DockStyle.Fill;
+            sabraPanel3.Anchor = AnchorStyles.None;
+            sabraPanel3.Margin = new Padding(0);
+
+            body.Controls.Add(dgvTreasury, 0, 0);
+            body.Controls.Add(sabraPanel3, 1, 0);
+
+            _rootLayout.Controls.Add(body, 0, 2);
         }
 
         private void ucTreasury_Load(object sender, EventArgs e)
@@ -293,7 +379,13 @@ namespace SabraForSpareParts.Screens
             if (_activeFilters != null || dgvTreasury == null)
                 return;
 
-            Panel strip = clsActiveFilters.PlaceAbove(dgvTreasury);
+            Panel strip = clsActiveFilters.CreateStrip();
+
+            strip.Dock = DockStyle.Fill;
+            strip.Margin = clsMetrics.Row;
+
+            if (_rootLayout != null)
+                _rootLayout.Controls.Add(strip, 0, 2);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, LoadTreasuryData)
