@@ -28,6 +28,11 @@ namespace SabraForSpareParts
 
         private readonly List<OpenTab> _openTabs = new List<OpenTab>();
 
+        // سحب التابات وإعادة ترتيبها زي البراوزر
+        private OpenTab _dragTab;
+        private bool _tabDragging;
+        private Point _tabDragStart;
+
         private readonly Dictionary<MenuScreen, OpenTab> _tabsByScreen
             = new Dictionary<MenuScreen, OpenTab>();
 
@@ -316,6 +321,15 @@ namespace SabraForSpareParts
             header.Click += activate;
             close.Click += (_, _) => CloseTab(tab.Screen);
 
+            // السحب بيبدأ من الهيدر أو الاسم، مش من علامة الإغلاق.
+            header.MouseDown += (_, e) => BeginTabDrag(tab, e);
+            header.MouseMove += TabDragMove;
+            header.MouseUp += EndTabDrag;
+
+            label.MouseDown += (_, e) => BeginTabDrag(tab, e);
+            label.MouseMove += TabDragMove;
+            label.MouseUp += EndTabDrag;
+
             return header;
         }
 
@@ -370,6 +384,90 @@ namespace SabraForSpareParts
 
             RefreshTabStyles();
         }
+
+        #region سحب التابات وإعادة الترتيب
+
+        private void BeginTabDrag(OpenTab tab, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left || tab?.Header == null)
+                return;
+
+            _dragTab = tab;
+            _tabDragging = false;
+            _tabDragStart = e.Location;
+        }
+
+        private void TabDragMove(object sender, MouseEventArgs e)
+        {
+            if (_dragTab?.Header == null || e.Button != MouseButtons.Left)
+                return;
+
+            if (!_tabDragging)
+            {
+                // لازم المستخدم يتحرك شوية الأول، عشان الكليك العادي يفضل كليك.
+                if (Math.Abs(e.X - _tabDragStart.X) < 6 && Math.Abs(e.Y - _tabDragStart.Y) < 6)
+                    return;
+
+                _tabDragging = true;
+                _dragTab.Header.Capture = true;
+                _dragTab.Header.Cursor = Cursors.SizeAll;
+                _dragTab.Header.BackColor = Color.LightSteelBlue;
+            }
+
+            var source = sender as Control;
+
+            if (source == null)
+                return;
+
+            Point cursor = _tabStrip.PointToClient(source.PointToScreen(e.Location));
+
+            int target = TabIndexForPoint(cursor.X);
+            int current = _openTabs.IndexOf(_dragTab);
+
+            if (target < 0 || target == current)
+                return;
+
+            // إعادة الترتيب بتظهر فورًا لأن التابات بتعيد توزيع نفسها.
+            _openTabs.RemoveAt(current);
+            _openTabs.Insert(target, _dragTab);
+            LayoutTabs();
+        }
+
+        private void EndTabDrag(object sender, MouseEventArgs e)
+        {
+            if (_dragTab?.Header != null)
+            {
+                _dragTab.Header.Capture = false;
+                _dragTab.Header.Cursor = Cursors.Hand;
+            }
+
+            _dragTab = null;
+            _tabDragging = false;
+
+            RefreshTabStyles();
+        }
+
+        /// <summary>
+        /// مكان الإفلات حسب موضع الماوس: التابات مرصوصة من اليمين للشمال،
+        /// فأول تاب مركزه على شمال المؤشر هو المكان اللي هينزل فيه التاب.
+        /// </summary>
+        private int TabIndexForPoint(int x)
+        {
+            for (int i = 0; i < _openTabs.Count; i++)
+            {
+                Panel header = _openTabs[i].Header;
+
+                if (header == null)
+                    continue;
+
+                if (x < header.Left + (header.Width / 2))
+                    return i;
+            }
+
+            return _openTabs.Count - 1;
+        }
+
+        #endregion
 
         private void CloseTab(MenuScreen menuScreen)
         {

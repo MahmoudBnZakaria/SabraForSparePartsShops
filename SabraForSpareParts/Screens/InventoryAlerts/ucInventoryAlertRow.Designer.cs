@@ -108,7 +108,7 @@
             slblAlertRowTiltle.RightToLeft = RightToLeft.No;
             slblAlertRowTiltle.Size = new Size(374, 32);
             slblAlertRowTiltle.TabIndex = 13;
-            slblAlertRowTiltle.Text = "بوجية NGK -  مخزون صفر";
+            slblAlertRowTiltle.Text = "";
             slblAlertRowTiltle.TextAlign = ContentAlignment.MiddleRight;
             // 
             // ucInventoryAlertRow

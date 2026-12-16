@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Text.Json;
 
 namespace Sabra.DataLayer
@@ -216,6 +216,43 @@ namespace Sabra.DataLayer
         private sealed class AppSettingsFile
         {
             public ConnectionStringsSection? ConnectionStrings { get; set; }
+
+            public BackupSection? Backup { get; set; }
+        }
+
+        private sealed class BackupSection
+        {
+            public string? DefaultFolder { get; set; }
+
+            public string? GoogleDriveFolder { get; set; }
+        }
+
+        /// <summary>
+        /// مسارات النسخ الاحتياطي من appsettings.json (الملف الشخصي الأول ثم اللي جنب البرنامج).
+        /// بترجع null لو الإعداد مش موجود، والكود بيستخدم الافتراضي بتاعه.
+        /// </summary>
+        public static (string? DefaultFolder, string? GoogleDriveFolder) ReadBackupSettings()
+        {
+            foreach (string path in new[] { SettingsFilePath, ShippedSettingsFilePath })
+            {
+                try
+                {
+                    if (!File.Exists(path))
+                        continue;
+
+                    var json = File.ReadAllText(path);
+                    var settings = JsonSerializer.Deserialize<AppSettingsFile>(json, JsonOptions);
+
+                    if (settings?.Backup != null)
+                        return (settings.Backup.DefaultFolder, settings.Backup.GoogleDriveFolder);
+                }
+                catch
+                {
+                    // إعداد بايظ؟ بنكمل بالافتراضي بدل ما نوقف النسخ الاحتياطي
+                }
+            }
+
+            return (null, null);
         }
 
         private sealed class ConnectionStringsSection

@@ -347,7 +347,7 @@
             scbxBrand.ForeColor = Color.FromArgb(64, 64, 64);
             scbxBrand.FormattingEnabled = true;
             scbxBrand.ItemHeight = 30;
-            scbxBrand.Items.AddRange(new object[] { "Bosch", "NGK", "Mann", "Desno", "Gates" });
+            // بتتملى من الداتابيز وقت التحميل (clsLookupDAL) — مفيش بيانات مكتوبة هنا.
             scbxBrand.Location = new Point(760, 235);
             scbxBrand.Name = "scbxBrand";
             scbxBrand.RightToLeft = RightToLeft.Yes;
@@ -500,7 +500,7 @@
             scbxSupplier.ForeColor = Color.FromArgb(64, 64, 64);
             scbxSupplier.FormattingEnabled = true;
             scbxSupplier.ItemHeight = 30;
-            scbxSupplier.Items.AddRange(new object[] { "شركة بوش مصر" });
+            // بتتملى من الداتابيز وقت التحميل (clsSupplierDAL) — مفيش بيانات مكتوبة هنا.
             scbxSupplier.Location = new Point(88, 235);
             scbxSupplier.Name = "scbxSupplier";
             scbxSupplier.RightToLeft = RightToLeft.Yes;

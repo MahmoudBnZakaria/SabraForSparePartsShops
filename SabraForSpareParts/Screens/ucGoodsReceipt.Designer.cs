@@ -97,7 +97,7 @@
             lblNumberAndtheSupplierOfTheOrder.RightToLeft = RightToLeft.Yes;
             lblNumberAndtheSupplierOfTheOrder.Size = new Size(257, 37);
             lblNumberAndtheSupplierOfTheOrder.TabIndex = 20;
-            lblNumberAndtheSupplierOfTheOrder.Text = "PO-0045 — شركة بوش مصر";
+            lblNumberAndtheSupplierOfTheOrder.Text = "";
             lblNumberAndtheSupplierOfTheOrder.TextAlign = ContentAlignment.MiddleRight;
             lblNumberAndtheSupplierOfTheOrder.Click += lblNumberAndtheSupplierOfTheOrder_Click;
             // 

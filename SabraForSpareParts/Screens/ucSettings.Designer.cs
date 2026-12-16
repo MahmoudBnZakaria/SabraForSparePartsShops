@@ -122,7 +122,7 @@
             stbxMainEmail.SelectionStart = 0;
             stbxMainEmail.Size = new Size(1018, 47);
             stbxMainEmail.TabIndex = 27;
-            stbxMainEmail.Texts = "SabraEmail@gmail.com";
+            stbxMainEmail.Texts = "";
             stbxMainEmail.Load += stbxMainEmail_Load;
             // 
             // sabraLabel6
@@ -157,7 +157,7 @@
             stbxPhoneNumber.SelectionStart = 0;
             stbxPhoneNumber.Size = new Size(357, 47);
             stbxPhoneNumber.TabIndex = 25;
-            stbxPhoneNumber.Texts = "12312";
+            stbxPhoneNumber.Texts = "";
             stbxPhoneNumber.Load += stbxPhoneNumber_Load;
             // 
             // sabraLabel5
@@ -225,7 +225,7 @@
             sabraTextBoxCommercialregistrationnumber.SelectionStart = 0;
             sabraTextBoxCommercialregistrationnumber.Size = new Size(357, 47);
             sabraTextBoxCommercialregistrationnumber.TabIndex = 21;
-            sabraTextBoxCommercialregistrationnumber.Texts = "12312";
+            sabraTextBoxCommercialregistrationnumber.Texts = "";
             sabraTextBoxCommercialregistrationnumber.Load += sabraTextBoxCommercialregistrationnumber_Load;
             // 
             // sabraLabel2

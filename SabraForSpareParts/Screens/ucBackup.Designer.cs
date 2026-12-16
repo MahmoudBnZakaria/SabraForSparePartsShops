@@ -1,4 +1,4 @@
-namespace SabraForSpareParts.Screens
+﻿namespace SabraForSpareParts.Screens
 {
     partial class ucBackup
     {
@@ -324,7 +324,7 @@ namespace SabraForSpareParts.Screens
             stbxSaveLocationPath.SelectionStart = 0;
             stbxSaveLocationPath.Size = new Size(1157, 47);
             stbxSaveLocationPath.TabIndex = 17;
-            stbxSaveLocationPath.Texts = "C:\\Backups\\SparePartsShop\\";
+            stbxSaveLocationPath.Texts = "";
             stbxSaveLocationPath.Load += stbxSaveLocationPath_Load;
             // 
             // panel2

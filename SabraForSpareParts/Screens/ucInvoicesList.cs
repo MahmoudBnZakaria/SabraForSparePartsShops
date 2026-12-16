@@ -23,6 +23,11 @@ namespace SabraForSpareParts.Screens
         public override void OnScreenActivated()
         {
             LoadInvoices();
+
+            // "من البداية" = أول تاريخ فاتورة موجود فعلاً، وبيتظبط بعد التحميل
+            // عشان الفلتر مايقفلش على تاريخ النهاردة ويخفي الفواتير القديمة.
+            dtpFrom.Value = EarliestInvoiceDate();
+
             BindGrid(_allInvoices);
             UpdateSummaryCards();
         }
@@ -88,6 +93,11 @@ namespace SabraForSpareParts.Screens
             SetupDatePickers();
             SetupFilters();
             LoadInvoices();
+
+            // "من البداية" = أول تاريخ فاتورة موجود فعلاً، وبيتظبط بعد التحميل
+            // عشان الفلتر مايقفلش على تاريخ النهاردة ويخفي الفواتير القديمة.
+            dtpFrom.Value = EarliestInvoiceDate();
+
             BindGrid(_allInvoices);
             UpdateSummaryCards();
 
@@ -282,7 +292,9 @@ namespace SabraForSpareParts.Screens
 
         private void SetupDatePickers()
         {
-            dtpFrom.Value = new DateTime(2000, 1, 1);
+            // القيمة الافتراضية بتتظبط بعد تحميل الفواتير في ucInvoicesList_Load
+
+            dtpFrom.Value = EarliestInvoiceDate();
             dtpTo.Value = DateTime.Now;
         }
 
@@ -348,7 +360,7 @@ namespace SabraForSpareParts.Screens
                     break;
                 case PeriodFilter.All:
                 default:
-                    dtpFrom.Value = new DateTime(2000, 1, 1);
+                    dtpFrom.Value = EarliestInvoiceDate();
                     dtpTo.Value = today;
                     break;
             }
@@ -358,12 +370,28 @@ namespace SabraForSpareParts.Screens
 
         #region Summary Cards
 
+        /// <summary>
+        /// أول تاريخ فاتورة موجود في الداتابيز، بدل تاريخ ثابت 2000/1/1.
+        /// لو مفيش فواتير خالص بنرجع النهاردة.
+        /// </summary>
+        private DateTime EarliestInvoiceDate()
+        {
+            if (_allInvoices != null && _allInvoices.Count > 0)
+                return _allInvoices.Min(invoice => invoice.Date);
+
+            return DateTime.Today;
+        }
+
         private void UpdateSummaryCards()
         {
             lblOutstandingDebts.Text = _allInvoices.Sum(i => i.RemainingAmount).ToString("N0", CultureInfo.InvariantCulture);
             lblCollected.Text = _allInvoices.Sum(i => i.PaidAmount).ToString("N0", CultureInfo.InvariantCulture);
             lblTotalSales.Text = _allInvoices.Sum(i => i.NetAmount).ToString("N0", CultureInfo.InvariantCulture);
             lblTotalInvoice.Text = _allInvoices.Count.ToString("N0", CultureInfo.InvariantCulture);
+
+            // عدّاد الهيدر كان "إجمالي 1084 فاتورة" مكتوب في الديزاينر ومحدش بيحدّثه.
+            if (lblNumberOfInvoices != null)
+                lblNumberOfInvoices.Text = $"إجمالي {_allInvoices.Count:N0} فاتورة";
         }
 
         #endregion

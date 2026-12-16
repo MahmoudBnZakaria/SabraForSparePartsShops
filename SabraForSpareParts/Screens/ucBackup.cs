@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json;
 using System.Windows.Forms;
 using Sabra.DataLayer.Models;
+using Sabra.DataLayer;
 using Sabra.LogicLayer;
 using Timer = System.Windows.Forms.Timer;
 
@@ -43,6 +44,9 @@ namespace SabraForSpareParts.Screens
             // بتتمدد وتتقلص مع النافذة من غير قص.
             clsScreenLayout.Stack(this, sabraPanel2,
                 sabraPanel1, sabraPanel3, sabraPanel5, sabraPanel6);
+
+            // «آخر نسخة احتياطية» كان متراكب على تاريخ النسخة في نفس المكان.
+            clsCardLayout.StackPair(sabraPanel1, slblBasicInfoTitle, lblDateTimeAndSizeOfTheLastSuccBackUp);
 
             _settingsDirectory = Path.Combine(
                 Environment.GetFolderPath(
@@ -231,11 +235,19 @@ namespace SabraForSpareParts.Screens
             if (_settings == null)
                 _settings = CreateDefaultSettings();
 
-            // Backup location
+            // Backup location — من الإعدادات، ولو مفيش بنستخدم مجلد appsettings
+            // ثم الافتراضي بتاع البرنامج (تحت LOCALAPPDATA) مش مسار مكتوب في الكود.
             if (stbxSaveLocationPath != null)
             {
-                stbxSaveLocationPath.Text =
-                    _settings.BackupLocation ?? "";
+                string location = _settings.BackupLocation;
+
+                if (string.IsNullOrWhiteSpace(location))
+                    location = clsConnectionManager.ReadBackupSettings().DefaultFolder;
+
+                if (string.IsNullOrWhiteSpace(location))
+                    location = _backupBusiness.GetDefaultBackupFolder();
+
+                stbxSaveLocationPath.Text = location;
             }
 
             // Automatic backup
@@ -647,13 +659,12 @@ namespace SabraForSpareParts.Screens
                 )
             );
 
-            possiblePaths.Add(
-                @"G:\My Drive"
-            );
+            // مسار Google Drive بقى إعداد في appsettings.json بدل ما يكون
+            // مكتوب في الكود على حرف قرص معيّن.
+            var backupSettings = clsConnectionManager.ReadBackupSettings();
 
-            possiblePaths.Add(
-                @"G:\My Drive\SabraForSpareParts"
-            );
+            if (!string.IsNullOrWhiteSpace(backupSettings.GoogleDriveFolder))
+                possiblePaths.Insert(0, backupSettings.GoogleDriveFolder.Trim());
 
             foreach (string path in possiblePaths)
             {

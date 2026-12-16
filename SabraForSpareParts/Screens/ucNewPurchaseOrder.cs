@@ -275,14 +275,14 @@ namespace SabraForSpareParts.Screens
                 {
                     Name = "colQuantity",
 
-                    HeaderText = "الكمية المطلوبة",
+                    HeaderText = "الكمية",
 
                     DataPropertyName =
                         nameof(PurchaseOrderLine.RequiredQuantity),
 
                     ReadOnly = false,
 
-                    Width = 150,
+                    Width = 170,
 
                     DefaultCellStyle =
                         new DataGridViewCellStyle
@@ -335,7 +335,7 @@ namespace SabraForSpareParts.Screens
                 {
                     Name = "colLineTotal",
 
-                    HeaderText = "إجمالي السطر",
+                    HeaderText = "الإجمالي",
 
                     DataPropertyName =
                         nameof(PurchaseOrderLine.LineTotal),
