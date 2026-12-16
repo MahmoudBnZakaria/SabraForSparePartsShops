@@ -1,4 +1,4 @@
-﻿namespace SabraForSpareParts.Screens
+namespace SabraForSpareParts.Screens
 {
     partial class usDashboard
     {
@@ -520,7 +520,7 @@
             tableLayoutPanel1.Margin = new Padding(30);
             tableLayoutPanel1.Name = "tableLayoutPanel1";
             tableLayoutPanel1.Padding = new Padding(0, 30, 0, 0);
-            tableLayoutPanel1.RowCount = 4;
+            tableLayoutPanel1.RowCount = 5;
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 27.1428566F));
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 72.85714F));
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 174F));

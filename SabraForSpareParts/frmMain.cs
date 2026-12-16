@@ -58,14 +58,44 @@ namespace SabraForSpareParts
 
             Icon = clsAppIcon.Load();
 
-            // القائمة الجانبية معمولة بـAutoScaleMode.Font ومقاسها في الديزاينر ٣١١،
-            // لكن بعد ما خط Cairo بقى بيتحمّل فعلاً (بدل خط ويندوز البديل) إعادة
-            // الحساب بتصغّرها لحوالي ٢٤٠، فعناصرها اللي عرضها ٢٣٧ بتطلع برة الحد
-            // وبتتقص. بنثبّت عرضها على مقاس التصميم عشان تفضل مرصوصة صح.
-            if (ucMenue1 != null)
-                ucMenue1.Width = 311;
-
             InitializeNavigation();
+
+            // قياسات فعلية للسايدبار في اللوج، عشان أي مشكلة تخطيط تتشخص بأرقام
+            // من جهاز المستخدم بدل تخمين.
+            Shown += (_, _) => LogLayoutMetrics();
+        }
+
+        private void LogLayoutMetrics()
+        {
+            try
+            {
+                if (ucMenue1 == null)
+                    return;
+
+                int items = ucMenue1.Controls.Count;
+
+                int firstChildWidth = 0;
+
+                foreach (Control child in ucMenue1.Controls)
+                {
+                    if (child.Controls.Count > 0)
+                    {
+                        firstChildWidth = child.Controls[0].Width;
+                        items = child.Controls.Count;
+                        break;
+                    }
+                }
+
+                Sabra.DataLayer.clsLogger.Info(
+                    $"تخطيط: نافذة {Width}x{Height} — سايدبار {ucMenue1.Width}x{ucMenue1.Height} " +
+                    $"— عناصر {items} أول عنصر عرضه {firstChildWidth} — " +
+                    $"خط الفورم {Font.Name} {Font.SizeInPoints:0.#}pt ارتفاع {Font.Height}",
+                    "layout");
+            }
+            catch
+            {
+                // القياسات معلوماتية بس
+            }
         }
 
         #endregion
