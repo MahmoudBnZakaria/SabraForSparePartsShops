@@ -49,7 +49,7 @@
             lblNameOfEmplyeeAndRole.RightToLeft = RightToLeft.Yes;
             lblNameOfEmplyeeAndRole.Size = new Size(270, 37);
             lblNameOfEmplyeeAndRole.TabIndex = 34;
-            lblNameOfEmplyeeAndRole.Text = "أحمد محمد — مدير";
+            lblNameOfEmplyeeAndRole.Text = "";
             lblNameOfEmplyeeAndRole.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // lblBasicSalary

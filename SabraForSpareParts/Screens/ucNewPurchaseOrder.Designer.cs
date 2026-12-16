@@ -1,4 +1,4 @@
-namespace SabraForSpareParts.Screens
+﻿namespace SabraForSpareParts.Screens
 {
     partial class ucNewPurchaseOrder
     {
@@ -163,7 +163,7 @@ namespace SabraForSpareParts.Screens
             slblResponsibleEmployee.RightToLeft = RightToLeft.Yes;
             slblResponsibleEmployee.Size = new Size(201, 51);
             slblResponsibleEmployee.TabIndex = 25;
-            slblResponsibleEmployee.Text = "أحمد محمد";
+            slblResponsibleEmployee.Text = "";
             slblResponsibleEmployee.TextAlign = ContentAlignment.MiddleCenter;
             slblResponsibleEmployee.Click += slblResponsibleEmployee_Click;
             // 

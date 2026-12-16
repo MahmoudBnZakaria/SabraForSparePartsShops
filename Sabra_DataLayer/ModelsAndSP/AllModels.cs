@@ -348,6 +348,7 @@ namespace Sabra.DataLayer.Models
         public string Reason { get; set; }
         public int StatusID { get; set; }
         public string StatusName { get; set; } // من JOIN
+        public string CustomerName { get; set; } // من JOIN — فاضي في البيع النقدي
         public DateTime ReturnDate { get; set; }
         public DateTime CreatedAt { get; set; }
     }

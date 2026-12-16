@@ -44,7 +44,7 @@
             lblUser.Name = "lblUser";
             lblUser.Size = new Size(264, 38);
             lblUser.TabIndex = 0;
-            lblUser.Text = "أحمد محمد";
+            lblUser.Text = "";
             lblUser.TextAlign = ContentAlignment.MiddleRight;
             // 
             // lblCurrentScreenName

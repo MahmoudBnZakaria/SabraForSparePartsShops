@@ -20,7 +20,7 @@ namespace SabraForSpareParts.Screens
 
         #region Properties
 
-        private string _userName = "أحمد محمد";
+        private string _userName = string.Empty;
 
         [Category("User")]
         [Description("اسم المستخدم")]

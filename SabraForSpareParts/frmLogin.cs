@@ -22,7 +22,8 @@ namespace SabraForSpareParts
         private const string ArabicSpare = "لقطع";
         private const string ArabicCarParts = "غيار السيـــــــــــارات";
         private const string EnglishTitle = "Sabra For Car Spare Parts";
-        private const string AppVersion = "V.0";
+        // رقم الإصدار الحقيقي من الملف التنفيذي بدل "V.0" المكتوبة في الكود.
+        private static string AppVersion => "V" + Application.ProductVersion;
 
         // Error labels animation
         private System.Windows.Forms.Timer _errorAnimTimer;
@@ -178,8 +179,10 @@ namespace SabraForSpareParts
                 _animationIndex++;
                 return;
             }
-            _animationPhase = PHASE_PAUSE;
-            _titleTimer.Interval = 3000; // Stay for 3 seconds
+
+            // الأنيميشن بيخلص مرة واحدة وبعدها الشاشة تهدى.
+            // قبل كده كان بيعيد نفسه كل 3 ثواني طول ما الشاشة مفتوحة.
+            _titleTimer.Stop();
         }
 
         private void MoveToNextPhase(int nextPhase)
@@ -191,10 +194,7 @@ namespace SabraForSpareParts
 
         private void RestartAnimation()
         {
-            ClearTitles();
-            _animationPhase = PHASE_SABRA;
-            _animationIndex = 0;
-            _titleTimer.Interval = 75;
+            _titleTimer.Stop();
         }
 
         #endregion

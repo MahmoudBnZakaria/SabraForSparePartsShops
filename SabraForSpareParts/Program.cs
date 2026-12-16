@@ -50,6 +50,8 @@ static class Program
                 }
             }
 
+            EnsureArabicFont();
+
             Application.Run(new frmLogin());
         }
         catch (Exception ex)
@@ -59,6 +61,44 @@ static class Program
         finally
         {
             clsLogger.Info("البرنامج قفل.", "shutdown");
+        }
+    }
+
+    /// <summary>
+    /// البرنامج كله متبني على خط Cairo (٥٩٢ استخدام). لو الجهاز مش متسطب عليه الخط،
+    /// ويندوز بيستبدله بخط تاني بمقاسات مختلفة فالشاشات بتتكسر. بنقولها للمستخدم
+    /// بوضوح ونسجلها في اللوج بدل ما يفضل يدور ليه الشكل غريب.
+    /// </summary>
+    private static void EnsureArabicFont()
+    {
+        const string fontFamily = "Cairo";
+
+        try
+        {
+            using var installed = new System.Drawing.Text.InstalledFontCollection();
+
+            bool found = installed.Families.Any(family =>
+                string.Equals(family.Name, fontFamily, StringComparison.OrdinalIgnoreCase));
+
+            if (found)
+                return;
+
+            clsLogger.Warning(
+                $"خط {fontFamily} مش متسطب على الجهاز — الشاشات هتظهر بخط بديل وممكن تتكسر.",
+                "startup");
+
+            MessageBox.Show(
+                $"خط {fontFamily} مش متسطب على الجهاز.\n\n" +
+                "البرنامج كله متبني على الخط ده، ولحد ما يتسطب الشاشات هتظهر بخط بديل " +
+                "والنصوص ممكن تتقطع أو تخرج برة مكانها.\n\n" +
+                "سطّب خط Cairo على الجهاز (ملف الخط في مجلد البرنامج) وبعدين افتح البرنامج تاني.",
+                "خط ناقص",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+        }
+        catch (Exception ex)
+        {
+            clsLogger.Warning("تعذر فحص خط Cairo: " + ex.Message, "startup");
         }
     }
 

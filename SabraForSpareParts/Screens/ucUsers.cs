@@ -903,7 +903,7 @@ namespace SabraForSpareParts.Screens
             {
                 panel.Controls.Add(new CheckBox
                 {
-                    Text = permission.ToString(),
+                    Text = PermissionLabel(permission),
                     Tag = permission,
                     Checked = (current & permission) == permission,
                     AutoSize = true
@@ -912,6 +912,20 @@ namespace SabraForSpareParts.Screens
 
             return panel;
         }
+
+        /// <summary>اسم الصلاحية بالعربي اللي صاحب المحل يفهمه، بدل اسم الـenum الإنجليزي.</summary>
+        private static string PermissionLabel(Permission permission) => permission switch
+        {
+            Permission.Sales => "المبيعات (فواتير، عملاء، مرتجعات)",
+            Permission.Inventory => "المخزون (أصناف، أسعار، تسويات)",
+            Permission.Purchases => "المشتريات (أوامر شراء، موردين، استلام)",
+            Permission.Treasury => "الخزنة (حركات، مصروفات)",
+            Permission.Payroll => "المرتبات والسلف",
+            Permission.Reports => "التقارير والأرباح",
+            Permission.UsersAdmin => "إدارة المستخدمين والإعدادات والنسخ الاحتياطي",
+            Permission.VoidAndReverse => "إلغاء وعكس الحركات المالية",
+            _ => permission.ToString()
+        };
 
         private static Permission ReadPermissions(FlowLayoutPanel panel)
         {

@@ -21,6 +21,9 @@ namespace Sabra.DataLayer
             Reason = r.GetStr("Reason"),
             StatusID = r.GetInt("Status_ID"),
             StatusName = r.GetStr("Status_Name"),
+            // بالاسم مش بالترتيب: السكريبت 07 بيضيف العمود ده، ولو لسه ماتشغّلش
+            // بيرجع null بدل ما القراءة تتكسر.
+            CustomerName = r.GetStr("Customer_Name"),
             ReturnDate = r.GetDate("Return_Date"),
             CreatedAt = r.GetDate("Created_At")
         };

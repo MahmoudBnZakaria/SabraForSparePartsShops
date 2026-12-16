@@ -192,8 +192,8 @@ namespace SabraForSpareParts.Screens
             sabraDataGridView1.Columns.Add(
                 CreateButtonColumn(
                     "btnMovement",
-                    "حركة",
-                    "حركة"));
+                    "تسوية",
+                    "تسوية"));
         }
 
         private DataGridViewTextBoxColumn CreateTextColumn(

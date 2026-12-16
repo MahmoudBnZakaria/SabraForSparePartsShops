@@ -1,4 +1,4 @@
-namespace SabraForSpareParts
+﻿namespace SabraForSpareParts
 {
     partial class ucTopBar
     {
@@ -118,7 +118,7 @@ namespace SabraForSpareParts
             slblUsername.RightToLeft = RightToLeft.Yes;
             slblUsername.Size = new Size(176, 52);
             slblUsername.TabIndex = 15;
-            slblUsername.Text = "أحمد محمد";
+            slblUsername.Text = "";
             slblUsername.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // ucTopBar

@@ -65,9 +65,19 @@ namespace SabraForSpareParts
 
         public void SetBarData()
         {
-            UserName = clsAppSession.CurrentUser.EmployeeName;
-            ProgramName =  "صبره لقطع غيار السيارات";
+            // الاسم الحقيقي للمستخدم الداخل، مش اسم مكتوب في الديزاينر.
+            UserName = clsAppSession.CurrentUser?.EmployeeName;
 
+            if (string.IsNullOrWhiteSpace(UserName))
+                UserName = clsAppSession.CurrentUser?.Username;
+
+            if (string.IsNullOrWhiteSpace(UserName))
+                UserName = "مستخدم";
+
+            if (slblUsername != null)
+                slblUsername.Text = UserName;
+
+            ProgramName = "صبره لقطع غيار السيارات";
         }
 
         #region Event Handlers

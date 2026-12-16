@@ -284,7 +284,7 @@
             Controls.Add(slblTitleForSpare);
             Controls.Add(slblTitleSabra);
             Font = new Font("Segoe UI", 9F);
-            FormBorderStyle = FormBorderStyle.None;
+            FormBorderStyle = FormBorderStyle.FixedSingle;
             Name = "frmLogin";
             RightToLeft = RightToLeft.Yes;
             RightToLeftLayout = true;

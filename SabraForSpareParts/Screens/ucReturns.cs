@@ -50,7 +50,7 @@ namespace SabraForSpareParts.Screens
 
         #region Fields
 
-        // بيانات وهمية (Mock Data) - في المشروع الحقيقي هتيجي من طبقة البيانات / قاعدة البيانات
+        // المرتجعات بتتحمّل من الداتابيز عن طريق clsReturnsBusiness (مفيش بيانات وهمية).
         private List<ReturnModel> _allReturns = new();
         private readonly clsReturnsBusiness _returnsBusiness = new();
 
@@ -85,7 +85,10 @@ namespace SabraForSpareParts.Screens
                 {
                     ReturnNumber = $"RET-{ret.ReturnID:D6}",
                     InvoiceNumber = $"INV-{ret.InvoiceID:D6}",
-                    CustomerName = "—",
+                    // البيع النقدي من غير عميل مسجل بيرجع NULL من الداتابيز.
+                    CustomerName = string.IsNullOrWhiteSpace(ret.CustomerName)
+                        ? "عميل نقدي"
+                        : ret.CustomerName,
                     PartName = ret.PartName,
                     Quantity = ret.Quantity,
                     Reason = ret.Reason,
