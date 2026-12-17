@@ -18,8 +18,7 @@ namespace SabraForSpareParts.Screens
         {
             lblInvoiceID.Text = invoiceId.ToString();
             lblCustomerName.Text = customerName;
-            // مبلغ معاملة: بيتكتب بالقرشين زي باقي الشاشات، مش مقرّب لصفر كسور.
-            lblAmount.Text = clsFormat.Money(amount);
+            lblAmount.Text = $"{amount:N0} ج";
             lblStatus.Text = status;
 
             switch (status)

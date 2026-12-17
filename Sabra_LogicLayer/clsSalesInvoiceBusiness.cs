@@ -115,23 +115,12 @@ namespace Sabra.LogicLayer
             invoice.DateTime = invoice.DateTime == default ? DateTime.Now : invoice.DateTime;
             invoice.PaymentStatusID = ResolveStatusID(invoice.PaidAmount, remaining);
 
-            int saleMovementTypeID = clsLookupCache.MovementTypeID(clsSystemNames.MovSale);
-            int collectionTypeID = clsLookupCache.TransactionTypeID(clsSystemNames.TxInvoiceCollection);
-
-            // بند ٩٧: مبلغ مدفوع من غير طريقة دفع/نوع حركة خزنة معرّفين كان بيتسجل
-            // Paid_Amount في الفاتورة من غير أي حركة خزنة. الإجراء بقى بيرفض الحالة دي،
-            // وهنا بنوقفها برسالة مفهومة قبل ما نوصل للداتابيز.
-            if (invoice.PaidAmount > 0 && collectionTypeID <= 0)
-                return OperationResult.Fail(
-                    "نوع حركة الخزنة للتحصيل مش معرّف في البيانات المرجعية، فمش هينفع نسجل مبلغ مدفوع. " +
-                    "راجع بيانات الحركات المالية في الإعدادات.");
-
             int invoiceID = _invoiceDAL.Add(
                 invoice,
-                saleMovementTypeID,
+                clsLookupCache.MovementTypeID(clsSystemNames.MovSale),
                 clsAppSession.UserID,
                 paymentMethodID,
-                collectionTypeID);
+                clsLookupCache.TransactionTypeID(clsSystemNames.TxInvoiceCollection));
 
             return OperationResult.Ok("تم حفظ الفاتورة بنجاح.", invoiceID);
         });

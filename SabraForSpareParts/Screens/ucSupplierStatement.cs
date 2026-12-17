@@ -36,10 +36,10 @@ namespace SabraForSpareParts.Screens
         public ucSupplierStatement()
         {
             InitializeComponent();
-            // العنوان واسم العميل بقوا في الهيدر (عنوان + سطر فرعي) بدل ما
-            // يترصوا فوق بعض في خلية ٣٤ بكسل.
 
-            BuildShell();
+            clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblSupplierName);
+
+            BuildRootLayout();
 
 
 
@@ -73,42 +73,16 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// هيدر وكروت وجدول بإحداثيات ثابتة؛ بقت حاوية بصفوف وشريط الشيبس صف جواها.
         /// </summary>
-        /// <summary>
-        /// الشكل المعتمد (زي شاشة المخزون): الهيدر Dock = Top بره الحاوية،
-        /// وجوه الحاوية صفوف بس: كروت (Absolute بارتفاع أطول كارت + هوامشه)،
-        /// فلاتر (AutoSize)، شيبس (Absolute ٣٤)، وجدول (بياخد الباقي). مفيش صفوف فاضية.
-        /// </summary>
-        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
-        private void BuildShell()
-        {
-            _shell = clsScreenShell.Build(this, dgvSupplierStatement);
-
-            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
-            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
-            if (_shell != null)
-                _rootLayout = _shell.ChipsHost;
-            else
-                BuildRootLayout();
-        }
-
-        private clsScreenShell _shell;
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
                 return;
 
-            // الهيدر بره الحاوية، زي شاشة المخزون.
-            Controls.Remove(sabraPanel1);
-            sabraPanel1.Dock = DockStyle.Top;
-            sabraPanel1.Margin = new Padding(0);
-
             _rootLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
                 ColumnCount = 1,
-                RowCount = 3,
+                RowCount = 4,
                 Margin = new Padding(0),
                 Padding = clsMetrics.Screen,
                 BackColor = Color.Transparent,
@@ -116,27 +90,14 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-
-            // كروت: ارتفاع أطول كارت + هوامشه.
-            _rootLayout.RowStyles.Add(new RowStyle(
-                SizeType.Absolute,
-                Math.Max(clsMetrics.StatCardRow, tableLayoutPanel1.Height + clsMetrics.RowGap)));
-
-            // شريط الفلاتر المفعّلة.
-            _rootLayout.RowStyles.Add(new RowStyle(
-                SizeType.Absolute,
-                clsMetrics.ChipRowHeight));
-
-            // الجدول: بياخد الباقي كله.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, tableLayoutPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-            // ترتيب الإضافة مهم: الهيدر لازم يبقى أول كنترول في الشاشة
-            // عشان يترص فوق والحاوية تاخد الباقي.
             Controls.Add(_rootLayout);
-            Controls.Add(sabraPanel1);
-            sabraPanel1.BringToFront();
+            _rootLayout.BringToFront();
 
-            Control[] rows = { tableLayoutPanel1, null, dgvSupplierStatement };
+            Control[] rows = { sabraPanel1, tableLayoutPanel1, null, dgvSupplierStatement };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -151,7 +112,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -173,34 +134,28 @@ namespace SabraForSpareParts.Screens
 
             var supplierResult = _supplierBusiness.GetByID(supplierID);
 
-            if (supplierResult == null || !supplierResult.Success || supplierResult.Data == null)
+            if (!supplierResult.Success)
             {
-                MessageBox.Show(supplierResult?.Message ?? "تعذر تحميل المورد", "تعذر تحميل المورد",
+                MessageBox.Show(supplierResult.Message, "تعذر تحميل المورد",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-                return;
-            }
-
-            var statementResult = _supplierBusiness.GetStatement(supplierID);
-
-            if (statementResult == null || !statementResult.Success)
-            {
-                // الهوية والكشف بيتحدثوا مع بعض بعد نجاح القراءتين.
-                // قبل كده كان الكشف القديم بيفضل معروض تحت مورد جديد،
-                // أو القائمة بتتفضى وتتحسب أصفار قبل التحذير.
-                MessageBox.Show(
-                    (statementResult?.Message ?? "تعذر تحميل كشف الحساب") +
-                    Environment.NewLine + Environment.NewLine +
-                    "الكشف المعروض لسه بتاع المورد السابق، وما اتحسبش أي أرقام جديدة.",
-                    "تعذر تحميل كشف الحساب",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-
                 return;
             }
 
             _supplierID = supplierID;
-            _supplierName = supplierResult.Data.SupplierName ?? string.Empty;
+            _supplierName = supplierResult.Data?.SupplierName ?? string.Empty;
+
+            var statementResult = _supplierBusiness.GetStatement(supplierID);
+
+            if (!statementResult.Success)
+            {
+                _statement = new List<SupplierStatementView>();
+                LoadOrders();
+                UpdateStatementSummary();
+
+                MessageBox.Show(statementResult.Message, "تعذر تحميل كشف الحساب",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
             // صف واحد لكل أمر شراء. المورد اللي لسه مالوش أوامر بيرجع صف بأمر شراء فاضي.
             _statement = (statementResult.Data ?? new List<SupplierStatementView>())
@@ -229,7 +184,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                clsTableLayoutSafe.Place(_rootLayout, strip, 0, 0);
+                _rootLayout.Controls.Add(strip, 0, 2);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, () => { })

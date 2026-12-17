@@ -32,16 +32,13 @@ namespace SabraForSpareParts.Screens
         private TableLayoutPanel _rootLayout;
 
         private bool _isLoading;
-
-        // التقرير مكتمل بس لو كل أجزاؤه اتحملت بنجاح.
-        private bool _reportComplete;
         private readonly clsReportsBusiness _reportsBusiness = new();
 
         public ucFinancialReports()
         {
             InitializeComponent();
 
-            BuildBodyLayout();
+            BuildRootLayout();
 
 
 
@@ -55,66 +52,6 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// نفس حالة التدفق النقدي: جدول بمقاس ثابت ونسب صفوف محسوبة من الارتفاع الثابت.
         /// </summary>
-
-        /// <summary>
-        /// التقارير المالية: هيدر + كروت + رسمين في سطر + الأصناف الأكثر بيعًا.
-        /// </summary>
-        private void BuildBodyLayout()
-        {
-            if (_rootLayout != null)
-                return;
-
-            Control header = clsScreenShell.HeaderFromScreen(this);
-
-            Control cards = clsScreenShell.BuildCards(this);
-
-            var body = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0),
-                Padding = new Padding(0),
-                BackColor = Color.Transparent,
-                RightToLeft = RightToLeft.Yes,
-                ColumnCount = 2,
-                RowCount = 2
-            };
-
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            body.RowStyles.Add(new RowStyle(SizeType.Percent, 62F));
-            body.RowStyles.Add(new RowStyle(SizeType.Percent, 38F));
-
-            string salesTitle = sabraLabel4 != null ? sabraLabel4.Text : "المبيعات";
-            string bestTitle = sabraLabel5 != null ? sabraLabel5.Text : "الأكثر بيعًا";
-
-            Control salesCard = clsScreenShell.Card(salesTitle, cartesianChart1);
-            Control pieCard = clsScreenShell.Card("توزيع", pieChart1);
-            Control bestCard = clsScreenShell.Card(bestTitle, sabraFlowLayoutPanelBestSellingItems);
-
-            clsTableLayoutSafe.Place(body, salesCard, 0, 0);
-            clsTableLayoutSafe.Place(body, pieCard, 1, 0);
-            clsTableLayoutSafe.Place(body, bestCard, 0, 1, 2, 1);
-
-            if (tableLayoutPanel1 != null)
-                tableLayoutPanel1.Parent?.Controls.Remove(tableLayoutPanel1);
-
-            Control filters = clsScreenShell.BuildFilters(this, header, body, cards);
-
-            clsScreenRows rows = clsScreenRows.Build(this)
-                .AddRow(header, 0, clsScreenHeader.Height, clsScreenHeader.Height);
-
-            if (cards != null)
-                rows = rows.Cards(cards);
-
-            if (filters != null)
-                rows = rows.Filters(filters);
-
-            _rootLayout = rows.Grid(body).Apply();
-
-            // أي كنترول قديم لسه على الشاشة بيتشال من العرض.
-            clsScreenShell.ParkAll(this, _rootLayout);
-        }
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -132,12 +69,12 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsScreenHeader.Height + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             Controls.Add(_rootLayout);
             _rootLayout.BringToFront();
 
-            Control[] rows = { clsFormShell.HeaderControl(this, sabraPanel1), tableLayoutPanel1 };
+            Control[] rows = { sabraPanel1, tableLayoutPanel1 };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -152,7 +89,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -182,9 +119,6 @@ namespace SabraForSpareParts.Screens
 
         private void InitializeReport()
         {
-            if (sabraFlowLayoutPanelBestSellingItems != null)
-                sabraFlowLayoutPanelBestSellingItems.SizeChanged += BestSellingPanel_SizeChanged;
-
             cmbPeriod.SelectedIndexChanged -= cmbPeriod_SelectedIndexChanged;
 
             if (cmbPeriod.Items.Count == 0)
@@ -225,22 +159,15 @@ namespace SabraForSpareParts.Screens
                 _ => today
             };
 
-            // كل أجزاء التقرير لازم تشتغل على نفس الفترة. لو جزء فشل، التقرير كله
-            // بيتعلّم إنه مش موثوق: الكروت والرسوم بتتفضّى، والطباعة والتصدير بيتقفلوا،
-            // عشان ما يتطبعش جزء من فترة قديمة كأنه جديد.
-            var failedSections = new List<string>();
-
             var monthlyResult = _reportsBusiness.GetMonthlyProfits(periodStart.Year);
-
-            if (monthlyResult == null || !monthlyResult.Success)
+            if (!monthlyResult.Success)
             {
-                failedSections.Add("أرباح الشهور: " + (monthlyResult?.Message ?? "تعذر التحميل"));
+                MessageBox.Show(monthlyResult.Message, "تعذر تحميل التقرير",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
-            var monthlyData = monthlyResult != null && monthlyResult.Success
-                ? monthlyResult.Data ?? new List<MonthlyProfitView>()
-                : new List<MonthlyProfitView>();
-
+            var monthlyData = monthlyResult.Data ?? new List<MonthlyProfitView>();
             var selectedMonths = cmbPeriod.SelectedIndex == 2
                 ? monthlyData
                 : monthlyData.Where(item => IsMonth(item.MonthYear, periodStart)).ToList();
@@ -256,81 +183,29 @@ namespace SabraForSpareParts.Screens
                 2 => periodStart.Year.ToString(),
                 _ => today.ToString("MMMM yyyy", CultureInfo.GetCultureInfo("ar-EG"))
             };
-
-            if (failedSections.Count == 0)
-            {
-                lblTotalSales.Text = totalSales.ToString("N0", CultureInfo.InvariantCulture) + " ج";
-                lblGrossProfit.Text = grossProfit.ToString("N0", CultureInfo.InvariantCulture) + " ج";
-                lblTotalExpenses.Text = expenses.ToString("N0", CultureInfo.InvariantCulture) + " ج";
-                lblNetProfit.Text = netProfit.ToString("N0", CultureInfo.InvariantCulture) + " ج";
-            }
-            else
-            {
-                lblTotalSales.Text = "غير متاح";
-                lblGrossProfit.Text = "غير متاح";
-                lblTotalExpenses.Text = "غير متاح";
-                lblNetProfit.Text = "غير متاح";
-            }
+            lblTotalSales.Text = totalSales.ToString("N0", CultureInfo.InvariantCulture) + " ج";
+            lblGrossProfit.Text = grossProfit.ToString("N0", CultureInfo.InvariantCulture) + " ج";
+            lblTotalExpenses.Text = expenses.ToString("N0", CultureInfo.InvariantCulture) + " ج";
+            lblNetProfit.Text = netProfit.ToString("N0", CultureInfo.InvariantCulture) + " ج";
 
             var dailyResult = _reportsBusiness.GetDailyProfits(periodStart, periodEnd);
-
-            if (dailyResult != null && dailyResult.Success)
+            if (dailyResult.Success)
             {
                 var daily = dailyResult.Data ?? new List<DailyProfitView>();
                 LoadColumnChart(
                     daily.Select(item => item.SaleDate.ToString("dd/MM")).ToArray(),
                     daily.Select(item => (double)item.TotalRevenue).ToArray());
             }
-            else
-            {
-                // رسم فاضي بدل رسم فترة تانية لسه معروض من تحميل سابق.
-                LoadColumnChart(Array.Empty<string>(), Array.Empty<double>());
 
-                failedSections.Add("المبيعات اليومية: " + (dailyResult?.Message ?? "تعذر التحميل"));
-            }
+            LoadDistribution(expenses, netProfit);
 
-            if (failedSections.Count == 0)
-                LoadDistribution(expenses, netProfit);
-            else
-                LoadDistribution(0, 0);
-
-            var topPartsResult = _reportsBusiness.GetTopSellingParts(5, periodStart, periodEnd);
-
-            if (topPartsResult != null && topPartsResult.Success)
+            var topPartsResult = _reportsBusiness.GetTopSellingParts(5);
+            if (topPartsResult.Success)
             {
                 LoadBestSellingItems((topPartsResult.Data ?? new List<TopSellingPartView>())
                     .Select(item => new BestSellingItem(item.PartName, item.TotalQtySold))
                     .ToList());
             }
-            else
-            {
-                LoadBestSellingItems(new List<BestSellingItem>());
-
-                failedSections.Add("الأكثر مبيعًا: " + (topPartsResult?.Message ?? "تعذر التحميل"));
-            }
-
-            _reportComplete = failedSections.Count == 0;
-
-            SetReportActionsEnabled(_reportComplete);
-
-            if (!_reportComplete)
-            {
-                MessageBox.Show(
-                    "جزء من التقرير مش قادر يتحمل، فالأرقام المعروضة ناقصة ومش هينفع تطبع أو تصدّر.\n\n"
-                    + string.Join("\n", failedSections),
-                    "تقرير غير مكتمل",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-            }
-        }
-
-        private void SetReportActionsEnabled(bool enabled)
-        {
-            if (sbtnPrint != null)
-                sbtnPrint.Enabled = enabled;
-
-            if (sbtnExportAsExcel != null)
-                sbtnExportAsExcel.Enabled = enabled;
         }
 
         private static bool IsMonth(string monthYear, DateTime month)
@@ -438,22 +313,6 @@ namespace SabraForSpareParts.Screens
             }
         }
 
-        /// <summary>
-        /// عرض صف الأكثر مبيعًا = عرض الجزء المرئي ناقص شريط التمرير والحشو،
-        /// عشان الصف ما يتقصش في العرض الصغير ولا يظهر سكرول أفقي.
-        /// </summary>
-        private int GetBestSellingRowWidth()
-        {
-            var panel = sabraFlowLayoutPanelBestSellingItems;
-
-            int width = panel.ClientSize.Width
-                        - panel.Padding.Horizontal
-                        - (panel.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0)
-                        - 2;
-
-            return Math.Max(width, 200);
-        }
-
         private void LoadBestSellingItems(
             List<BestSellingItem> items)
         {
@@ -461,12 +320,7 @@ namespace SabraForSpareParts.Screens
 
             try
             {
-                // الصفوف القديمة بتتشال وتتعمل Dispose — Clear لوحدها كانت بتسيبها معلّقة.
-                foreach (Control old in sabraFlowLayoutPanelBestSellingItems.Controls.Cast<Control>().ToList())
-                {
-                    sabraFlowLayoutPanelBestSellingItems.Controls.Remove(old);
-                    old.Dispose();
-                }
+                sabraFlowLayoutPanelBestSellingItems.Controls.Clear();
 
                 foreach (var item in items)
                 {
@@ -476,7 +330,8 @@ namespace SabraForSpareParts.Screens
                     row.ItemName = item.Name;
                     row.SoldUnits = item.Units;
 
-                    row.Width = GetBestSellingRowWidth();
+                    row.Width =
+                        sabraFlowLayoutPanelBestSellingItems.ClientSize.Width - 5;
 
                     row.Dock = DockStyle.Top;
 
@@ -492,17 +347,6 @@ namespace SabraForSpareParts.Screens
             {
                 sabraFlowLayoutPanelBestSellingItems.ResumeLayout();
             }
-        }
-
-        private void BestSellingPanel_SizeChanged(object sender, EventArgs e)
-        {
-            if (sabraFlowLayoutPanelBestSellingItems == null)
-                return;
-
-            int width = GetBestSellingRowWidth();
-
-            foreach (Control row in sabraFlowLayoutPanelBestSellingItems.Controls)
-                row.Width = width;
         }
 
         private void BestSellingItem_RowClicked(
@@ -538,14 +382,6 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            if (!_reportComplete)
-            {
-                MessageBox.Show("التقرير ناقص، فمش هينفع يطبع.", "تقرير غير مكتمل",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-
-                return;
-            }
-
             try
             {
                 using DataGridView dgv =
@@ -575,14 +411,6 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            if (!_reportComplete)
-            {
-                MessageBox.Show("التقرير ناقص، فمش هينفع يتصدّر.", "تقرير غير مكتمل",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-
-                return;
-            }
-
             try
             {
                 using DataGridView dgv =

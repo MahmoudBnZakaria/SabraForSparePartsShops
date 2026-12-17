@@ -28,7 +28,7 @@ namespace SabraForSpareParts.Screens
 
             // الهيدر والكروت تحت بعض بمقاسات صريحة، بدل إحداثيات ثابتة
             // كانت بتسيب فراغ فوق وتحت.
-            clsScreenLayout.StackScrollable(this, clsFormShell.HeaderControl(this, sabraPanel2), sabraPanel1, sabraPanel3);
+            clsScreenLayout.StackScrollable(this, sabraPanel2, sabraPanel1, sabraPanel3);
 
             BuildLayout();
         }
@@ -103,7 +103,7 @@ namespace SabraForSpareParts.Screens
                 slblBasicInfoTitle.Height = 36;
 
                 form.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-                clsTableLayoutSafe.Place(form, slblBasicInfoTitle, 0, row);
+                form.Controls.Add(slblBasicInfoTitle, 0, row);
                 form.SetColumnSpan(slblBasicInfoTitle, 2);
                 row++;
             }
@@ -130,10 +130,10 @@ namespace SabraForSpareParts.Screens
                 form.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
                 if (field.Label != null)
-                    clsTableLayoutSafe.Place(form, field.Label, 0, row);
+                    form.Controls.Add(field.Label, 0, row);
 
                 if (field.Input != null)
-                    clsTableLayoutSafe.Place(form, field.Input, 1, row);
+                    form.Controls.Add(field.Input, 1, row);
 
                 row++;
             }
@@ -167,9 +167,9 @@ namespace SabraForSpareParts.Screens
             sabraPanel2.Dock = DockStyle.Fill;
             sabraPanel3.Dock = DockStyle.Fill;
 
-            clsTableLayoutSafe.Place(root, sabraPanel2, 0, 0);
-            clsTableLayoutSafe.Place(root, sabraPanel1, 0, 1);
-            clsTableLayoutSafe.Place(root, sabraPanel3, 0, 2);
+            root.Controls.Add(sabraPanel2, 0, 0);
+            root.Controls.Add(sabraPanel1, 0, 1);
+            root.Controls.Add(sabraPanel3, 0, 2);
 
             Controls.Add(root);
         }
@@ -187,31 +187,11 @@ namespace SabraForSpareParts.Screens
         // Load Settings
         // =========================================================
 
-        /// <summary>الملف المحفوظ تالف: الحفظ بيتمنع لحد ما المستخدم يراجعه.</summary>
-        private bool _settingsLoadInvalid;
-
         private void LoadSettings()
         {
             try
             {
-                _settings = clsStoreSettings.Load(out var loadState);
-
-                if (loadState == clsStoreSettings.LoadState.Invalid)
-                {
-                    // الملف تالف أو مش مقروء: الحقول بتتعرض فاضية بس بنقول للمستخدم
-                    // إن دي مش إعداداته، وبنقفل الحفظ لحد ما يقرر.
-                    _settingsLoadInvalid = true;
-
-                    MessageBox.Show(
-                        "ملف الإعدادات موجود بس مش قادر أقراه، فالحقول اللي تحت مش بياناتك المحفوظة."
-                        + Environment.NewLine + Environment.NewLine +
-                        "لو حفظت دلوقتي، الإعدادات القديمة هتتستبدل. راجع البيانات الأول أو رجّع الملف من نسخة احتياطية."
-                        + Environment.NewLine + Environment.NewLine +
-                        "مسار الملف: " + clsStoreSettings.SettingsPath,
-                        "ملف الإعدادات غير مقروء",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                }
+                _settings = clsStoreSettings.Load();
 
                 // -------------------------------------------------
                 // Fill Controls
@@ -364,23 +344,6 @@ namespace SabraForSpareParts.Screens
 
         private bool SaveSettingsToDisk(out string? error)
         {
-            if (_settingsLoadInvalid)
-            {
-                // الحفظ فوق ملف تالف بيمسح الإعدادات القديمة نهائيًا.
-                // بناخد تأكيد صريح من المستخدم الأول.
-                bool overwrite = SabraDialogs.Confirm(
-                    "ملف الإعدادات غير مقروء",
-                    "الملف الموجود مش مقروء، والحفظ هيستبدله بالبيانات اللي في الشاشة. تكمل؟");
-
-                if (!overwrite)
-                {
-                    error = "اتلغى الحفظ لأن ملف الإعدادات القديم غير مقروء.";
-                    return false;
-                }
-
-                _settingsLoadInvalid = false;
-            }
-
             return _settings.Save(out error);
         }
 

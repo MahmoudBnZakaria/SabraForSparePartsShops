@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Printing;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using ClosedXML.Excel;
 
@@ -21,10 +20,8 @@ namespace SabraForSpareParts.Screens
         /// </summary>
         public override void OnScreenActivated()
         {
-            // ApplyFilters بيجيب أول صفحة بالاستعلام الحالي، فمش محتاجين تحميل مزدوج.
+            LoadInventory();
             ApplyFilters();
-
-            RefreshSummaryCards();
         }
 
         private readonly clsInventoryBusiness _inventoryBusiness = new();
@@ -39,29 +36,6 @@ namespace SabraForSpareParts.Screens
         // صفحات المخزون: الشاشة بتحمّل صفحة صفحة، والسكرول لآخر الجدول بيجيب اللي بعدها.
         private int _currentPage = 1;
         private bool _loadingNextPage;
-
-        // استعلام واحد typed للبحث: نفس الفلاتر بتتبعت لكل صفحة،
-        // فالصفحة التانية ما بقتش تيجي من استعلام مختلف عن الأول.
-        private sealed class InventoryQuery
-        {
-            public string Keyword = string.Empty;
-            public int? CategoryID;
-            public int? BrandID;
-
-            /// <summary>'low' | 'zero' | null</summary>
-            public string? StockFilter;
-        }
-
-        private InventoryQuery _query = new InventoryQuery();
-
-        // أي تغيير في الفلاتر بيعمل طلب للداتابيز، فبنمنع الطلبات المتداخلة
-        // وقت تجهيز الشاشة أو تصفير الفلاتر.
-        private bool _suppressFilterEvents;
-
-        /// <summary>عدد النتائج المطابقة لآخر بحث (بيتعرض في تلميح على كارت الإجمالي).</summary>
-        private int _lastResultCount;
-
-        private readonly ToolTip _resultToolTip = new ToolTip();
         private readonly BindingSource _bindingSource = new();
 
         // بحث في الداتابيز بعد ما المستخدم يبطّل كتابة، بدل ما يفضل يفلتر
@@ -76,17 +50,11 @@ namespace SabraForSpareParts.Screens
             InitializeComponent();
 
             // صف الفلاتر في مربعات بدل الإحداثيات المطلقة.
-            clsFilterRow.Build(
-                spnlDataGridViewOPtions,
-                searchPlaceholder: "ابحث بالباركود أو اسم القطعة");
+            clsFilterRow.Build(spnlDataGridViewOPtions);
 
-            // صف الفلاتر بياخد ارتفاعه الفعلي (صف واحد أو سطرين بعد اللف)،
-            // وإلا الصف التاني بيتقص.
-            if (clsFilterRow.LastBuiltHeight > 0)
-                spnlDataGridViewOPtions.MinimumSize = new Size(0, clsFilterRow.LastBuiltHeight);
-
-            // الحاوية الجديدة (كروت/فلاتر/شيبس/جدول) بتتبني بالكود.
-            BuildRootLayout();
+            // كروت الإجماليات كانت بإحداثيات ثابتة جوه خلية ارتفاعها ٩٦،
+            // فهي أطول من الخلية فبتتقص من فوق وتتداخل مع بعضها.
+            FixCardsRow();
 
             AttachActiveFilters();
 
@@ -110,63 +78,19 @@ namespace SabraForSpareParts.Screens
             }
         }
 
-        /// <summary>
-        /// بينقل خانة البحث من الهيدر القديم لصف الفلاتر. الأحداث كلها بتفضل مربوطة
-        /// بالشاشة، فالبحث التلقائي وEnter شغالين زي ما هما.
-        /// </summary>
-        private void MoveSearchIntoFilters()
-        {
-            if (stxbxSearch == null || spnlDataGridViewOPtions == null)
-                return;
-
-            if (stxbxSearch.Parent != null)
-                stxbxSearch.Parent.Controls.Remove(stxbxSearch);
-
-            stxbxSearch.Dock = DockStyle.None;
-            stxbxSearch.Location = new Point(0, 0);
-            stxbxSearch.Size = new Size(260, 36);
-            stxbxSearch.MinimumSize = new Size(180, 32);
-
-            spnlDataGridViewOPtions.Controls.Add(stxbxSearch);
-        }
-
-        private async void ucInventory_Load(object sender, EventArgs e)
+        private void ucInventory_Load(object sender, EventArgs e)
         {
             SetupGridColumns();
-
-            // عمود «التصنيف / الماركة» بيتعبّى من القيمتين.
-            sabraDataGridView1.CellFormatting -= InventoryGrid_CellFormatting;
-            sabraDataGridView1.CellFormatting += InventoryGrid_CellFormatting;
             SetupGrid();
-
-            // الشاشة بتفتح الأول، والبيانات بتتجاب بعدها على خيط تاني.
-            // أي فشل اتصال بيبقى بانر جوه الشاشة مع زرار إعادة المحاولة.
-            await clsScreenLoader.RunAsync(
-                this,
-                async () =>
-                {
-                    await ApplyFiltersAsync();
-
-                    if (IsDisposed)
-                        return;
-
-                    SetupFilters();
-
-                    await RefreshSummaryCardsAsync();
-                },
-                "جارٍ تحميل المخزون...",
-                "ucInventory.Load",
-                retry: () => ucInventory_Load(this, EventArgs.Empty));
+            LoadInventory();
+            SetupFilters();
+            ApplyFilters();
         }
 
         #region Setup
 
         private void SetupFilters()
         {
-            _suppressFilterEvents = true;
-
-            try
-            {
             scbxClassification.Items.Clear();
             scbxBrand.Items.Clear();
             cmbInventoryStatus.Items.Clear();
@@ -200,201 +124,50 @@ namespace SabraForSpareParts.Screens
             scbxClassification.SelectedIndex = 0;
             scbxBrand.SelectedIndex = 0;
             cmbInventoryStatus.SelectedIndex = 0;
-            }
-            finally
-            {
-                _suppressFilterEvents = false;
-            }
-        }
-
-        // حاوية الشاشة (كود بالكامل — مفيش اعتماد على أي ستايل من المصمم).
-        private TableLayoutPanel _rootLayout;
-
-        // صف الكروت: ٥ خلايا متساوية، كل كارت في خلية.
-        private TableLayoutPanel _cardsRow;
-
-        // شريط الفلاتر المفعّلة (شيبس) — صف في هيكل الشاشة.
-        private Panel _chipsStrip;
-
-        // هيدر الشاشة الجديد (عنوان + سطر فرعي + أزرار).
-        private clsScreenHeader _header;
-
-        /// <summary>
-        /// بانل مش متضاف للشاشة: بنحط فيه كنترولات الديزاينر القديمة بعد ما تتشال
-        /// من الشجرة. مش بياخد أي مساحة، والأزرار جواه بتفضل قابلة للـPerformClick.
-        /// </summary>
-        private readonly Panel _parking = new Panel { Size = new Size(1, 1) };
-
-        private void Park(Control control)
-        {
-            if (control == null || control.Parent == _parking)
-                return;
-
-            _parking.Controls.Add(control);
-        }
-
-        // كروت الإحصائيات الجديدة.
-        private clsStatCardView[] _statCards;
-
-        private static clsStatCardView NewCard(string label, string icon, Color accent, string unit)
-        {
-            var card = new clsStatCardView { CardHeight = 112 };
-
-            card.SetData(label, "—", unit, null, null, true, icon, accent);
-
-            return card;
         }
 
         /// <summary>
-        /// بينقل أرقام الكروت من اللابلز القديمة للكروت الجديدة.
-        /// المصدر واحد (نفس اللابل اللي بيتحدث)، فمفيش منطق مكرر ومفيش احتمال اختلاف.
+        /// صف كروت الإجماليات: الكروت بقت خلايا في الجدول (Dock = Fill) بنفس
+        /// الارتفاع والهوامش، وارتفاع الصف على قد أطول كارت + هوامشه.
         /// </summary>
-        private void SyncStatCards()
+        private void FixCardsRow()
         {
-            if (_statCards == null)
+            if (sabraTableLayoutPanel1 == null)
                 return;
 
-            SetCard(0, lblTotalParts?.Text, _totalMatchingParts > 0
-                ? $"{_totalMatchingParts:N0} مطابق للبحث"
-                : "إجمالي الأصناف المسجلة");
+            Control[] cards = { pnlUnpaidInvoices, sabraPanel1, pnlLowStock, pnlNetProfit, pnlSales };
 
-            SetCard(1, lblLowStock?.Text, "أقل من الحد الأدنى");
-            SetCard(2, lblZeroStock?.Text, "محتاجة إعادة طلب فوراً");
-            SetCard(3, lblDiedStock?.Text, "بدون حركة خلال ٩٠ يوم");
-            SetCard(4, lblInventoryValue?.Text, "بسعر البيع");
-        }
+            int tallest = 0;
 
-        private void SetCard(int index, string value, string hint)
-        {
-            if (_statCards == null || index < 0 || index >= _statCards.Length)
-                return;
-
-            clsStatCardView card = _statCards[index];
-
-            if (card == null || card.IsDisposed)
-                return;
-
-            string label = index switch
+            foreach (Control card in cards)
             {
-                0 => "إجمالي القطع",
-                1 => "مخزون منخفض",
-                2 => "مخزون صفر",
-                3 => "مخزون ميت",
-                _ => "قيمة المخزون"
-            };
+                if (card == null)
+                    continue;
 
-            string unit = index == 4 ? "ج.م" : index == 0 ? "قطعة" : "صنف";
-
-            Color accent = index switch
-            {
-                0 => clsTheme.Primary,
-                1 => clsTheme.WarningInk,
-                2 => clsTheme.Danger,
-                3 => clsTheme.SlateSoft,
-                _ => clsTheme.SuccessInk
-            };
-
-            string icon = index switch
-            {
-                0 => "\u25A3",
-                1 => "\u25B2",
-                2 => "\u25CF",
-                3 => "\u25A0",
-                _ => "$"
-            };
-
-            card.SetData(label, value, unit, hint, null, true, icon, accent);
-        }
-
-        /// <summary>
-        /// الشاشة بتبني بالكود بالكامل على هيكل clsScreenRows الواحد:
-        /// هيدر (بارتفاعه التصميمي) / كروت / فلاتر / شيبس / جدول بياخد الباقي.
-        /// الأبعاد بتتحسب من مساحة الشاشة مع حدود دنيا وقصوى، مش أرقام مطلقة.
-        /// </summary>
-        private void BuildRootLayout()
-        {
-            if (_rootLayout != null || sabraDataGridView1 == null)
-                return;
-
-            // الحاوية القديمة بتتشال خالص، وكل اللي جواها بيتنقل للحاوية الجديدة.
-            Park(sabraTableLayoutPanel1);
-
-            Control[] legacyCards = { pnlUnpaidInvoices, sabraPanel1, pnlLowStock, pnlNetProfit, pnlSales };
-
-            // الكروت الجديدة (أيقونة + قيمة + تسمية + تلميح) بدل بانلات الديزاينر.
-            // البانلات القديمة بتتشال من العرض وبياناتها لسه بتتحدث ونحن بنقرا منها.
-            _statCards = new[]
-            {
-                NewCard("إجمالي القطع", "\u25A3", clsTheme.Primary, "قطعة"),
-                NewCard("مخزون منخفض", "\u25B2", clsTheme.WarningInk, "صنف"),
-                NewCard("مخزون صفر", "\u25CF", clsTheme.Danger, "صنف"),
-                NewCard("مخزون ميت", "\u25A0", clsTheme.SlateSoft, "صنف"),
-                NewCard("قيمة المخزون", "$", clsTheme.SuccessInk, "ج.م")
-            };
-
-            foreach (Control legacy in legacyCards)
-            {
-                if (legacy != null)
-                    legacy.Visible = false;
+                tallest = Math.Max(tallest, card.Height);
             }
 
-            _cardsRow = clsStatCards.Build(_statCards).Control;
+            if (tallest <= 0)
+                tallest = 96;
 
-            if (spnlDataGridViewOPtions != null)
+            var margin = new Padding(8);
+
+            foreach (Control card in cards)
             {
-                spnlDataGridViewOPtions.Dock = DockStyle.Fill;
-                spnlDataGridViewOPtions.Margin = new Padding(0);
+                if (card == null)
+                    continue;
+
+                card.Dock = DockStyle.Fill;
+                card.Margin = margin;
             }
 
-            sabraDataGridView1.Dock = DockStyle.Fill;
-            sabraDataGridView1.Margin = new Padding(0);
-
-            // شريط الشيبس بيتعمل هنا عشان يبقى صف في الهيكل من الأول.
-            _chipsStrip = clsActiveFilters.CreateStrip();
-            _chipsStrip.Dock = DockStyle.Fill;
-            _chipsStrip.Margin = new Padding(0);
-
-            // الهيدر الجديد: عنوان + سطر فرعي + أزرار الإجراءات (ارتفاع ٦٤).
-            // الأزرار القديمة بتتنادى عن طريق PerformClick، فكل الصلاحيات
-            // والمنطق القديم شغال زي ما هو.
-            _header = clsScreenHeader.Build(
-                "قائمة المخزون",
-                "آخر تحديث " + DateTime.Now.ToString("HH:mm"),
-                clsScreenHeaderAction.Primary("إضافة قطعة", () => sbtnAddPart?.PerformClick()),
-                clsScreenHeaderAction.Success("تصدير Excel", () => sbtnExportAsExcel?.PerformClick()),
-                clsScreenHeaderAction.Neutral("طباعة", () => sbtnPrint?.PerformClick()));
-
-            // الهيدر القديم بيتشال من العرض — أزراره بتفضل عايشة للـPerformClick.
-            // الهيدر القديم بيتشال من الشجرة خالص: مخفي بس كان لسه محجوز بمقاسه
-            // القديم (١٦٢٨) وبيأثر على حسابات الحاوية. أزراره بتفضل عايشة للـPerformClick.
-            Park(spnlTopPanel);
-
-            _rootLayout = clsScreenRows.Build(this)
-                .AddRow(_header.Control, 0, clsScreenHeader.Height, clsScreenHeader.Height)
-                .Cards(_cardsRow)
-                .Filters(spnlDataGridViewOPtions)
-                .Chips(_chipsStrip)
-                .Grid(sabraDataGridView1)
-                .Apply();
+            if (sabraTableLayoutPanel1.RowStyles.Count > 0)
+                sabraTableLayoutPanel1.RowStyles[0].Height = tallest + margin.Vertical;
         }
 
         private void SetupGrid()
         {
             sabraDataGridView1.AutoGenerateColumns = false;
-
-            // شكل الجريد زي المواصفات: هيدر ٤٤ من غير لف، صف ٤٢،
-            // وعروض الأعمدة ثابتة مع سكرول أفقي بدل ما العناوين تتقطع.
-            sabraDataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            sabraDataGridView1.ColumnHeadersHeight = 44;
-            sabraDataGridView1.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
-            sabraDataGridView1.ColumnHeadersDefaultCellStyle.Font = clsTheme.FontExact(11F, FontStyle.Bold);
-            sabraDataGridView1.ColumnHeadersDefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
-            sabraDataGridView1.AllowUserToResizeColumns = true;
-            sabraDataGridView1.DefaultCellStyle.Font = clsTheme.Type.GridCell;
-            sabraDataGridView1.RowTemplate.Height = 42;
-            sabraDataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
-            sabraDataGridView1.ScrollBars = ScrollBars.Both;
-
             sabraDataGridView1.DataSource = _bindingSource;
 
             sabraDataGridView1.AllowUserToAddRows = false;
@@ -423,15 +196,13 @@ namespace SabraForSpareParts.Screens
                 CreateTextColumn(
                     "Barcode",
                     "Barcode",
-                    "الباركود",
-                    12F));
+                    "الباركود"));
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
                     "TechnicalNumber",
                     "TechnicalNumber",
-                    "الرقم الفني",
-                    12F));
+                    "الرقم الفني"));
 
             sabraDataGridView1.Columns.Add(
                 new DataGridViewTextBoxColumn
@@ -439,107 +210,73 @@ namespace SabraForSpareParts.Screens
                     Name = "PartName",
                     DataPropertyName = "PartName",
                     HeaderText = "اسم القطعة",
-                    AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
-                    FillWeight = 24F,
-                    MinimumWidth = 120
+                    AutoSizeMode =
+                        DataGridViewAutoSizeColumnMode.Fill
                 });
 
-            // بند ٦٥: التصنيف والماركة في عمود واحد بدل عمودين.
-            // القيمتين بيتجمعوا في حدث CellFormatting.
             sabraDataGridView1.Columns.Add(
-                new DataGridViewTextBoxColumn
-                {
-                    Name = "CategoryBrand",
-                    DataPropertyName = "CategoryName",
-                    HeaderText = "التصنيف / الماركة",
-                    AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
-                    FillWeight = 20F,
-                    MinimumWidth = 160
-                });
+                CreateTextColumn(
+                    "CategoryName",
+                    "CategoryName",
+                    "التصنيف"));
+
+            sabraDataGridView1.Columns.Add(
+                CreateTextColumn(
+                    "BrandName",
+                    "BrandName",
+                    "الماركة"));
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
                     "CurrentStock",
                     "CurrentStock",
-                    "الكمية",
-                    9F));
+                    "الكمية"));
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
                     "MinLimit",
                     "MinLimit",
-                    "الحد الأدنى",
-                    9F));
+                    "الحد الأدنى"));
 
             sabraDataGridView1.Columns.Add(
                 CreateTextColumn(
                     "SellingPrice",
                     "SellingPrice",
-                    "سعر البيع",
-                    11F));
+                    "سعر البيع"));
 
             sabraDataGridView1.Columns["SellingPrice"].DefaultCellStyle.Format = "N2";
 
-            // بند ٦٥: الأزرار التلاتة أيقونات صغيرة بعرض ثابت بدل نص طويل بياكل الجدول.
-            sabraDataGridView1.Columns.Add(CreateIconColumn("btnView", "\u25C9", "عرض"));
-            sabraDataGridView1.Columns.Add(CreateIconColumn("btnEdit", "\u270E", "تعديل"));
-            sabraDataGridView1.Columns.Add(CreateIconColumn("btnMovement", "\u21C4", "تسوية"));
+            sabraDataGridView1.Columns.Add(
+                CreateButtonColumn(
+                    "btnView",
+                    "عرض",
+                    "عرض"));
 
-            // عروض الأعمدة من ملف المواصفات — النص المرن (اسم القطعة/التصنيف) بيفضل مرن.
-            SetColumnWidth("Barcode", 176);
-            SetColumnWidth("TechnicalNumber", 132);
-            SetColumnWidth("CurrentStock", 88);
-            SetColumnWidth("MinLimit", 118);
-            SetColumnWidth("SellingPrice", 124);
-        }
+            sabraDataGridView1.Columns.Add(
+                CreateButtonColumn(
+                    "btnEdit",
+                    "تعديل",
+                    "تعديل"));
 
-        /// <summary>عرض ثابت لعمود (مع حد أدنى معقول) عشان العنوان ما يتلفّش.</summary>
-        private void SetColumnWidth(string columnName, int width)
-        {
-            if (sabraDataGridView1.Columns[columnName] is not DataGridViewColumn column)
-                return;
-
-            column.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            column.Width = width;
-            column.MinimumWidth = Math.Min(width, 80);
-        }
-
-        /// <summary>عمود زرار بشكل أيقونة صغيرة بعرض ثابت (بند ٦٥).</summary>
-        private static DataGridViewButtonColumn CreateIconColumn(string name, string icon, string tooltip)
-        {
-            var column = new DataGridViewButtonColumn
-            {
-                Name = name,
-                HeaderText = string.Empty,
-                Text = icon,
-                UseColumnTextForButtonValue = true,
-                FlatStyle = FlatStyle.Flat,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
-                Width = 40,
-                MinimumWidth = 36,
-                Resizable = DataGridViewTriState.False
-            };
-
-            column.CellTemplate.ToolTipText = tooltip;
-
-            return column;
+            sabraDataGridView1.Columns.Add(
+                CreateButtonColumn(
+                    "btnMovement",
+                    "تسوية",
+                    "تسوية"));
         }
 
         private DataGridViewTextBoxColumn CreateTextColumn(
             string name,
             string dataPropertyName,
-            string headerText,
-            float fillWeight = 10F)
+            string headerText)
         {
-            // كل الأعمدة Fill بأوزان، فمفيش سكرول أفقي ومفيش عمود بيتقص.
             return new DataGridViewTextBoxColumn
             {
                 Name = name,
                 DataPropertyName = dataPropertyName,
                 HeaderText = headerText,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
-                FillWeight = fillWeight,
-                MinimumWidth = 70
+                AutoSizeMode =
+                    DataGridViewAutoSizeColumnMode.AllCells
             };
         }
 
@@ -580,117 +317,26 @@ namespace SabraForSpareParts.Screens
         private void LoadInventoryCore()
         {
             // أول صفحة بس: الشاشة مش بتحمّل كل المخزون في الذاكرة.
-            ApplyFilters();
-        }
-
-        /// <summary>
-        /// بيبني الاستعلام من الفلاتر الحالية، وبيجيب أول صفحة منه من الداتابيز.
-        /// كل تغيير في البحث أو الفلاتر بيمرّ من هنا، فأول صفحة دايمًا مطابقة للفلاتر.
-        /// </summary>
-        private void ApplyFilters() => _ = ApplyFiltersAsync();
-
-        /// <summary>
-        /// البحث بيجيب النتيجة على خيط تاني والربط بيتعمل على خيط الواجهة،
-        /// فالواجهة مايتجمّدش أثناء الاستعلام.
-        /// </summary>
-        private async Task ApplyFiltersAsync()
-        {
-            if (_suppressFilterEvents)
-                return;
-
-            _query = BuildQueryFromUI();
-
-            var query = _query;
-
-            var result = await clsBusy.FetchAsync(() => _inventoryBusiness.SearchPaged(
-                keyword: query.Keyword,
-                categoryID: query.CategoryID,
-                brandID: query.BrandID,
-                stockFilter: query.StockFilter,
-                pageNumber: 1,
-                pageSize: PageSize));
-
-            if (IsDisposed)
-                return;
+            var result = _inventoryBusiness.SearchPaged(pageNumber: 1, pageSize: PageSize);
 
             _allParts.Clear();
-            _currentPage = 1;
 
-            if (result == null || !result.Success)
+            if (!result.Success)
             {
-                _totalMatchingParts = 0;
-
-                // الجدول بيتفضّى بدل ما يفضل فيه نتايج الاستعلام القديم.
-                BindParts();
-
-                MessageBox.Show(result?.Message ?? "تعذر تحميل المخزون", "تعذر البحث",
+                _bindingSource.DataSource = _allParts;
+                MessageBox.Show(result.Message, "تعذر تحميل المخزون",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-                UpdateResultCount(0);
-                _activeFilters?.Refresh();
-
                 return;
             }
 
-            _allParts.AddRange(result.Data.Items ?? new List<InventoryItem>());
+            _allParts.AddRange(result.Data.Items);
             _totalMatchingParts = result.Data.TotalCount;
+            _currentPage = 1;
 
-            BindParts();
-
-            UpdateResultCount(_allParts.Count);
-
-            _activeFilters?.Refresh();
+            RefreshSummaryCards();
         }
 
-        private InventoryQuery BuildQueryFromUI()
-        {
-            var query = new InventoryQuery
-            {
-                Keyword = stxbxSearch?.Text?.Trim() ?? string.Empty
-            };
-
-            // التصنيف والماركة بيتحولوا لمعرّفات من الأصناف المحمّلة،
-            // ولو القيمة مش موجودة في الصفحة الحالية بنسيب المعرّف اللي اتخزن قبل كده.
-            string? category = scbxClassification?.SelectedIndex > 0
-                ? scbxClassification.SelectedItem?.ToString()
-                : null;
-
-            if (!string.IsNullOrWhiteSpace(category))
-            {
-                query.CategoryID = _allParts
-                    .FirstOrDefault(part => part.CategoryName == category)?.CategoryID
-                    ?? _query.CategoryID;
-            }
-
-            string? brand = scbxBrand?.SelectedIndex > 0
-                ? scbxBrand.SelectedItem?.ToString()
-                : null;
-
-            if (!string.IsNullOrWhiteSpace(brand))
-            {
-                query.BrandID = _allParts
-                    .FirstOrDefault(part => part.BrandName == brand)?.BrandID
-                    ?? _query.BrandID;
-            }
-
-            query.StockFilter = cmbInventoryStatus?.SelectedItem?.ToString() switch
-            {
-                "نفد المخزون" => "zero",
-                "مخزون منخفض" => "low",
-                _ => null
-            };
-
-            return query;
-        }
-
-        /// <summary>بيربط نفس القايمة المحمّلة بالجدول (مش نسخة منها) عشان الإضافة تبان.</summary>
-        private void BindParts()
-        {
-            _bindingSource.DataSource = _allParts;
-            _bindingSource.ResetBindings(false);
-        }
-
-        /// <summary>بيجيب الصفحة اللي بعدها بنفس استعلام الصفحة الأولى.</summary>
+        /// <summary>بيجيب الصفحة اللي بعدها لما المستخدم يوصل لآخر الجدول.</summary>
         private void LoadNextPageIfNeeded()
         {
             if (_loadingNextPage || _allParts.Count >= _totalMatchingParts)
@@ -710,28 +356,14 @@ namespace SabraForSpareParts.Screens
             try
             {
                 var result = _inventoryBusiness.SearchPaged(
-                    keyword: _query.Keyword,
-                    categoryID: _query.CategoryID,
-                    brandID: _query.BrandID,
-                    stockFilter: _query.StockFilter,
-                    pageNumber: _currentPage + 1,
-                    pageSize: PageSize);
+                    pageNumber: _currentPage + 1, pageSize: PageSize);
 
-                if (result == null || !result.Success || result.Data.Items == null ||
-                    result.Data.Items.Count == 0)
+                if (!result.Success || result.Data.Items.Count == 0)
                     return;
 
                 _currentPage++;
                 _allParts.AddRange(result.Data.Items);
-                _totalMatchingParts = result.Data.TotalCount;
-
-                BindParts();
-
-                UpdateResultCount(_allParts.Count);
-            }
-            catch (Exception ex)
-            {
-                Sabra.DataLayer.clsLogger.Error(ex, "ucInventory.LoadNextPageIfNeeded");
+                _bindingSource.ResetBindings(false);
             }
             finally
             {
@@ -743,15 +375,10 @@ namespace SabraForSpareParts.Screens
         /// كروت فوق الشاشة (إجمالي القطع، مخزون منخفض، مخزون صفر) كانت أرقام ثابتة
         /// في الديزاينر (1 و20000 و22) ومبتتحسبش من الداتابيز أبداً.
         /// </summary>
-        private void RefreshSummaryCards() => _ = RefreshSummaryCardsAsync();
-
-        private async Task RefreshSummaryCardsAsync()
+        private void RefreshSummaryCards()
         {
             // استعلام واحد للثلاث أرقام بدل ٣ رحلات للداتابيز مع كل فتح أو بحث.
-            var summary = await clsBusy.FetchAsync(() => _inventoryBusiness.GetStockSummary());
-
-            if (IsDisposed)
-                return;
+            var summary = _inventoryBusiness.GetStockSummary();
 
             if (lblTotalParts != null)
                 lblTotalParts.Text = summary.Success
@@ -763,8 +390,6 @@ namespace SabraForSpareParts.Screens
 
             if (lblZeroStock != null)
                 lblZeroStock.Text = summary.Success ? summary.Data.Zero.ToString("N0") : "-";
-
-            SyncStatCards();
         }
 
         /// <summary>
@@ -773,8 +398,24 @@ namespace SabraForSpareParts.Screens
         /// </summary>
         private void SearchFromDatabase()
         {
-            ApplyFilters();
+            var result = _inventoryBusiness.SearchPaged(
+                keyword: stxbxSearch.Text.Trim(),
+                pageNumber: 1,
+                pageSize: PageSize);
 
+            if (!result.Success)
+            {
+                MessageBox.Show(result.Message, "تعذر البحث",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            _allParts.Clear();
+            _allParts.AddRange(result.Data.Items);
+            _totalMatchingParts = result.Data.TotalCount;
+
+            SetupFilters();
+            ApplyFilters();
             RefreshSummaryCards();
         }
 
@@ -782,33 +423,67 @@ namespace SabraForSpareParts.Screens
 
         #region Filters
 
-        /// <summary>
-        /// معاينة محلية سريعة أثناء الكتابة: بتبيّن المطابق من الصفحة المحمّلة
-        /// لحد ما البحث في الداتابيز يرجع بالنتيجة الكاملة.
-        /// </summary>
-        private void PreviewLocalMatches()
+        private void ApplyFilters()
         {
-            string searchText = stxbxSearch?.Text?.Trim() ?? string.Empty;
+            IEnumerable<InventoryItem> filteredData = _allParts;
 
-            if (string.IsNullOrEmpty(searchText))
+            string searchText = stxbxSearch.Text.Trim();
+
+            if (!string.IsNullOrWhiteSpace(searchText))
             {
-                BindParts();
-                UpdateResultCount(_allParts.Count);
-
-                return;
-            }
-
-            var preview = _allParts
-                .Where(part =>
+                filteredData = filteredData.Where(part =>
                     ContainsText(part.PartName, searchText) ||
                     ContainsText(part.Barcode, searchText) ||
-                    ContainsText(part.TechnicalNumber, searchText))
-                .ToList();
+                    ContainsText(part.TechnicalNumber, searchText));
+            }
 
-            _bindingSource.DataSource = preview;
-            _bindingSource.ResetBindings(false);
+            string selectedCategory =
+                scbxClassification.SelectedItem?.ToString();
 
-            UpdateResultCount(preview.Count);
+            if (!string.IsNullOrWhiteSpace(selectedCategory) &&
+                selectedCategory != "كل التصنيفات")
+            {
+                filteredData = filteredData.Where(part =>
+                    part.CategoryName == selectedCategory);
+            }
+
+            string selectedBrand =
+                scbxBrand.SelectedItem?.ToString();
+
+            if (!string.IsNullOrWhiteSpace(selectedBrand) &&
+                selectedBrand != "كل الماركات")
+            {
+                filteredData = filteredData.Where(part =>
+                    part.BrandName == selectedBrand);
+            }
+
+            string selectedStatus =
+                cmbInventoryStatus.SelectedItem?.ToString();
+
+            filteredData = selectedStatus switch
+            {
+                "نفد المخزون" =>
+                    filteredData.Where(part => part.CurrentStock == 0),
+
+                "مخزون منخفض" =>
+                    filteredData.Where(part =>
+                        part.CurrentStock > 0 &&
+                        part.CurrentStock <= part.MinLimit),
+
+                "متوفر" =>
+                    filteredData.Where(part =>
+                        part.CurrentStock > part.MinLimit),
+
+                _ => filteredData
+            };
+
+            var result = filteredData.ToList();
+
+            _bindingSource.DataSource = result;
+
+            UpdateResultCount(result.Count);
+
+            _activeFilters?.Refresh();
         }
 
         /// <summary>
@@ -817,11 +492,18 @@ namespace SabraForSpareParts.Screens
         /// </summary>
         private void AttachActiveFilters()
         {
-            if (_activeFilters != null || _chipsStrip == null || sabraDataGridView1 == null)
+            if (_activeFilters != null || sabraTableLayoutPanel1 == null || sabraDataGridView1 == null)
                 return;
 
-            // الشريط اتعمل في BuildRootLayout وبقى صف في الهيكل.
-            Panel strip = _chipsStrip;
+            Panel strip = clsActiveFilters.CreateStrip();
+            strip.Dock = DockStyle.Fill;
+
+            // بنزقّ صف جديد للشريط بين صف الفلاتر والجدول.
+            sabraTableLayoutPanel1.RowCount += 1;
+            sabraTableLayoutPanel1.RowStyles.Insert(2, new RowStyle(SizeType.Absolute, 34F));
+            sabraTableLayoutPanel1.SetRow(sabraDataGridView1, 3);
+            sabraTableLayoutPanel1.SetColumnSpan(strip, 12);
+            sabraTableLayoutPanel1.Controls.Add(strip, 0, 2);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, ApplyFilters)
@@ -850,21 +532,11 @@ namespace SabraForSpareParts.Screens
 
         private void ResetFilters()
         {
-            // منغير كل فلتر لوحده عشان ما يتعملش طلب للداتابيز مع كل كنترول.
-            _suppressFilterEvents = true;
+            stxbxSearch.Clear();
 
-            try
-            {
-                stxbxSearch.Clear();
-
-                scbxClassification.SelectedIndex = 0;
-                scbxBrand.SelectedIndex = 0;
-                cmbInventoryStatus.SelectedIndex = 0;
-            }
-            finally
-            {
-                _suppressFilterEvents = false;
-            }
+            scbxClassification.SelectedIndex = 0;
+            scbxBrand.SelectedIndex = 0;
+            cmbInventoryStatus.SelectedIndex = 0;
 
             ApplyFilters();
         }
@@ -873,24 +545,12 @@ namespace SabraForSpareParts.Screens
         /// بيعرض المعروض من المطابق. لو المطابق أكتر من الصفحة المحمّلة،
         /// المستخدم بيدوس «بحث» عشان يجيب من الداتابيز كلها.
         /// </summary>
-        /// <summary>
-        /// كارت «إجمالي القطع» بيعرض إجمالي المخزون من استعلامه هو، ومش بيتكتب عليه
-        /// عدد نتائج البحث (قبل كده كان الملصق الواحد بياخد قيمتين مختلفتين).
-        /// عدد النتائج بيتعرض في تلميح على نفس الكارت.
-        /// </summary>
         private void UpdateResultCount(int count)
         {
-            if (lblTotalParts == null)
-                return;
-
-            _lastResultCount = count;
-
-            string text = _totalMatchingParts > 0 && count < _totalMatchingParts
-                ? $"المعروض {count:N0} من {_totalMatchingParts:N0} نتيجة مطابقة"
-                : $"{count:N0} نتيجة مطابقة";
-
-            _resultToolTip.SetToolTip(lblTotalParts, text);
-            _resultToolTip.SetToolTip(_cardsRow, text);
+            if (lblTotalParts != null && _totalMatchingParts > 0 && count < _totalMatchingParts)
+                lblTotalParts.Text = $"{count:N0} / {_totalMatchingParts:N0}";
+            else if (lblTotalParts != null)
+                lblTotalParts.Text = _totalMatchingParts.ToString("N0");
         }
 
         #endregion
@@ -901,11 +561,7 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            if (_suppressFilterEvents)
-                return;
-
-            // معاينة فورية من المحمّل، والبحث في الداتابيز بعد ما الكتابة تهدى.
-            PreviewLocalMatches();
+            ApplyFilters();
 
             string keyword = stxbxSearch.Text.Trim();
 
@@ -920,9 +576,6 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            if (_suppressFilterEvents)
-                return;
-
             ApplyFilters();
         }
 
@@ -930,9 +583,6 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            if (_suppressFilterEvents)
-                return;
-
             ApplyFilters();
         }
 
@@ -940,9 +590,6 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            if (_suppressFilterEvents)
-                return;
-
             ApplyFilters();
         }
 
@@ -1058,14 +705,14 @@ namespace SabraForSpareParts.Screens
                 Dock = DockStyle.Left
             };
 
-            clsTableLayoutSafe.Place(layout, new Label { Text = "اسم القطعة", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
-            clsTableLayoutSafe.Place(layout, nameBox, 1, 0);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "الباركود", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
-            clsTableLayoutSafe.Place(layout, barcodeBox, 1, 1);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "الرقم الفني", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
-            clsTableLayoutSafe.Place(layout, technicalBox, 1, 2);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "حد المخزون الأدنى", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 3);
-            clsTableLayoutSafe.Place(layout, minLimitBox, 1, 3);
+            layout.Controls.Add(new Label { Text = "اسم القطعة", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+            layout.Controls.Add(nameBox, 1, 0);
+            layout.Controls.Add(new Label { Text = "الباركود", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+            layout.Controls.Add(barcodeBox, 1, 1);
+            layout.Controls.Add(new Label { Text = "الرقم الفني", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
+            layout.Controls.Add(technicalBox, 1, 2);
+            layout.Controls.Add(new Label { Text = "حد المخزون الأدنى", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 3);
+            layout.Controls.Add(minLimitBox, 1, 3);
 
             var buttons = new FlowLayoutPanel
             {
@@ -1076,7 +723,7 @@ namespace SabraForSpareParts.Screens
             var cancelButton = new Button { Text = "إلغاء", Width = 90, DialogResult = DialogResult.Cancel };
             buttons.Controls.Add(saveButton);
             buttons.Controls.Add(cancelButton);
-            clsTableLayoutSafe.Place(layout, buttons, 0, 4);
+            layout.Controls.Add(buttons, 0, 4);
             layout.SetColumnSpan(buttons, 2);
             form.Controls.Add(layout);
             form.CancelButton = cancelButton;
@@ -1164,11 +811,11 @@ namespace SabraForSpareParts.Screens
             buttons.Controls.Add(saveButton);
             buttons.Controls.Add(cancelButton);
 
-            clsTableLayoutSafe.Place(layout, new Label { Text = "الرصيد الجديد", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
-            clsTableLayoutSafe.Place(layout, stockBox, 1, 0);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "سبب التسوية", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
-            clsTableLayoutSafe.Place(layout, reasonBox, 1, 1);
-            clsTableLayoutSafe.Place(layout, buttons, 0, 2);
+            layout.Controls.Add(new Label { Text = "الرصيد الجديد", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+            layout.Controls.Add(stockBox, 1, 0);
+            layout.Controls.Add(new Label { Text = "سبب التسوية", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+            layout.Controls.Add(reasonBox, 1, 1);
+            layout.Controls.Add(buttons, 0, 2);
             layout.SetColumnSpan(buttons, 2);
             form.Controls.Add(layout);
             form.CancelButton = cancelButton;
@@ -1238,30 +885,6 @@ namespace SabraForSpareParts.Screens
                 sabraDataGridView1,
                 "Inventory",
                 "المخزون");
-        }
-
-        /// <summary>تعبئة عمود «التصنيف / الماركة» من التصنيف والماركة.</summary>
-        private void InventoryGrid_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
-        {
-            if (e.RowIndex < 0 || e.ColumnIndex < 0)
-                return;
-
-            if (sabraDataGridView1.Columns[e.ColumnIndex].Name != "CategoryBrand")
-                return;
-
-            if (sabraDataGridView1.Rows[e.RowIndex].DataBoundItem is not InventoryItem item)
-                return;
-
-            string category = item.CategoryName ?? string.Empty;
-            string brand = item.BrandName ?? string.Empty;
-
-            e.Value = string.IsNullOrWhiteSpace(brand)
-                ? category
-                : string.IsNullOrWhiteSpace(category)
-                    ? brand
-                    : $"{category} / {brand}";
-
-            e.FormattingApplied = true;
         }
     }
 

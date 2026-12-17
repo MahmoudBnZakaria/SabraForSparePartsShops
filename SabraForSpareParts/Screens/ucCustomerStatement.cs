@@ -33,10 +33,6 @@ namespace SabraForSpareParts.Screens
         private bool _isLoading;
         private bool _isGridConfigured;
 
-        // كشف الحساب مش موثوق لحد ما الفواتير تتحمل بنجاح.
-        // قبل كده كان فشل التحميل بيتحول لقائمة فاضية وأصفار، فيبان كأن العميل ماشتراش حاجة.
-        private bool _statementLoaded;
-
         #endregion
 
 
@@ -45,7 +41,7 @@ namespace SabraForSpareParts.Screens
         private sealed class StatementRow
         {
             public int InvoiceNo { get; set; }
-            public DateTime Date { get; set; }
+            public string Date { get; set; }
             public decimal Total { get; set; }
             public decimal Paid { get; set; }
             public decimal Remaining { get; set; }
@@ -112,10 +108,10 @@ namespace SabraForSpareParts.Screens
         public ucCustomerStatement()
         {
             InitializeComponent();
-            // العنوان واسم العميل بقوا في الهيدر (عنوان + سطر فرعي) بدل ما
-            // يترصوا فوق بعض في خلية ٣٤ بكسل.
 
-            BuildShell();
+            clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblCustomerName);
+
+            BuildRootLayout();
 
 
 
@@ -128,42 +124,16 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// هيدر وكروت وجدول بإحداثيات ثابتة؛ بقت حاوية بصفوف وشريط الشيبس صف جواها.
         /// </summary>
-        /// <summary>
-        /// الشكل المعتمد (زي شاشة المخزون): الهيدر Dock = Top بره الحاوية،
-        /// وجوه الحاوية صفوف بس: كروت (Absolute بارتفاع أطول كارت + هوامشه)،
-        /// فلاتر (AutoSize)، شيبس (Absolute ٣٤)، وجدول (بياخد الباقي). مفيش صفوف فاضية.
-        /// </summary>
-        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
-        private void BuildShell()
-        {
-            _shell = clsScreenShell.Build(this, dgvCustomerStatement);
-
-            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
-            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
-            if (_shell != null)
-                _rootLayout = _shell.ChipsHost;
-            else
-                BuildRootLayout();
-        }
-
-        private clsScreenShell _shell;
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
                 return;
 
-            // الهيدر بره الحاوية، زي شاشة المخزون.
-            Controls.Remove(sabraPanel1);
-            sabraPanel1.Dock = DockStyle.Top;
-            sabraPanel1.Margin = new Padding(0);
-
             _rootLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
                 ColumnCount = 1,
-                RowCount = 3,
+                RowCount = 4,
                 Margin = new Padding(0),
                 Padding = clsMetrics.Screen,
                 BackColor = Color.Transparent,
@@ -171,27 +141,14 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-
-            // كروت: ارتفاع أطول كارت + هوامشه.
-            _rootLayout.RowStyles.Add(new RowStyle(
-                SizeType.Absolute,
-                Math.Max(clsMetrics.StatCardRow, tableLayoutPanel1.Height + clsMetrics.RowGap)));
-
-            // شريط الفلاتر المفعّلة.
-            _rootLayout.RowStyles.Add(new RowStyle(
-                SizeType.Absolute,
-                clsMetrics.ChipRowHeight));
-
-            // الجدول: بياخد الباقي كله.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, tableLayoutPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-            // ترتيب الإضافة مهم: الهيدر لازم يبقى أول كنترول في الشاشة
-            // عشان يترص فوق والحاوية تاخد الباقي.
             Controls.Add(_rootLayout);
-            Controls.Add(sabraPanel1);
-            sabraPanel1.BringToFront();
+            _rootLayout.BringToFront();
 
-            Control[] rows = { tableLayoutPanel1, null, dgvCustomerStatement };
+            Control[] rows = { sabraPanel1, tableLayoutPanel1, null, dgvCustomerStatement };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -206,7 +163,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -316,21 +273,18 @@ namespace SabraForSpareParts.Screens
 
             var invoicesResult = _invoiceBusiness.GetAll(null, null, _customerID, null, null);
 
-            if (invoicesResult == null || !invoicesResult.Success)
+            if (!invoicesResult.Success)
             {
-                // فشل التحميل ≠ كشف فاضي. منعرضش أصفار ولا إجماليات غير موثوقة،
-                // ومنقفل الطباعة والتصدير لحد ما التحميل ينجح تاني.
-                ShowStatementUnavailable(
-                    invoicesResult?.Message ?? "تعذر تحميل فواتير العميل.");
-
-                return;
+                MessageBox.Show(
+                    invoicesResult.Message,
+                    "كشف حساب العميل",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
             }
 
-            List<SalesInvoice> invoices =
-                invoicesResult.Data ?? new List<SalesInvoice>();
-
-            _statementLoaded = true;
-            SetExportEnabled(true);
+            List<SalesInvoice> invoices = invoicesResult.Success
+                ? invoicesResult.Data ?? new List<SalesInvoice>()
+                : new List<SalesInvoice>();
 
             lblNumberOfInvoices.Text = $"عدد الفواتير: {invoices.Count}";
             lblTotalPurchases.Text = FormatMoney(invoices.Sum(inv => inv.FinalAmount));
@@ -340,7 +294,7 @@ namespace SabraForSpareParts.Screens
                 .Select(inv => new StatementRow
                 {
                     InvoiceNo = inv.InvoiceID,
-                    Date = inv.DateTime,
+                    Date = inv.DateTime.ToString("yyyy-MM-dd HH:mm"),
                     Total = inv.FinalAmount,
                     Paid = inv.PaidAmount,
                     Remaining = inv.RemainingBalance,
@@ -351,38 +305,6 @@ namespace SabraForSpareParts.Screens
             dgvCustomerStatement.DataSource = statementData;
 
             _activeFilters?.Refresh();
-        }
-
-        /// <summary>
-        /// بيعرض حالة «مش قادر أحمل الكشف» بدل أصفار مضللة، ويقفل التصدير والطباعة.
-        /// </summary>
-        private void ShowStatementUnavailable(string message)
-        {
-            _statementLoaded = false;
-
-            if (dgvCustomerStatement != null)
-                dgvCustomerStatement.DataSource = null;
-
-            lblNumberOfInvoices.Text = "عدد الفواتير: غير متاح";
-            lblTotalPurchases.Text = "غير متاح";
-            lblTotalPaid.Text = "غير متاح";
-
-            SetExportEnabled(false);
-
-            MessageBox.Show(
-                "تعذر تحميل فواتير العميل، فالكشف غير مكتمل.\n\n" + message,
-                "كشف حساب العميل",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Warning);
-        }
-
-        private void SetExportEnabled(bool enabled)
-        {
-            if (sbtnPrint != null)
-                sbtnPrint.Enabled = enabled;
-
-            if (sbtnExportAsExcel != null)
-                sbtnExportAsExcel.Enabled = enabled;
         }
 
         /// <summary>
@@ -400,7 +322,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                clsTableLayoutSafe.Place(_rootLayout, strip, 0, 0);
+                _rootLayout.Controls.Add(strip, 0, 2);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, () => { })
@@ -500,8 +422,7 @@ namespace SabraForSpareParts.Screens
                 {
                     Name = "Date",
                     HeaderText = "التاريخ",
-                    DataPropertyName = "Date",
-                    DefaultCellStyle = new DataGridViewCellStyle { Format = "yyyy-MM-dd HH:mm" }
+                    DataPropertyName = "Date"
                 });
 
             dgvCustomerStatement.Columns.Add(
@@ -735,17 +656,6 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            if (!_statementLoaded)
-            {
-                MessageBox.Show(
-                    "الكشف مش محمّل بالكامل، فمش هينفع يطبع.",
-                    "كشف حساب العميل",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-
-                return;
-            }
-
             try
             {
                 clsGlobalClass.PrintDataGridView(
@@ -772,17 +682,6 @@ namespace SabraForSpareParts.Screens
             {
                 MessageBox.Show(
                     "يرجى اختيار عميل أولًا.",
-                    "كشف حساب العميل",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-
-                return;
-            }
-
-            if (!_statementLoaded)
-            {
-                MessageBox.Show(
-                    "الكشف مش محمّل بالكامل، فمش هينفع يتصدّر.",
                     "كشف حساب العميل",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -842,9 +741,6 @@ namespace SabraForSpareParts.Screens
         private void ClearCustomerData()
         {
             _customer = null;
-            _statementLoaded = false;
-
-            SetExportEnabled(false);
 
             if (dgvCustomerStatement != null)
                 dgvCustomerStatement.DataSource = null;

@@ -22,8 +22,7 @@ namespace SabraForSpareParts.Screens
         public void SetData(int poCode, string supplierName, decimal amount)
         {
             lblPOInfo.Text = $"{poCode} — {supplierName}";
-            // مبلغ أمر شراء: بالقرشين بدل تقريب للنقطة.
-            lblAmount.Text = clsFormat.Money(amount);
+            lblAmount.Text = $"{amount:N0} ج";
         }
     }
 }

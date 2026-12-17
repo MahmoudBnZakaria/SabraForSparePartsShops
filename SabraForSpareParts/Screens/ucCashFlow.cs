@@ -54,10 +54,7 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            if (FlowLayoutPanelOutflowBreakdown != null)
-                FlowLayoutPanelOutflowBreakdown.SizeChanged += FlowLayoutPanelOutflowBreakdown_SizeChanged;
-
-            BuildBodyLayout();
+            BuildRootLayout();
 
 
 
@@ -66,98 +63,14 @@ namespace SabraForSpareParts.Screens
 
             ConfigurePeriodComboBox();
 
-            // تحميل فترة الخزنة في حدث Load بعد ما الشاشة ترسم، مش في الـconstructor.
-            Load += (_, _) => LoadScreenData();
-        }
+            LoadSelectedPeriod();
 
-        private bool _dataLoaded;
-
-        private async void LoadScreenData()
-        {
-            if (_dataLoaded)
-                return;
-
-            _dataLoaded = true;
-
-            await clsScreenLoader.RunAsync(
-                this,
-                async () =>
-                {
-                    await Task.Yield();
-
-                    LoadSelectedPeriod();
-
-                    UpdateReport();
-                },
-                "جارٍ تحميل بيانات الخزنة...",
-                "ucCashFlow.LoadScreenData",
-                retry: () =>
-                {
-                    _dataLoaded = false;
-                    LoadScreenData();
-                });
+            UpdateReport();
         }
 
         /// <summary>
         /// الكروت والرسوم كانت جوه جدول بمقاس ثابت ١٤٧٩×٧٣٣ ونسب صفوف محسوبة من الارتفاع الثابت ده. بقت صف في حاوية الشاشة.
         /// </summary>
-
-        /// <summary>
-        /// التدفق النقدي: هيدر + كروت + رسم الوارد/الصادر + توزيع الصادر.
-        /// </summary>
-        private void BuildBodyLayout()
-        {
-            if (_rootLayout != null)
-                return;
-
-            Control header = clsScreenShell.HeaderFromScreen(this);
-
-            Control cards = clsScreenShell.BuildCards(this);
-
-            var body = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0),
-                Padding = new Padding(0),
-                BackColor = Color.Transparent,
-                RightToLeft = RightToLeft.Yes,
-                ColumnCount = 2,
-                RowCount = 1
-            };
-
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64F));
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36F));
-            body.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-            string chartTitle = sabraLabel4 != null ? sabraLabel4.Text : "الوارد والصادر اليومي";
-            string outflowTitle = sabraLabel5 != null ? sabraLabel5.Text : "توزيع الصادر";
-
-            Control chartCard = clsScreenShell.Card(chartTitle, cartesianChart1);
-            Control outflowCard = clsScreenShell.Card(outflowTitle, FlowLayoutPanelOutflowBreakdown);
-
-            clsTableLayoutSafe.Place(body, chartCard, 0, 0);
-            clsTableLayoutSafe.Place(body, outflowCard, 1, 0);
-
-            if (tableLayoutPanel1 != null)
-                tableLayoutPanel1.Parent?.Controls.Remove(tableLayoutPanel1);
-
-            Control filters = clsScreenShell.BuildFilters(this, header, body, cards);
-
-            clsScreenRows rows = clsScreenRows.Build(this)
-                .AddRow(header, 0, clsScreenHeader.Height, clsScreenHeader.Height);
-
-            if (cards != null)
-                rows = rows.Cards(cards);
-
-            if (filters != null)
-                rows = rows.Filters(filters);
-
-            _rootLayout = rows.Grid(body).Apply();
-
-            // أي كنترول قديم لسه على الشاشة بيتشال من العرض.
-            clsScreenShell.ParkAll(this, _rootLayout);
-        }
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -175,12 +88,12 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsScreenHeader.Height + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             Controls.Add(_rootLayout);
             _rootLayout.BringToFront();
 
-            Control[] rows = { clsFormShell.HeaderControl(this, sabraPanel1), tableLayoutPanel1 };
+            Control[] rows = { sabraPanel1, tableLayoutPanel1 };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -195,7 +108,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -391,11 +304,6 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            // أثناء بناء الشاشة مفيش مقبض للكنترول — التحميل بيبقى متزامن
-            // جوه الـconstructor ويستنى الاتصال (١٥ ثانية لو السيرفر مش موجود).
-            if (!IsHandleCreated)
-                return;
-
             LoadSelectedPeriod();
 
             UpdateReport();
@@ -673,34 +581,6 @@ namespace SabraForSpareParts.Screens
 
         #region Outflow Breakdown
 
-        /// <summary>
-        /// عرض الصف = عرض الجزء المرئي فعليًا ناقص الحشو وشريط التمرير،
-        /// عشان ما يظهرش سكرول أفقي ولا الأعمدة تتقص في العرض الصغير.
-        /// </summary>
-        private int GetBreakdownRowWidth()
-        {
-            var panel = FlowLayoutPanelOutflowBreakdown;
-
-            int width = panel.ClientSize.Width
-                        - panel.Padding.Horizontal
-                        - (panel.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0)
-                        - 2;
-
-            return Math.Max(width, 200);
-        }
-
-        /// <summary>لما حجم الشاشة يتغير، الصفوف بتتظبط على العرض الجديد بدل ما تفضل مقصوصة.</summary>
-        private void FlowLayoutPanelOutflowBreakdown_SizeChanged(object sender, EventArgs e)
-        {
-            if (FlowLayoutPanelOutflowBreakdown == null)
-                return;
-
-            int width = GetBreakdownRowWidth();
-
-            foreach (Control row in FlowLayoutPanelOutflowBreakdown.Controls)
-                row.Width = width;
-        }
-
         private void LoadOutflowBreakdown()
         {
             if (FlowLayoutPanelOutflowBreakdown == null)
@@ -711,13 +591,7 @@ namespace SabraForSpareParts.Screens
 
             try
             {
-                // العناصر القديمة بتتشال وبعدين بتتعمل Dispose: Clear لوحدها كانت
-                // بتسيب الكنترولز معلّقة في الذاكرة مع كل تغيير فترة.
-                foreach (Control old in FlowLayoutPanelOutflowBreakdown.Controls.Cast<Control>().ToList())
-                {
-                    FlowLayoutPanelOutflowBreakdown.Controls.Remove(old);
-                    old.Dispose();
-                }
+                FlowLayoutPanelOutflowBreakdown.Controls.Clear();
 
                 FlowLayoutPanelOutflowBreakdown.WrapContents = false;
 
@@ -776,7 +650,10 @@ namespace SabraForSpareParts.Screens
                     var row =
                         new Screens.ucItemsRow();
 
-                    row.Width = GetBreakdownRowWidth();
+                    row.Width =
+                        Math.Max(
+                            FlowLayoutPanelOutflowBreakdown.ClientSize.Width - 5,
+                            250);
 
                     row.Height = 45;
 

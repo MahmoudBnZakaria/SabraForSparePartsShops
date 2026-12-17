@@ -82,35 +82,7 @@ namespace SabraForSpareParts.Screens
             InitializeComponent();
 
             InitializePage();
-
-            // تحميل المستخدمين في حدث Load بعد ما الشاشة ترسم، مش في الـconstructor.
-            Load += (_, _) => LoadScreenData();
-        }
-
-        private bool _dataLoaded;
-
-        private async void LoadScreenData()
-        {
-            if (_dataLoaded)
-                return;
-
-            _dataLoaded = true;
-
-            await clsScreenLoader.RunAsync(
-                this,
-                async () =>
-                {
-                    await Task.Yield();
-
-                    LoadUsers();
-                },
-                "جارٍ تحميل المستخدمين...",
-                "ucUsers.LoadScreenData",
-                retry: () =>
-                {
-                    _dataLoaded = false;
-                    LoadScreenData();
-                });
+            LoadUsers();
         }
 
         #endregion
@@ -119,15 +91,13 @@ namespace SabraForSpareParts.Screens
 
         private void InitializePage()
         {
-            // كل الكنترولات بتتعمل الأول (بما فيها حقول البحث اللي بتتعمل في
-            // الكود)، والهيكل بيتبني آخر حاجة عشان يلمها ويشيل القديم مرة واحدة.
             ConfigureCardsContainer();
+
+            BuildRootLayout();
             CreateSearchControls();
             ConfigureAddButton();
             ConfigureSearchDebounce();
             CreateEmptyStatePanelOnce();
-
-            BuildBodyLayout();
         }
 
         private void ConfigureSearchDebounce()
@@ -147,51 +117,6 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// حاوية الكروت كانت بإحداثيات ثابتة (١٣، ١٤٨) بارتفاع ٧٢٣؛ بقت صف في حاوية الشاشة.
         /// </summary>
-
-        /// <summary>
-        /// المستخدمين: هيدر ثابت + كروت المستخدمين في جسم بيسكرول.
-        /// </summary>
-        private void BuildBodyLayout()
-        {
-            if (_rootLayout != null)
-                return;
-
-            // الشاشة كانت بتعيد ترتيب حقول البحث بإحداثيات مع كل Resize —
-            // دلوقتي هي جوه صف الفلاتر، فمش محتاجين الترتيب اليدوي ده.
-            Resize -= ucUsers_Resize;
-
-            Control header = clsScreenShell.HeaderFromScreen(this);
-
-            FlowLayoutPanel body = sabraFlowLayoutPanelContainerOfCards;
-
-            if (body != null)
-            {
-                body.Dock = DockStyle.Fill;
-                body.Margin = new Padding(0);
-                body.AutoScroll = true;
-                body.WrapContents = true;
-                body.FlowDirection = FlowDirection.RightToLeft;
-            }
-
-            Control cards = clsScreenShell.BuildCards(this);
-
-            Control filters = clsScreenShell.BuildFilters(this, header, body, cards);
-
-            clsScreenRows rows = clsScreenRows.Build(this)
-                .AddRow(header, 0, clsScreenHeader.Height, clsScreenHeader.Height);
-
-            if (cards != null)
-                rows = rows.Cards(cards);
-
-            if (filters != null)
-                rows = rows.Filters(filters);
-
-            _rootLayout = rows.Grid(body).Apply();
-
-            // أي كنترول قديم لسه على الشاشة بيتشال من العرض.
-            clsScreenShell.ParkAll(this, _rootLayout);
-        }
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -209,12 +134,12 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsScreenHeader.Height + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             Controls.Add(_rootLayout);
             _rootLayout.BringToFront();
 
-            Control[] rows = { clsFormShell.HeaderControl(this, sabraPanel1), sabraFlowLayoutPanelContainerOfCards };
+            Control[] rows = { sabraPanel1, sabraFlowLayoutPanelContainerOfCards };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -229,7 +154,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -483,15 +408,11 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            // قاموس مرة واحدة بدل بحث خطي عن الموظف لكل مستخدم (O(users × employees)).
-            var employeesById = (employeesResult.Data ?? new List<Employee>())
-                .GroupBy(item => item.EmployeeID)
-                .ToDictionary(group => group.Key, group => group.First());
-
+            var employees = employeesResult.Data ?? new List<Employee>();
             _users.Clear();
             _users.AddRange((usersResult.Data ?? new List<User>()).Select(user =>
             {
-                employeesById.TryGetValue(user.EmployeeID, out var employee);
+                var employee = employees.FirstOrDefault(item => item.EmployeeID == user.EmployeeID);
                 return new UserModel
                 {
                     Id = user.UserID,
@@ -894,17 +815,17 @@ namespace SabraForSpareParts.Screens
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
             buttons.Controls.Add(save);
             buttons.Controls.Add(cancel);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "الموظف", AutoSize = true }, 0, 0);
-            clsTableLayoutSafe.Place(layout, employee, 1, 0);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "اسم المستخدم", AutoSize = true }, 0, 1);
-            clsTableLayoutSafe.Place(layout, username, 1, 1);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "كلمة المرور", AutoSize = true }, 0, 2);
-            clsTableLayoutSafe.Place(layout, password, 1, 2);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "تأكيد كلمة المرور", AutoSize = true }, 0, 3);
-            clsTableLayoutSafe.Place(layout, confirmPassword, 1, 3);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "الصلاحيات", AutoSize = true }, 0, 4);
-            clsTableLayoutSafe.Place(layout, permissions, 1, 4);
-            clsTableLayoutSafe.Place(layout, buttons, 0, 5);
+            layout.Controls.Add(new Label { Text = "الموظف", AutoSize = true }, 0, 0);
+            layout.Controls.Add(employee, 1, 0);
+            layout.Controls.Add(new Label { Text = "اسم المستخدم", AutoSize = true }, 0, 1);
+            layout.Controls.Add(username, 1, 1);
+            layout.Controls.Add(new Label { Text = "كلمة المرور", AutoSize = true }, 0, 2);
+            layout.Controls.Add(password, 1, 2);
+            layout.Controls.Add(new Label { Text = "تأكيد كلمة المرور", AutoSize = true }, 0, 3);
+            layout.Controls.Add(confirmPassword, 1, 3);
+            layout.Controls.Add(new Label { Text = "الصلاحيات", AutoSize = true }, 0, 4);
+            layout.Controls.Add(permissions, 1, 4);
+            layout.Controls.Add(buttons, 0, 5);
             layout.SetColumnSpan(buttons, 2);
             form.Controls.Add(layout);
             form.CancelButton = cancel;
@@ -1086,11 +1007,11 @@ namespace SabraForSpareParts.Screens
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
             buttons.Controls.Add(save);
             buttons.Controls.Add(cancel);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "كلمة المرور", AutoSize = true }, 0, 0);
-            clsTableLayoutSafe.Place(layout, password, 1, 0);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "تأكيدها", AutoSize = true }, 0, 1);
-            clsTableLayoutSafe.Place(layout, confirm, 1, 1);
-            clsTableLayoutSafe.Place(layout, buttons, 0, 2);
+            layout.Controls.Add(new Label { Text = "كلمة المرور", AutoSize = true }, 0, 0);
+            layout.Controls.Add(password, 1, 0);
+            layout.Controls.Add(new Label { Text = "تأكيدها", AutoSize = true }, 0, 1);
+            layout.Controls.Add(confirm, 1, 1);
+            layout.Controls.Add(buttons, 0, 2);
             layout.SetColumnSpan(buttons, 2);
             form.Controls.Add(layout);
             form.CancelButton = cancel;

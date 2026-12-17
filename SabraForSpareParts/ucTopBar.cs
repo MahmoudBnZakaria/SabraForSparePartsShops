@@ -101,7 +101,7 @@ namespace SabraForSpareParts
                 control.Dock = DockStyle.Fill;
                 control.Margin = new Padding(4, 2, 4, 2);
 
-                clsTableLayoutSafe.Place(root, control, column, 0);
+                root.Controls.Add(control, column, 0);
             }
 
             Controls.Add(root);
@@ -143,13 +143,10 @@ namespace SabraForSpareParts
             if (lblProgramName != null) lblProgramName.TabStop = false;
             if (slblUsername != null) slblUsername.TabStop = false;
 
-            // ترتيب التاب بيتبع الترتيب المرئي الفعلي في الشريط (RTL): التنبيهات
-            // ثم الفاتورة ثم إضافة قطعة ثم صورة المستخدم — مش أرقام ثابتة
-            // كانت بتخالف ترتيب الأعمدة في الجدول.
-            if (btnInverntoryAlerts != null) btnInverntoryAlerts.TabIndex = 0;
-            if (btnNewInvoice != null) btnNewInvoice.TabIndex = 1;
-            if (AddNewPart != null) AddNewPart.TabIndex = 2;
-            if (fwPbxUserAvatar != null) fwPbxUserAvatar.TabIndex = 3;
+            if (btnInverntoryAlerts != null) btnInverntoryAlerts.TabIndex = 2;
+            if (btnNewInvoice != null) btnNewInvoice.TabIndex = 3;
+            if (AddNewPart != null) AddNewPart.TabIndex = 4;
+            if (fwPbxUserAvatar != null) fwPbxUserAvatar.TabIndex = 5;
 
             // تلميحات على أزرار الأيقونات — الأيقونة لوحدها مش واضحة لكل مستخدم.
             var tips = new ToolTip

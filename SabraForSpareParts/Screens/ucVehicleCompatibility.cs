@@ -41,7 +41,7 @@ namespace SabraForSpareParts.Screens
 
             BuildFilterRow();
 
-            BuildShell();
+            BuildRootLayout();
 
             AttachActiveFilters();
 
@@ -55,42 +55,16 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// الشاشة كانت هيدر وفلاتر وجدول بإحداثيات ثابتة، فبينهم فراغات ثابتة والجدول مش بياخد المساحة. بقت حاوية واحدة بصفوف.
         /// </summary>
-        /// <summary>
-        /// الشكل المعتمد (زي شاشة المخزون): الهيدر Dock = Top بره الحاوية،
-        /// وجوه الحاوية صفوف بس: كروت (Absolute بارتفاع أطول كارت + هوامشه)،
-        /// فلاتر (AutoSize)، شيبس (Absolute ٣٤)، وجدول (بياخد الباقي). مفيش صفوف فاضية.
-        /// </summary>
-        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
-        private void BuildShell()
-        {
-            _shell = clsScreenShell.Build(this, sabraDataGridView1);
-
-            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
-            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
-            if (_shell != null)
-                _rootLayout = _shell.ChipsHost;
-            else
-                BuildRootLayout();
-        }
-
-        private clsScreenShell _shell;
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
                 return;
 
-            // الهيدر بره الحاوية، زي شاشة المخزون.
-            Controls.Remove(sabraPanel1);
-            sabraPanel1.Dock = DockStyle.Top;
-            sabraPanel1.Margin = new Padding(0);
-
             _rootLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
                 ColumnCount = 1,
-                RowCount = 3,
+                RowCount = 4,
                 Margin = new Padding(0),
                 Padding = clsMetrics.Screen,
                 BackColor = Color.Transparent,
@@ -98,25 +72,15 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-
-            // فلاتر: ارتفاعها على قد محتواها.
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-            // شريط الفلاتر المفعّلة.
-            _rootLayout.RowStyles.Add(new RowStyle(
-                SizeType.Absolute,
-                clsMetrics.ChipRowHeight));
-
-            // الجدول: بياخد الباقي كله.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, spnlDataGridViewOPtions.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            // ترتيب الإضافة مهم: الهيدر لازم يبقى أول كنترول في الشاشة
-            // عشان يترص فوق والحاوية تاخد الباقي.
             Controls.Add(_rootLayout);
-            Controls.Add(sabraPanel1);
-            sabraPanel1.BringToFront();
+            _rootLayout.BringToFront();
 
-            Control[] rows = { spnlDataGridViewOPtions, null, sabraDataGridView1 };
+            Control[] rows = { sabraPanel1, spnlDataGridViewOPtions, null, sabraDataGridView1 };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -131,7 +95,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -182,7 +146,7 @@ namespace SabraForSpareParts.Screens
             control.Dock = DockStyle.Fill;
             control.Margin = new Padding(4, 0, 4, 0);
 
-            clsTableLayoutSafe.Place(row, control, column, 0);
+            row.Controls.Add(control, column, 0);
         }
 
         #region Load
@@ -350,42 +314,71 @@ namespace SabraForSpareParts.Screens
 
         private void ApplyFilters()
         {
-            // الفلترة بتمشي على القائمة المحمّلة مرة واحدة وبتوقف عند أول شرط مش مطابق،
-            // بدل سلسلة Where بتكوّن قايمة جديدة مع كل شرط (ده كان بيخلي كل سنة أو حرف
-            // يعيد إنتاج القائمة كلها).
-            var filtered = new List<CompatibilityRow>();
+            IEnumerable<CompatibilityRow> result =
+                _allCompatibilities;
 
-            string partFilter = stxbPartInfo?.Text?.Trim() ?? string.Empty;
-            string brandFilter = scbxBrand?.SelectedItem?.ToString() ?? string.Empty;
-            string modelFilter = stxbxModel?.Text?.Trim() ?? string.Empty;
+            // =========================================
+            // 1. اسم القطعة
+            // =========================================
 
-            bool filterBrand = !string.IsNullOrWhiteSpace(brandFilter) && brandFilter != "كل الشركات";
+            string partSearch =
+                stxbPartInfo.Text.Trim();
 
-            int? yearFilter = int.TryParse(stxbYear?.Text?.Trim(), out int parsedYear)
-                ? parsedYear
-                : (int?)null;
-
-            foreach (var row in _allCompatibilities)
+            if (!string.IsNullOrWhiteSpace(partSearch))
             {
-                if (partFilter.Length > 0 &&
-                    (row.PartName == null || row.PartName.IndexOf(partFilter, StringComparison.OrdinalIgnoreCase) < 0))
-                    continue;
-
-                if (filterBrand &&
-                    (row.Brand == null || !row.Brand.Equals(brandFilter, StringComparison.OrdinalIgnoreCase)))
-                    continue;
-
-                if (modelFilter.Length > 0 &&
-                    (row.Model == null || row.Model.IndexOf(modelFilter, StringComparison.OrdinalIgnoreCase) < 0))
-                    continue;
-
-                if (yearFilter.HasValue && !MatchesYear(row, yearFilter.Value))
-                    continue;
-
-                filtered.Add(row);
+                result = result.Where(x =>
+                    x.PartName.Contains(
+                        partSearch,
+                        StringComparison.OrdinalIgnoreCase));
             }
 
-            _bindingSource.DataSource = filtered;
+            // =========================================
+            // 2. شركة السيارة
+            // =========================================
+
+            string selectedBrand =
+                scbxBrand.SelectedItem?.ToString();
+
+            if (!string.IsNullOrWhiteSpace(selectedBrand) &&
+                selectedBrand != "كل الشركات")
+            {
+                result = result.Where(x =>
+                    x.Brand.Equals(
+                        selectedBrand,
+                        StringComparison.OrdinalIgnoreCase));
+            }
+
+            // =========================================
+            // 3. الموديل
+            // =========================================
+
+            string modelSearch =
+                stxbxModel.Text.Trim();
+
+            if (!string.IsNullOrWhiteSpace(modelSearch))
+            {
+                result = result.Where(x =>
+                    x.Model.Contains(
+                        modelSearch,
+                        StringComparison.OrdinalIgnoreCase));
+            }
+
+            // =========================================
+            // 4. سنة السيارة
+            // =========================================
+
+            string yearText =
+                stxbYear.Text.Trim();
+
+            if (int.TryParse(yearText, out int year))
+                result = result.Where(x => MatchesYear(x, year));
+
+            // =========================================
+            // عرض النتيجة
+            // =========================================
+
+            _bindingSource.DataSource =
+                result.ToList();
 
             _activeFilters?.Refresh();
         }
@@ -404,7 +397,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                clsTableLayoutSafe.Place(_rootLayout, strip, 0, 1);
+                _rootLayout.Controls.Add(strip, 0, 2);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, ApplyFilters)
@@ -660,31 +653,7 @@ namespace SabraForSpareParts.Screens
 
             try
             {
-                // خطوة معاينة قبل أي كتابة: المستخدم بيشوف الصفوف المرفوضة وسببها،
-                // وبعدها بس بيضيف الصفوف السليمة في معاملة واحدة.
-                var preview = clsCompatibilityImport.Preview(dialog.FileName);
-
-                if (preview.ValidRows.Count == 0)
-                {
-                    MessageBox.Show(
-                        "مفيش صف سليم في الملف، فما اتضافش حاجة." + Environment.NewLine + Environment.NewLine +
-                        preview.Describe(),
-                        "استيراد التوافق",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
-                    return;
-                }
-
-                var confirm = SabraDialogs.Confirm(
-                    "استيراد التوافق",
-                    preview.Describe() + Environment.NewLine + Environment.NewLine +
-                    "أضيف الصفوف السليمة بس؟");
-
-                if (!confirm)
-                    return;
-
-                var result = clsCompatibilityImport.Apply(preview);
+                var result = clsCompatibilityImport.Import(dialog.FileName);
 
                 LoadCompatibilities();
                 SetupBrandFilter();

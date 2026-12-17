@@ -46,7 +46,7 @@ namespace SabraForSpareParts.Screens
             sbtnWithdrawal.Click += sbtnWithdrawal_Click;
             sbtnDeposit.Click += sbtnDeposit_Click;
 
-            BuildShell();
+            BuildRootLayout();
 
             AttachActiveFilters();
         }
@@ -56,40 +56,14 @@ namespace SabraForSpareParts.Screens
         /// بإحداثيات ثابتة (٤٠٦، ٢٣٩). الارتفاع والموضع الثابتين هما اللي
         /// كانوا بيسيبوا فراغ ويمنعوا الجدول إنه ياخد المساحة.
         /// </summary>
-        /// <summary>
-        /// الشكل المعتمد (زي شاشة المخزون): الهيدر Dock = Top بره الحاوية،
-        /// وجوه الحاوية: فلاتر (AutoSize)، شيبس (Absolute ٣٤)،
-        /// وجسم الشاشة (الجدول + اللوحة الجانبية) بياخد الباقي.
-        /// </summary>
-        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
-        private void BuildShell()
-        {
-            _shell = clsScreenShell.Build(this, dgvTreasury);
-
-            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
-            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
-            if (_shell != null)
-                _rootLayout = _shell.ChipsHost;
-            else
-                BuildRootLayout();
-        }
-
-        private clsScreenShell _shell;
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
                 return;
 
-            // الهيدر بره الحاوية.
-            Controls.Remove(sabraPanel1);
-            sabraPanel1.Dock = DockStyle.Top;
-            sabraPanel1.Margin = new Padding(0);
-
             _rootLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
                 ColumnCount = 1,
                 RowCount = 3,
                 Margin = new Padding(0),
@@ -99,23 +73,30 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-
-            // فلاتر: ارتفاعها على قد محتواها.
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-            // شريط الفلاتر المفعّلة.
-            _rootLayout.RowStyles.Add(new RowStyle(
-                SizeType.Absolute,
-                clsMetrics.ChipRowHeight));
-
-            // الجدول + اللوحة الجانبية: بياخدوا الباقي كله.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel2.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            Controls.Add(_rootLayout);
-            Controls.Add(sabraPanel1);
-            sabraPanel1.BringToFront();
+            // الصف الأخير: الجدول + اللوحة الجانبية.
+            var body = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                Margin = new Padding(0),
+                Padding = new Padding(0),
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes
+            };
 
-            Control[] rows = { sabraPanel2, null };
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Math.Max(300, sabraPanel3.Width) + 12));
+            body.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
+
+            Control[] rows = { sabraPanel1, sabraPanel2 };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -130,45 +111,24 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
-
-            // الصف الأخير: الجدول + اللوحة الجانبية.
-            var body = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
-                ColumnCount = 2,
-                RowCount = 1,
-                Margin = new Padding(0),
-                Padding = new Padding(0),
-                BackColor = Color.Transparent,
-                RightToLeft = RightToLeft.Yes
-            };
-
-            // عمود الجدول بياخد المساحة الباقية، واللوحة الجانبية ليها حد أدنى
-            // معقول بس مش ٣١٢ ثابتة: قبل كده الجدول كان بيتضغط على الشاشة الضيقة
-            // أو مع زووم عالي.
-            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            body.ColumnStyles.Add(new ColumnStyle(
-                SizeType.Absolute,
-                Math.Clamp(sabraPanel3.Width + 12, 240, 360)));
-            body.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             Controls.Remove(dgvTreasury);
             Controls.Remove(sabraPanel3);
 
-            // Dock بس من غير Anchor: الخلط بينهم كان بيحدد الأبعاد مرتين.
             dgvTreasury.Dock = DockStyle.Fill;
+            dgvTreasury.Anchor = AnchorStyles.None;
             dgvTreasury.Margin = new Padding(0, 0, 12, 0);
 
             sabraPanel3.Dock = DockStyle.Fill;
+            sabraPanel3.Anchor = AnchorStyles.None;
             sabraPanel3.Margin = new Padding(0);
 
-            clsTableLayoutSafe.Place(body, dgvTreasury, 0, 0);
-            clsTableLayoutSafe.Place(body, sabraPanel3, 1, 0);
+            body.Controls.Add(dgvTreasury, 0, 0);
+            body.Controls.Add(sabraPanel3, 1, 0);
 
-            clsTableLayoutSafe.Place(_rootLayout, body, 0, 2);
+            _rootLayout.Controls.Add(body, 0, 2);
         }
 
         private void ucTreasury_Load(object sender, EventArgs e)
@@ -304,9 +264,7 @@ namespace SabraForSpareParts.Screens
             DateTime fromDate = dtpFrom.Value.Date;
             DateTime toDate = dtpTo.Value.Date.AddDays(1).AddTicks(-1);
 
-            // الفترة بتبعت للسيرفر (من + إلى) بدل ما كل حركات الخزنة تتحمل
-            // وتتفلتر في الذاكرة؛ الرصيد الافتتاحي بيجي من استعلامه المستقل.
-            var loadResult = _treasuryBusiness.GetAll(from: fromDate, to: toDate);
+            var loadResult = _treasuryBusiness.GetAll(to: toDate);
             if (!loadResult.Success)
             {
                 _transactions.Clear();
@@ -427,7 +385,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                clsTableLayoutSafe.Place(_rootLayout, strip, 0, 0);
+                _rootLayout.Controls.Add(strip, 0, 2);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, LoadTreasuryData)
@@ -509,13 +467,13 @@ namespace SabraForSpareParts.Screens
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
             buttons.Controls.Add(save);
             buttons.Controls.Add(cancel);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "المبلغ", AutoSize = true }, 0, 0);
-            clsTableLayoutSafe.Place(layout, amount, 1, 0);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "طريقة الدفع", AutoSize = true }, 0, 1);
-            clsTableLayoutSafe.Place(layout, method, 1, 1);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "السبب", AutoSize = true }, 0, 2);
-            clsTableLayoutSafe.Place(layout, notes, 1, 2);
-            clsTableLayoutSafe.Place(layout, buttons, 0, 3);
+            layout.Controls.Add(new Label { Text = "المبلغ", AutoSize = true }, 0, 0);
+            layout.Controls.Add(amount, 1, 0);
+            layout.Controls.Add(new Label { Text = "طريقة الدفع", AutoSize = true }, 0, 1);
+            layout.Controls.Add(method, 1, 1);
+            layout.Controls.Add(new Label { Text = "السبب", AutoSize = true }, 0, 2);
+            layout.Controls.Add(notes, 1, 2);
+            layout.Controls.Add(buttons, 0, 3);
             layout.SetColumnSpan(buttons, 2);
             form.Controls.Add(layout);
             form.CancelButton = cancel;

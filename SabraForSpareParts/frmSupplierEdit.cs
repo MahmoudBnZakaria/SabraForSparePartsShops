@@ -49,8 +49,7 @@ namespace SabraForSpareParts
         {
             Text = IsEdit ? "تعديل بيانات المورد" : "إضافة مورد جديد";
             StartPosition = FormStartPosition.CenterParent;
-            // مقاس مرن بحدود الشاشة بدل نافذة ثابتة بتقص النص الطويل.
-            clsDialogLayout.MakeResizable(this);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
             ShowInTaskbar = false;

@@ -29,13 +29,6 @@ namespace SabraForSpareParts.Screens
         private readonly clsEmployeeBusiness _employeeBusiness =
             new clsEmployeeBusiness();
 
-        // الفترة اللي البيانات المعروضة بتخصها فعلاً. لو تحميل جديد فشل،
-        // الفلاتر بترجع للفترة دي بدل ما تاريخ جديد يبان فوق أرقام قديمة.
-        private DateTime? _shownFrom;
-        private DateTime? _shownTo;
-
-        private bool _restoringRange;
-
         private List<Expense> _expenses =
             new List<Expense>();
 
@@ -71,10 +64,9 @@ namespace SabraForSpareParts.Screens
             // التعليقين كانوا فوق بعض في كارت المخزون المنخفض.
             clsCardLayout.StackPair(pnlLowStock, lblLowStockPartsDisc, lblReleaseFees);
 
-            // الحاوية الأول، وإلا شريط الفلاتر المفعّلة بيتعمل ومحدش بيحطه في مكانه.
-            BuildShell();
-
             AttachActiveFilters();
+
+            BuildRootLayout();
 
             Load += ucExpenses_Load;
 
@@ -262,9 +254,6 @@ namespace SabraForSpareParts.Screens
 
         private void ApplyPeriodFilter()
         {
-            if (!IsHandleCreated)
-                return;
-
             string period =
                 smbxPeriod.SelectedItem
                     ?.ToString();
@@ -494,8 +483,6 @@ namespace SabraForSpareParts.Screens
                 ShowWarning(
                     "تاريخ البداية لا يمكن أن يكون بعد تاريخ النهاية.");
 
-                RestoreShownRange();
-
                 return;
             }
 
@@ -516,10 +503,6 @@ namespace SabraForSpareParts.Screens
                 ShowError(
                     result.Message);
 
-                // الجدول لسه فيه بيانات فترة قديمة، فالفلاتر بترجع لنفس الفترة
-                // عشان ما يتقريش إجمالي قديم تحت تاريخ جديد.
-                RestoreShownRange();
-
                 return;
             }
 
@@ -527,9 +510,6 @@ namespace SabraForSpareParts.Screens
             _expenses =
                 result.Data ??
                 new List<Expense>();
-
-            _shownFrom = from;
-            _shownTo = to;
 
 
             _expenses =
@@ -561,42 +541,16 @@ namespace SabraForSpareParts.Screens
         /// المصروفات كانت زي الفواتير قبل الإصلاح: كروت وفلاتر وجدول
         /// بإحداثيات ثابتة، فبينهم فراغات ثابتة والجدول مش بياخد المساحة.
         /// </summary>
-        /// <summary>
-        /// الشكل المعتمد (زي شاشة المخزون): الهيدر Dock = Top بره الحاوية،
-        /// وجوه الحاوية صفوف بس: كروت (Absolute بارتفاع أطول كارت + هوامشه)،
-        /// فلاتر (AutoSize)، شيبس (Absolute ٣٤)، وجدول (بياخد الباقي). مفيش صفوف فاضية.
-        /// </summary>
-        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
-        private void BuildShell()
-        {
-            _shell = clsScreenShell.Build(this, dgvExpenses);
-
-            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
-            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
-            if (_shell != null)
-                _rootLayout = _shell.ChipsHost;
-            else
-                BuildRootLayout();
-        }
-
-        private clsScreenShell _shell;
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
                 return;
 
-            // الهيدر بره الحاوية، زي شاشة المخزون.
-            Controls.Remove(sabraPanel1);
-            sabraPanel1.Dock = DockStyle.Top;
-            sabraPanel1.Margin = new Padding(0);
-
             _rootLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
                 ColumnCount = 1,
-                RowCount = 4,
+                RowCount = 5,
                 Margin = new Padding(0),
                 Padding = clsMetrics.Screen,
                 BackColor = Color.Transparent,
@@ -604,30 +558,16 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-
-            // كروت: ارتفاع أطول كارت + هوامشه.
-            _rootLayout.RowStyles.Add(new RowStyle(
-                SizeType.Absolute,
-                Math.Max(clsMetrics.StatCardRow, tableLayoutPanel1.Height + clsMetrics.RowGap)));
-
-            // فلاتر: ارتفاعها على قد محتواها.
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-            // شريط الفلاتر المفعّلة.
-            _rootLayout.RowStyles.Add(new RowStyle(
-                SizeType.Absolute,
-                clsMetrics.ChipRowHeight));
-
-            // الجدول: بياخد الباقي كله.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, tableLayoutPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, spnlDataGridViewOPtions.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            // ترتيب الإضافة مهم: الهيدر لازم يبقى أول كنترول في الشاشة
-            // عشان يترص فوق والحاوية تاخد الباقي.
             Controls.Add(_rootLayout);
-            Controls.Add(sabraPanel1);
-            sabraPanel1.BringToFront();
+            _rootLayout.BringToFront();
 
-            Control[] rows = { tableLayoutPanel1, spnlDataGridViewOPtions, null, dgvExpenses };
+            Control[] rows = { sabraPanel1, tableLayoutPanel1, spnlDataGridViewOPtions, null, dgvExpenses };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -642,7 +582,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -657,7 +597,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                clsTableLayoutSafe.Place(_rootLayout, strip, 0, 0);
+                _rootLayout.Controls.Add(strip, 0, 3);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, LoadExpenses)
@@ -811,11 +751,6 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            // أثناء بناء الشاشة الكنترول لسه مالوش مقبض — أي تحميل هنا بيبقى
-            // استعلام داتابيز متزامن جوه الـconstructor.
-            if (!IsHandleCreated)
-                return;
-
             ApplyPeriodFilter();
         }
 
@@ -1018,51 +953,12 @@ namespace SabraForSpareParts.Screens
         #endregion
 
 
-        /// <summary>
-        /// بيتأكد إن الفترة المختارة هي نفس فترة البيانات المعروضة قبل الطباعة أو التصدير.
-        /// </summary>
-        private bool IsShownRangeCurrent()
-        {
-            if (!_shownFrom.HasValue || !_shownTo.HasValue)
-                return true;
-
-            if (dtpFrom.Value.Date == _shownFrom.Value.Date &&
-                dtpTo.Value.Date == _shownTo.Value.Date)
-                return true;
-
-            ShowWarning("الفترة المختارة مش هي نفس فترة البيانات المعروضة، اضغط «بحث» الأول.");
-
-            return false;
-        }
-
-        /// <summary>بيرجّع اختيار الفترة للفترة اللي البيانات المعروضة بتخصها.</summary>
-        private void RestoreShownRange()
-        {
-            if (!_shownFrom.HasValue || !_shownTo.HasValue)
-                return;
-
-            _restoringRange = true;
-
-            try
-            {
-                dtpFrom.Value = _shownFrom.Value;
-                dtpTo.Value = _shownTo.Value;
-            }
-            finally
-            {
-                _restoringRange = false;
-            }
-        }
-
         #region Export
 
         private void sbtnExportAsExcel_Click(
             object sender,
             EventArgs e)
         {
-            if (!IsShownRangeCurrent())
-                return;
-
             if (dgvExpenses.Rows.Count == 0)
             {
                 ShowWarning(
@@ -1084,9 +980,6 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            if (!IsShownRangeCurrent())
-                return;
-
             if (dgvExpenses.Rows.Count == 0)
             {
                 ShowWarning(

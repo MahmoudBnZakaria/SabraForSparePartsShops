@@ -1,5 +1,4 @@
 using Microsoft.Data.SqlClient;
-using System.Linq;
 using Sabra.DataLayer.DataAccess;
 using Sabra.DataLayer.Models;
 using Sabra.DataLayer.ModelsAndSP;
@@ -76,56 +75,6 @@ namespace Sabra.DataLayer
                 clsDBHelper.AddParam(cmd, "@YearRange", cc.YearRange);
                 conn.Open();
                 return clsDBHelper.ExecuteBool(cmd);
-            }
-        }
-
-        /// <summary>
-        /// إضافة دفعة توافقات في معاملة واحدة: يا كلهم بيتضافوا يا مفيش حاجة بتتضاف.
-        /// الاستيراد من Excel كان بيعمل Add لكل صف لوحده، فنجاح جزء من الملف
-        /// قبل فشل الباقي كان بيسيب الملف نصه متسجل.
-        /// </summary>
-        public int AddRange(IEnumerable<CarCompatibility> items)
-        {
-            var list = (items ?? Enumerable.Empty<CarCompatibility>()).ToList();
-
-            if (list.Count == 0)
-                return 0;
-
-            using var conn = clsConnectionManager.GetConnection();
-            conn.Open();
-            using var transaction = conn.BeginTransaction();
-
-            try
-            {
-                int added = 0;
-
-                foreach (var cc in list)
-                {
-                    using var cmd = clsDBHelper.CreateSpCommand(conn, SP.CarCompatibility_Add, transaction);
-                    clsDBHelper.AddParam(cmd, "@PartID", cc.PartID);
-                    clsDBHelper.AddParam(cmd, "@CarMake", cc.CarMake);
-                    clsDBHelper.AddParam(cmd, "@CarModel", cc.CarModel);
-                    clsDBHelper.AddParam(cmd, "@YearRange", cc.YearRange);
-
-                    clsDBHelper.ExecuteBool(cmd);
-                    added++;
-                }
-
-                transaction.Commit();
-                return added;
-            }
-            catch
-            {
-                try
-                {
-                    transaction.Rollback();
-                }
-                catch
-                {
-                    // التراجع نفسه فشل: الخطأ الأصلي هو اللي بيتسجل.
-                }
-
-                throw;
             }
         }
 

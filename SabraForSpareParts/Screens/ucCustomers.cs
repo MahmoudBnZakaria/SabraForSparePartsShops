@@ -28,11 +28,6 @@ namespace SabraForSpareParts.Screens
         private readonly clsCustomerBusiness _customerBusiness =
             new clsCustomerBusiness();
 
-        // مؤقت البحث: بيمنع طلب للداتابيز مع كل حرف.
-        private readonly System.Windows.Forms.Timer _searchTimer = new System.Windows.Forms.Timer { Interval = 400 };
-
-        private readonly BindingSource _customerSource = new BindingSource();
-
         private List<Customer> _customers =
             new List<Customer>();
 
@@ -70,7 +65,7 @@ namespace SabraForSpareParts.Screens
 
             ConfigureDataGridView();
 
-            BuildShell();
+            BuildRootLayout();
 
             AttachActiveFilters();
 
@@ -81,15 +76,7 @@ namespace SabraForSpareParts.Screens
                 {
                     if (e.KeyCode != Keys.Enter) return;
                     e.SuppressKeyPress = true;
-                    _searchTimer.Stop();
                     sbtnSearch?.PerformClick();
-                };
-
-                // البحث في الداتابيز بعد ما الكتابة تهدى، مش مع كل حرف.
-                stbxSearchForCustomer.TextChanged += (_, _) =>
-                {
-                    _searchTimer.Stop();
-                    _searchTimer.Start();
                 };
             }
         }
@@ -103,12 +90,6 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
-            _searchTimer.Tick += (_, _) =>
-            {
-                _searchTimer.Stop();
-                LoadCustomers();
-            };
-
             LoadCustomers();
         }
 
@@ -250,11 +231,10 @@ namespace SabraForSpareParts.Screens
                     new DataGridViewButtonColumn
                     {
                         Name = "btnStatement",
-                        HeaderText = "كشف حساب",
+                        HeaderText = "الإجراءات",
                         Text = "كشف حساب",
                         UseColumnTextForButtonValue = true,
-                        Width = 110,
-                        MinimumWidth = 110,
+                        Width = 90,
                         FillWeight = 150,
                         FlatStyle = FlatStyle.Flat
                     });
@@ -265,11 +245,10 @@ namespace SabraForSpareParts.Screens
                     new DataGridViewButtonColumn
                     {
                         Name = "btnInvoice",
-                        HeaderText = "فاتورة",
+                        HeaderText = "الإجراءات",
                         Text = "فاتورة",
                         UseColumnTextForButtonValue = true,
-                        Width = 90,
-                        MinimumWidth = 90,
+                        Width = 70,
                         FillWeight = 65,
                         FlatStyle = FlatStyle.Flat
                     });
@@ -309,27 +288,16 @@ namespace SabraForSpareParts.Screens
         /// الشاشة كانت هيدر فوق وجدول بإحداثيات ثابتة، فبينهم فراغ ثابت
         /// والجدول مش بياخد المساحة المتاحة. بقت حاوية واحدة بصفوف.
         /// </summary>
-        /// <summary>
-        /// الشكل المعتمد (زي شاشة المخزون): الهيدر Dock = Top بره الحاوية،
-        /// وجوه الحاوية صفوف بس: كروت (Absolute بارتفاع أطول كارت + هوامشه)،
-        /// فلاتر (AutoSize)، شيبس (Absolute ٣٤)، وجدول (بياخد الباقي). مفيش صفوف فاضية.
-        /// </summary>
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
                 return;
 
-            // الهيدر بره الحاوية، زي شاشة المخزون.
-            Controls.Remove(sabraPanel1);
-            sabraPanel1.Dock = DockStyle.Top;
-            sabraPanel1.Margin = new Padding(0);
-
             _rootLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
                 ColumnCount = 1,
-                RowCount = 2,
+                RowCount = 3,
                 Margin = new Padding(0),
                 Padding = clsMetrics.Screen,
                 BackColor = Color.Transparent,
@@ -337,22 +305,14 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-
-            // شريط الفلاتر المفعّلة.
-            _rootLayout.RowStyles.Add(new RowStyle(
-                SizeType.Absolute,
-                clsMetrics.ChipRowHeight));
-
-            // الجدول: بياخد الباقي كله.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            // ترتيب الإضافة مهم: الهيدر لازم يبقى أول كنترول في الشاشة
-            // عشان يترص فوق والحاوية تاخد الباقي.
             Controls.Add(_rootLayout);
-            Controls.Add(sabraPanel1);
-            sabraPanel1.BringToFront();
+            _rootLayout.BringToFront();
 
-            Control[] rows = { null, dgvCustomers };
+            Control[] rows = { sabraPanel1, null, dgvCustomers };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -367,7 +327,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -387,7 +347,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                clsTableLayoutSafe.Place(_rootLayout, strip, 0, 0);
+                _rootLayout.Controls.Add(strip, 0, 1);
             else
             {
                 strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -479,30 +439,10 @@ namespace SabraForSpareParts.Screens
 
         private void BindCustomers()
         {
-            // بنحفظ العميل المختار ونرجّعه بعد التحديث، وبيربط على مصدر واحد
-            // بدل ما الجدول يتبني من الأول مع كل بحث.
-            int? selectedID = null;
+            dgvCustomers.DataSource = null;
 
-            if (dgvCustomers.CurrentRow?.DataBoundItem is Customer selected)
-                selectedID = selected.CustomerID;
-
-            if (dgvCustomers.DataSource != _customerSource)
-                dgvCustomers.DataSource = _customerSource;
-
-            _customerSource.DataSource = _customers;
-            _customerSource.ResetBindings(false);
-
-            if (!selectedID.HasValue)
-                return;
-
-            foreach (DataGridViewRow row in dgvCustomers.Rows)
-            {
-                if (row.DataBoundItem is Customer customer && customer.CustomerID == selectedID.Value)
-                {
-                    row.Selected = true;
-                    break;
-                }
-            }
+            dgvCustomers.DataSource =
+                _customers;
         }
 
         #endregion
@@ -871,21 +811,6 @@ namespace SabraForSpareParts.Screens
             LoadCustomers();
         }
 
-
-        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
-        private void BuildShell()
-        {
-            _shell = clsScreenShell.Build(this, dgvCustomers);
-
-            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
-            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
-            if (_shell != null)
-                _rootLayout = _shell.ChipsHost;
-            else
-                BuildRootLayout();
-        }
-
-        private clsScreenShell _shell;
     }
 }
 

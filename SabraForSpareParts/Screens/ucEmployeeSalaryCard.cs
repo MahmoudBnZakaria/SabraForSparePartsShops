@@ -24,10 +24,6 @@ namespace SabraForSpareParts.Screens
         /// <summary>رقم الموظف اللي الكارت بيعرضه — الشاشة الأب بتستخدمه في صرف المرتب.</summary>
         public int EmployeeID { get; set; }
 
-        private bool _allowPay = true;
-
-        private Label lblRole;
-
         /// <summary>الشاشة الأب بتسمع الحدث ده وتصرف المرتب من الداتابيز.</summary>
         public event EventHandler? PayRequested;
 
@@ -41,36 +37,6 @@ namespace SabraForSpareParts.Screens
 
             // الكارت كان بإحداثيات ثابتة؛ بقى جدول بنسب من التصميم الأصلي.
             clsAutoGrid.Build(this);
-
-            EnsureRoleLabel();
-        }
-
-        /// <summary>خانة الدور: ليبل مستقل تحت الاسم بدل ما يتلزق في نفس النص.</summary>
-        private void EnsureRoleLabel()
-        {
-            if (lblRole != null)
-                return;
-
-            var host = lblNameOfEmplyeeAndRole?.Parent;
-
-            if (host == null)
-                return;
-
-            lblRole = new Label
-            {
-                Text = string.Empty,
-                AutoSize = false,
-                Dock = DockStyle.Top,
-                Height = 24,
-                TextAlign = lblNameOfEmplyeeAndRole.TextAlign,
-                Font = lblNameOfEmplyeeAndRole.Font,
-                ForeColor = lblNameOfEmplyeeAndRole.ForeColor,
-                BackColor = Color.Transparent,
-                RightToLeft = RightToLeft.Yes
-            };
-
-            host.Controls.Add(lblRole);
-            lblRole.BringToFront();
         }
 
         public ucEmployeeSalaryCard(
@@ -156,20 +122,6 @@ namespace SabraForSpareParts.Screens
             }
         }
 
-        /// <summary>
-        /// لو بيانات الشهر مش مؤكدة (فشل قراءة المرتبات أو السلف) الشاشة بتقفل زرار الصرف
-        /// بدل ما تصرف على أرقام ناقصة.
-        /// </summary>
-        public bool AllowPay
-        {
-            get => _allowPay;
-            set
-            {
-                _allowPay = value;
-                UpdatePaymentStatus();
-            }
-        }
-
         #endregion
 
         #region Initialization
@@ -198,26 +150,23 @@ namespace SabraForSpareParts.Screens
             if (string.IsNullOrWhiteSpace(_employeeName))
                 return;
 
-            // الاسم والدور في خليتين منفصلتين في نفس الشبكة، مش نص واحد ملزوق:
-            // الاسم الطويل كان بياكل مساحة الدور ويخلي القياس في clsAutoGrid غلط.
-            lblNameOfEmplyeeAndRole.Text = _employeeName;
-
-            if (lblRole == null)
-                return;
-
-            lblRole.Text = string.IsNullOrWhiteSpace(_employeeRole)
-                ? string.Empty
-                : _employeeRole;
-
-            lblRole.Visible = !string.IsNullOrWhiteSpace(_employeeRole);
+            if (string.IsNullOrWhiteSpace(_employeeRole))
+                lblNameOfEmplyeeAndRole.Text = _employeeName;
+            else
+                lblNameOfEmplyeeAndRole.Text =
+                    $"{_employeeName} — {_employeeRole}";
         }
 
         private void UpdateSalary()
         {
-            // المرتبات مبالغ مالية: قرشين زي باقي الشاشات.
-            lblBasicSalary.Text = clsFormat.Money(_basicSalary);
-            lblAdvances.Text = clsFormat.Money(_advances);
-            lblNetSalary.Text = clsFormat.Money(_netSalary);
+            lblBasicSalary.Text =
+                $"{_basicSalary:N0} ج";
+
+            lblAdvances.Text =
+                $"{_advances:N0} ج";
+
+            lblNetSalary.Text =
+                $"{_netSalary:N0} ج";
         }
 
         private void UpdatePaymentStatus()
@@ -225,9 +174,6 @@ namespace SabraForSpareParts.Screens
             sabraLabel7.Text = _isPaid
                 ? "تم الصرف"
                 : "صرف";
-
-            if (sbtnPay != null)
-                sbtnPay.Enabled = _allowPay && !_isPaid;
         }
 
         #endregion

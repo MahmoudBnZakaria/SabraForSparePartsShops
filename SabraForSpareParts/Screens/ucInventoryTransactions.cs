@@ -47,7 +47,7 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildShell();
+            BuildRootLayout();
 
 
 
@@ -58,50 +58,21 @@ namespace SabraForSpareParts.Screens
             AttachActiveFilters();
 
             InitializeScreen();
-
-            // التحميل في حدث Load بعد ما الشاشة ترسم، مش في الـconstructor.
-            Load += (_, _) => LoadScreenData();
         }
 
         /// <summary>
         /// هيدر وفلاتر وجدول بإحداثيات ثابتة؛ بقت حاوية بصفوف وشريط الشيبس صف جواها.
         /// </summary>
-        /// <summary>
-        /// الشكل المعتمد (زي شاشة المخزون): الهيدر Dock = Top بره الحاوية،
-        /// وجوه الحاوية صفوف بس: كروت (Absolute بارتفاع أطول كارت + هوامشه)،
-        /// فلاتر (AutoSize)، شيبس (Absolute ٣٤)، وجدول (بياخد الباقي). مفيش صفوف فاضية.
-        /// </summary>
-        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
-        private void BuildShell()
-        {
-            _shell = clsScreenShell.Build(this, dgvInventoryTransactions);
-
-            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
-            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
-            if (_shell != null)
-                _rootLayout = _shell.ChipsHost;
-            else
-                BuildRootLayout();
-        }
-
-        private clsScreenShell _shell;
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
                 return;
 
-            // الهيدر بره الحاوية، زي شاشة المخزون.
-            Controls.Remove(sabraPanel1);
-            sabraPanel1.Dock = DockStyle.Top;
-            sabraPanel1.Margin = new Padding(0);
-
             _rootLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                GrowStyle = TableLayoutPanelGrowStyle.FixedSize,
                 ColumnCount = 1,
-                RowCount = 3,
+                RowCount = 4,
                 Margin = new Padding(0),
                 Padding = clsMetrics.Screen,
                 BackColor = Color.Transparent,
@@ -109,25 +80,14 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-
-            // فلاتر: ارتفاعها على قد محتواها.
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-            // شريط الفلاتر المفعّلة.
-            _rootLayout.RowStyles.Add(new RowStyle(
-                SizeType.Absolute,
-                clsMetrics.ChipRowHeight));
-
-            // الجدول: بياخد الباقي كله.
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, spnlDataGridViewOPtions.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsMetrics.ChipRowHeight));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-            // ترتيب الإضافة مهم: الهيدر لازم يبقى أول كنترول في الشاشة
-            // عشان يترص فوق والحاوية تاخد الباقي.
             Controls.Add(_rootLayout);
-            Controls.Add(sabraPanel1);
-            sabraPanel1.BringToFront();
+            _rootLayout.BringToFront();
 
-            Control[] rows = { spnlDataGridViewOPtions, null, dgvInventoryTransactions };
+            Control[] rows = { sabraPanel1, spnlDataGridViewOPtions, null, dgvInventoryTransactions };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -142,7 +102,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -156,6 +116,8 @@ namespace SabraForSpareParts.Screens
             {
                 _isInitializing = true;
 
+                LoadTransactionsFromDatabase();
+
                 SetupDataGridView();
 
                 SetupFilters();
@@ -163,44 +125,19 @@ namespace SabraForSpareParts.Screens
                 ConfigureEvents();
 
                 _isInitializing = false;
+
+                ApplyFilters();
             }
             catch (Exception ex)
             {
                 _isInitializing = false;
 
-                clsScreenLoader.ShowBanner(this, ex, LoadScreenData);
+                MessageBox.Show(
+                    $"حدث خطأ أثناء تحميل شاشة سجل حركة المخزون:\n{ex.Message}",
+                    "خطأ",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
-        }
-
-        private bool _dataLoaded;
-
-        /// <summary>
-        /// سجل الحركة بيتحمّل في حدث Load بعد ما الشاشة ترسم، مش في الـconstructor.
-        /// </summary>
-        private async void LoadScreenData()
-        {
-            if (_dataLoaded)
-                return;
-
-            _dataLoaded = true;
-
-            await clsScreenLoader.RunAsync(
-                this,
-                async () =>
-                {
-                    await Task.Yield();
-
-                    LoadTransactionsFromDatabase();
-
-                    ApplyFilters();
-                },
-                "جارٍ تحميل سجل الحركة...",
-                "ucInventoryTransactions.LoadScreenData",
-                retry: () =>
-                {
-                    _dataLoaded = false;
-                    LoadScreenData();
-                });
         }
 
         #endregion
@@ -581,7 +518,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                clsTableLayoutSafe.Place(_rootLayout, strip, 0, 0);
+                _rootLayout.Controls.Add(strip, 0, 2);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, ApplyFilters)

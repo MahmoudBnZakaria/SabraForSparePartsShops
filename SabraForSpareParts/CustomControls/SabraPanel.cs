@@ -189,13 +189,6 @@ namespace SabraForSpareParts
         private GraphicsPath GetFigurePath(Rectangle rect, float radius)
         {
             GraphicsPath path = new GraphicsPath();
-            if (rect.Width < 2 || rect.Height < 2)
-            {
-                path.AddRectangle(new Rectangle(rect.X, rect.Y, Math.Max(1, rect.Width), Math.Max(1, rect.Height)));
-                return path;
-            }
-            radius = Math.Max(1, Math.Min(radius, Math.Min(rect.Width, rect.Height) / 2));
-
             if (radius <= 0) radius = 1;
             float curveSize = radius * 2F;
 
@@ -246,13 +239,6 @@ namespace SabraForSpareParts
         }
 
         protected override void OnPaint(PaintEventArgs e)
-        {
-            // OnPaint ممنوع يرمي استثناء: لو الرسم المخصص فشل نسيب الرسم الافتراضي.
-            try { PaintCore(e); }
-            catch (Exception) { }
-        }
-
-        private void PaintCore(PaintEventArgs e)
         {
             base.OnPaint(e);
             if (ClientRectangle.Width <= 0 || ClientRectangle.Height <= 0) return;

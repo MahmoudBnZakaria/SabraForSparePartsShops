@@ -70,9 +70,9 @@ namespace Sabra.LogicLayer
                ?? OperationResult<List<LowStockView>>.Ok(_reportsDAL.GetLowStockSuggestions()));
 
         /// <summary>تحليل مبيعات: صلاحية التقارير. شاشة الرئيسية بتخفيها عن الكاشير كمان.</summary>
-        public OperationResult<List<TopSellingPartView>> GetTopSellingParts(int top = 10, DateTime? from = null, DateTime? to = null) => Execute(()
+        public OperationResult<List<TopSellingPartView>> GetTopSellingParts(int top = 10) => Execute(()
             => PermissionFailure<List<TopSellingPartView>>(Permission.Reports, ReportsAction)
-               ?? OperationResult<List<TopSellingPartView>>.Ok(_reportsDAL.GetTopSellingParts(top <= 0 ? 10 : top, from, to)));
+               ?? OperationResult<List<TopSellingPartView>>.Ok(_reportsDAL.GetTopSellingParts(top <= 0 ? 10 : top)));
 
         public OperationResult<List<InventoryValuationView>> GetInventoryValuation() => Execute(()
             => PermissionFailure<List<InventoryValuationView>>(Permission.Reports, ReportsAction)

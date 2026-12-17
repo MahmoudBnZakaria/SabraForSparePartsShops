@@ -36,11 +36,6 @@ namespace SabraForSpareParts.Screens
 
         // اسم الموظف مقابل الـ ID — مستخدمة لحل اسم "الموافق" لأن
         // Advance بيرجع Employee_ID (ApprovedBy) بس مش الاسم جاهز.
-        private bool _employeeNamesLoaded;
-
-        // مصدر ربط واحد: الجدول مش بيتبني من الأول مع كل تحديث، والتحديد بيفضل مكانه.
-        private readonly BindingSource _advanceSource = new BindingSource();
-
         private Dictionary<int, string> _employeeNamesById =
             new Dictionary<int, string>();
 
@@ -55,7 +50,7 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildShell();
+            BuildRootLayout();
 
 
 
@@ -65,21 +60,6 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// الجدول كان بإحداثيات ثابتة (١٥٦، ١٤٧٩×٨١٣) فمش بياخد المساحة المتاحة.
         /// </summary>
-        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
-        private void BuildShell()
-        {
-            _shell = clsScreenShell.Build(this, dgvAdvances);
-
-            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
-            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
-            if (_shell != null)
-                _rootLayout = _shell.ChipsHost;
-            else
-                BuildRootLayout();
-        }
-
-        private clsScreenShell _shell;
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -117,7 +97,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -159,6 +139,7 @@ namespace SabraForSpareParts.Screens
             try
             {
                 ConfigureGrid();
+                LoadEmployeeNames();
                 LoadAdvances();
             }
             catch (Exception ex)
@@ -177,20 +158,8 @@ namespace SabraForSpareParts.Screens
         /// اللي وافق على سلفة قديمة بقى غير نشط، اسمه يفضل يظهر) لحل
         /// عمود "الموافق" اللي بيتخزن كـ ID بس في الـ Advance.
         /// </summary>
-        /// <summary>
-        /// أسماء الموظفين بتتجاب مرة واحدة، وبس لو فيه فعلاً سلفة ليها موافق محتاجين اسمه.
-        /// تحميل كل الموظفين (نشطين وغير نشطين) مع كل فتح كان جزء من بطء الشاشة.
-        /// </summary>
-        private void EnsureEmployeeNamesLoaded()
+        private void LoadEmployeeNames()
         {
-            if (_employeeNamesLoaded)
-                return;
-
-            _employeeNamesLoaded = true;
-
-            if (_advances == null || !_advances.Any(a => a.ApprovedBy.HasValue))
-                return;
-
             var result = _employeeBusiness.GetAll(activeOnly: false);
 
             _employeeNamesById = result.Success && result.Data != null
@@ -216,42 +185,14 @@ namespace SabraForSpareParts.Screens
 
             _advances = result.Data ?? new List<Advance>();
 
-            EnsureEmployeeNamesLoaded();
-
             BindAdvances();
         }
 
 
         private void BindAdvances()
         {
-            // بنحفظ رقم السلفة المختارة قبل التحديث ونرجّعها بعده،
-            // فالمستخدم ما بيرجعش لأول صف كل مرة.
-            int? selectedID = null;
-
-            if (dgvAdvances.CurrentRow?.DataBoundItem is Advance current)
-                selectedID = current.AdvanceID;
-
-            if (dgvAdvances.DataSource != _advanceSource)
-                dgvAdvances.DataSource = _advanceSource;
-
-            _advanceSource.DataSource = _advances;
-            _advanceSource.ResetBindings(false);
-
-            if (!selectedID.HasValue)
-                return;
-
-            foreach (DataGridViewRow row in dgvAdvances.Rows)
-            {
-                if (row.DataBoundItem is Advance advance && advance.AdvanceID == selectedID.Value)
-                {
-                    row.Selected = true;
-
-                    if (row.Index >= 0)
-                        dgvAdvances.CurrentCell = row.Cells[0];
-
-                    break;
-                }
-            }
+            dgvAdvances.DataSource = null;
+            dgvAdvances.DataSource = _advances;
         }
 
         #endregion

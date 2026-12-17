@@ -72,10 +72,7 @@ namespace SabraForSpareParts
                 Dock = DockStyle.Fill,
                 AutoSize = false,
                 AutoScroll = false,
-
-                // اللف بيتفعّل عشان آخر شيب وزر «مسح الكل» ما يخرجوش بره الشريط
-                // في الشاشة الضيقة أو مع بحث طويل.
-                WrapContents = true,
+                WrapContents = false,
                 FlowDirection = FlowDirection.RightToLeft,
                 BackColor = Color.Transparent,
                 Margin = Padding.Empty,
@@ -124,9 +121,7 @@ namespace SabraForSpareParts
 
             try
             {
-                // القيم بتتقرا مرة واحدة ونحتفظ بيها: قبل كده كانت بتتقرا تاني
-                // وقت بناء الشيب، ولو القراءة التانية رجعت فراغ كان الشيب بيطلع غلط.
-                var active = new List<(Item Item, string Value)>();
+                var active = new List<Item>();
 
                 foreach (Item item in _items)
                 {
@@ -142,56 +137,34 @@ namespace SabraForSpareParts
                     }
 
                     if (!string.IsNullOrWhiteSpace(value))
-                        active.Add((item, value));
+                        active.Add(item);
                 }
 
                 _chips.SuspendLayout();
 
-                try
+                foreach (Control old in _chips.Controls.Cast<Control>().ToList())
                 {
-                    foreach (Control old in _chips.Controls.Cast<Control>().ToList())
-                    {
-                        _chips.Controls.Remove(old);
-                        old.Dispose();
-                    }
-
-                    foreach (var entry in active)
-                    {
-                        Item captured = entry.Item;
-
-                        _chips.Controls.Add(CreateChip(
-                            $"{captured.Label}: {entry.Value}",
-                            () => Run(() => captured.Clear())));
-                    }
-
-                    if (active.Count > 0)
-                        _chips.Controls.Add(CreateClearAll());
-                }
-                finally
-                {
-                    // ResumeLayout في finally: أي استثناء جوه البناء كان بيسيب
-                    // الشريط معلّق في SuspendLayout.
-                    _chips.ResumeLayout();
+                    _chips.Controls.Remove(old);
+                    old.Dispose();
                 }
 
-                // مفيش فلاتر = الشريط كله بيتطبق (ارتفاع ٠) بدل ما ياخد ٤٠ بكسل
-                // من الجدول على شاشة ٨٠٠. الشيبس والنص الافتراضي الاتنين بيتخفوا.
+                foreach (Item item in active)
+                {
+                    Item captured = item;
+
+                    _chips.Controls.Add(CreateChip(
+                        $"{captured.Label}: {captured.Current()}",
+                        () => Run(() => captured.Clear())));
+                }
+
+                if (active.Count > 0)
+                    _chips.Controls.Add(CreateClearAll());
+
+                _chips.ResumeLayout();
+
+                // لو مفيش فلاتر، الشريط بيعرض نص صريح بدل ما يبقى فراغ فاضي.
                 _chips.Visible = active.Count > 0;
-                _emptyHint.Visible = false;
-
-                // الارتفاع بيتظبط على الشريط نفسه وعلى حاوية الصف مع بعض،
-                // وإلا الشريط يفضل ٣٤ جوه صف مطبوق فيقع عند Y سالب.
-                int stripHeight = active.Count > 0 ? 34 : 0;
-
-                Control strip = _chips.Parent;
-
-                if (strip != null)
-                {
-                    strip.MinimumSize = new Size(0, stripHeight);
-
-                    if (strip.Parent != null)
-                        strip.Parent.MinimumSize = new Size(0, stripHeight);
-                }
+                _emptyHint.Visible = active.Count == 0;
             }
             finally
             {
@@ -235,10 +208,7 @@ namespace SabraForSpareParts
                 Margin = new Padding(4, 3, 4, 3),
                 Padding = new Padding(8, 0, 8, 0),
                 Height = 26,
-
-                // أزرار الشيبس والمسح كانت TabStop=false، فمفيش وصول بالكيبورد.
-                TabStop = true,
-                AccessibleName = "مسح الفلتر " + text,
+                TabStop = false,
                 UseVisualStyleBackColor = false
             };
 
@@ -264,8 +234,7 @@ namespace SabraForSpareParts
                 Margin = new Padding(12, 3, 4, 3),
                 Padding = new Padding(8, 0, 8, 0),
                 Height = 26,
-                TabStop = true,
-                AccessibleName = "مسح كل الفلاتر",
+                TabStop = false,
                 UseVisualStyleBackColor = false
             };
 

@@ -42,10 +42,17 @@ namespace SabraForSpareParts
             if (!_attached.Add(grid))
                 return;
 
-            ContextMenuStrip menu = clsGridCopy.EnsureMenu(grid);
+            var menu = grid.ContextMenuStrip;
 
-            // إجراءات الصف فوق، والنسخ والتحديث تحتهم — أهم حاجة أول حاجة.
-            int index = 0;
+            if (menu == null)
+            {
+                menu = new ContextMenuStrip { RightToLeft = RightToLeft.Yes };
+                grid.ContextMenuStrip = menu;
+            }
+            else if (menu.Items.Count > 0)
+            {
+                menu.Items.Add(new ToolStripSeparator());
+            }
 
             foreach (DataGridViewColumn column in buttonColumns)
             {
@@ -53,66 +60,17 @@ namespace SabraForSpareParts
 
                 var item = new ToolStripMenuItem(LabelFor(grid, captured))
                 {
-                    Tag = captured.Index,
-                    Image = IconFor(captured)
+                    Tag = captured.Index
                 };
 
                 item.Click += (_, _) => InvokeButtonAction(grid, captured.Index);
 
-                menu.Items.Insert(index++, item);
+                menu.Items.Add(item);
             }
-
-            if (menu.Items.Count > index)
-                menu.Items.Insert(index, new ToolStripSeparator());
 
             // نحدد الصف اللي تحت الماوس قبل ما القايمة تظهر.
             grid.CellMouseDown -= Grid_CellMouseDown;
             grid.CellMouseDown += Grid_CellMouseDown;
-
-            // فتح القايمة بالكيبورد (Shift+F10 / مفتاح القائمة) بيستخدم الصف المحدد،
-            // والقايمة بتوضح هوية الصف اللي هيتأثر.
-            menu.Opening -= Menu_Opening;
-            menu.Opening += Menu_Opening;
-        }
-
-        private static void Menu_Opening(object sender, System.ComponentModel.CancelEventArgs e)
-        {
-            if (sender is not ContextMenuStrip menu || menu.SourceControl is not DataGridView grid)
-                return;
-
-            string rowName = RowIdentity(grid);
-
-            foreach (ToolStripItem item in menu.Items)
-            {
-                if (item is ToolStripMenuItem menuItem && menuItem.Tag is int)
-                {
-                    // اسم الإجراء + الصف اللي بيتأثر، عشان ما يتنفذش على صف غلط.
-                    if (!menuItem.Text.Contains("—"))
-                        menuItem.ToolTipText = "الصف: " + rowName;
-                }
-            }
-        }
-
-        /// <summary>وصف قصير للصف المحدد (أول قيمة نصية غير فاضية).</summary>
-        private static string RowIdentity(DataGridView grid)
-        {
-            var row = grid.CurrentRow;
-
-            if (row == null)
-                return "غير محدد";
-
-            foreach (DataGridViewCell cell in row.Cells)
-            {
-                if (cell is DataGridViewButtonCell)
-                    continue;
-
-                string text = cell.FormattedValue?.ToString() ?? string.Empty;
-
-                if (!string.IsNullOrWhiteSpace(text))
-                    return text.Trim();
-            }
-
-            return $"صف {row.Index + 1}";
         }
 
         private static void Grid_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
@@ -147,51 +105,6 @@ namespace SabraForSpareParts
             }
 
             return "تنفيذ";
-        }
-
-        /// <summary>أيقونة حسب نوع الإجراء (حذف/تعديل/غيره).</summary>
-        private static System.Drawing.Image IconFor(DataGridViewColumn column)
-        {
-            string label = (column.HeaderText ?? string.Empty) + " " + (column.Name ?? string.Empty);
-
-            if (label.Contains("حذف") || label.Contains("إلغاء") ||
-                label.Contains("delete", StringComparison.OrdinalIgnoreCase) ||
-                label.Contains("cancel", StringComparison.OrdinalIgnoreCase))
-            {
-                return clsMenuIcons.Delete;
-            }
-
-            return clsMenuIcons.Edit;
-        }
-
-        /// <summary>
-        /// بينفّذ فعل صف معيّن بالاسم من غير ما القايمة تتفتح — مستخدم في مفتاح Delete.
-        /// بيمر على نفس زرار الصف، يعني نفس الصلاحيات ونفس تأكيد الحذف بالظبط.
-        /// </summary>
-        public static bool InvokeAction(DataGridView grid, params string[] fragments)
-        {
-            if (grid == null || grid.IsDisposed || grid.CurrentRow == null)
-                return false;
-
-            foreach (DataGridViewColumn column in grid.Columns)
-            {
-                if (column is not DataGridViewButtonColumn || !column.Visible)
-                    continue;
-
-                string label = (column.HeaderText ?? string.Empty) + " " + (column.Name ?? string.Empty);
-
-                foreach (string fragment in fragments)
-                {
-                    if (label.IndexOf(fragment, StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        InvokeButtonAction(grid, column.Index);
-
-                        return true;
-                    }
-                }
-            }
-
-            return false;
         }
 
         /// <summary>

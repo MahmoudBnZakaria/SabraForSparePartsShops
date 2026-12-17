@@ -20,20 +20,8 @@ namespace SabraForSpareParts.Screens
             clsAutoGrid.Build(this);
         }
 
-        /// <summary>رقم القطعة اللي الصف بيمثلها (0 لو مش معروف).</summary>
-        public int PartID { get; private set; }
-
-        /// <summary>الرصيد الحالي كرقم — الصف كان بيخزن النص المعروض بس.</summary>
-        public int StockQuantity { get; private set; }
-
-        public string ProductName { get; private set; } = string.Empty;
-
-        public void SetData(string productName, int stockQty, int partID = 0)
+        public void SetData(string productName, int stockQty)
         {
-            ProductName = productName ?? string.Empty;
-            PartID = partID;
-            StockQuantity = stockQty;
-
             lblProductName.Text = productName;
             lblStock.Text = $"المخزون: {stockQty}";
 

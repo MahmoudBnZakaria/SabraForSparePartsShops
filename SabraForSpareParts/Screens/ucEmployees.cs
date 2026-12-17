@@ -43,13 +43,9 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildShell();
+            BuildRootLayout();
 
             InitializePage();
-
-            // البيانات بتتجاب في حدث Load بعد ما الشاشة ترسم، مش في الـconstructor،
-            // عشان الشاشة تفتح فوراً وأي فشل اتصال يبقى بانر جوه الشاشة.
-            Load += (_, _) => LoadScreenData();
         }
 
         #endregion
@@ -60,35 +56,10 @@ namespace SabraForSpareParts.Screens
         private void InitializePage()
         {
             SetupGrid();
-        }
 
-        private bool _dataLoaded;
+            LoadPositions();
 
-        private async void LoadScreenData()
-        {
-            if (_dataLoaded)
-                return;
-
-            _dataLoaded = true;
-
-            await clsScreenLoader.RunAsync(
-                this,
-                async () =>
-                {
-                    // نسيب الشاشة ترسم الأول
-                    await Task.Yield();
-
-                    LoadPositions();
-
-                    LoadEmployees();
-                },
-                "جارٍ تحميل الموظفين...",
-                "ucEmployees.LoadScreenData",
-                retry: () =>
-                {
-                    _dataLoaded = false;
-                    LoadScreenData();
-                });
+            LoadEmployees();
         }
 
         #endregion
@@ -235,21 +206,6 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// الشاشة كانت هيدر فوق وجدول بإحداثيات ثابتة، فبينهم فراغ ثابت والجدول مش بياخد المساحة. بقت حاوية واحدة بصفين.
         /// </summary>
-        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
-        private void BuildShell()
-        {
-            _shell = clsScreenShell.Build(this, dgvEmployee);
-
-            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
-            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
-            if (_shell != null)
-                _rootLayout = _shell.ChipsHost;
-            else
-                BuildRootLayout();
-        }
-
-        private clsScreenShell _shell;
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -288,7 +244,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -310,30 +266,16 @@ namespace SabraForSpareParts.Screens
 
             _positions =
                 result.Data ?? new List<EmployeePosition>();
-
-            BuildPositionLookup();
         }
 
-
-        /// <summary>
-        /// قاموس أسماء الوظائف — البحث الخطي في القائمة لكل موظف كان بيكلف
-        /// O(n×m) مع كل تحميل، فالشاشة بتتقّل كل ما الموظفين يزيدوا.
-        /// </summary>
-        private Dictionary<int, string> _positionNamesById =
-            new Dictionary<int, string>();
-
-        private void BuildPositionLookup()
-        {
-            _positionNamesById = _positions
-                .GroupBy(p => p.PositionID)
-                .ToDictionary(g => g.Key, g => g.First().PositionName);
-        }
 
         private string GetPositionName(int positionID)
         {
-            return _positionNamesById.TryGetValue(positionID, out var name)
-                ? name
-                : "غير محدد";
+            var position =
+                _positions.FirstOrDefault(
+                    p => p.PositionID == positionID);
+
+            return position?.PositionName ?? "غير محدد";
         }
 
         #endregion
@@ -374,11 +316,6 @@ namespace SabraForSpareParts.Screens
             _employees =
                 result.Data ?? new List<Employee>();
 
-            // تعليق الرسم أثناء بناء الصفوف: بدل ما الجدول يعيد الرسم لكل صف.
-            dgvEmployee.SuspendLayout();
-
-            try
-            {
             dgvEmployee.Rows.Clear();
 
             foreach (var employee in _employees)
@@ -409,11 +346,6 @@ namespace SabraForSpareParts.Screens
                 ApplyActionButtonStyle(
                     dgvEmployee.Rows[rowIndex],
                     employee.IsActive);
-            }
-            }
-            finally
-            {
-                dgvEmployee.ResumeLayout();
             }
 
             UpdateEmployeeCount();

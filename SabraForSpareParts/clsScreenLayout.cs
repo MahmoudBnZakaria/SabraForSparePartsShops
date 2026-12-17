@@ -52,9 +52,7 @@ namespace SabraForSpareParts
                 // الأطوال بتتقاس من ارتفاع كل كنترول وقت البناء، والصفوف بتتحدد
                 // بأرقام صريحة. قبل كده كانت AutoSize مع Dock=Top جوه حاوية
                 // بسكرول، وده اللي كان بيطلّع سكرول زيادة ويسيب فراغ فوق.
-                // الحشو الرأسي بيتاخد من الحاوية نفسها بدل رقم ثابت 16
-                // (كان بيختلف عن Padding.Vertical = 8 ويطلع سكرول مش محتاجه).
-                int totalHeight = root.Padding.Vertical;
+                int totalHeight = 16;
 
                 if (header != null)
                 {
@@ -66,7 +64,7 @@ namespace SabraForSpareParts
                     header.Margin = new Padding(0, 0, 0, 10);
 
                     root.RowStyles.Add(new RowStyle(SizeType.Absolute, headerHeight + 10));
-                    clsTableLayoutSafe.Place(root, header, 0, root.RowStyles.Count - 1);
+                    root.Controls.Add(header, 0, root.RowStyles.Count - 1);
 
                     totalHeight += headerHeight + 10;
                 }
@@ -86,7 +84,7 @@ namespace SabraForSpareParts
                         card.Margin = new Padding(0, 0, 0, 14);
 
                         root.RowStyles.Add(new RowStyle(SizeType.Absolute, cardHeight + 14));
-                        clsTableLayoutSafe.Place(root, card, 0, root.RowStyles.Count - 1);
+                        root.Controls.Add(card, 0, root.RowStyles.Count - 1);
 
                         totalHeight += cardHeight + 14;
                     }
@@ -175,7 +173,7 @@ namespace SabraForSpareParts
                     Control single = row[0];
                     single.Dock = DockStyle.Fill;
                     single.Margin = new Padding(0);
-                    clsTableLayoutSafe.Place(root, single, 0, root.RowStyles.Count - 1);
+                    root.Controls.Add(single, 0, root.RowStyles.Count - 1);
                     continue;
                 }
 
@@ -205,7 +203,7 @@ namespace SabraForSpareParts
                     line.Controls.Add(child);
                 }
 
-                clsTableLayoutSafe.Place(root, line, 0, root.RowStyles.Count - 1);
+                root.Controls.Add(line, 0, root.RowStyles.Count - 1);
             }
 
             host.Controls.Add(root);
@@ -253,13 +251,8 @@ namespace SabraForSpareParts
             };
 
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-
-            // صفين AutoSize بمقاس النص الفعلي لكل واحد، مش ٥٠/٥٠:
-            // العنوان بخط أكبر من الوصف كان بيتقص، والوصف كان بياخد فراغ زيادة.
-            // الصفوف AutoSize بمقاس نص كل عنصر، والحاوية نفسها بتفضل بنفس
-            // مقاسها القديم (union) عشان ما نغيّرش شكل الكارت على الشاشات.
-            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            table.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
 
             parent.Controls.Remove(top);
             parent.Controls.Remove(bottom);
@@ -270,8 +263,8 @@ namespace SabraForSpareParts
             bottom.Dock = DockStyle.Fill;
             bottom.Margin = new Padding(0);
 
-            clsTableLayoutSafe.Place(table, top, 0, 0);
-            clsTableLayoutSafe.Place(table, bottom, 0, 1);
+            table.Controls.Add(top, 0, 0);
+            table.Controls.Add(bottom, 0, 1);
 
             parent.Controls.Add(table);
             table.BringToFront();

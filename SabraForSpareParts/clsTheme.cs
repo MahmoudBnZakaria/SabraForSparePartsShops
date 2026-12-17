@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Drawing;
 
 namespace SabraForSpareParts
@@ -123,9 +122,6 @@ namespace SabraForSpareParts
         /// <summary>حد رمادي (كان Color.LightGray).</summary>
         public static readonly Color BorderGray = Color.LightGray;
 
-        /// <summary>إطار حقول الفلترة (#E2E8F0) زي الموك أب.</summary>
-        public static readonly Color BorderField = Color.FromArgb(226, 232, 240);
-
         /// <summary>رمادي مزرق متوسط: أشرطة وعناوين.</summary>
         public static readonly Color SlateStrong = Color.FromArgb(30, 41, 59);
 
@@ -213,179 +209,16 @@ namespace SabraForSpareParts
         }
 
         /// <summary>الخط الأساسي بحجم من السلم.</summary>
-        // كاش الخطوط: كل استدعاء كان بيعمل Font جديد (مورد GDI) وبيتساب للـGC،
-        // وده كان بيكلف مع كل إعادة بناء للشيبس/الكروت. المفتاح = العائلة + المقاس + الستايل.
-        private static readonly Dictionary<string, Font> _fontCache =
-            new Dictionary<string, Font>(StringComparer.Ordinal);
-
-        private static bool IsDisposed(this Font font)
-        {
-            try
-            {
-                // Font مالوش IsDisposed عام؛ بنلمسه في try: لو اتم عمل Dispose بيرمي.
-                _ = font.Height;
-                return false;
-            }
-            catch
-            {
-                return true;
-            }
-        }
-
-        private static Font CachedFont(string family, float size, FontStyle style)
-        {
-            float snapped = SnapSize(size);
-
-            string key = $"{family}|{snapped:0.##}|{(int)style}";
-
-            lock (_fontCache)
-            {
-                if (_fontCache.TryGetValue(key, out var cached) && !cached.IsDisposed())
-                    return cached;
-
-                var font = new Font(family, snapped, style, GraphicsUnit.Point, 0);
-
-                _fontCache[key] = font;
-
-                return font;
-            }
-        }
-
         public static Font Font(float size, FontStyle style = FontStyle.Regular)
-            => CachedFont(Family, size, style);
+            => new Font(Family, SnapSize(size), style, GraphicsUnit.Point, 0);
 
         /// <summary>وزن متوسط.</summary>
         public static Font FontMedium(float size, FontStyle style = FontStyle.Bold)
-            => CachedFont("Cairo Medium", size, style);
+            => new Font("Cairo Medium", SnapSize(size), style, GraphicsUnit.Point, 0);
 
         /// <summary>وزن تقيل للعناوين الكبيرة.</summary>
         public static Font FontBlack(float size, FontStyle style = FontStyle.Bold)
-            => CachedFont("Cairo Black", size, style);
-
-        #endregion
-
-        #region الموك أب الجديد — رموز موحّدة
-
-        /// <summary>بيكاش الخطوط بالمقاس بالظبط من غير تقريب للسلم.</summary>
-        private static readonly Dictionary<string, Font> _exactFontCache =
-            new Dictionary<string, Font>(StringComparer.Ordinal);
-
-        private static Font CachedExactFont(string family, float size, FontStyle style)
-        {
-            string key = $"{family}|{size:0.##}|{(int)style}";
-
-            lock (_exactFontCache)
-            {
-                if (_exactFontCache.TryGetValue(key, out var cached) && !cached.IsDisposed())
-                    return cached;
-
-                var font = new Font(family, size, style, GraphicsUnit.Point, 0);
-
-                _exactFontCache[key] = font;
-
-                return font;
-            }
-        }
-
-        /// <summary>خط بالمقاس المطلوب بالظبط (للشاشات اللي بتحسب مقاسات الموك أب).</summary>
-        public static Font FontExact(float size, FontStyle style = FontStyle.Regular)
-            => CachedExactFont(Family, size, style);
-
-        /// <summary>وزن 600: Cairo SemiBold لو متاح، وإلا Cairo عريض.</summary>
-        public static Font FontSemiBold(float size)
-            => clsAppFonts.IsAvailable(clsAppFonts.SemiBoldFamilyName)
-                ? CachedExactFont(clsAppFonts.SemiBoldFamilyName, size, FontStyle.Regular)
-                : CachedExactFont(Family, size, FontStyle.Bold);
-
-        #region المسافات
-
-        /// <summary>مسافات الموك أب: ٤ للتفاصيل الصغيرة، ٨/١٦/٢٤ للهيكل.</summary>
-        public const int Space4 = 4;
-        public const int Space8 = 8;
-        public const int Space12 = 12;
-        public const int Space16 = 16;
-        public const int Space24 = 24;
-
-        #endregion
-
-        #region أنصاف الأقطار
-
-        public const int RadiusCard = 12;
-        public const int RadiusField = 10;
-        public const int RadiusIcon = 8;
-        public const int RadiusBadge = 999;
-
-        #endregion
-
-        #region ألوان الموك أب اللي كانت ناقصة
-
-        /// <summary>#CBD5E1 — حدود حقول الإدخال والأزرار الشفافة.</summary>
-        public static readonly Color FieldBorder = Color.FromArgb(203, 213, 225);
-
-        /// <summary>#1D4ED8 — الأساسي الغامق: حلقة التركيز والنص على خلفية فاتحة.</summary>
-        public static readonly Color PrimaryDeep = Color.FromArgb(29, 78, 216);
-
-        /// <summary>#BFDBFE — حدود الشرائح.</summary>
-        public static readonly Color ChipBorder = Color.FromArgb(191, 219, 254);
-
-        /// <summary>#FCFDFE — الصفوف الزوجية في الجريد.</summary>
-        public static readonly Color RowAlt = Color.FromArgb(252, 253, 254);
-
-        /// <summary>#EFF6FF — الصف المحدد والشرائح.</summary>
-        public static readonly Color SelectedRow = Color.FromArgb(239, 246, 255);
-
-        /// <summary>#15803D — نص أخضر مقروء على خلفية فاتحة.</summary>
-        public static readonly Color SuccessInk = Color.FromArgb(21, 128, 61);
-
-        /// <summary>#ECFDF5 — خلفية أخضر فاتحة (بادج متوفر).</summary>
-        public static readonly Color SuccessSurface = Color.FromArgb(236, 253, 245);
-
-        /// <summary>#A7F3D0 — حدود أخضر فاتحة.</summary>
-        public static readonly Color SuccessBorder = Color.FromArgb(167, 243, 208);
-
-        /// <summary>#B45309 — نص كهرماني.</summary>
-        public static readonly Color WarningInk = Color.FromArgb(180, 83, 9);
-
-        /// <summary>#FFFBEB — خلفية كهرماني فاتحة.</summary>
-        public static readonly Color WarningSurface = Color.FromArgb(255, 251, 235);
-
-        /// <summary>#B91C1C — نص أحمر غامق.</summary>
-        public static readonly Color DangerInk = Color.FromArgb(185, 28, 28);
-
-        /// <summary>#FEF2F2 — خلفية أحمر فاتحة.</summary>
-        public static readonly Color DangerSurface = Color.FromArgb(254, 242, 242);
-
-        /// <summary>#475569 — نص هيدر الجريد.</summary>
-        public static readonly Color GridHeaderText = Color.FromArgb(71, 85, 105);
-
-        /// <summary>#334155 — نص خلايا الجريد.</summary>
-        public static readonly Color GridCellText = Color.FromArgb(51, 65, 85);
-
-        #endregion
-
-        /// <summary>
-        /// سلّم الخطوط بالظبط زي الموك أب (24 عنوان / 13.5 خلية / 12.5 هيدر…).
-        /// الشاشات الجديدة بتقرأ من هنا بدل ما تكتب مقاس بإيدها.
-        /// </summary>
-        internal static class Type
-        {
-            public static Font ScreenTitle => FontExact(24F, FontStyle.Bold);
-            public static Font Subtitle => FontSemiBold(13F);
-            public static Font Button => FontSemiBold(14F);
-            public static Font CardLabel => FontSemiBold(13F);
-            public static Font CardValue => FontExact(30F, FontStyle.Bold);
-            public static Font CardValueLarge => FontExact(38F, FontStyle.Bold);
-            public static Font CardUnit => FontSemiBold(13F);
-            public static Font CardHint => FontExact(11.5F, FontStyle.Regular);
-            public static Font GridHeader => FontExact(12.5F, FontStyle.Bold);
-            public static Font GridCell => FontExact(13.5F, FontStyle.Regular);
-            public static Font GridCellStrong => FontSemiBold(13.5F);
-            public static Font Badge => FontExact(12F, FontStyle.Bold);
-            public static Font Chip => FontSemiBold(12.5F);
-            public static Font Search => FontExact(13.5F, FontStyle.Regular);
-            public static Font Footer => FontExact(12.5F, FontStyle.Regular);
-            public static Font MenuItem => FontSemiBold(13.5F);
-        }
+            => new Font("Cairo Black", SnapSize(size), style, GraphicsUnit.Point, 0);
 
         #endregion
     }

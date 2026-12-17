@@ -422,9 +422,9 @@
             // cmbxRepition
             // 
             cmbxRepition.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            cmbxRepition.BackColor = Color.White;
+            cmbxRepition.BackColor = clsTheme.SurfaceSoft;
             cmbxRepition.BorderColor = clsTheme.TextDim;
-            cmbxRepition.DrawMode = DrawMode.Normal;
+            cmbxRepition.DrawMode = DrawMode.OwnerDrawFixed;
             cmbxRepition.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbxRepition.FlatStyle = FlatStyle.Flat;
             cmbxRepition.Font = clsTheme.Font(9F);

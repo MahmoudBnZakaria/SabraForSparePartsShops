@@ -419,17 +419,7 @@ namespace SabraForSpareParts
                     Normalize(host);
             }
 
-            // التنظيف عند الإغلاق: قبل كده التسجيل كان بيفضل ماسك مرجع الشاشة
-            // لحد ما مقاسها يتغير، ولو اتقفلت الأول كان بيفضل في الذاكرة.
-            void OnDisposed(object sender, EventArgs e)
-            {
-                host.SizeChanged -= OnSized;
-                host.Disposed -= OnDisposed;
-                PendingRetry.Remove(host);
-            }
-
             host.SizeChanged += OnSized;
-            host.Disposed += OnDisposed;
         }
 
         /// <summary>حاوية الشاشة: أول TableLayoutPanel ممتد على الكل.</summary>

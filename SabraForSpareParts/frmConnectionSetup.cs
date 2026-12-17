@@ -47,8 +47,7 @@ namespace SabraForSpareParts
         {
             Text = "إعداد الاتصال بالداتابيز";
             StartPosition = FormStartPosition.CenterScreen;
-            // مقاس مرن بحدود الشاشة بدل نافذة ثابتة بتقص النص الطويل.
-            clsDialogLayout.MakeResizable(this);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
             ClientSize = new Size(560, 470);

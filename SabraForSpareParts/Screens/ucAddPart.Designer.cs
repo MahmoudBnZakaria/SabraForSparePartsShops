@@ -321,8 +321,8 @@
             // 
             // scbxClassification
             // 
-            scbxClassification.BackColor = Color.White;
-            scbxClassification.DrawMode = DrawMode.Normal;
+            scbxClassification.BackColor = clsTheme.SurfaceSoft;
+            scbxClassification.DrawMode = DrawMode.OwnerDrawFixed;
             scbxClassification.DropDownStyle = ComboBoxStyle.DropDownList;
             scbxClassification.FlatStyle = FlatStyle.Flat;
             scbxClassification.Font = clsTheme.Font(10F);
@@ -339,8 +339,8 @@
             // 
             // scbxBrand
             // 
-            scbxBrand.BackColor = Color.White;
-            scbxBrand.DrawMode = DrawMode.Normal;
+            scbxBrand.BackColor = clsTheme.SurfaceSoft;
+            scbxBrand.DrawMode = DrawMode.OwnerDrawFixed;
             scbxBrand.DropDownStyle = ComboBoxStyle.DropDownList;
             scbxBrand.FlatStyle = FlatStyle.Flat;
             scbxBrand.Font = clsTheme.Font(10F);
@@ -357,8 +357,8 @@
             // 
             // scbxUnitOfSale
             // 
-            scbxUnitOfSale.BackColor = Color.White;
-            scbxUnitOfSale.DrawMode = DrawMode.Normal;
+            scbxUnitOfSale.BackColor = clsTheme.SurfaceSoft;
+            scbxUnitOfSale.DrawMode = DrawMode.OwnerDrawFixed;
             scbxUnitOfSale.DropDownStyle = ComboBoxStyle.DropDownList;
             scbxUnitOfSale.FlatStyle = FlatStyle.Flat;
             scbxUnitOfSale.Font = clsTheme.Font(10F);
@@ -492,8 +492,8 @@
             // 
             // scbxSupplier
             // 
-            scbxSupplier.BackColor = Color.White;
-            scbxSupplier.DrawMode = DrawMode.Normal;
+            scbxSupplier.BackColor = clsTheme.SurfaceSoft;
+            scbxSupplier.DrawMode = DrawMode.OwnerDrawFixed;
             scbxSupplier.DropDownStyle = ComboBoxStyle.DropDownList;
             scbxSupplier.FlatStyle = FlatStyle.Flat;
             scbxSupplier.Font = clsTheme.Font(10F);

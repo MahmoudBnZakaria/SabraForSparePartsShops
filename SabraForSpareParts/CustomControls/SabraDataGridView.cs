@@ -236,10 +236,6 @@ namespace SabraForSpareParts
 
         public SabraDataGridView()
         {
-            // الرسم المزدوج: الجداول الكبيرة كانت بترفّ وتتأخر في التمرير
-            // مع كل إعادة رسم للخلية.
-            DoubleBuffered = true;
-
             InitializeFonts();
 
             InitializeGrid();
@@ -267,11 +263,9 @@ namespace SabraForSpareParts
 
         private void InitializeFonts()
         {
-            // خطوط الجدول بقت من كاش الثيم: كل جدول كان بيعمل ٣ خطوط GDI خاصة بيه
-            // ويعمل لهم Dispose عند الإغلاق، مع إن الخط واحد لكل الجداول.
-            _regularFont = clsTheme.Font(10F, FontStyle.Regular);
-            _boldFont = clsTheme.Font(10F, FontStyle.Bold);
-            _smallFont = clsTheme.Font(9F, FontStyle.Regular);
+            _regularFont = new Font("Cairo", 10F, FontStyle.Regular, GraphicsUnit.Point);
+            _boldFont = new Font("Cairo", 10F, FontStyle.Bold, GraphicsUnit.Point);
+            _smallFont = new Font("Cairo", 9F, FontStyle.Regular, GraphicsUnit.Point);
         }
 
         #endregion
@@ -751,7 +745,13 @@ namespace SabraForSpareParts
 
         protected override void Dispose(bool disposing)
         {
-            // مفيش Dispose للخطوط هنا: بقت مملوكة لكاش الثيم ومشتركة بين الجداول.
+            if (disposing)
+            {
+                _regularFont?.Dispose();
+                _boldFont?.Dispose();
+                _smallFont?.Dispose();
+            }
+
             base.Dispose(disposing);
         }
 

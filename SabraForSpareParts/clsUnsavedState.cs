@@ -113,17 +113,6 @@ namespace SabraForSpareParts
                 if (child is DataGridView grid && grid.IsCurrentCellInEditMode)
                     return true;
 
-                // التشيك بوكس: مش جزء من الـbaseline (اللي بيغطي كومبو/تاريخ/رقم).
-                if (child is CheckBox checkBox && checkBox.Checked != (bool)(checkBox.Tag as bool? ?? checkBox.Checked))
-                    return true;
-
-                // محرّر التاريخ المركّب: القيمة اللي المستخدم غيّرها.
-                if (child.GetType().Name == "SabraDateTimePicker" &&
-                    child.Tag is DateTime originalDate &&
-                    child.GetType().GetProperty("Value")?.GetValue(child) is DateTime currentDate &&
-                    currentDate != originalDate)
-                    return true;
-
                 if (HasUnsavedInput(child))
                     return true;
             }

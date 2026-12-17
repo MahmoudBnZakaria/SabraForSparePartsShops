@@ -119,7 +119,7 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildShell();
+            BuildRootLayout();
 
             // العنوان والتعليق كانوا فوق بعض في نفس المكان.
             clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lbl);
@@ -137,21 +137,6 @@ namespace SabraForSpareParts.Screens
         /// الشاشة كانت هيدر فوق وجدول بإحداثيات ثابتة، فبينهم فراغ ثابت
         /// والجدول مش بياخد المساحة المتاحة. بقت حاوية واحدة بصفين.
         /// </summary>
-        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
-        private void BuildShell()
-        {
-            _shell = clsScreenShell.Build(this, sdgvReturns);
-
-            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
-            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
-            if (_shell != null)
-                _rootLayout = _shell.ChipsHost;
-            else
-                BuildRootLayout();
-        }
-
-        private clsScreenShell _shell;
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -190,7 +175,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -208,32 +193,13 @@ namespace SabraForSpareParts.Screens
             }
         }
 
-        private async void LoadReturnsCore()
+        private void LoadReturnsCore()
         {
-            clsBusy.Begin(this);
-
-            OperationResult<List<Sabra.DataLayer.Models.Return>> result = null;
-
-            try
-            {
-                result = await Task.Run(() => _returnsBusiness.GetAll());
-            }
-            catch (Exception ex)
-            {
-                Sabra.DataLayer.clsLogger.Error(ex, "ucReturns.LoadReturnsCore");
-            }
-            finally
-            {
-                clsBusy.End(this);
-            }
-
-            if (IsDisposed)
-                return;
-
-            if (result == null || !result.Success)
+            var result = _returnsBusiness.GetAll();
+            if (!result.Success)
             {
                 _allReturns.Clear();
-                MessageBox.Show(result?.Message ?? "تعذر تحميل المرتجعات", "تعذر تحميل المرتجعات",
+                MessageBox.Show(result.Message, "تعذر تحميل المرتجعات",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }

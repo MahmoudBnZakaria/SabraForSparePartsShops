@@ -52,11 +52,6 @@ static class Program
 
             EnsureArabicFont();
 
-            // العامل المستقل للنسخ الاحتياطي بيبدأ مع التطبيق نفسه، مش مع شاشة النسخ:
-            // الشاشة ممكن ما تتفتحش خالص والنسخة التلقائية لازم تفضل شغالة.
-            clsBackupScheduler.Start();
-            Application.ApplicationExit += (_, _) => clsBackupScheduler.Stop();
-
             Application.Run(new frmLogin());
         }
         catch (Exception ex)
@@ -120,14 +115,20 @@ static class Program
 
         try
         {
-            // نافذة التفاصيل بقت قابلة للنسخ: المستخدم بيبعت نص الخطأ كامل
-            // بدل ما يوصف الرسالة بكلامه.
-            frmErrorDetails.ShowError(
-                null,
+            var message = new StringBuilder()
+                .AppendLine("حصل خطأ غير متوقع، والبرنامج محتاج يتقفل.")
+                .AppendLine()
+                .AppendLine(exception.Message)
+                .AppendLine()
+                .AppendLine($"الخطأ اتسجل في الملف ده وابعت الملف للدعم:")
+                .AppendLine(clsLogger.CurrentLogFile)
+                .ToString();
+
+            MessageBox.Show(
+                message,
                 "خطأ غير متوقع",
-                "حصل خطأ غير متوقع. التفاصيل تحت — انسخها وابعتا للدعم مع ملف اللوج.",
-                exception,
-                source);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
         catch (Exception dialogFailure)
         {

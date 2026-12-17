@@ -37,7 +37,7 @@ namespace SabraForSpareParts.Screens
 
             BuildReceiptDatePicker();
 
-            BuildFormLayout();
+            BuildRootLayout();
 
             // مهم حتى لا يتكرر تحميل الصفحة أكثر من مرة
             this.Load += ucGoodsReceipt_Load;
@@ -48,39 +48,6 @@ namespace SabraForSpareParts.Screens
         /// الأزرار عند ٩٠٣ — يعني بعد الكارت بشريط فراغ، والشاشة أطول من محتواها.
         /// بقت حاوية واحدة: هيدر، كارت الاستلام (بيمتد)، وشريط الأزرار بارتفاعه.
         /// </summary>
-        /// <summary>
-        /// الإيصال: هيدر / بيانات الرأس (عنوان كل حقل مع حقله) / جدول الأصناف /
-        /// أزرار الحفظ ثابتة تحت.
-        /// </summary>
-        private void BuildFormLayout()
-        {
-            if (_rootLayout != null)
-                return;
-
-            // الجدول بياخد صف لوحده بدل ما يكون جوه بانل التفاصيل.
-            if (dgvPurchaseOrderDetails != null && dgvPurchaseOrderDetails.Parent != null)
-                dgvPurchaseOrderDetails.Parent.Controls.Remove(dgvPurchaseOrderDetails);
-
-            var flow = clsFormFlow.Build(sabraPanel2);
-
-            Control header = clsFormShell.HeaderControl(this, sabraPanel1);
-
-            dgvPurchaseOrderDetails.Dock = DockStyle.Fill;
-            dgvPurchaseOrderDetails.Margin = new Padding(0);
-
-            sabraPanel3.Dock = DockStyle.Fill;
-            sabraPanel3.Margin = new Padding(0);
-
-            clsFormFlow.ArrangeButtons(sabraPanel3);
-
-            _rootLayout = clsScreenRows.Build(this)
-                .AddRow(header, 0, clsScreenHeader.Height, clsScreenHeader.Height)
-                .AddRow(flow.Body, 0.3, 130, 260)
-                .Grid(dgvPurchaseOrderDetails)
-                .AddRow(sabraPanel3, 0, 64, 72)
-                .Apply();
-        }
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -98,15 +65,14 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsScreenHeader.Height + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel3.Height), 200) + clsMetrics.RowGap));
 
             Controls.Add(_rootLayout);
             _rootLayout.BringToFront();
 
-            // الهيدر القديم بيتشال وبيتبني مكانه الهيدر الموحّد (نفس الأزرار).
-            Control[] rows = { clsFormShell.HeaderControl(this, sabraPanel1), sabraPanel2, sabraPanel3 };
+            Control[] rows = { sabraPanel1, sabraPanel2, sabraPanel3 };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -121,7 +87,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -331,13 +297,8 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            // الأهلية بالمعرّف مش بالنص العربي: لو نص الحالة اتغير،
-            // طلب مقفول كان ممكن يظهر كأنه قابل للاستلام.
-            int fullyReceivedID = clsLookupCache.POStatusID(clsSystemNames.POFullyReceived);
-            int cancelledID = clsLookupCache.POStatusID(clsSystemNames.POCancelled);
-
             var openOrders = (result.Data ?? new List<PurchaseOrder>())
-                .Where(order => !IsClosedStatus(order, fullyReceivedID, cancelledID))
+                .Where(order => order.StatusName != "مستلم بالكامل" && order.StatusName != "ملغي")
                 .ToList();
 
             if (openOrders.Count == 0)
@@ -356,34 +317,10 @@ namespace SabraForSpareParts.Screens
             LoadPurchaseOrder(selected.POID);
         }
 
-        private static bool IsClosedStatus(PurchaseOrder order, int fullyReceivedID, int cancelledID)
-        {
-            if (order == null)
-                return true;
-
-            if (order.StatusID > 0 && (order.StatusID == fullyReceivedID || order.StatusID == cancelledID))
-                return true;
-
-            // احتياطي لما البيانات المرجعية ناقصة: نفس الأسماء المعتمدة في النظام.
-            return order.StatusName == clsSystemNames.POFullyReceived
-                   || order.StatusName == clsSystemNames.POCancelled;
-        }
-
         private PurchaseOrder ChoosePurchaseOrder(List<PurchaseOrder> orders)
         {
-            // حتى لو فيه طلب واحد بس، بنأكده بدل ما نختاره في السكات:
-            // الاختيار التلقائي كان ممكن يحمّل طلب مش اللي المستخدم قصده.
             if (orders.Count == 1)
-            {
-                var only = orders[0];
-
-                bool confirmed = SabraDialogs.Confirm(
-                    "استلام بضاعة",
-                    $"فيه أمر شراء واحد مفتوح: #{only.POID} — {only.SupplierName} — {only.StatusName}." +
-                    Environment.NewLine + Environment.NewLine + "تحمّله؟");
-
-                return confirmed ? only : null;
-            }
+                return orders[0];
 
             using var form = new Form
             {
@@ -679,38 +616,6 @@ namespace SabraForSpareParts.Screens
                     "تنبيه",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
-
-                return;
-            }
-
-            // إعادة تحقق من حالة الطلب قبل الحفظ: ممكن حد يكون استلمه بالكامل
-            // أو ألغاه من جهاز تاني والشاشة لسه مفتوحة على نفس البيانات.
-            var currentOrder = _purchaseOrderBusiness.GetByID(_selectedOrder.POID);
-
-            if (currentOrder == null || !currentOrder.Success || currentOrder.Data == null)
-            {
-                MessageBox.Show(
-                    "تعذر التأكد من حالة أمر الشراء، فما اتحفظش حاجة." + Environment.NewLine +
-                    (currentOrder?.Message ?? string.Empty),
-                    "حالة أمر الشراء غير مؤكدة",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-
-                return;
-            }
-
-            int fullyReceivedID = clsLookupCache.POStatusID(clsSystemNames.POFullyReceived);
-            int cancelledID = clsLookupCache.POStatusID(clsSystemNames.POCancelled);
-
-            if (IsClosedStatus(currentOrder.Data, fullyReceivedID, cancelledID))
-            {
-                MessageBox.Show(
-                    $"أمر الشراء #{currentOrder.Data.POID} حالته بقت «{currentOrder.Data.StatusName}»، فمينفعش يستلم تاني.",
-                    "أمر شراء مقفول",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-
-                LoadPurchaseOrder(currentOrder.Data.POID);
 
                 return;
             }

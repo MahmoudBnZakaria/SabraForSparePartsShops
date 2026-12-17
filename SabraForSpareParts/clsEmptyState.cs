@@ -35,9 +35,7 @@ namespace SabraForSpareParts
                 Name = LabelName,
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter,
-
-                // الرسالة بقت تعرض الحالة الحقيقية: لا بيانات / لا نتائج / جاري التحميل.
-                Text = "مفيش بيانات لعرضها.",
+                Text = "مفيش نتايج، جرّب كلمة تانية أو امسح الفلاتر.",
                 Font = clsTheme.Font(11F, FontStyle.Regular),
                 ForeColor = clsTheme.TextMuted,
                 BackColor = grid.BackgroundColor,
@@ -50,28 +48,12 @@ namespace SabraForSpareParts
             void Refresh2()
             {
                 bool empty = grid.Rows.Cast<DataGridViewRow>().All(r => r.IsNewRow);
-
-                // الرسالة بتتحدّث بعد ما الربط يخلص، مش في نص عملية التحميل.
-                if (empty)
-                {
-                    label.Text = grid.DataSource == null
-                        ? "جاري تحميل البيانات..."
-                        : "مفيش نتائج مطابقة، جرّب كلمة تانية أو امسح الفلاتر.";
-                }
-
                 label.Visible = empty;
-
-                // الرسالة بتتقصر على منطقة الصفوف فما تغطيش الهيدر.
-                if (empty && grid.ColumnHeadersVisible && grid.Rows.Count == 0)
-                    label.Padding = new Padding(0, Math.Max(0, grid.ColumnHeadersHeight), 0, 0);
             }
 
             grid.RowsAdded += (_, _) => Refresh2();
             grid.RowsRemoved += (_, _) => Refresh2();
             grid.DataSourceChanged += (_, _) => Refresh2();
-
-            // الحالة النهائية بعد ما الربط يكتمل.
-            grid.DataBindingComplete += (_, _) => Refresh2();
 
             Refresh2();
         }

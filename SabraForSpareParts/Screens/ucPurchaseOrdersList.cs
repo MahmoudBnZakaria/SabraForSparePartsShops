@@ -30,7 +30,7 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildShell();
+            BuildRootLayout();
 
             // ربط حدث التنسيق لتلوين الخلايا (الحالة والمتبقي)
             if (dgvPurchaseOrdars != null)
@@ -77,21 +77,6 @@ namespace SabraForSpareParts.Screens
         /// الشاشة كانت هيدر فوق وجدول بإحداثيات ثابتة، فبينهم فراغ ثابت
         /// والجدول مش بياخد المساحة المتاحة. بقت حاوية واحدة بصفوف.
         /// </summary>
-        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
-        private void BuildShell()
-        {
-            _shell = clsScreenShell.Build(this, dgvPurchaseOrdars);
-
-            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
-            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
-            if (_shell != null)
-                _rootLayout = _shell.ChipsHost;
-            else
-                BuildRootLayout();
-        }
-
-        private clsScreenShell _shell;
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -130,11 +115,9 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
-
-        private readonly BindingSource _poSource = new BindingSource();
 
         private void LoadPurchaseOrders()
         {
@@ -148,30 +131,9 @@ namespace SabraForSpareParts.Screens
                 return;
             }
 
-            // بنحفظ أمر الشراء المختار ونرجّعه بعد التحديث، والربط على مصدر واحد
-            // بدل ما الجدول يتبني من الأول (DataSource = null) مع كل تحميل.
-            int? selectedPOID = (dgvPurchaseOrdars.CurrentRow?.DataBoundItem as PurchaseOrder)?.POID;
-
             _purchaseOrders = result.Data ?? new List<PurchaseOrder>();
-
-            if (dgvPurchaseOrdars.DataSource != _poSource)
-                dgvPurchaseOrdars.DataSource = _poSource;
-
-            _poSource.DataSource = _purchaseOrders;
-            _poSource.ResetBindings(false);
-
-            if (selectedPOID.HasValue)
-            {
-                foreach (DataGridViewRow row in dgvPurchaseOrdars.Rows)
-                {
-                    if (row.DataBoundItem is PurchaseOrder po && po.POID == selectedPOID.Value)
-                    {
-                        row.Selected = true;
-                        break;
-                    }
-                }
-            }
-
+            dgvPurchaseOrdars.DataSource = null;
+            dgvPurchaseOrdars.DataSource = _purchaseOrders;
             lblNumberOfInvoices.Text = $"عدد أوامر الشراء: {_purchaseOrders.Count}";
         }
 
@@ -276,36 +238,12 @@ namespace SabraForSpareParts.Screens
                 lblNumberOfInvoices.Text = $"عدد أوامر الشراء: {dgvPurchaseOrdars.Rows.Count}";
         }
 
-        /// <summary>
-        /// تفاصيل أمر الشراء بتتجاب في الخلفية، فالنافذة مش بتتجمّد وقت القراءة.
-        /// </summary>
-        private async void ShowPurchaseOrder(PurchaseOrder order)
+        private void ShowPurchaseOrder(PurchaseOrder order)
         {
-            OperationResult<PurchaseOrder> result = null;
-
-            clsBusy.Begin(this);
-
-            try
+            var result = _purchaseOrderBusiness.GetByID(order.POID);
+            if (!result.Success || result.Data == null)
             {
-                result = await Task.Run(() => _purchaseOrderBusiness.GetByID(order.POID));
-            }
-            catch (Exception ex)
-            {
-                Sabra.DataLayer.clsLogger.Error(ex, "ucPurchaseOrdersList.ShowPurchaseOrder");
-            }
-            finally
-            {
-                clsBusy.End(this);
-            }
-
-            if (IsDisposed)
-                return;
-
-            if (result == null || !result.Success || result.Data == null)
-            {
-                MessageBox.Show(result?.Message ?? "تعذر تحميل تفاصيل أمر الشراء", "خطأ",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-
+                MessageBox.Show(result.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -351,13 +289,13 @@ namespace SabraForSpareParts.Screens
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
             buttons.Controls.Add(save);
             buttons.Controls.Add(cancel);
-            clsTableLayoutSafe.Place(layout, new Label { Text = $"المتبقي: {order.Remaining:N2}", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+            layout.Controls.Add(new Label { Text = $"المتبقي: {order.Remaining:N2}", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
             layout.SetColumnSpan(layout.GetControlFromPosition(0, 0), 2);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "المبلغ", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
-            clsTableLayoutSafe.Place(layout, amount, 1, 1);
-            clsTableLayoutSafe.Place(layout, new Label { Text = "طريقة الدفع", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
-            clsTableLayoutSafe.Place(layout, method, 1, 2);
-            clsTableLayoutSafe.Place(layout, buttons, 0, 3);
+            layout.Controls.Add(new Label { Text = "المبلغ", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+            layout.Controls.Add(amount, 1, 1);
+            layout.Controls.Add(new Label { Text = "طريقة الدفع", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
+            layout.Controls.Add(method, 1, 2);
+            layout.Controls.Add(buttons, 0, 3);
             layout.SetColumnSpan(buttons, 2);
             layout.RowCount = 4;
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 25));

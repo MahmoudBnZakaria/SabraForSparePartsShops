@@ -31,27 +31,10 @@ namespace SabraForSpareParts
             if (string.IsNullOrWhiteSpace(message))
                 return;
 
-            // المالك: الشاشة اللي الطلب بدأ منها، ولو اتحوّل التركيز أثناء العملية
-            // بنستخدم النافذة النشطة بدل ما الرسالة تختفي تمامًا.
             Form owner = anchor?.FindForm();
 
-            if (owner == null || owner.IsDisposed || !owner.Visible)
-            {
-                owner = Application.OpenForms
-                    .Cast<Form>()
-                    .FirstOrDefault(form => form.Visible && form.WindowState != FormWindowState.Minimized
-                                            && form.ContainsFocus)
-                    ?? Application.OpenForms.Cast<Form>()
-                        .FirstOrDefault(form => form.Visible && form.WindowState != FormWindowState.Minimized);
-            }
-
-            if (owner == null)
-            {
-                // مفيش نافذة ظاهرة: بنسجّل الرسالة بدل ما تضيع.
-                Sabra.DataLayer.clsLogger.Info("تنبيه غير معروض: " + message, "toast");
-
+            if (owner == null || !owner.Visible || owner.IsDisposed)
                 return;
-            }
 
             int width = Math.Min(Math.Max(owner.Width - 120, 280), 560);
 
@@ -74,11 +57,6 @@ namespace SabraForSpareParts
             {
                 Text = message,
                 Dock = DockStyle.Fill,
-
-                // التنبيه بيتقري من قارئ الشاشة زي أي عنصر واجهة.
-                AccessibleRole = AccessibleRole.Alert,
-                AccessibleName = "تنبيه",
-                AccessibleDescription = message,
                 ForeColor = clsTheme.Surface,
                 Font = ToastFont,
                 TextAlign = ContentAlignment.MiddleCenter,

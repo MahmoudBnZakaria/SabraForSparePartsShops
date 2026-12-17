@@ -13,9 +13,6 @@ namespace SabraForSpareParts.Screens
         // حاوية صفوف الشاشة.
         private TableLayoutPanel _rootLayout;
 
-        /// <summary>الحفظ مفتوح بس لما كل القوائم المطلوبة تكون اتحملت.</summary>
-        private bool _lookupsReady;
-
         private readonly clsInventoryBusiness _inventoryBusiness =
             new clsInventoryBusiness();
 
@@ -24,7 +21,7 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildFormLayout();
+            BuildRootLayout();
 
 
 
@@ -37,52 +34,6 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// الشاشة كانت: هيدر فوق، فورمين بإحداثيات ثابتة (١٨٠ و٥٧٠)، وشريط حفظ ملزوق تحت. بقت حاوية بصفوف ومساحة مرنة بين الفورم وشريط الحفظ.
         /// </summary>
-        /// <summary>
-        /// النموذج: هيدر / جسم بيسكرول (عنوان كل حقل مع حقله، ١-٢-٣ أعمدة) /
-        /// أزرار الحفظ ثابتة تحت.
-        /// </summary>
-        private void BuildFormLayout()
-        {
-            if (_rootLayout != null)
-                return;
-
-            var flow = clsFormFlow.Build(sabraPanel1, sabraPanel2);
-
-            Control header = clsFormShell.HeaderControl(this, spnlTopPanel);
-
-            spnSave.Dock = DockStyle.Fill;
-            spnSave.Margin = new Padding(0);
-
-            // زرار الإلغاء اسمه في المصمم «مسح» زي زرار «مسح النموذج» بالظبط —
-            // الاتنين كانوا بيلبسوا على بعض. اسمه بقى «إلغاء» زي وظيفته.
-            if (stbnCancel != null)
-                stbnCancel.Text = "إلغاء";
-
-            // أزرار النموذج كلها في شريط واحد تحت: «مسح النموذج» وأي زرار
-            // كان جوه بانلات الحقول (كان بيطلع مستطيل أزرق ممدود).
-            if (sbtnClearForm != null)
-            {
-                sbtnClearForm.Parent?.Controls.Remove(sbtnClearForm);
-                spnSave.Controls.Add(sbtnClearForm);
-            }
-
-            foreach (Control action in clsFormFlow.ActionButtons)
-            {
-                action.Parent?.Controls.Remove(action);
-                spnSave.Controls.Add(action);
-            }
-
-            clsFormFlow.ActionButtons.Clear();
-
-            clsFormFlow.ArrangeButtons(spnSave);
-
-            _rootLayout = clsScreenRows.Build(this)
-                .AddRow(header, 0, clsScreenHeader.Height, clsScreenHeader.Height)
-                .Grid(flow.Body)
-                .AddRow(spnSave, 0, 64, 72)
-                .Apply();
-        }
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -100,7 +51,7 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsScreenHeader.Height + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, spnlTopPanel.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel2.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
@@ -108,8 +59,7 @@ namespace SabraForSpareParts.Screens
             Controls.Add(_rootLayout);
             _rootLayout.BringToFront();
 
-            // الهيدر القديم بيتشال وبيتبني مكانه الهيدر الموحّد (نفس الأزرار).
-            Control[] rows = { clsFormShell.HeaderControl(this, spnlTopPanel), sabraPanel1, sabraPanel2, null, spnSave };
+            Control[] rows = { spnlTopPanel, sabraPanel1, sabraPanel2, null, spnSave };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -124,7 +74,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -170,123 +120,148 @@ namespace SabraForSpareParts.Screens
         }
 
 
-        /// <summary>
-        /// القوائم الأربعة (مورد/تصنيف/ماركة/وحدة) بتتجاب مع بعض في الخلفية،
-        /// والشاشة بتفضل مستجيبة. أي فشل بيتجمع في رسالة واحدة بدل أربع رسائل،
-        /// والحفظ بيتقفل لحد ما القوائم تبقى جاهزة.
-        /// </summary>
-        private async void LoadLookups()
+        private void LoadLookups()
         {
-            var errors = new List<string>();
+            LoadSuppliers();
+            LoadCategories();
+            LoadBrands();
+            LoadUnits();
+        }
 
-            clsBusy.Begin(this);
 
+        private void LoadSuppliers()
+        {
             try
             {
-                var supplierBusiness = new clsSupplierBusiness();
+                // لازم نستخدم Business الخاص بالموردين
+                var business = new clsSupplierBusiness();
 
-                var suppliersTask = Task.Run(() => supplierBusiness.GetAll());
-                var categoriesTask = Task.Run(() => _inventoryBusiness.GetCategories());
-                var brandsTask = Task.Run(() => _inventoryBusiness.GetBrands());
-                var unitsTask = Task.Run(() => _inventoryBusiness.GetUnits());
+                var result = business.GetAll();
 
-                await Task.WhenAll(suppliersTask, categoriesTask, brandsTask, unitsTask);
+                if (!result.Success)
+                {
+                    MessageBox.Show(
+                        result.Message,
+                        "خطأ",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
 
-                BindLookup(scbxSupplier, suppliersTask.Result, "SupplierName", "SupplierID",
-                    "الموردين", errors);
+                    return;
+                }
 
-                BindLookup(scbxClassification, categoriesTask.Result, "CategoryName", "CategoryID",
-                    "التصنيفات", errors);
-
-                BindLookup(scbxBrand, brandsTask.Result, "BrandName", "BrandID",
-                    "الماركات", errors);
-
-                BindLookup(scbxUnitOfSale, unitsTask.Result, "UnitName", "UnitID",
-                    "وحدات البيع", errors);
+                scbxSupplier.DataSource = result.Data;
+                scbxSupplier.DisplayMember = "SupplierName";
+                scbxSupplier.ValueMember = "SupplierID";
+                scbxSupplier.SelectedIndex = -1;
             }
             catch (Exception ex)
             {
-                errors.Add("تحميل القوائم: " + ex.Message);
+                MessageBox.Show(
+                    $"حدث خطأ أثناء تحميل الموردين:\n{ex.Message}",
+                    "خطأ",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
-            finally
+        }
+
+
+        private void LoadCategories()
+        {
+            try
             {
-                clsBusy.End(this);
+                var result = _inventoryBusiness.GetCategories();
+
+                if (!result.Success)
+                {
+                    MessageBox.Show(
+                        result.Message,
+                        "خطأ",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+
+                    return;
+                }
+
+                scbxClassification.DataSource = result.Data;
+                scbxClassification.DisplayMember = "CategoryName";
+                scbxClassification.ValueMember = "CategoryID";
+                scbxClassification.SelectedIndex = -1;
             }
-
-            _lookupsReady = errors.Count == 0;
-
-            SetSaveEnabled(_lookupsReady);
-
-            if (errors.Count > 0)
+            catch (Exception ex)
             {
                 MessageBox.Show(
-                    "بعض القوائم مش قادرة تتحمل، والحفظ متوقف لحد ما تتحمل كلها:"
-                    + Environment.NewLine + Environment.NewLine
-                    + string.Join(Environment.NewLine, errors),
-                    "القوائم مش جاهزة",
+                    $"حدث خطأ أثناء تحميل التصنيفات:\n{ex.Message}",
+                    "خطأ",
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                    MessageBoxIcon.Error);
             }
         }
 
-        private void BindLookup<T>(
-            SabraComboBox combo,
-            OperationResult<List<T>> result,
-            string displayMember,
-            string valueMember,
-            string label,
-            List<string> errors)
-        {
-            if (combo == null)
-                return;
 
-            if (result == null || !result.Success)
+        private void LoadBrands()
+        {
+            try
             {
-                errors.Add($"{label}: {result?.Message ?? "تعذر التحميل"}");
-                return;
+                var result = _inventoryBusiness.GetBrands();
+
+                if (!result.Success)
+                {
+                    MessageBox.Show(
+                        result.Message,
+                        "خطأ",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+
+                    return;
+                }
+
+                scbxBrand.DataSource = result.Data;
+                scbxBrand.DisplayMember = "BrandName";
+                scbxBrand.ValueMember = "BrandID";
+                scbxBrand.SelectedIndex = -1;
             }
-
-            combo.DataSource = result.Data;
-            combo.DisplayMember = displayMember;
-            combo.ValueMember = valueMember;
-            combo.SelectedIndex = -1;
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"حدث خطأ أثناء تحميل الماركات:\n{ex.Message}",
+                    "خطأ",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
-        /// <summary>إعادة تحميل الماركات بعد إضافة ماركة من النافذة الفرعية، من غير ما تعطّل الشاشة.</summary>
-        private async void ReloadBrands()
+
+        private void LoadUnits()
         {
-            var result = await Task.Run(() => _inventoryBusiness.GetBrands());
+            try
+            {
+                var result = _inventoryBusiness.GetUnits();
 
-            var errors = new List<string>();
+                if (!result.Success)
+                {
+                    MessageBox.Show(
+                        result.Message,
+                        "خطأ",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
 
-            BindLookup(scbxBrand, result, "BrandName", "BrandID", "الماركات", errors);
+                    return;
+                }
 
-            if (errors.Count > 0)
-                SabraToast.Warning(this, errors[0]);
+                scbxUnitOfSale.DataSource = result.Data;
+                scbxUnitOfSale.DisplayMember = "UnitName";
+                scbxUnitOfSale.ValueMember = "UnitID";
+                scbxUnitOfSale.SelectedIndex = -1;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"حدث خطأ أثناء تحميل وحدات البيع:\n{ex.Message}",
+                    "خطأ",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
-
-        /// <summary>إعادة تحميل التصنيفات بعد إضافة تصنيف من النافذة الفرعية.</summary>
-        private async void ReloadCategories()
-        {
-            var result = await Task.Run(() => _inventoryBusiness.GetCategories());
-
-            var errors = new List<string>();
-
-            BindLookup(scbxClassification, result, "CategoryName", "CategoryID", "التصنيفات", errors);
-
-            if (errors.Count > 0)
-                SabraToast.Warning(this, errors[0]);
-        }
-
-        private void SetSaveEnabled(bool enabled)
-        {
-            if (sbtnSave != null)
-                sbtnSave.Enabled = enabled;
-
-            if (sbtnSaveAndAdd != null)
-                sbtnSaveAndAdd.Enabled = enabled;
-        }
-
 
 
 
@@ -423,13 +398,6 @@ namespace SabraForSpareParts.Screens
 
         private void SavePart(bool clearAfterSave)
         {
-            if (!_lookupsReady)
-            {
-                SabraToast.Warning(this, "القوائم لسه بتحمل، استنى لحظة وجرب تاني.");
-
-                return;
-            }
-
             string ErrorMessage = "";
             try
             {
@@ -573,7 +541,7 @@ namespace SabraForSpareParts.Screens
 
                 if (frm.ShowDialog() == DialogResult.OK)
                 {
-                    ReloadBrands();
+                    LoadBrands();
                 }
             }
         }
@@ -628,7 +596,7 @@ namespace SabraForSpareParts.Screens
 
                 if (frm.ShowDialog() == DialogResult.OK)
                 {
-                    ReloadCategories();
+                    LoadCategories();
                 }
             }
         }

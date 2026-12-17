@@ -199,8 +199,9 @@ namespace SabraForSpareParts.Screens
             MouseEnter += Card_MouseEnter;
             MouseLeave += Card_MouseLeave;
 
-            // ربط واحد بس للـhover على الصورة: كان مربوط مرتين، فالحدث بيتنفذ مرتين
-            // وبيبطّأ التنقل بين الكروت من غير أي فايدة.
+            fwPbxUserAvatar.MouseEnter += Child_MouseEnter;
+            fwPbxUserAvatar.MouseLeave += Child_MouseLeave;
+
             fwPbxUserAvatar.MouseEnter += Child_MouseEnter;
             fwPbxUserAvatar.MouseLeave += Child_MouseLeave;
 

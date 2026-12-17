@@ -58,54 +58,26 @@ namespace SabraForSpareParts
 
             _attached.Add(grid);
 
-            ContextMenuStrip menu = EnsureMenu(grid);
+            ContextMenuStrip menu = grid.ContextMenuStrip;
 
-            if (menu.Items.Count > 0)
-                menu.Items.Add(new ToolStripSeparator());
-
-            var copySelected = new ToolStripMenuItem("نسخ الصفوف المحددة")
+            if (menu == null)
             {
-                Image = clsMenuIcons.Copy
-            };
+                menu = new ContextMenuStrip { RightToLeft = RightToLeft.Yes };
+                grid.ContextMenuStrip = menu;
+            }
+            else if (menu.Items.Count > 0)
+            {
+                menu.Items.Add(new ToolStripSeparator());
+            }
 
+            var copySelected = new ToolStripMenuItem("نسخ الصفوف المحددة");
             copySelected.Click += (_, _) => CopySelected(grid);
 
-            var copyAll = new ToolStripMenuItem("نسخ الكل")
-            {
-                Image = clsMenuIcons.CopyAll
-            };
-
+            var copyAll = new ToolStripMenuItem("نسخ الكل");
             copyAll.Click += (_, _) => CopyAll(grid);
-
-            var refresh = new ToolStripMenuItem("تحديث")
-            {
-                Image = clsMenuIcons.Refresh
-            };
-
-            refresh.Click += (_, _) =>
-                clsScreenActions.Refresh(grid.FindForm() ?? (Control)grid);
 
             menu.Items.Add(copySelected);
             menu.Items.Add(copyAll);
-            menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(refresh);
-        }
-
-        /// <summary>
-        /// كل الجريدات بتاخد نفس قايمة الكليك يمين الموحّدة (أيقونات، فواصل، RTL،
-        /// hover واضح). لو الجدول عنده قايمة من الديزاينر بنستخدمها زي ما هي
-        /// ونضيف عليها، عشان أي إجراء متعرّف عليها مايضيعش.
-        /// </summary>
-        internal static ContextMenuStrip EnsureMenu(DataGridView grid)
-        {
-            if (grid.ContextMenuStrip != null)
-                return grid.ContextMenuStrip;
-
-            var menu = new SabraForSpareParts.Controls.SabraContextMenu();
-
-            grid.ContextMenuStrip = menu;
-
-            return menu;
         }
 
         #endregion
@@ -146,19 +118,6 @@ namespace SabraForSpareParts
 
         public static void CopyAll(DataGridView grid)
         {
-            // جدول أكبر من الحد: بنقول للمستخدم يصدّر بدل ما نبني نص ضخم على الواجهة.
-            if (grid != null && grid.Rows.Count > MaxRowsForCopyAll)
-            {
-                MessageBox.Show(
-                    $"الجدول فيه {grid.Rows.Count:N0} صف، والنسخ الكامل بيتقصر على {MaxRowsForCopyAll:N0} صف. " +
-                    "استخدم «تصدير إلى Excel» للنتائج الكبيرة، أو حدد الصفوف المطلوبة وانسخها.",
-                    "نسخ الكل",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-
-                return;
-            }
-
             List<DataGridViewRow> rows = AllRows(grid);
 
             if (rows.Count == 0)

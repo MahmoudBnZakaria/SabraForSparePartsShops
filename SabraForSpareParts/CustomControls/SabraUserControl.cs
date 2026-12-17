@@ -11,10 +11,6 @@ namespace SabraForSpareParts
 
     public class SabraUserControl : UserControl
     {
-        // آخر انحناء/حجم اتبنت ليهم المنطقة، عشان ما نعيدش بناءها في كل رسم.
-        private int _appliedRegionRadius = -1;
-        private Size _appliedRegionSize = Size.Empty;
-
         #region Fields
 
         private int borderRadius = 0;
@@ -66,10 +62,6 @@ namespace SabraForSpareParts
 
         public SabraUserControl()
         {
-            // أداة تشخيص التخطيط: بتشتغل بس مع SABRA_LAYOUT_DIAG=1 وبتكتب تقرير
-            // لكل شاشة (كنترول خارج الحدود أو نص مقصوص).
-            clsLayoutDiag.Attach(this);
-
             SetStyle(
                 ControlStyles.UserPaint |
                 ControlStyles.AllPaintingInWmPaint |
@@ -103,8 +95,7 @@ namespace SabraForSpareParts
             // فيها سكرول أفقي ورأسي على أي لابتوب 1366×768 حتى لو المحتوى أصغر.
             // سايبينه فاضي عشان منطقة السكرول تتحدد من حجم الكنترولز الفعلي.
             AutoScrollMinSize = Size.Empty;
-            // كان ٩٠٠×٦٠٠ وده اللي كان بيخلي الشاشة تخرج برة الفورم على ٨٠٠×٦٠٠.
-            MinimumSize = new Size(760, 560);
+            MinimumSize = new Size(900, 600);
 
             // رجعنا للمقاس التصميمي: لما خليتها Dock=Fill المحتوى المرسوم بإحداثيات
             // مطلقة اتقصّ، لأن الحاوية بقت أضيق من لوحة التصميم.
@@ -153,13 +144,6 @@ namespace SabraForSpareParts
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            // OnPaint ممنوع يرمي استثناء: لو الرسم المخصص فشل نسيب الرسم الافتراضي.
-            try { PaintCore(e); }
-            catch (Exception) { }
-        }
-
-        private void PaintCore(PaintEventArgs e)
-        {
             base.OnPaint(e);
 
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -173,17 +157,7 @@ namespace SabraForSpareParts
 
             using GraphicsPath path = GetPath(rect, borderRadius);
 
-            // بناء المنطقة في كل رسم كان بيسيب Region قديمة معلّقة؛
-            // بنقارن الأول وبنستبدل مع Dispose.
-            if (_appliedRegionRadius != borderRadius || _appliedRegionSize != ClientSize)
-            {
-                Region previous = Region;
-                Region = new Region(path);
-                previous?.Dispose();
-
-                _appliedRegionRadius = borderRadius;
-                _appliedRegionSize = ClientSize;
-            }
+            Region = new Region(path);
 
             if (borderSize > 0)
             {
@@ -198,13 +172,6 @@ namespace SabraForSpareParts
         private GraphicsPath GetPath(Rectangle rect, float radius)
         {
             GraphicsPath path = new();
-            if (rect.Width < 2 || rect.Height < 2)
-            {
-                path.AddRectangle(new Rectangle(rect.X, rect.Y, Math.Max(1, rect.Width), Math.Max(1, rect.Height)));
-                return path;
-            }
-            radius = Math.Max(1, Math.Min(radius, Math.Min(rect.Width, rect.Height) / 2));
-
 
             float curve = radius * 2;
 
@@ -269,13 +236,7 @@ namespace SabraForSpareParts
                     }
                 }
 
-                // مش بنسجل قياسات كل شاشة بتفتح — اللوج كان بيتملى سطور تخطيط
-                // مالهاش لزمة في الاستخدام العادي. بنكتب تحذير بس لما يكون
-                // فعلاً فيه كنترول خارج حدود الشاشة، لأن ده اللي بيتشخص بيه.
-                if (maxRight <= ClientSize.Width && maxBottom <= ClientSize.Height)
-                    return;
-
-                Sabra.DataLayer.clsLogger.Warning(
+                Sabra.DataLayer.clsLogger.Info(
                     $"تخطيط {GetType().Name}: مساحة {ClientSize.Width}x{ClientSize.Height} — " +
                     $"أقصى يمين {maxRight} ({widest}) — أقصى أسفل {maxBottom} ({lowest})",
                     "layout");

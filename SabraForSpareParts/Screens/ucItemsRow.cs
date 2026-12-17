@@ -28,14 +28,6 @@ namespace SabraForSpareParts.Screens
             this.Click += Row_Click;
             lblItem.Click += Row_Click;
             lblNumberOfSelledUnites.Click += Row_Click;
-
-            // الصف كان بيتفتح بالماوس بس. بقى TabStop وبيرد على Enter/Space
-            // زي أي زرار، فالوصول لتفاصيل الصنف مش محتاج ماوس.
-            this.TabStop = true;
-            this.KeyDown += Row_KeyDown;
-
-            this.GotFocus += (_, _) => this.BackColor = HoverBackColor;
-            this.LostFocus += (_, _) => this.BackColor = NormalBackColor;
         }
 
         #region Properties
@@ -129,16 +121,6 @@ namespace SabraForSpareParts.Screens
         }
 
         #endregion
-
-        private void Row_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode != Keys.Enter && e.KeyCode != Keys.Space)
-                return;
-
-            e.SuppressKeyPress = true;
-
-            RowClicked?.Invoke(this, EventArgs.Empty);
-        }
 
         #region Hover
 

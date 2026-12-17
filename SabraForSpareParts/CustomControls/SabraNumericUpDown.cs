@@ -41,8 +41,7 @@ namespace SabraForSpareParts
 
         public SabraNumericUpDown()
         {
-            // خط الثيم بدل Segoe UI ثابت، عشان الأرقام تبقى بنفس خط باقي الحقول العربية.
-            this.Font = clsTheme.Font(10.5F, FontStyle.Regular);
+            this.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
             this.ForeColor = clsTheme.TextBody;
             this.BackColor = clsTheme.Surface;
         }
@@ -75,10 +74,7 @@ namespace SabraForSpareParts
                 using (Graphics g = Graphics.FromHwnd(this.Handle))
                 {
                     g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                    // في وضع التباين العالي بنستخدم ألوان النظام بدل ألوان الثيم.
-                    Color currentBorder = SystemInformation.HighContrast
-                        ? SystemColors.WindowText
-                        : (_isFocused ? _borderFocusColor : _borderColor);
+                    Color currentBorder = _isFocused ? _borderFocusColor : _borderColor;
 
                     using (Pen pen = new Pen(currentBorder, 1.5f))
                     {

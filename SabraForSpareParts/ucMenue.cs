@@ -22,17 +22,6 @@ namespace SabraForSpareParts
         /// <summary>
         /// بتخفي أزرار الشاشات اللي مش مطابقة لكلمة البحث، والعناوين اللي مبقى تحتها حاجة ظاهرة.
         /// </summary>
-        /// <summary>ارتفاع يكفي النص الحالي للّيبل، بحد أدنى الارتفاع المعتاد.</summary>
-        private static int TextHeightFor(Label label, int minimum)
-        {
-            if (label == null || string.IsNullOrEmpty(label.Text))
-                return minimum;
-
-            int measured = TextRenderer.MeasureText(label.Text, label.Font).Height + 8;
-
-            return Math.Max(minimum, measured);
-        }
-
         private void FilterMenu(string term, TableLayoutPanel table)
         {
             if (table == null)
@@ -203,23 +192,13 @@ namespace SabraForSpareParts
 
                 control.Dock = DockStyle.Fill;
                 control.Margin = isHeader
-                    ? new Padding(12, 14, 12, 4)
+                    ? new Padding(12, 16, 12, 6)
                     : new Padding(8, 3, 8, 3);
 
-                // الارتفاع بقى من محتوى العنصر مش رقم ثابت: النص الطويل أو
-                // الخط الأكبر على شاشة عالية الـDPI كان بيتقص جوه ٢٨/٤٤.
-                if (control is Label label)
-                {
-                    label.AutoSize = false;
-                    label.Height = TextHeightFor(label, isHeader ? 28 : 40);
-                }
-                else
-                {
-                    control.Height = isHeader ? 28 : 40;
-                }
+                control.Height = isHeader ? 28 : 44;
 
                 table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-                clsTableLayoutSafe.Place(table, control, 0, row);
+                table.Controls.Add(control, 0, row);
 
                 row++;
             }
@@ -283,8 +262,8 @@ namespace SabraForSpareParts
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
 
-            clsTableLayoutSafe.Place(root, scroll, 0, 0);
-            clsTableLayoutSafe.Place(root, footer, 0, 1);
+            root.Controls.Add(scroll, 0, 0);
+            root.Controls.Add(footer, 0, 1);
 
             Controls.Add(root);
         }

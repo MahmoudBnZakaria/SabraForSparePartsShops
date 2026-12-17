@@ -104,22 +104,8 @@ namespace SabraForSpareParts.Screens
                 sabraPanel3.Layout += (_, _) => EnsureGridStartsBelowInputRow();
 
             // الهيدر فوق وبعده الكروت بالترتيب، كله Dock مش إحداثيات.
-            // الجدول بياخد صف لوحده، والحقول بتترتب في فلو (عنوان + حقل في خلية).
-            if (dgvPurchaseOrderDetails != null && dgvPurchaseOrderDetails.Parent != null)
-                dgvPurchaseOrderDetails.Parent.Controls.Remove(dgvPurchaseOrderDetails);
-
-            var orderFlow = clsFormFlow.Build(sabraPanel1, sabraPanel3, pnlNotesPanel, spnlLastPanel);
-
-            Control orderHeader = clsFormShell.HeaderControl(this, sabraPanel2);
-
-            dgvPurchaseOrderDetails.Dock = DockStyle.Fill;
-            dgvPurchaseOrderDetails.Margin = new Padding(0);
-
-            TableLayoutPanel root = clsScreenRows.Build(this)
-                .AddRow(orderHeader, 0, clsScreenHeader.Height, clsScreenHeader.Height)
-                .AddRow(orderFlow.Body, 0.35, 170, 320)
-                .Grid(dgvPurchaseOrderDetails)
-                .Apply();
+            clsScreenLayout.StackScrollable(this, sabraPanel2,
+                sabraPanel1, sabraPanel3, pnlNotesPanel, spnlLastPanel);
 
             ConfigureScreen();
 
@@ -779,45 +765,30 @@ namespace SabraForSpareParts.Screens
         }
 
 
-        /// <summary>
-        /// كتالوج الأصناف بيتحمّل في الخلفية، فالشاشة بتفتح على طول.
-        /// والاقتراحات بتيجي من السيرفر بحد أقصى ٢٠ نتيجة بترتيب ثابت،
-        /// مش بعد ما كل المطابقات ترجع للذاكرة.
-        /// </summary>
-        private async void LoadPartsCatalog()
+        private void LoadPartsCatalog()
         {
-            // اقتراحات أسماء القطع من الداتابيز (قايمة مرسومة بشكل البرنامج).
-            if (stbxAddPart != null)
-            {
-                clsSuggestPopup.Attach(
-                    stbxAddPart,
-                    text => (_inventoryBusiness.SearchPaged(keyword: text, pageNumber: 1, pageSize: 20).Data.Items
-                                ?? new List<InventoryItem>())
-                        .Select(p => p.PartName)
-                        .Where(name => !string.IsNullOrWhiteSpace(name)));
-            }
-
-            OperationResult<List<InventoryItem>> result = null;
-
-            try
-            {
-                result = await Task.Run(() => _inventoryBusiness.GetAll());
-            }
-            catch (Exception ex)
-            {
-                Sabra.DataLayer.clsLogger.Error(ex, "ucNewPurchaseOrder.LoadPartsCatalog");
-            }
-
-            if (result == null || !result.Success)
+            var result = _inventoryBusiness.GetAll();
+            if (!result.Success)
             {
                 _partsCatalog.Clear();
-
-                SabraToast.Warning(this, "تعذر تحميل الأصناف: " + (result?.Message ?? "خطأ غير معروف"));
-
+                MessageBox.Show(result.Message, "تعذر تحميل الأصناف",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             _partsCatalog = result.Data ?? new List<InventoryItem>();
+
+            // اقتراحات أسماء القطع من الداتابيز (قايمة مرسومة بشكل البرنامج).
+            if (stbxAddPart != null)
+            {
+                // البحث في الداتابيز (أول ٢٠ نتيجة) بدل فلترة الكتالوج كله في الذاكرة.
+                clsSuggestPopup.Attach(
+                    stbxAddPart,
+                    text => (_inventoryBusiness.Search(text).Data ?? new List<InventoryItem>())
+                        .Select(p => p.PartName)
+                        .Where(name => !string.IsNullOrWhiteSpace(name))
+                        .Take(20));
+            }
         }
 
         private InventoryItem PromptUserToChoosePart(
@@ -1073,31 +1044,14 @@ namespace SabraForSpareParts.Screens
 
         #region Supplier
 
-        /// <summary>
-        /// قايمة الموردين بتتجاب في الخلفية كمان، ففتح الشاشة مش بيستنى الداتابيز.
-        /// </summary>
-        private async void SetupSupplierComboBox()
+        private void SetupSupplierComboBox()
         {
-            OperationResult<List<Supplier>> result = null;
-
-            try
-            {
-                result = await Task.Run(() => _supplierBusiness.GetAll());
-            }
-            catch (Exception ex)
-            {
-                Sabra.DataLayer.clsLogger.Error(ex, "ucNewPurchaseOrder.SetupSupplierComboBox");
-            }
-
-            if (IsDisposed)
-                return;
-
-            if (result == null || !result.Success)
+            var result = _supplierBusiness.GetAll();
+            if (!result.Success)
             {
                 scbxSupplier.DataSource = null;
-
-                SabraToast.Warning(this, "تعذر تحميل الموردين: " + (result?.Message ?? "خطأ غير معروف"));
-
+                MessageBox.Show(result.Message, "تعذر تحميل الموردين",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 

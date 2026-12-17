@@ -52,27 +52,15 @@ namespace SabraForSpareParts
         protected override void OnResize(EventArgs eventargs)
         {
             base.OnResize(eventargs);
-
-            // قبل كده كان بيقص قيمة الانحناء نفسها على ارتفاع اللحظة دي،
-            // فبعد أي تصغير الحواف تفضل صغيرة للأبد. دلوقتي القص بيحصل في الرسم بس.
+            if (borderRadius > this.Height)
+                borderRadius = this.Height;
             this.Invalidate();
         }
-
-        /// <summary>نصف قطر الانحناء الفعلي للرسم (من غير ما نغيّر القيمة المحفوظة).</summary>
-        private int EffectiveRadius =>
-            borderRadius > Height ? Math.Max(0, Height) : borderRadius;
 
         // --- رسم الشكل الدائري للكونتينر ---
         private GraphicsPath GetFigurePath(Rectangle rect, int radius)
         {
             GraphicsPath path = new GraphicsPath();
-            if (rect.Width < 2 || rect.Height < 2)
-            {
-                path.AddRectangle(new Rectangle(rect.X, rect.Y, Math.Max(1, rect.Width), Math.Max(1, rect.Height)));
-                return path;
-            }
-            radius = Math.Max(1, Math.Min(radius, Math.Min(rect.Width, rect.Height) / 2));
-
             float curveSize = radius * 2F;
 
             path.StartFigure();
@@ -86,13 +74,6 @@ namespace SabraForSpareParts
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            // OnPaint ممنوع يرمي استثناء: لو الرسم المخصص فشل نسيب الرسم الافتراضي.
-            try { PaintCore(e); }
-            catch (Exception) { }
-        }
-
-        private void PaintCore(PaintEventArgs e)
-        {
             base.OnPaint(e);
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
@@ -102,23 +83,18 @@ namespace SabraForSpareParts
             if (borderSize > 0)
                 smoothSize = borderSize;
 
-            int radius = EffectiveRadius;
-
-            if (radius > 2)
+            if (borderRadius > 2)
             {
-                using (GraphicsPath pathSurface = GetFigurePath(rectSurface, radius))
-                using (GraphicsPath pathBorder = GetFigurePath(rectBorder, radius - borderSize))
+                using (GraphicsPath pathSurface = GetFigurePath(rectSurface, borderRadius))
+                using (GraphicsPath pathBorder = GetFigurePath(rectBorder, borderRadius - borderSize))
                 {
                     Color parentColor = this.Parent != null ? this.Parent.BackColor : this.BackColor;
 
                     using (Pen penSurface = new Pen(parentColor, smoothSize))
                     using (Pen penBorder = new Pen(borderColor, borderSize))
                     {
-                        // قص الحواف عشان تكون دائرية — المنطقة القديمة بتتعمل Dispose
-                        // بدل ما تتساب معلّقة مع كل رسم.
-                        Region previous = this.Region;
+                        // قص الحواف عشان تكون دائرية
                         this.Region = new Region(pathSurface);
-                        previous?.Dispose();
 
                         // رسم الحواف الخارجية
                         e.Graphics.DrawPath(penSurface, pathSurface);

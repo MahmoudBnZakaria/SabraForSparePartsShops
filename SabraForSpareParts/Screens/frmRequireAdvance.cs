@@ -58,8 +58,8 @@ namespace SabraForSpareParts.Screens
 
             Size = new Size(400, 300);
 
-            // مقاس مرن بحدود الشاشة بدل نافذة ثابتة بتقص النص الطويل.
-            clsDialogLayout.MakeResizable(this);
+            FormBorderStyle =
+                FormBorderStyle.FixedDialog;
 
             MaximizeBox = false;
             MinimizeBox = false;
@@ -217,30 +217,18 @@ namespace SabraForSpareParts.Screens
         // Load Employees
         // =========================
 
-        private async void LoadEmployees()
+        private void LoadEmployees()
         {
-            OperationResult<List<Employee>> result = null;
+            var result =
+                _employeeBusiness.GetAll();
 
-            try
+            if (!result.Success)
             {
-                // القايمة بتتجاب في الخلفية فالنافذة بتفتح على طول،
-                // والزرار بيتقفل لحد ما الموظفين يجهزوا.
-                cmbEmployee.Enabled = false;
-
-                result = await Task.Run(() => _employeeBusiness.GetAll());
-            }
-            catch (Exception ex)
-            {
-                Sabra.DataLayer.clsLogger.Error(ex, "frmRequireAdvance.LoadEmployees");
-            }
-
-            if (IsDisposed)
-                return;
-
-            if (result == null || !result.Success)
-            {
-                SabraToast.Warning(this,
-                    "تعذر تحميل الموظفين: " + (result?.Message ?? "خطأ غير معروف"));
+                MessageBox.Show(
+                    result.Message,
+                    "خطأ",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
 
                 return;
             }
@@ -286,8 +274,6 @@ namespace SabraForSpareParts.Screens
 
             cmbEmployee.ValueMember =
                 "EmployeeID";
-
-            cmbEmployee.Enabled = true;
         }
 
 

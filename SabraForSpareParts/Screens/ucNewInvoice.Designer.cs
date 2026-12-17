@@ -385,8 +385,8 @@
             // scbxBrand
             // 
             scbxBrand.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            scbxBrand.BackColor = Color.White;
-            scbxBrand.DrawMode = DrawMode.Normal;
+            scbxBrand.BackColor = clsTheme.SurfaceSoft;
+            scbxBrand.DrawMode = DrawMode.OwnerDrawFixed;
             scbxBrand.DropDownStyle = ComboBoxStyle.DropDownList;
             scbxBrand.FlatStyle = FlatStyle.Flat;
             scbxBrand.Font = clsTheme.Font(10F);

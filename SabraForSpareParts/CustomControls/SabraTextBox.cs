@@ -625,51 +625,10 @@ namespace SabraForSpareParts
         // Placeholder
         // ==============================
 
-        /// <summary>الـplaceholder كـcue banner حقيقي على الحقل بدل تبديل نصه الداخلي.</summary>
-        private bool _cueBannerActive;
-
-        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
-        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
-
-        private const int EM_SETCUEBANNER = 0x1501;
-
-        private void TryApplyCueBanner()
-        {
-            if (textBox1 == null || _cueBannerActive)
-                return;
-
-            // الـcue banner بيشتغل على حقل سطر واحد بس ومش على الباسورد.
-            if (textBox1.Multiline || isPassword || string.IsNullOrWhiteSpace(placeholderText))
-                return;
-
-            if (!textBox1.IsHandleCreated)
-                return;
-
-            try
-            {
-                SendMessage(textBox1.Handle, EM_SETCUEBANNER, (IntPtr)1, placeholderText);
-                _cueBannerActive = true;
-            }
-            catch (Exception ex)
-            {
-                Sabra.DataLayer.clsLogger.Warning(
-                    "تعذر ضبط الـcue banner: " + ex.Message, "ui");
-            }
-        }
-
         private void SetPlaceholder()
         {
             if (textBox1 == null)
                 return;
-
-            // لو الحقل بيعرض الـcue banner، النص الداخلي بيفضل فاضي والقيمة بتتقري صح.
-            TryApplyCueBanner();
-
-            if (_cueBannerActive)
-            {
-                isPlaceholder = false;
-                return;
-            }
 
             if (
                 string.IsNullOrWhiteSpace(textBox1.Text) &&

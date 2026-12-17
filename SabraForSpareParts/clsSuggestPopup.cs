@@ -155,13 +155,7 @@ namespace SabraForSpareParts
             _list.SelectedIndex = index;
         }
 
-        /// <summary>رقم آخر طلب اقتراحات — أي رد من طلب أقدم بيتجاهل.</summary>
-        private int _suggestGeneration;
-
-        /// <summary>أقصى عدد اقتراحات بيتعرض (المصدر نفسه بقى محدود، وده سقف تاني).</summary>
-        private const int MaxSuggestions = 20;
-
-        private async void Suggest()
+        private void Suggest()
         {
             // لو المستخدم ساب الخانة خلاص، مفيش داعي نبحث ولا نعرض.
             if (!_box.Focused)
@@ -178,33 +172,10 @@ namespace SabraForSpareParts
                 return;
             }
 
-            int generation = ++_suggestGeneration;
-
-            // الاستعلام بيروح لخيط خلفي: قبل كده كان بيشتغل على خيط الواجهة
-            // والكتابة كانت بتتلخبط لما البحث ياخد وقت.
-            List<string> all;
-
-            try
-            {
-                all = await Task.Run(() => _provider(text)?
-                    .Where(item => !string.IsNullOrWhiteSpace(item))
-                    .Distinct()
-                    .Take(MaxSuggestions)
-                    .ToList() ?? new List<string>());
-            }
-            catch (Exception ex)
-            {
-                Sabra.DataLayer.clsLogger.Warning(
-                    "تعذر تحميل الاقتراحات: " + ex.Message, "suggest");
-
-                Hide();
-
-                return;
-            }
-
-            // رد قديم أو الحقل اتقفل: بنتجاهل النتيجة.
-            if (generation != _suggestGeneration || _box.IsDisposed || !_box.Focused)
-                return;
+            var all = _provider(text)?
+                .Where(item => !string.IsNullOrWhiteSpace(item))
+                .Distinct()
+                .ToList() ?? new List<string>();
 
             // اللي بيبدأ بكلمة البحث الأول، وبعده اللي فيه الكلمة في النص.
             var matches = all

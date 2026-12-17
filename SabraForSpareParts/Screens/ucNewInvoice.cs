@@ -196,7 +196,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
 
             Controls.Remove(dgvInvoice);
@@ -219,10 +219,10 @@ namespace SabraForSpareParts.Screens
             sabraPanel3.Anchor = AnchorStyles.None;
             sabraPanel3.Margin = new Padding(0);
 
-            clsTableLayoutSafe.Place(body, dgvInvoice, 0, 0);
-            clsTableLayoutSafe.Place(body, sabraPanel3, 1, 0);
+            body.Controls.Add(dgvInvoice, 0, 0);
+            body.Controls.Add(sabraPanel3, 1, 0);
 
-            clsTableLayoutSafe.Place(_rootLayout, body, 0, 3);
+            _rootLayout.Controls.Add(body, 0, 3);
         }
 
         #region تحميل الشاشة (Load)
@@ -265,71 +265,21 @@ namespace SabraForSpareParts.Screens
             RecalculateTotals();
         }
 
-        /// <summary>
-        /// الكتالوجات بتتحمّل في الخلفية، فالشاشة بتفتح على طول والكاشير يبدأ يكتب.
-        /// وأي بحث بالاسم/الباركود بيروح للسيرفر محدود بـTOP ثابت، مش بيدور في كتالوج كامل في الذاكرة.
-        /// </summary>
-        private async void LoadCatalogs()
+        private void LoadCatalogs()
         {
-            var partsTask = Task.Run(() => _inventoryBusiness.GetAll());
-            var customersTask = Task.Run(() => _customerBusiness.GetAll());
+            var partsResult = _inventoryBusiness.GetAll();
+            if (!partsResult.Success)
+                MessageBox.Show(partsResult.Message, "تعذر تحميل الأصناف", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            _parts = (partsResult.Data ?? new List<InventoryItem>())
+                .Select(part => new PartInfo(part.PartID, part.Barcode, part.PartName, part.SellingPrice, part.CurrentStock))
+                .ToList();
 
-            try
-            {
-                await Task.WhenAll(partsTask, customersTask);
-            }
-            catch (Exception ex)
-            {
-                Sabra.DataLayer.clsLogger.Error(ex, "ucNewInvoice.LoadCatalogs");
-            }
-
-            var partsResult = partsTask.Status == TaskStatus.RanToCompletion ? partsTask.Result : null;
-
-            if (partsResult == null || !partsResult.Success)
-                SabraToast.Warning(this, "تعذر تحميل الأصناف: " + (partsResult?.Message ?? "خطأ غير معروف"));
-            else
-                _parts = (partsResult.Data ?? new List<InventoryItem>())
-                    .Select(part => new PartInfo(part.PartID, part.Barcode, part.PartName, part.SellingPrice, part.CurrentStock))
-                    .ToList();
-
-            var customersResult = customersTask.Status == TaskStatus.RanToCompletion ? customersTask.Result : null;
-
-            if (customersResult == null || !customersResult.Success)
-                SabraToast.Warning(this, "تعذر تحميل العملاء: " + (customersResult?.Message ?? "خطأ غير معروف"));
-            else
-                _customers = (customersResult.Data ?? new List<Customer>())
-                    .Select(customer => new CustomerInfo(customer.CustomerID, customer.CustomerName, customer.PhoneNumber, customer.CreditLimit))
-                    .ToList();
-        }
-
-        /// <summary>
-        /// بحث محدود في الداتابيز (أول ٥٠ نتيجة بترتيب ثابت) وبيدمج النتايج في الكاش
-        /// عشان رقم القطعة يفضل معروف لما تتضاف للفاتورة.
-        /// </summary>
-        private int _partSearchGeneration;
-
-        private async Task<PartInfo> SearchPartFromServerAsync(string keyword)
-        {
-            int generation = ++_partSearchGeneration;
-
-            var result = await Task.Run(() =>
-                _inventoryBusiness.SearchPaged(keyword: keyword, pageNumber: 1, pageSize: 50));
-
-            if (generation != _partSearchGeneration || IsDisposed)
-                return null;
-
-            if (result == null || !result.Success || result.Data.Items == null)
-                return null;
-
-            foreach (var part in result.Data.Items)
-            {
-                if (_parts.All(p => p.PartID != part.PartID))
-                    _parts.Add(new PartInfo(part.PartID, part.Barcode, part.PartName, part.SellingPrice, part.CurrentStock));
-            }
-
-            return _parts.FirstOrDefault(p =>
-                string.Equals(p.Barcode, keyword, StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(p.Name, keyword, StringComparison.OrdinalIgnoreCase));
+            var customersResult = _customerBusiness.GetAll();
+            if (!customersResult.Success)
+                MessageBox.Show(customersResult.Message, "تعذر تحميل العملاء", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            _customers = (customersResult.Data ?? new List<Customer>())
+                .Select(customer => new CustomerInfo(customer.CustomerID, customer.CustomerName, customer.PhoneNumber, customer.CreditLimit))
+                .ToList();
         }
 
         private void sabraDateTimePicker1_Load(object sender, EventArgs e)
@@ -663,7 +613,7 @@ namespace SabraForSpareParts.Screens
         #region إضافة قطعة جديدة للفاتورة (شريط الإضافة العلوي)
 
         // بحث بسيط عن القطعة بالاسم أو الباركود عشان نملى السعر أوتوماتيك
-        private async void stxbPartName_TextChanged(object sender, EventArgs e)
+        private void stxbPartName_TextChanged(object sender, EventArgs e)
         {
             string search = stxbPartName.Text.Trim();
             if (string.IsNullOrEmpty(search)) return;
@@ -671,10 +621,6 @@ namespace SabraForSpareParts.Screens
             PartInfo match = _parts.FirstOrDefault(p =>
                 p.Barcode == search ||
                 p.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0);
-
-            // لو الكاش (اللي لسه بيتحمّل) ملقاش حاجة، بندور في الداتابيز بحد أقصى ثابت.
-            if (match == null && search.Length >= 3)
-                match = await SearchPartFromServerAsync(search);
 
             if (match != null)
             {
@@ -927,48 +873,11 @@ namespace SabraForSpareParts.Screens
             return clsFormat.Money(value);
         }
 
-        /// <summary>
-        /// بيقرا قيمة رقمية من خلية جدول من غير ما يغير الرقم.
-        /// القيمة الأصلية decimal بتترجع زي ما هي، والنص اللي المستخدم كتبه بيتقري
-        /// بثقافة الجهاز اللي كتب بيها الأول (وبعدين Invariant كاحتياط).
-        /// القيمة اللي مش مفهومة بترجع false ومش بتتحول لصفر في الساكت.
-        /// </summary>
-        private static bool TryParseDecimal(object value, out decimal result)
-        {
-            result = 0m;
-
-            if (value == null || value == DBNull.Value)
-                return true;
-
-            switch (value)
-            {
-                case decimal d: result = d; return true;
-                case int i: result = i; return true;
-                case long l: result = l; return true;
-                case short s: result = s; return true;
-                case byte b: result = b; return true;
-                case double db: result = (decimal)db; return true;
-                case float f: result = (decimal)f; return true;
-            }
-
-            string text = value.ToString()?.Trim();
-
-            if (string.IsNullOrEmpty(text))
-                return true;
-
-            const NumberStyles styles =
-                NumberStyles.Number | NumberStyles.AllowLeadingSign;
-
-            if (decimal.TryParse(text, styles, CultureInfo.CurrentCulture, out result))
-                return true;
-
-            return decimal.TryParse(text, styles, CultureInfo.InvariantCulture, out result);
-        }
-
-        /// <summary>قراءة للعرض والحساب؛ القيمة غير المفهومة بترجع صفر هنا بس.</summary>
         private static decimal ParseDecimal(object value)
         {
-            return TryParseDecimal(value, out decimal result) ? result : 0m;
+            if (value == null) return 0;
+            decimal.TryParse(value.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out decimal result);
+            return result;
         }
 
         #endregion
@@ -1128,19 +1037,9 @@ namespace SabraForSpareParts.Screens
 
             foreach (DataGridViewRow row in dgvInvoice.Rows)
             {
-                // القيمة اللي مش مفهومة بتمنع الحفظ بدل ما تتحول لصفر في الساكت.
-                if (!TryParseDecimal(row.Cells[COL_QUANTITY].Value, out decimal quantityValue) ||
-                    !TryParseDecimal(row.Cells[COL_UNIT_PRICE].Value, out decimal priceValue) ||
-                    !TryParseDecimal(row.Cells[COL_DISCOUNT].Value, out decimal discountValue))
-                {
-                    MessageBox.Show($"فيه قيمة غير مفهومة في الصف رقم {row.Index + 1}. راجع الكمية والسعر والخصم.",
-                        "بيانات غير صحيحة", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return false;
-                }
-
-                int quantity = (int)quantityValue;
-                decimal lineDiscount = discountValue;
-                if (lineDiscount > priceValue * quantity)
+                int quantity = (int)ParseDecimal(row.Cells[COL_QUANTITY].Value);
+                decimal lineDiscount = ParseDecimal(row.Cells[COL_DISCOUNT].Value);
+                if (lineDiscount > ParseDecimal(row.Cells[COL_UNIT_PRICE].Value) * quantity)
                 {
                     MessageBox.Show("خصم الصنف لا يمكن أن يتجاوز إجمالي سعره.",
                         "خصم غير صحيح", MessageBoxButtons.OK, MessageBoxIcon.Warning);

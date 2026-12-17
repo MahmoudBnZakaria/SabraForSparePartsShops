@@ -1,4 +1,4 @@
-﻿namespace SabraForSpareParts.Screens
+namespace SabraForSpareParts.Screens
 {
     partial class ucExpenses
     {
@@ -240,7 +240,7 @@
             // spnlDataGridViewOPtions
             // 
             spnlDataGridViewOPtions.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            spnlDataGridViewOPtions.BackColor = Color.FromArgb(241, 245, 249);
+            spnlDataGridViewOPtions.BackColor = clsTheme.Surface;
             spnlDataGridViewOPtions.BorderColor = clsTheme.BorderGray;
             spnlDataGridViewOPtions.BorderRadius = 15;
             spnlDataGridViewOPtions.BorderSize = 1;
@@ -268,8 +268,8 @@
             // cmbClassification
             // 
             cmbClassification.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            cmbClassification.BackColor = Color.White;
-            cmbClassification.DrawMode = DrawMode.Normal;
+            cmbClassification.BackColor = clsTheme.SurfaceSoft;
+            cmbClassification.DrawMode = DrawMode.OwnerDrawFixed;
             cmbClassification.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbClassification.FlatStyle = FlatStyle.Flat;
             cmbClassification.Font = clsTheme.Font(10F);
@@ -390,8 +390,8 @@
             // smbxPeriod
             // 
             smbxPeriod.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            smbxPeriod.BackColor = Color.White;
-            smbxPeriod.DrawMode = DrawMode.Normal;
+            smbxPeriod.BackColor = clsTheme.SurfaceSoft;
+            smbxPeriod.DrawMode = DrawMode.OwnerDrawFixed;
             smbxPeriod.DropDownStyle = ComboBoxStyle.DropDownList;
             smbxPeriod.FlatStyle = FlatStyle.Flat;
             smbxPeriod.Font = clsTheme.Font(10F);

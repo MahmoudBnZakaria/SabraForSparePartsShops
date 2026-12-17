@@ -6,9 +6,6 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
 {
     public partial class ucInventoryAlertRow : SabraUserControl
     {
-        /// <summary>رقم القطعة اللي الصف بيمثلها — بيتحدد من الشاشة الأب.</summary>
-        public int PartID { get; set; }
-
         public event EventHandler<EventArgs> PurchaseOrderButtonClicked;
 
         public enum AlertType

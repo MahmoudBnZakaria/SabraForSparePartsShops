@@ -305,22 +305,6 @@ namespace SabraForSpareParts
         // Draw Items
         // ==============================
 
-        // فُرَش إعادة الاستخدام: قبل كده كان بيتعمل SolidBrush لكل بند مرئي
-        // مع كل رسم، والقايمة الطويلة بتتكرر معاها التخصيصات.
-        private readonly SolidBrush _itemBackBrush = new SolidBrush(Color.White);
-        private readonly SolidBrush _itemSelectedBrush = new SolidBrush(Color.FromArgb(240, 245, 250));
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                _itemBackBrush.Dispose();
-                _itemSelectedBrush.Dispose();
-            }
-
-            base.Dispose(disposing);
-        }
-
         protected override void OnDrawItem(DrawItemEventArgs e)
         {
             base.OnDrawItem(e);
@@ -335,21 +319,15 @@ namespace SabraForSpareParts
             bool selected =
                 (e.State & DrawItemState.Selected) == DrawItemState.Selected;
 
-            // في وضع التباين العالي بنستخدم ألوان النظام بدل ألوان الثيم.
-            if (SystemInformation.HighContrast)
-            {
-                using var systemBrush = new SolidBrush(
-                    selected ? SystemColors.Highlight : SystemColors.Window);
+            Color backgroundColor = selected
+                ? Color.FromArgb(240, 245, 250)
+                : BackColor;
 
-                g.FillRectangle(systemBrush, e.Bounds);
-            }
-            else
+            using (SolidBrush backgroundBrush =
+                    new SolidBrush(backgroundColor))
             {
-                _itemBackBrush.Color = BackColor;
-                _itemSelectedBrush.Color = Color.FromArgb(240, 245, 250);
-
                 g.FillRectangle(
-                    selected ? _itemSelectedBrush : _itemBackBrush,
+                    backgroundBrush,
                     e.Bounds
                 );
             }

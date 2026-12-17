@@ -87,9 +87,9 @@ namespace SabraForSpareParts
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 55));
 
-            clsTableLayoutSafe.Place(header, btnPrevious, 0, 0);
-            clsTableLayoutSafe.Place(header, btnHeaderTitle, 1, 0);
-            clsTableLayoutSafe.Place(header, btnNext, 2, 0);
+            header.Controls.Add(btnPrevious, 0, 0);
+            header.Controls.Add(btnHeaderTitle, 1, 0);
+            header.Controls.Add(btnNext, 2, 0);
 
             daysPanel = new TableLayoutPanel
             {
@@ -123,8 +123,8 @@ namespace SabraForSpareParts
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
 
-            clsTableLayoutSafe.Place(footer, btnToday, 0, 0);
-            clsTableLayoutSafe.Place(footer, btnClose, 1, 0);
+            footer.Controls.Add(btnToday, 0, 0);
+            footer.Controls.Add(btnClose, 1, 0);
 
             Controls.Add(daysPanel);
             Controls.Add(footer);
@@ -165,15 +165,7 @@ namespace SabraForSpareParts
         private void RenderCalendar()
         {
             daysPanel.SuspendLayout();
-
-            // الأزرار القديمة بتتشال وتتعمل Dispose قبل إعادة البناء،
-            // وإلا تغيير الشهر بيسيب عشرات الكنترولز معلّقة.
-            foreach (Control old in daysPanel.Controls.Cast<Control>().ToList())
-            {
-                daysPanel.Controls.Remove(old);
-                old.Dispose();
-            }
-
+            daysPanel.Controls.Clear();
             daysPanel.ColumnStyles.Clear();
             daysPanel.RowStyles.Clear();
 
@@ -217,7 +209,7 @@ namespace SabraForSpareParts
                     Font = clsTheme.Font(9F, FontStyle.Bold),
                     ForeColor = Color.FromArgb(130, 135, 145)
                 };
-                clsTableLayoutSafe.Place(daysPanel, dayLabel, i, 0);
+                daysPanel.Controls.Add(dayLabel, i, 0);
             }
 
             int firstDayIndex = ((int)displayedMonth.DayOfWeek + 1) % 7;
@@ -233,7 +225,7 @@ namespace SabraForSpareParts
 
                     DateTime currentDate = new DateTime(displayedMonth.Year, displayedMonth.Month, day);
                     Button dayButton = CreateDayButton(currentDate);
-                    clsTableLayoutSafe.Place(daysPanel, dayButton, col, row);
+                    daysPanel.Controls.Add(dayButton, col, row);
                     day++;
                 }
             }
@@ -278,7 +270,7 @@ namespace SabraForSpareParts
 
                 int row = (m - 1) / 3;
                 int col = (m - 1) % 3;
-                clsTableLayoutSafe.Place(daysPanel, btnMonth, col, row);
+                daysPanel.Controls.Add(btnMonth, col, row);
             }
         }
 
@@ -323,7 +315,7 @@ namespace SabraForSpareParts
 
                 int row = i / 3;
                 int col = i % 3;
-                clsTableLayoutSafe.Place(daysPanel, btnYear, col, row);
+                daysPanel.Controls.Add(btnYear, col, row);
             }
         }
 

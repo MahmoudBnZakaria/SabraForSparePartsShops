@@ -33,12 +33,10 @@ namespace SabraForSpareParts.Screens
             public string Name { get; set; } = string.Empty;
             public string ContactPerson { get; set; } = string.Empty;
             public string Phone { get; set; } = string.Empty;
-            /// <summary>null = الإجمالي مش متاح (فشل قراءة الأداء)، مش صفر.</summary>
-            public decimal? TotalPurchases { get; set; }
+            public decimal TotalPurchases { get; set; }
             public decimal Debt { get; set; }
             public DateTime? LastOrderDate { get; set; }
-            public int? TotalOrders { get; set; }
-            public bool PerformanceAvailable { get; set; } = true;
+            public int TotalOrders { get; set; }
         }
 
         public enum SupplierAction { Add, Statement, Order, Payment, Edit }
@@ -76,42 +74,15 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildShell();
+            BuildRootLayout();
 
             ConfigureSuppliersGrid();
+
+            LoadSuppliers();
 
             dgvSuppliers.CellFormatting += dgvSuppliers_CellFormatting;
 
             dgvSuppliers.CellContentClick += dgvSuppliers_CellContentClick;
-
-            // التحميل في حدث Load بعد ما الشاشة ترسم، مش في الـconstructor.
-            Load += (_, _) => LoadScreenData();
-        }
-
-        private bool _dataLoaded;
-
-        private async void LoadScreenData()
-        {
-            if (_dataLoaded)
-                return;
-
-            _dataLoaded = true;
-
-            await clsScreenLoader.RunAsync(
-                this,
-                async () =>
-                {
-                    await Task.Yield();
-
-                    LoadSuppliers();
-                },
-                "جارٍ تحميل الموردين...",
-                "ucSuppliers.LoadScreenData",
-                retry: () =>
-                {
-                    _dataLoaded = false;
-                    LoadScreenData();
-                });
         }
 
         #endregion
@@ -467,7 +438,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
@@ -508,22 +479,9 @@ namespace SabraForSpareParts.Screens
 
                 var performanceResult = _supplierBusiness.GetPerformance();
 
-                // فشل قراءة الإجماليات مش صفر مشتريات: بنعلّم القيم إنها غير متاحة
-                // بدل ما صاحب المحل يقيّم مورد على أساس أرقام ناقصة.
-                bool performanceAvailable = performanceResult != null
-                                            && performanceResult.Success
-                                            && performanceResult.Data != null;
-
-                var performanceById = performanceAvailable
+                var performanceById = performanceResult.Success && performanceResult.Data != null
                     ? performanceResult.Data.ToDictionary(p => p.SupplierID)
                     : new Dictionary<int, SupplierPerformanceView>();
-
-                if (!performanceAvailable)
-                {
-                    SabraToast.Warning(this,
-                        "إجماليات الموردين مش متاحة دلوقتي: " +
-                        (performanceResult?.Message ?? "تعذر التحميل"));
-                }
 
                 _suppliers = (allResult.Data ?? new List<Supplier>())
                     .Select(supplier =>
@@ -536,11 +494,10 @@ namespace SabraForSpareParts.Screens
                             Name = supplier.SupplierName ?? string.Empty,
                             ContactPerson = supplier.ContactPerson ?? string.Empty,
                             Phone = supplier.PhoneNumber ?? string.Empty,
-                            TotalPurchases = perf?.TotalPurchased,
+                            TotalPurchases = perf?.TotalPurchased ?? 0m,
                             Debt = perf?.CurrentBalance ?? supplier.SupplierBalance,
                             LastOrderDate = perf?.LastOrderDate,
-                            TotalOrders = perf?.TotalOrders,
-                            PerformanceAvailable = performanceAvailable
+                            TotalOrders = perf?.TotalOrders ?? 0
                         };
                     })
                     .OrderBy(row => row.Name)
@@ -568,8 +525,7 @@ namespace SabraForSpareParts.Screens
             dt.Columns.Add("Name", typeof(string));
             dt.Columns.Add("ContactPerson", typeof(string));
             dt.Columns.Add("Phone", typeof(string));
-            // العمود بيقبل نص كمان عشان نقدر نكتب «غير متاح» بدل صفر مضلل.
-            dt.Columns.Add("TotalPurchases", typeof(object));
+            dt.Columns.Add("TotalPurchases", typeof(decimal));
             dt.Columns.Add("Debt", typeof(decimal));
             dt.Columns.Add("LastOrderDate", typeof(DateTime));
 
@@ -580,9 +536,7 @@ namespace SabraForSpareParts.Screens
                     supplier.Name,
                     supplier.ContactPerson,
                     supplier.Phone,
-                    supplier.TotalPurchases.HasValue
-                        ? (object)supplier.TotalPurchases.Value
-                        : (supplier.PerformanceAvailable ? 0m : "غير متاح"),
+                    supplier.TotalPurchases,
                     supplier.Debt,
                     supplier.LastOrderDate.HasValue
                         ? (object)supplier.LastOrderDate.Value
@@ -862,20 +816,5 @@ namespace SabraForSpareParts.Screens
         }
 
         #endregion
-
-        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
-        private void BuildShell()
-        {
-            _shell = clsScreenShell.Build(this, dgvSuppliers);
-
-            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
-            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
-            if (_shell != null)
-                _rootLayout = _shell.ChipsHost;
-            else
-                BuildRootLayout();
-        }
-
-        private clsScreenShell _shell;
     }
 }

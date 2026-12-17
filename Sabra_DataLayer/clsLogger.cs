@@ -78,23 +78,7 @@ namespace Sabra.DataLayer
                             line.AppendLine().Append("    inner: ").Append(exception.InnerException.Message);
                     }
 
-                    // الكتابة على القرص بتتم في الخلفية، فمسار التخطيط/الرسم
-                    // اللي بيسجل ملاحظة مش بيستنى الهارد.
-                    string payload = line.ToString() + Environment.NewLine;
-                    string target = CurrentLogFile;
-
-                    Task.Run(() =>
-                    {
-                        try
-                        {
-                            lock (SyncRoot)
-                                File.AppendAllText(target, payload);
-                        }
-                        catch
-                        {
-                            // فشل كتابة اللوج مش سبب يوقف البرنامج.
-                        }
-                    });
+                    File.AppendAllText(CurrentLogFile, line.ToString() + Environment.NewLine);
                 }
             }
             catch (Exception logFailure)

@@ -19,34 +19,6 @@ namespace SabraForSpareParts.Screens
         // حاوية صفوف الشاشة.
         private TableLayoutPanel _rootLayout;
 
-        // هيدر الشاشة الجديد.
-        private clsScreenHeader _header;
-
-        // كروت الداشبورد الجديدة + حاويتها.
-        private clsStatCardView[] _statCards;
-        private TableLayoutPanel _cardsRow;
-
-        private static clsStatCardView NewCard(string label, string icon, Color accent, string unit)
-        {
-            var card = new clsStatCardView { CardHeight = 176 };
-
-            card.SetData(label, "—", unit, null, null, true, icon, accent);
-
-            return card;
-        }
-
-        /// <summary>بيقرا أرقام الكروت من اللابلز اللي بتتحدث (مصدر واحد للبيانات).</summary>
-        private void SyncStatCards()
-        {
-            if (_statCards == null || _statCards.Length < 4)
-                return;
-
-            _statCards[0].SetData("مبيعات اليوم", lblSales?.Text, "ج.م", "إجمالي مبيعات النهاردة", null, true, "\u25A3", clsTheme.Primary);
-            _statCards[1].SetData("صافي الربح", lblNetProfit?.Text, "ج.م", "بعد تكلفة البضاعة", null, true, "\u25B2", clsTheme.SuccessInk);
-            _statCards[2].SetData("فواتير غير مسددة", lblUnpaidInvoices?.Text, "فاتورة", "محتاجة متابعة", null, false, "\u25CF", clsTheme.WarningInk);
-            _statCards[3].SetData("مخزون منخفض", lblLowStockCount?.Text, "صنف", "أقل من الحد الأدنى", null, false, "\u25A0", clsTheme.Danger);
-        }
-
 
 
         /// <summary>
@@ -55,22 +27,26 @@ namespace SabraForSpareParts.Screens
         /// </summary>
         public override void OnScreenActivated()
         {
-            // التحميل بقى غير متزامن جوّه LoadDashboardData نفسه (الاستعلامات على خيط تاني
-            // والطبقة والأزرار بتتعطّل هناك)، فمفيش داعي لطبقة تانية هنا.
-            LoadDashboardData();
+            // التحميل متزامن على خيط الواجهة، فبنعرض مؤشر انتظار بدل ما البرنامج يبان معلّق.
+            clsBusy.Begin(this, "جارٍ تحميل بيانات اللوحة...");
+
+            try
+            {
+                LoadDashboardData();
 
             // «آخر تحديث» كان بيتحط مرة واحدة وبيفضل ثابت — بقى بيتحدث كل دقيقة.
-            if (_refreshTimer == null)
+            _refreshTimer = new System.Windows.Forms.Timer { Interval = 60_000 };
+            _refreshTimer.Tick += (_, _) =>
             {
-                _refreshTimer = new System.Windows.Forms.Timer { Interval = 60_000 };
-                _refreshTimer.Tick += (_, _) =>
-                {
-                    if (lblLastRefresh != null)
-                        lblLastRefresh.Text = "آخر تحديث " + DateTime.Now.ToString("HH:mm");
-                };
-            }
-
+                if (lblLastRefresh != null)
+                    lblLastRefresh.Text = "آخر تحديث " + DateTime.Now.ToString("HH:mm");
+            };
             _refreshTimer.Start();
+            }
+            finally
+            {
+                clsBusy.End(this);
+            }
         }
 
         private clsReportsBusiness _reportsBusiness = new clsReportsBusiness();
@@ -91,300 +67,87 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// اللوحة كانت هيدر فوق وجدول كروت/رسوم بمقاس ثابت؛ بقت صفوف في حاوية واحدة.
         /// </summary>
-        /// <summary>
-        /// بانل مش متضاف للشاشة: الكنترولات القديمة بتتحط فيه بعد ما تتشال من
-        /// الشجرة — مالهاش أي تأثير على التخطيط، وبتفضل عايشة للـPerformClick
-        /// ولتحديث النصوص.
-        /// </summary>
-        private readonly Panel _parking = new Panel { Size = new Size(1, 1) };
-
-        private void Park(Control control)
-        {
-            if (control == null || control.Parent == _parking)
-                return;
-
-            _parking.Controls.Add(control);
-        }
-
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
                 return;
 
-            // هيكل واحد زي باقي الشاشات: هيدر بترتيبه التصميمي، والمحتوى
-            // (كروت ورسوم) بياخد الباقي — الأبعاد من مساحة الشاشة مش أرقام مطلقة.
-            spnlTopPanel.Dock = DockStyle.Fill;
-            spnlTopPanel.Margin = new Padding(0);
-
-            // جسم اللوحة: شبكة عمودين في الكود. الجدول القديم كان ١٢ عمود
-            // بنسب وخلايا فارغة (الكروت القديمة اللي اتشالت)، فالمساحة كانت
-            // بتتقسم على خلايا مش مستخدمة والرسوم تتضغط.
-            TableLayoutPanel body = BuildBodyGrid();
-
-            _header = clsScreenHeader.Build(
-                "الرئيسية",
-                DateTime.Now.ToString("dddd d MMMM yyyy", new System.Globalization.CultureInfo("ar-EG")),
-                clsScreenHeaderAction.Neutral("تحديث", () => sbtnRefresh?.PerformClick(), 120));
-
-            Park(spnlTopPanel);
-
-            // كروت الداشبورد الجديدة بدل البانلات القديمة (بانلات بعرض ثابت جوه
-            // لوحة مرنة كانت بتخرج عن الحدود على المقاسات الصغيرة).
-            _statCards = new[]
-            {
-                NewCard("مبيعات اليوم", "\u25A3", clsTheme.Primary, "ج.م"),
-                NewCard("صافي الربح", "\u25B2", clsTheme.SuccessInk, "ج.م"),
-                NewCard("فواتير غير مسددة", "\u25CF", clsTheme.WarningInk, "فاتورة"),
-                NewCard("مخزون منخفض", "\u25A0", clsTheme.Danger, "صنف")
-            };
-
-            foreach (Control legacy in new Control[] { pnlSales, pnlLowStock, pnlUnpaidInvoices, pnlNetProfit })
-            {
-                if (legacy == null)
-                    continue;
-
-                Park(legacy);
-            }
-
-            _cardsRow = clsStatCards.Build(_statCards).Control;
-            _cardsRow.Dock = DockStyle.Fill;
-            _cardsRow.Margin = new Padding(0);
-
-            // الفلوهات جوه بانلات الرسوم كانت بعرض ثابت (٣٩٥ / ٣٩٩) جوه بانل ٢٦٠،
-            // فبتخرج عن الحدود. بتتشال على البانل فتاخد عرضه الفعلي.
-            foreach (Control chartPanel in new Control[] { sabraPanel4, sabraPanel5 })
-            {
-                if (chartPanel == null)
-                    continue;
-
-                foreach (Control child in chartPanel.Controls)
-                {
-                    if (child is FlowLayoutPanel flow)
-                    {
-                        flow.Dock = DockStyle.Fill;
-                        flow.Margin = new Padding(0);
-                        flow.WrapContents = false;
-                    }
-                }
-            }
-
-            _rootLayout = clsScreenRows.Build(this)
-                .AddRow(_header.Control, 0, clsScreenHeader.Height, clsScreenHeader.Height)
-                .Cards(_cardsRow)
-                .Grid(body)
-                .Apply();
-        }
-
-        /// <summary>
-        /// جسم اللوحة: رسمين فوق، فواتير أخيرة + تنبيهات في النص،
-        /// وأوامر شراء معلّقة تحت بعرض الشاشة.
-        /// </summary>
-        private TableLayoutPanel BuildBodyGrid()
-        {
-            var grid = new TableLayoutPanel
+            _rootLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
                 Margin = new Padding(0),
-                Padding = new Padding(0),
+                Padding = clsMetrics.Screen,
                 BackColor = Color.Transparent,
-                RightToLeft = RightToLeft.Yes,
-                ColumnCount = 2,
-                RowCount = 3
+                RightToLeft = RightToLeft.Yes
             };
 
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 34F));
-            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 33F));
-            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 33F));
+            _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, spnlTopPanel.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            Controls.Add(_rootLayout);
+            _rootLayout.BringToFront();
 
-            Control[][] cells =
+            Control[] rows = { spnlTopPanel, tableLayoutPanel1 };
+
+            for (int i = 0; i < rows.Length; i++)
             {
-                new Control[] { sabraPanel1, sabraPanel2 },
-                new Control[] { sabraPanel3, sabraPanel4 },
-                new Control[] { sabraPanel5 }
-            };
+                Control child = rows[i];
 
-            for (int row = 0; row < cells.Length; row++)
-            {
-                for (int column = 0; column < cells[row].Length; column++)
-                {
-                    Control panel = cells[row][column];
-
-                    if (panel == null)
-                        continue;
-
-                    panel.Dock = DockStyle.Fill;
-                    panel.Margin = new Padding(6);
-                    panel.Padding = new Padding(12, 8, 12, 8);
-
-                    // الرسوم والقوائم جوه البانلات كانت بمقاسات ثابتة
-                    // (٧٦٠×٢٥٠ للرسم، ٣٩٥×١٩٠ للقوايم) جوه بانل أصغر،
-                    // فبتخرج عن حدوده على ٨٠٠ و١٠٢٤. العنوان بيفضل فوق
-                    // والمحتوى بياخد الباقي.
-                    StretchContent(panel);
-
-                    clsTableLayoutSafe.Place(grid, panel, column, row);
-                }
-            }
-
-            // أوامر الشراء المعلّقة بتاخد الصف الأخير كله.
-            if (sabraPanel5 != null)
-            {
-                grid.SetColumnSpan(sabraPanel5, 2);
-
-                try
-                {
-                    grid.SetCellPosition(
-                        sabraPanel5,
-                        new TableLayoutPanelCellPosition(0, 2));
-                }
-                catch
-                {
-                }
-            }
-
-            // الجدول القديم بيتشال من الشجرة (كان لسه بيحجز خلايا فاضية).
-            Park(tableLayoutPanel1);
-
-            return grid;
-        }
-
-        /// <summary>العنوان فوق بارتفاع ثابت، وأي محتوى تاني بياخد باقي البانل.</summary>
-        private static void StretchContent(Control panel)
-        {
-            if (panel == null || panel.Controls.Count == 0)
-                return;
-
-            foreach (Control child in panel.Controls.Cast<Control>().ToList())
-            {
-                if (child is Label label)
-                {
-                    label.Dock = DockStyle.Top;
-                    label.AutoSize = false;
-                    label.Height = 32;
-                    label.TextAlign = ContentAlignment.MiddleRight;
-
+                if (child == null)
                     continue;
-                }
 
-                if (child is FlowLayoutPanel flow)
-                {
-                    flow.WrapContents = false;
-                    flow.AutoScroll = true;
-                }
+                Controls.Remove(child);
 
-                child.AutoSize = false;
                 child.Dock = DockStyle.Fill;
-                child.Margin = new Padding(0);
+                child.Anchor = AnchorStyles.None;
+                child.Margin = clsMetrics.Row;
 
-                // كانفس Skia جوه الرسم بمقاس ثابت (١٣١٠×٨٦٤) ومش بيتبع أبوه،
-                // فبيخرج عن حدود البانل. بنخلي الكانفس ياخد حجم الرسم.
-                StretchCanvas(child);
-            }
-        }
-
-        /// <summary>كانفس الرسم (MotionCanvas / SKControl) بيتظبط على حجم أبوه.</summary>
-        private static void StretchCanvas(Control root)
-        {
-            if (root == null)
-                return;
-
-            foreach (Control child in root.Controls)
-            {
-                string type = child.GetType().Name;
-
-                if (type == "MotionCanvas" || type == "SKControl" || type == "Canvas")
-                {
-                    child.Dock = DockStyle.Fill;
-                    child.Margin = new Padding(0);
-
-                    foreach (Control inner in child.Controls)
-                    {
-                        inner.Dock = DockStyle.Fill;
-                        inner.Margin = new Padding(0);
-                    }
-                }
-
-                if (child.Controls.Count > 0)
-                    StretchCanvas(child);
+                _rootLayout.Controls.Add(child, 0, i);
             }
         }
 
         private System.Windows.Forms.Timer _refreshTimer;
 
-        /// <summary>حماية من تحميلين متزامنين (الفتحة الأولى + زرار التحديث).</summary>
-        private bool _loadingDashboard;
-
-        /// <summary>
-        /// تحميل اللوحة بقى غير متزامن: الاستعلامات بتتنفّذ على خيط تاني،
-        /// والأزرار بتتعطّل والطبقة بتظهر، فالبرنامج مايتجمّدش وهو بيجيب الأرقام.
-        /// </summary>
-        private async void LoadDashboardData()
+        private void LoadDashboardData()
         {
-            if (_loadingDashboard)
-                return;
-
-            _loadingDashboard = true;
-
             // أرقام الأرباح والمبيعات للتحليل مش للكاشير: بتظهر بس لصاحب صلاحية التقارير.
             // تنبيهات المخزون تفضل ظاهرة لأي حد، لأن الكاشير محتاج يعرف إن قطعة خلصت.
             bool canSeeProfit = clsAppSession.Has(Permission.Reports);
 
-            clsBusy.Begin(this, "جارٍ تحميل بيانات اللوحة...");
-
-            try
+            if (canSeeProfit)
             {
-                if (canSeeProfit)
-                {
-                    await LoadWeeklySalesChartAsync();
-                    await LoadSalesDistributionChartAsync();
-                }
-                else
-                {
-                    HideProfitChart(sabraPanel1, "أرقام الأرباح متاحة لصاحب صلاحية التقارير.");
-                    HideProfitChart(sabraPanel2, "الأصناف الأكثر بيعًا متاحة لصاحب صلاحية التقارير.");
-                }
-
-                if (IsDisposed)
-                    return;
-
-                await LoadRecentInvoicesAsync();
-                await LoadUrgentAlertsAsync();
-                await LoadPendingOrdersAsync();
-                await LoadPanelsNumbersAsync(canSeeProfit);
-
-                if (IsDisposed)
-                    return;
-
-                var culture = new System.Globalization.CultureInfo("ar-EG");
-
-                lblDate.Text = DateTime.Now.ToString("dddd d MMMM yyyy", culture);
-
-                lblLastRefresh.Text = "آخر تحديث " + DateTime.Now.ToString("HH:mm");
+                LoadWeeklySalesChart();
+                LoadSalesDistributionChart();
             }
-            catch (Exception ex)
+            else
             {
-                Sabra.DataLayer.clsLogger.Error(ex, "usDashboard.LoadDashboardData");
+                HideProfitChart(sabraPanel1, "أرقام الأرباح متاحة لصاحب صلاحية التقارير.");
+                HideProfitChart(sabraPanel2, "الأصناف الأكثر بيعًا متاحة لصاحب صلاحية التقارير.");
             }
-            finally
-            {
-                _loadingDashboard = false;
 
-                if (!IsDisposed)
-                    clsBusy.End(this);
-            }
+            LoadRecentInvoices();
+            LoadUrgentAlerts();
+            LoadPendingOrders();
+            LoadPanelsNumbers(canSeeProfit);
+
+            var culture = new System.Globalization.CultureInfo("ar-EG");
+
+            lblDate.Text = DateTime.Now.ToString("dddd d MMMM yyyy", culture);
+
+            lblLastRefresh.Text = "آخر تحديث " + DateTime.Now.ToString("HH:mm");
         }
 
 
-        private async System.Threading.Tasks.Task LoadWeeklySalesChartAsync()
+        private void LoadWeeklySalesChart()
         {
             var from = DateTime.Today.AddDays(-6);
             var to = DateTime.Today.AddDays(1);
 
-            var result = await clsBusy.FetchAsync(() => _reportsBusiness.GetDailyProfits(from, to));
+            var result = _reportsBusiness.GetDailyProfits(from, to);
 
-            if (IsDisposed || !result.Success || result.Data == null)
+            if (!result.Success || result.Data == null)
                 return;
 
             var culture = new CultureInfo("ar-EG");
@@ -438,11 +201,10 @@ namespace SabraForSpareParts.Screens
             cartesianChart1.LegendPosition = LegendPosition.Bottom;
         }
 
-        private async System.Threading.Tasks.Task LoadSalesDistributionChartAsync()
+        private void LoadSalesDistributionChart()
         {
-            var result = await clsBusy.FetchAsync(() => _reportsBusiness.GetTopSellingParts(5));
-
-            if (IsDisposed || !result.Success || result.Data == null || !result.Data.Any())
+            var result = _reportsBusiness.GetTopSellingParts(5);
+            if (!result.Success || result.Data == null || !result.Data.Any())
                 return;
 
             var series = result.Data.Select(part => new PieSeries<double>
@@ -459,35 +221,23 @@ namespace SabraForSpareParts.Screens
             pieChart1.LegendPosition = LegendPosition.Right;
         }
 
-        private async System.Threading.Tasks.Task LoadUrgentAlertsAsync()
+        private void LoadUrgentAlerts()
         {
-            var result = await clsBusy.FetchAsync(() => _reportsBusiness.GetLowStockSuggestions());
-
-            if (IsDisposed || !result.Success || result.Data == null)
+            var result = _reportsBusiness.GetLowStockSuggestions();
+            if (!result.Success || result.Data == null)
                 return;
 
             PopulateFlowLayoutPanel(flpAlerts, result.Data, alert =>
             {
                 var row = new ucAlertRow();
-
-                // رقم القطعة بيتحفظ في الصف كمان، مش الاسم والنص بس.
-                row.SetData(alert.PartName, alert.CurrentStock, alert.PartID);
-
+                row.SetData(alert.PartName, alert.CurrentStock);
                 return row;
             }, 5);
         }
 
 
-        private async System.Threading.Tasks.Task LoadRecentInvoicesAsync()
+        private void LoadRecentInvoices()
         {
-            DateTime from = DateTime.Now.AddDays(-3);
-            DateTime to = DateTime.Now;
-
-            var invoices = await clsBusy.FetchAsync(() => _salesInvoiceBusiness.GetAll(from, to));
-
-            if (IsDisposed)
-                return;
-
             flpRecentInvoices.SuspendLayout();
 
             foreach (Control control in flpRecentInvoices.Controls)
@@ -496,6 +246,7 @@ namespace SabraForSpareParts.Screens
             }
             flpRecentInvoices.Controls.Clear();
 
+            var invoices = _salesInvoiceBusiness.GetAll(DateTime.Now.AddDays(-3), DateTime.Now);
             if (invoices != null)
             {
                 PopulateFlowLayoutPanel(flpRecentInvoices, invoices.Data, inv =>
@@ -510,27 +261,11 @@ namespace SabraForSpareParts.Screens
             flpRecentInvoices.ResumeLayout();
         }
 
-        private async System.Threading.Tasks.Task LoadPendingOrdersAsync()
+        private void LoadPendingOrders()
         {
-            var POStatuses = await clsBusy.FetchAsync(() => _lookUpDAL.GetAllPOStatuses());
-
-            if (IsDisposed || POStatuses == null)
-                return;
-
+            var POStatuses = _lookUpDAL.GetAllPOStatuses();
             var status = POStatuses.FirstOrDefault(s => clsStatusNames.Is(s.StatusName, clsStatusNames.Pending));
-
-            if (status == null)
-            {
-                // من غير معرّف الحالة، الاستعلام كان بيرجع كل الطلبات كأنها معلّقة.
-                // الأفضل نقول إن الحالة مش معرّفة بدل ما نعرض أرقام غلط.
-                SabraToast.Warning(this, "حالة «قيد التنفيذ» لأوامر الشراء مش معرّفة في البيانات المرجعية.");
-
-                PopulateFlowLayoutPanel<Sabra.DataLayer.Models.PurchaseOrder>(flpPendingOrders, null, _ => new ucPendingPORow(), 5);
-
-                return;
-            }
-
-            var pendingOrders = _purchaseOrderBusiness.GetAll(null, status.StatusID);
+            var pendingOrders = _purchaseOrderBusiness.GetAll(null, status?.StatusID);
 
             if (pendingOrders != null)
             {
@@ -544,62 +279,26 @@ namespace SabraForSpareParts.Screens
             }
         }
 
-        /// <summary>
-        /// بيرسم صفوف القائمة. العناصر القديمة بتتشال وتتعمل Dispose، والعرض بيتحسب
-        /// من الجزء المرئي فعليًا (بعد الحشو وشريط التمرير) فمافيش قص ولا سكرول أفقي.
-        /// </summary>
-        private void PopulateFlowLayoutPanel<T>(
-            FlowLayoutPanel panel,
-            IEnumerable<T> data,
-            Func<T, UserControl> controlCreator,
-            int widthMargin,
-            int maxRows = 0)
+        private void PopulateFlowLayoutPanel<T>(FlowLayoutPanel panel, IEnumerable<T> data, Func<T, UserControl> controlCreator, int widthMargin)
         {
-            if (panel == null)
-                return;
-
             panel.SuspendLayout();
+            panel.Controls.Clear();
 
-            try
+            foreach (var item in data)
             {
-                foreach (Control old in panel.Controls.Cast<Control>().ToList())
-                {
-                    panel.Controls.Remove(old);
-                    old.Dispose();
-                }
+                UserControl ctrl = controlCreator(item);
 
-                int rowWidth = Math.Max(
-                    panel.ClientSize.Width
-                    - panel.Padding.Horizontal
-                    - (panel.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0)
-                    - widthMargin,
-                    160);
+                ctrl.Width = panel.ClientSize.Width - widthMargin;
 
-                var items = maxRows > 0
-                    ? (data ?? Enumerable.Empty<T>()).Take(maxRows)
-                    : (data ?? Enumerable.Empty<T>());
-
-                foreach (var item in items)
-                {
-                    UserControl ctrl = controlCreator(item);
-
-                    ctrl.Width = rowWidth;
-
-                    panel.Controls.Add(ctrl);
-                }
+                panel.Controls.Add(ctrl);
             }
-            finally
-            {
-                panel.ResumeLayout();
-            }
+
+            panel.ResumeLayout();
         }
 
-        private async System.Threading.Tasks.Task LoadPanelsNumbersAsync(bool canSeeProfit)
+        private void LoadPanelsNumbers(bool canSeeProfit)
         {
-            var Info = await clsBusy.FetchAsync(() => _reportsBusiness.GetDashboardSummary());
-
-            if (IsDisposed)
-                return;
+            var Info = _reportsBusiness.GetDashboardSummary();
 
             if (Info == null || !Info.Success || Info.Data == null)
             {
@@ -620,8 +319,6 @@ namespace SabraForSpareParts.Screens
 
             if (canSeeProfit)
                 lblNetProfit.Text = clsFormat.Money(Info.Data.TodayNetProfit);
-
-            SyncStatCards();
         }
 
         /// <summary>

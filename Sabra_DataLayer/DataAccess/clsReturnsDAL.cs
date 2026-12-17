@@ -44,10 +44,8 @@ namespace Sabra.DataLayer
             return list;
         }
 
-        public int Add(Return ret, int userID, out decimal refundAmount,
-                       bool restockOnAccept = false, int? acceptedStatusID = null,
-                       int? restockMovementTypeID = null, bool refundCash = false,
-                       int? paymentMethodID = null)
+        public int Add(Return ret, int userID, bool restockOnAccept = false,
+                       int? acceptedStatusID = null, int? restockMovementTypeID = null)
         {
             using (var conn = clsConnectionManager.GetConnection())
             using (var cmd = clsDBHelper.CreateSpCommand(conn, SP.Returns_Add))
@@ -62,15 +60,10 @@ namespace Sabra.DataLayer
                 clsDBHelper.AddParam(cmd, "@AcceptedStatusID", acceptedStatusID);
                 clsDBHelper.AddParam(cmd, "@RestockMovementTypeID", restockMovementTypeID);
                 clsDBHelper.AddParam(cmd, "@UserID", userID);
-                // الأثر المالي (رصيد العميل + الرد النقدي) بقى جوه sp_Returns_Add
-                clsDBHelper.AddParam(cmd, "@RefundCash", refundCash);
-                clsDBHelper.AddParam(cmd, "@PaymentMethodID", paymentMethodID);
                 var outId = clsDBHelper.AddOutputParam(cmd, "@NewReturnID", SqlDbType.Int);
-                var outRefund = clsDBHelper.AddDecimalOutputParam(cmd, "@NewRefundAmount");
 
                 conn.Open();
                 cmd.ExecuteNonQuery();
-                refundAmount = clsDBHelper.GetDecimal(outRefund);
                 return clsDBHelper.GetInt(outId);
             }
         }

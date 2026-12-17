@@ -1,4 +1,4 @@
-﻿namespace SabraForSpareParts.Screens
+namespace SabraForSpareParts.Screens
 {
     partial class ucInvoicesList
     {
@@ -237,7 +237,7 @@
             // spnlDataGridViewOPtions
             // 
             spnlDataGridViewOPtions.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            spnlDataGridViewOPtions.BackColor = Color.FromArgb(241, 245, 249);
+            spnlDataGridViewOPtions.BackColor = clsTheme.Surface;
             spnlDataGridViewOPtions.BorderColor = clsTheme.BorderGray;
             spnlDataGridViewOPtions.BorderRadius = 15;
             spnlDataGridViewOPtions.BorderSize = 1;
@@ -266,8 +266,8 @@
             // cmbPaymentStatus
             // 
             cmbPaymentStatus.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            cmbPaymentStatus.BackColor = Color.White;
-            cmbPaymentStatus.DrawMode = DrawMode.Normal;
+            cmbPaymentStatus.BackColor = clsTheme.SurfaceSoft;
+            cmbPaymentStatus.DrawMode = DrawMode.OwnerDrawFixed;
             cmbPaymentStatus.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPaymentStatus.FlatStyle = FlatStyle.Flat;
             cmbPaymentStatus.Font = clsTheme.Font(10F);
@@ -388,8 +388,8 @@
             // smbxPeriod
             // 
             smbxPeriod.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            smbxPeriod.BackColor = Color.White;
-            smbxPeriod.DrawMode = DrawMode.Normal;
+            smbxPeriod.BackColor = clsTheme.SurfaceSoft;
+            smbxPeriod.DrawMode = DrawMode.OwnerDrawFixed;
             smbxPeriod.DropDownStyle = ComboBoxStyle.DropDownList;
             smbxPeriod.FlatStyle = FlatStyle.Flat;
             smbxPeriod.Font = clsTheme.Font(10F);
