@@ -47,7 +47,7 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildRootLayout();
+            BuildShell();
 
 
 
@@ -58,6 +58,9 @@ namespace SabraForSpareParts.Screens
             AttachActiveFilters();
 
             InitializeScreen();
+
+            // التحميل في حدث Load بعد ما الشاشة ترسم، مش في الـconstructor.
+            Load += (_, _) => LoadScreenData();
         }
 
         /// <summary>
@@ -68,6 +71,21 @@ namespace SabraForSpareParts.Screens
         /// وجوه الحاوية صفوف بس: كروت (Absolute بارتفاع أطول كارت + هوامشه)،
         /// فلاتر (AutoSize)، شيبس (Absolute ٣٤)، وجدول (بياخد الباقي). مفيش صفوف فاضية.
         /// </summary>
+        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
+        private void BuildShell()
+        {
+            _shell = clsScreenShell.Build(this, dgvInventoryTransactions);
+
+            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
+            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
+            if (_shell != null)
+                _rootLayout = _shell.ChipsHost;
+            else
+                BuildRootLayout();
+        }
+
+        private clsScreenShell _shell;
+
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -124,7 +142,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
         }
 
@@ -138,8 +156,6 @@ namespace SabraForSpareParts.Screens
             {
                 _isInitializing = true;
 
-                LoadTransactionsFromDatabase();
-
                 SetupDataGridView();
 
                 SetupFilters();
@@ -147,19 +163,44 @@ namespace SabraForSpareParts.Screens
                 ConfigureEvents();
 
                 _isInitializing = false;
-
-                ApplyFilters();
             }
             catch (Exception ex)
             {
                 _isInitializing = false;
 
-                MessageBox.Show(
-                    $"حدث خطأ أثناء تحميل شاشة سجل حركة المخزون:\n{ex.Message}",
-                    "خطأ",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                clsScreenLoader.ShowBanner(this, ex, LoadScreenData);
             }
+        }
+
+        private bool _dataLoaded;
+
+        /// <summary>
+        /// سجل الحركة بيتحمّل في حدث Load بعد ما الشاشة ترسم، مش في الـconstructor.
+        /// </summary>
+        private async void LoadScreenData()
+        {
+            if (_dataLoaded)
+                return;
+
+            _dataLoaded = true;
+
+            await clsScreenLoader.RunAsync(
+                this,
+                async () =>
+                {
+                    await Task.Yield();
+
+                    LoadTransactionsFromDatabase();
+
+                    ApplyFilters();
+                },
+                "جارٍ تحميل سجل الحركة...",
+                "ucInventoryTransactions.LoadScreenData",
+                retry: () =>
+                {
+                    _dataLoaded = false;
+                    LoadScreenData();
+                });
         }
 
         #endregion
@@ -540,7 +581,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                _rootLayout.Controls.Add(strip, 0, 1);
+                clsTableLayoutSafe.Place(_rootLayout, strip, 0, 0);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, ApplyFilters)

@@ -76,7 +76,7 @@ namespace SabraForSpareParts.Screens.InventoryAlerts
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
         }
 

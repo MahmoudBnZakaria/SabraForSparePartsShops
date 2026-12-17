@@ -46,7 +46,7 @@ namespace SabraForSpareParts.Screens
             sbtnWithdrawal.Click += sbtnWithdrawal_Click;
             sbtnDeposit.Click += sbtnDeposit_Click;
 
-            BuildRootLayout();
+            BuildShell();
 
             AttachActiveFilters();
         }
@@ -61,6 +61,21 @@ namespace SabraForSpareParts.Screens
         /// وجوه الحاوية: فلاتر (AutoSize)، شيبس (Absolute ٣٤)،
         /// وجسم الشاشة (الجدول + اللوحة الجانبية) بياخد الباقي.
         /// </summary>
+        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
+        private void BuildShell()
+        {
+            _shell = clsScreenShell.Build(this, dgvTreasury);
+
+            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
+            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
+            if (_shell != null)
+                _rootLayout = _shell.ChipsHost;
+            else
+                BuildRootLayout();
+        }
+
+        private clsScreenShell _shell;
+
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -115,7 +130,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
 
             // الصف الأخير: الجدول + اللوحة الجانبية.
@@ -150,10 +165,10 @@ namespace SabraForSpareParts.Screens
             sabraPanel3.Dock = DockStyle.Fill;
             sabraPanel3.Margin = new Padding(0);
 
-            body.Controls.Add(dgvTreasury, 0, 0);
-            body.Controls.Add(sabraPanel3, 1, 0);
+            clsTableLayoutSafe.Place(body, dgvTreasury, 0, 0);
+            clsTableLayoutSafe.Place(body, sabraPanel3, 1, 0);
 
-            _rootLayout.Controls.Add(body, 0, 2);
+            clsTableLayoutSafe.Place(_rootLayout, body, 0, 2);
         }
 
         private void ucTreasury_Load(object sender, EventArgs e)
@@ -412,7 +427,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                _rootLayout.Controls.Add(strip, 0, 1);
+                clsTableLayoutSafe.Place(_rootLayout, strip, 0, 0);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, LoadTreasuryData)
@@ -494,13 +509,13 @@ namespace SabraForSpareParts.Screens
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill };
             buttons.Controls.Add(save);
             buttons.Controls.Add(cancel);
-            layout.Controls.Add(new Label { Text = "المبلغ", AutoSize = true }, 0, 0);
-            layout.Controls.Add(amount, 1, 0);
-            layout.Controls.Add(new Label { Text = "طريقة الدفع", AutoSize = true }, 0, 1);
-            layout.Controls.Add(method, 1, 1);
-            layout.Controls.Add(new Label { Text = "السبب", AutoSize = true }, 0, 2);
-            layout.Controls.Add(notes, 1, 2);
-            layout.Controls.Add(buttons, 0, 3);
+            clsTableLayoutSafe.Place(layout, new Label { Text = "المبلغ", AutoSize = true }, 0, 0);
+            clsTableLayoutSafe.Place(layout, amount, 1, 0);
+            clsTableLayoutSafe.Place(layout, new Label { Text = "طريقة الدفع", AutoSize = true }, 0, 1);
+            clsTableLayoutSafe.Place(layout, method, 1, 1);
+            clsTableLayoutSafe.Place(layout, new Label { Text = "السبب", AutoSize = true }, 0, 2);
+            clsTableLayoutSafe.Place(layout, notes, 1, 2);
+            clsTableLayoutSafe.Place(layout, buttons, 0, 3);
             layout.SetColumnSpan(buttons, 2);
             form.Controls.Add(layout);
             form.CancelButton = cancel;

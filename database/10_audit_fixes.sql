@@ -38,11 +38,19 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_Returns_Add]
     @AcceptedStatusID      INT = NULL,
     @RestockMovementTypeID INT = NULL,
     @UserID                INT,
-    @NewReturnID           INT OUTPUT
+    @NewReturnID           INT OUTPUT,
+    -- (H3) الأثر المالي بقى جوه نفس المعاملة. قبل كده طبقة الأعمال كانت بتعمل
+    -- ٣ استدعاءات منفصلة من غير transaction (مرتجع → تعديل رصيد العميل → رد نقدي)،
+    -- فلو التاني أو التالت فشل القطعة بترجع للمخزون والفلوس لأ.
+    @RefundCash            BIT = 0,
+    @PaymentMethodID       INT = NULL,
+    @NewRefundAmount       DECIMAL(18,2) = NULL OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
+
+    SET @NewRefundAmount = 0;
 
     IF @Quantity <= 0
     BEGIN
@@ -103,8 +111,97 @@ BEGIN
                         N'مرتجع مقبول - رقم ' + CAST(@NewReturnID AS NVARCHAR(20)));
         END
 
-        INSERT INTO dbo.FINANCIAL_AUDIT_LOG (Entity_Type, Entity_ID, Action_Type, User_ID, Action_Date, Remarks)
-        VALUES (N'Return', @NewReturnID, N'Create', @UserID, GETDATE(), N'تسجيل مرتجع على فاتورة رقم ' + CAST(@InvoiceID AS NVARCHAR(20)));
+        /* ---- (H3) الأثر المالي، كله جوه نفس المعاملة ---- */
+        DECLARE @UnitPrice DECIMAL(12,2), @CustomerID INT, @InvoicePaid DECIMAL(18,2),
+                @ReturnValue DECIMAL(18,2), @Balance DECIMAL(18,2), @Delta DECIMAL(18,2);
+
+        SELECT @CustomerID = si.Customer_ID,
+               @InvoicePaid = si.Paid_Amount
+        FROM dbo.SALES_INVOICES si
+        WHERE si.Invoice_ID = @InvoiceID;
+
+        SELECT TOP (1) @UnitPrice = id.Unit_Price
+        FROM dbo.INVOICE_DETAILS id
+        WHERE id.Invoice_ID = @InvoiceID AND id.Part_ID = @PartID
+        ORDER BY id.Detail_ID;
+
+        SET @ReturnValue = ROUND(ISNULL(@Quantity * @UnitPrice, 0), 2);
+
+        -- (1) تخفيض مديونية العميل بقيمة المرتجع، في حدود المديونية الموجودة
+        -- (CK_Customers_Balance بيمنع الرصيد السالب)
+        IF @CustomerID IS NOT NULL AND @ReturnValue > 0
+        BEGIN
+            SELECT @Balance = Total_Balance
+            FROM dbo.CUSTOMERS WITH (ROWLOCK, UPDLOCK)
+            WHERE Customer_ID = @CustomerID;
+
+            IF @Balance IS NOT NULL AND @Balance > 0
+            BEGIN
+                SET @Delta = CASE WHEN @Balance >= @ReturnValue THEN -@ReturnValue ELSE -@Balance END;
+
+                UPDATE dbo.CUSTOMERS
+                SET Total_Balance = Total_Balance + @Delta
+                WHERE Customer_ID = @CustomerID;
+            END
+        END
+
+        -- (2) رد نقدي من الخزنة (اختياري)
+        IF @RefundCash = 1
+        BEGIN
+            IF @PaymentMethodID IS NULL OR @PaymentMethodID <= 0
+                THROW 50052, N'رد المبلغ نقدًا محتاج طريقة دفع صحيحة.', 1;
+
+            DECLARE @OutTypeID INT, @AlreadyRefunded DECIMAL(18,2), @Refund DECIMAL(18,2);
+
+            SELECT TOP (1) @OutTypeID = Transaction_Type_ID
+            FROM dbo.TRANSACTION_TYPES
+            WHERE Type_Name = N'صادر';
+
+            IF @OutTypeID IS NULL
+                THROW 50053, N'نوع الحركة (صادر) غير معرّف في جدول TRANSACTION_TYPES.', 1;
+
+            -- اللي اترد فعلاً على نفس الفاتورة، عشان المرتجع التاني مايردّش أكتر من اللي اتدفع
+            SELECT @AlreadyRefunded = ISNULL(SUM(-tl.Amount), 0)
+            FROM dbo.TREASURY_LOG tl WITH (UPDLOCK, HOLDLOCK)
+            WHERE tl.Invoice_ID = @InvoiceID
+              AND tl.Amount < 0
+              AND tl.Transaction_Type_ID = @OutTypeID;
+
+            SET @Refund = ISNULL(@InvoicePaid, 0) - @AlreadyRefunded;
+
+            IF @ReturnValue < @Refund
+                SET @Refund = @ReturnValue;
+
+            SET @Refund = ROUND(ISNULL(@Refund, 0), 2);
+
+            IF @Refund > 0
+            BEGIN
+                DECLARE @RefundNotes NVARCHAR(500) =
+                    N'رد نقدي - مرتجع رقم ' + CAST(@NewReturnID AS NVARCHAR(20)) +
+                    N' على فاتورة رقم ' + CAST(@InvoiceID AS NVARCHAR(20));
+                DECLARE @SignedRefund DECIMAL(18,2) = -@Refund;
+                DECLARE @RefundTxnID INT, @RefundBalance DECIMAL(18,2);
+
+                EXEC dbo.sp_Treasury_Add
+                     @TransactionTypeID = @OutTypeID,
+                     @PaymentMethodID   = @PaymentMethodID,
+                     @SignedAmount      = @SignedRefund,
+                     @InvoiceID         = @InvoiceID,
+                     @CreatedBy         = @UserID,
+                     @Notes             = @RefundNotes,
+                     @NewTransactionID  = @RefundTxnID OUTPUT,
+                     @NewBalance        = @RefundBalance OUTPUT;
+
+                SET @NewRefundAmount = @Refund;
+            END
+        END
+
+        INSERT INTO dbo.FINANCIAL_AUDIT_LOG
+            (Entity_Type, Entity_ID, Action_Type, User_ID, Action_Date, Amount, Remarks)
+        VALUES (N'Return', @NewReturnID, N'Create', @UserID, GETDATE(), @ReturnValue,
+                N'تسجيل مرتجع على فاتورة رقم ' + CAST(@InvoiceID AS NVARCHAR(20)) +
+                N' - قيمة المرتجع ' + CAST(@ReturnValue AS NVARCHAR(20)) +
+                N' - رد نقدي ' + CAST(@NewRefundAmount AS NVARCHAR(20)));
 
         COMMIT TRANSACTION;
     END TRY
@@ -114,6 +211,7 @@ BEGIN
     END CATCH
 END
 GO
+
 
 /* ---------- sp_SalesInvoice_Add ---------- */
 CREATE OR ALTER PROCEDURE [dbo].[sp_SalesInvoice_Add]

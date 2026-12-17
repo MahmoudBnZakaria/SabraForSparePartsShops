@@ -41,7 +41,7 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildRootLayout();
+            BuildBodyLayout();
 
 
 
@@ -55,6 +55,66 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// نفس حالة التدفق النقدي: جدول بمقاس ثابت ونسب صفوف محسوبة من الارتفاع الثابت.
         /// </summary>
+
+        /// <summary>
+        /// التقارير المالية: هيدر + كروت + رسمين في سطر + الأصناف الأكثر بيعًا.
+        /// </summary>
+        private void BuildBodyLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            Control header = clsScreenShell.HeaderFromScreen(this);
+
+            Control cards = clsScreenShell.BuildCards(this);
+
+            var body = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0),
+                Padding = new Padding(0),
+                BackColor = Color.Transparent,
+                RightToLeft = RightToLeft.Yes,
+                ColumnCount = 2,
+                RowCount = 2
+            };
+
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            body.RowStyles.Add(new RowStyle(SizeType.Percent, 62F));
+            body.RowStyles.Add(new RowStyle(SizeType.Percent, 38F));
+
+            string salesTitle = sabraLabel4 != null ? sabraLabel4.Text : "المبيعات";
+            string bestTitle = sabraLabel5 != null ? sabraLabel5.Text : "الأكثر بيعًا";
+
+            Control salesCard = clsScreenShell.Card(salesTitle, cartesianChart1);
+            Control pieCard = clsScreenShell.Card("توزيع", pieChart1);
+            Control bestCard = clsScreenShell.Card(bestTitle, sabraFlowLayoutPanelBestSellingItems);
+
+            clsTableLayoutSafe.Place(body, salesCard, 0, 0);
+            clsTableLayoutSafe.Place(body, pieCard, 1, 0);
+            clsTableLayoutSafe.Place(body, bestCard, 0, 1, 2, 1);
+
+            if (tableLayoutPanel1 != null)
+                tableLayoutPanel1.Parent?.Controls.Remove(tableLayoutPanel1);
+
+            Control filters = clsScreenShell.BuildFilters(this, header, body, cards);
+
+            clsScreenRows rows = clsScreenRows.Build(this)
+                .AddRow(header, 0, clsScreenHeader.Height, clsScreenHeader.Height);
+
+            if (cards != null)
+                rows = rows.Cards(cards);
+
+            if (filters != null)
+                rows = rows.Filters(filters);
+
+            _rootLayout = rows.Grid(body).Apply();
+
+            // أي كنترول قديم لسه على الشاشة بيتشال من العرض.
+            clsScreenShell.ParkAll(this, _rootLayout);
+        }
+
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -72,12 +132,12 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsScreenHeader.Height + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             Controls.Add(_rootLayout);
             _rootLayout.BringToFront();
 
-            Control[] rows = { sabraPanel1, tableLayoutPanel1 };
+            Control[] rows = { clsFormShell.HeaderControl(this, sabraPanel1), tableLayoutPanel1 };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -92,7 +152,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
         }
 

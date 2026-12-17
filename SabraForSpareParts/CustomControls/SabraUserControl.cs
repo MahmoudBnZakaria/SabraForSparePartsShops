@@ -66,6 +66,10 @@ namespace SabraForSpareParts
 
         public SabraUserControl()
         {
+            // أداة تشخيص التخطيط: بتشتغل بس مع SABRA_LAYOUT_DIAG=1 وبتكتب تقرير
+            // لكل شاشة (كنترول خارج الحدود أو نص مقصوص).
+            clsLayoutDiag.Attach(this);
+
             SetStyle(
                 ControlStyles.UserPaint |
                 ControlStyles.AllPaintingInWmPaint |
@@ -99,7 +103,8 @@ namespace SabraForSpareParts
             // فيها سكرول أفقي ورأسي على أي لابتوب 1366×768 حتى لو المحتوى أصغر.
             // سايبينه فاضي عشان منطقة السكرول تتحدد من حجم الكنترولز الفعلي.
             AutoScrollMinSize = Size.Empty;
-            MinimumSize = new Size(900, 600);
+            // كان ٩٠٠×٦٠٠ وده اللي كان بيخلي الشاشة تخرج برة الفورم على ٨٠٠×٦٠٠.
+            MinimumSize = new Size(760, 560);
 
             // رجعنا للمقاس التصميمي: لما خليتها Dock=Fill المحتوى المرسوم بإحداثيات
             // مطلقة اتقصّ، لأن الحاوية بقت أضيق من لوحة التصميم.
@@ -264,7 +269,13 @@ namespace SabraForSpareParts
                     }
                 }
 
-                Sabra.DataLayer.clsLogger.Info(
+                // مش بنسجل قياسات كل شاشة بتفتح — اللوج كان بيتملى سطور تخطيط
+                // مالهاش لزمة في الاستخدام العادي. بنكتب تحذير بس لما يكون
+                // فعلاً فيه كنترول خارج حدود الشاشة، لأن ده اللي بيتشخص بيه.
+                if (maxRight <= ClientSize.Width && maxBottom <= ClientSize.Height)
+                    return;
+
+                Sabra.DataLayer.clsLogger.Warning(
                     $"تخطيط {GetType().Name}: مساحة {ClientSize.Width}x{ClientSize.Height} — " +
                     $"أقصى يمين {maxRight} ({widest}) — أقصى أسفل {maxBottom} ({lowest})",
                     "layout");

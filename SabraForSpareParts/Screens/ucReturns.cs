@@ -119,7 +119,7 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildRootLayout();
+            BuildShell();
 
             // العنوان والتعليق كانوا فوق بعض في نفس المكان.
             clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lbl);
@@ -137,6 +137,21 @@ namespace SabraForSpareParts.Screens
         /// الشاشة كانت هيدر فوق وجدول بإحداثيات ثابتة، فبينهم فراغ ثابت
         /// والجدول مش بياخد المساحة المتاحة. بقت حاوية واحدة بصفين.
         /// </summary>
+        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
+        private void BuildShell()
+        {
+            _shell = clsScreenShell.Build(this, sdgvReturns);
+
+            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
+            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
+            if (_shell != null)
+                _rootLayout = _shell.ChipsHost;
+            else
+                BuildRootLayout();
+        }
+
+        private clsScreenShell _shell;
+
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -175,7 +190,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
         }
 

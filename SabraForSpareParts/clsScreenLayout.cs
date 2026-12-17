@@ -66,7 +66,7 @@ namespace SabraForSpareParts
                     header.Margin = new Padding(0, 0, 0, 10);
 
                     root.RowStyles.Add(new RowStyle(SizeType.Absolute, headerHeight + 10));
-                    root.Controls.Add(header, 0, root.RowStyles.Count - 1);
+                    clsTableLayoutSafe.Place(root, header, 0, root.RowStyles.Count - 1);
 
                     totalHeight += headerHeight + 10;
                 }
@@ -86,7 +86,7 @@ namespace SabraForSpareParts
                         card.Margin = new Padding(0, 0, 0, 14);
 
                         root.RowStyles.Add(new RowStyle(SizeType.Absolute, cardHeight + 14));
-                        root.Controls.Add(card, 0, root.RowStyles.Count - 1);
+                        clsTableLayoutSafe.Place(root, card, 0, root.RowStyles.Count - 1);
 
                         totalHeight += cardHeight + 14;
                     }
@@ -175,7 +175,7 @@ namespace SabraForSpareParts
                     Control single = row[0];
                     single.Dock = DockStyle.Fill;
                     single.Margin = new Padding(0);
-                    root.Controls.Add(single, 0, root.RowStyles.Count - 1);
+                    clsTableLayoutSafe.Place(root, single, 0, root.RowStyles.Count - 1);
                     continue;
                 }
 
@@ -205,7 +205,7 @@ namespace SabraForSpareParts
                     line.Controls.Add(child);
                 }
 
-                root.Controls.Add(line, 0, root.RowStyles.Count - 1);
+                clsTableLayoutSafe.Place(root, line, 0, root.RowStyles.Count - 1);
             }
 
             host.Controls.Add(root);
@@ -270,8 +270,8 @@ namespace SabraForSpareParts
             bottom.Dock = DockStyle.Fill;
             bottom.Margin = new Padding(0);
 
-            table.Controls.Add(top, 0, 0);
-            table.Controls.Add(bottom, 0, 1);
+            clsTableLayoutSafe.Place(table, top, 0, 0);
+            clsTableLayoutSafe.Place(table, bottom, 0, 1);
 
             parent.Controls.Add(table);
             table.BringToFront();

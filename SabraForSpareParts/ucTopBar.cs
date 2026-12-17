@@ -101,7 +101,7 @@ namespace SabraForSpareParts
                 control.Dock = DockStyle.Fill;
                 control.Margin = new Padding(4, 2, 4, 2);
 
-                root.Controls.Add(control, column, 0);
+                clsTableLayoutSafe.Place(root, control, column, 0);
             }
 
             Controls.Add(root);

@@ -76,15 +76,42 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildRootLayout();
+            BuildShell();
 
             ConfigureSuppliersGrid();
-
-            LoadSuppliers();
 
             dgvSuppliers.CellFormatting += dgvSuppliers_CellFormatting;
 
             dgvSuppliers.CellContentClick += dgvSuppliers_CellContentClick;
+
+            // التحميل في حدث Load بعد ما الشاشة ترسم، مش في الـconstructor.
+            Load += (_, _) => LoadScreenData();
+        }
+
+        private bool _dataLoaded;
+
+        private async void LoadScreenData()
+        {
+            if (_dataLoaded)
+                return;
+
+            _dataLoaded = true;
+
+            await clsScreenLoader.RunAsync(
+                this,
+                async () =>
+                {
+                    await Task.Yield();
+
+                    LoadSuppliers();
+                },
+                "جارٍ تحميل الموردين...",
+                "ucSuppliers.LoadScreenData",
+                retry: () =>
+                {
+                    _dataLoaded = false;
+                    LoadScreenData();
+                });
         }
 
         #endregion
@@ -440,7 +467,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
         }
 
@@ -835,5 +862,20 @@ namespace SabraForSpareParts.Screens
         }
 
         #endregion
+
+        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
+        private void BuildShell()
+        {
+            _shell = clsScreenShell.Build(this, dgvSuppliers);
+
+            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
+            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
+            if (_shell != null)
+                _rootLayout = _shell.ChipsHost;
+            else
+                BuildRootLayout();
+        }
+
+        private clsScreenShell _shell;
     }
 }

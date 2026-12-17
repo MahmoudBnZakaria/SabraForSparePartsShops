@@ -48,7 +48,7 @@ namespace SabraForSpareParts.Screens
             clsCardLayout.StackPair(pnlNetProfit, sabraLabel2, lblNetPaid);
             clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblMonthAndYear);
 
-            BuildRootLayout();
+            BuildBodyLayout();
 
             Load += ucSalaries_Load;
         }
@@ -58,6 +58,51 @@ namespace SabraForSpareParts.Screens
         /// ٣٣٨ بارتفاع ثابت — فبينهم فراغات ثابتة وتحتهم مساحة ميتة.
         /// بقت حاوية واحدة: هيدر، صف الكروت، وحاوية الكروت بتاخد الباقي.
         /// </summary>
+
+        /// <summary>
+        /// المرتبات: هيدر + كروت الإجماليات + كروت الموظفين في جسم بيسكرول.
+        /// </summary>
+        private void BuildBodyLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            Control header = clsScreenShell.HeaderFromScreen(this);
+
+            Control cards = clsScreenShell.BuildCards(this);
+
+            FlowLayoutPanel body = sabraFlowLayoutPanelContainerOfCards;
+
+            if (body != null)
+            {
+                body.Dock = DockStyle.Fill;
+                body.Margin = new Padding(0);
+                body.AutoScroll = true;
+                body.WrapContents = true;
+                body.FlowDirection = FlowDirection.RightToLeft;
+            }
+
+            // جدول الكروت القديم بيتشال من الشجرة بعد ما كروته اتحوّلت.
+            if (tableLayoutPanel1 != null)
+                tableLayoutPanel1.Parent?.Controls.Remove(tableLayoutPanel1);
+
+            Control filters = clsScreenShell.BuildFilters(this, header, body, cards);
+
+            clsScreenRows rows = clsScreenRows.Build(this)
+                .AddRow(header, 0, clsScreenHeader.Height, clsScreenHeader.Height);
+
+            if (cards != null)
+                rows = rows.Cards(cards);
+
+            if (filters != null)
+                rows = rows.Filters(filters);
+
+            _rootLayout = rows.Grid(body).Apply();
+
+            // أي كنترول قديم لسه على الشاشة بيتشال من العرض.
+            clsScreenShell.ParkAll(this, _rootLayout);
+        }
+
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -75,14 +120,14 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsScreenHeader.Height + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, tableLayoutPanel1.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             Controls.Add(_rootLayout);
             _rootLayout.BringToFront();
 
-            Control[] rows = { sabraPanel1, tableLayoutPanel1, sabraFlowLayoutPanelContainerOfCards };
+            Control[] rows = { clsFormShell.HeaderControl(this, sabraPanel1), tableLayoutPanel1, sabraFlowLayoutPanelContainerOfCards };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -97,7 +142,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
         }
 

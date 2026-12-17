@@ -37,7 +37,7 @@ namespace SabraForSpareParts.Screens
 
             BuildReceiptDatePicker();
 
-            BuildRootLayout();
+            BuildFormLayout();
 
             // مهم حتى لا يتكرر تحميل الصفحة أكثر من مرة
             this.Load += ucGoodsReceipt_Load;
@@ -48,6 +48,39 @@ namespace SabraForSpareParts.Screens
         /// الأزرار عند ٩٠٣ — يعني بعد الكارت بشريط فراغ، والشاشة أطول من محتواها.
         /// بقت حاوية واحدة: هيدر، كارت الاستلام (بيمتد)، وشريط الأزرار بارتفاعه.
         /// </summary>
+        /// <summary>
+        /// الإيصال: هيدر / بيانات الرأس (عنوان كل حقل مع حقله) / جدول الأصناف /
+        /// أزرار الحفظ ثابتة تحت.
+        /// </summary>
+        private void BuildFormLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            // الجدول بياخد صف لوحده بدل ما يكون جوه بانل التفاصيل.
+            if (dgvPurchaseOrderDetails != null && dgvPurchaseOrderDetails.Parent != null)
+                dgvPurchaseOrderDetails.Parent.Controls.Remove(dgvPurchaseOrderDetails);
+
+            var flow = clsFormFlow.Build(sabraPanel2);
+
+            Control header = clsFormShell.HeaderControl(this, sabraPanel1);
+
+            dgvPurchaseOrderDetails.Dock = DockStyle.Fill;
+            dgvPurchaseOrderDetails.Margin = new Padding(0);
+
+            sabraPanel3.Dock = DockStyle.Fill;
+            sabraPanel3.Margin = new Padding(0);
+
+            clsFormFlow.ArrangeButtons(sabraPanel3);
+
+            _rootLayout = clsScreenRows.Build(this)
+                .AddRow(header, 0, clsScreenHeader.Height, clsScreenHeader.Height)
+                .AddRow(flow.Body, 0.3, 130, 260)
+                .Grid(dgvPurchaseOrderDetails)
+                .AddRow(sabraPanel3, 0, 64, 72)
+                .Apply();
+        }
+
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -65,14 +98,15 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsScreenHeader.Height + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel3.Height), 200) + clsMetrics.RowGap));
 
             Controls.Add(_rootLayout);
             _rootLayout.BringToFront();
 
-            Control[] rows = { sabraPanel1, sabraPanel2, sabraPanel3 };
+            // الهيدر القديم بيتشال وبيتبني مكانه الهيدر الموحّد (نفس الأزرار).
+            Control[] rows = { clsFormShell.HeaderControl(this, sabraPanel1), sabraPanel2, sabraPanel3 };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -87,7 +121,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
         }
 

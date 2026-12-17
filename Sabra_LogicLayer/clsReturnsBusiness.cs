@@ -15,8 +15,6 @@ namespace Sabra.LogicLayer
     {
         private readonly clsReturnsDAL _returnsDAL = new clsReturnsDAL();
         private readonly clsInvoiceDAL _invoiceDAL = new clsInvoiceDAL();
-        private readonly clsCustomerDAL _customerDAL = new clsCustomerDAL();
-        private readonly clsTreasuryLogDAL _treasuryDAL = new clsTreasuryLogDAL();
 
         public OperationResult<List<Return>> GetAll(DateTime? from = null, DateTime? to = null) => Execute(()
             => OperationResult<List<Return>>.Ok(_returnsDAL.GetAll(from, to)));
@@ -64,44 +62,22 @@ namespace Sabra.LogicLayer
             ret.ReturnDate = ret.ReturnDate == default ? DateTime.Today : ret.ReturnDate;
             ret.Reason = ret.Reason.Trim();
 
+            decimal refunded;
             int returnID = _returnsDAL.Add(
                 ret,
                 clsAppSession.UserID,
                 restockOnAccept: true,
                 acceptedStatusID: acceptedStatusID,
-                restockMovementTypeID: restockMovementID);
+                restockMovementTypeID: restockMovementID,
+                refundCash: refundCash,
+                paymentMethodID: refundCash ? paymentMethodID : null,
+                refundAmount: out refunded);
 
-            decimal returnValue = Math.Round(ret.Quantity * original.UnitPrice, 2);
-            string note = $"مرتجع رقم {returnID} على فاتورة {ret.InvoiceID}";
-
-            // (1) تخفيض مديونية العميل بقيمة المرتجع (في حدود المديونية الموجودة)
-            if (invoice.CustomerID.HasValue)
-            {
-                var customer = _customerDAL.GetByID(invoice.CustomerID.Value);
-                if (customer != null && customer.TotalBalance > 0)
-                {
-                    decimal delta = -Math.Min(returnValue, customer.TotalBalance);
-                    _customerDAL.AdjustBalance(invoice.CustomerID.Value, delta, clsAppSession.UserID,
-                                               isPayment: false, enforceCreditLimit: false, reason: note);
-                }
-            }
-
-            // (2) رد نقدي من الخزنة (اختياري)
-            if (refundCash)
-            {
-                decimal refund = Math.Min(returnValue, invoice.PaidAmount);
-                _treasuryDAL.Add(new TreasuryLog
-                {
-                    TransactionTypeID = clsLookupCache.TransactionTypeID(clsSystemNames.TxOut),
-                    PaymentMethodID = paymentMethodID.Value,
-                    Amount = -refund,                       // سالب = صرف من الخزنة
-                    InvoiceID = ret.InvoiceID,
-                    CreatedBy = clsAppSession.UserID,
-                    Notes = "رد نقدي - " + note
-                });
-
-                return OperationResult.Ok($"تم تسجيل المرتجع ورد {refund:N2} جنيه للعميل.", returnID);
-            }
+            // (H3) تخفيض مديونية العميل والرد النقدي بقوا جوه sp_Returns_Add في نفس
+            // المعاملة، فمفيش استدعاءات متسلسلة هنا تاني (كانت بتسيب المخزون والفلوس
+            // في حالة مختلفة لو واحد منهم فشل).
+            if (refunded > 0)
+                return OperationResult.Ok($"تم تسجيل المرتجع ورد {refunded:N2} جنيه للعميل.", returnID);
 
             return OperationResult.Ok("تم تسجيل المرتجع بنجاح.", returnID);
         });

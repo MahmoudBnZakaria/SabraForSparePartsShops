@@ -127,13 +127,41 @@ namespace Sabra.DataLayer
         /// </summary>
         public List<TopSellingPartView> GetTopSellingParts(int top = 10, DateTime? from = null, DateTime? to = null)
         {
+            // بارامترات الفترة بتتبعت بس لو فيه فترة فعلاً. الإجراء في الداتابيز لو كان
+            // نسخة قديمة ملهاش @From و @To، إرسالهم بـDBNull بيرمي
+            // SQL error 8144 (too many arguments) — وده اللي كان بيكسر لوحة التحكم،
+            // لأنها بتنادي من غير فترة أصلاً.
+            try
+            {
+                return QueryTopSellingParts(top, from, to, includePeriod: from.HasValue || to.HasValue);
+            }
+            catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 8144 && (from.HasValue || to.HasValue))
+            {
+                clsLogger.Warning(
+                    "إجراء sp_Report_TopSellingParts في الداتابيز نسخة قديمة من غير بارامترات الفترة (@From/@To). " +
+                    "شغّل database/11_fix_dashboard_procedures.sql عشان تقرير الأكثر مبيعًا بالفترة يشتغل.",
+                    "clsReportsDAL.GetTopSellingParts");
+
+                throw new InvalidOperationException(
+                    "إجراء الأكثر مبيعًا في الداتابيز نسخة قديمة ومش بيدعم تحديد الفترة. " +
+                    "شغّل السكريبت database/11_fix_dashboard_procedures.sql وبعدها جرّب تاني.", ex);
+            }
+        }
+
+        private List<TopSellingPartView> QueryTopSellingParts(int top, DateTime? from, DateTime? to, bool includePeriod)
+        {
             var list = new List<TopSellingPartView>();
             using (var conn = clsConnectionManager.GetConnection())
             using (var cmd = clsDBHelper.CreateSpCommand(conn, SP.Report_TopSellingParts))
             {
                 clsDBHelper.AddParam(cmd, "@Top", top);
-                clsDBHelper.AddParam(cmd, "@From", from?.Date);
-                clsDBHelper.AddParam(cmd, "@To", to?.Date);
+
+                if (includePeriod)
+                {
+                    clsDBHelper.AddParam(cmd, "@From", from?.Date);
+                    clsDBHelper.AddParam(cmd, "@To", to?.Date);
+                }
+
                 conn.Open();
                 using (var r = cmd.ExecuteReader())
                     while (r.Read())

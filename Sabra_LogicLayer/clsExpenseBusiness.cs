@@ -124,7 +124,10 @@ namespace Sabra.LogicLayer
                       : OperationResult.Fail("لم يتم إلغاء المصروف.");
         });
 
-        /// <summary>عكس مصروف (تسجيل حركة وارد مقابلة من غير تعليم المصروف كملغي).</summary>
+        /// <summary>
+        /// (H4) عكس مصروف. قبل كده كان بيسجل حركة وارد بس من غير ما يعلّم المصروف ملغي،
+        /// فاستدعاءه مرتين كان بيرجّع المبلغ مرتين. دلوقتي بيعدي على نفس مسار Void.
+        /// </summary>
         public OperationResult Reverse(int expenseID, string reason) => Execute(() =>
         {
             var guard = RequirePermission(Permission.VoidAndReverse, "عكس المصروفات");
@@ -137,13 +140,14 @@ namespace Sabra.LogicLayer
                                           clsLookupCache.TransactionTypeID(clsSystemNames.TxExpenseReversal),
                                           clsAppSession.UserID, reason.Trim());
 
-            return ok ? OperationResult.Ok("تم عكس المصروف في الخزنة.")
+            return ok ? OperationResult.Ok("تم عكس المصروف وإرجاع المبلغ للخزنة.")
                       : OperationResult.Fail("لم يتم عكس المصروف.");
         });
 
         /// <summary>
-        /// حذف نهائي للمصروف مع حركته في الخزنة. مش مفضّل إطلاقًا لأنه بيكسر تسلسل
-        /// Balance_After في الحركات اللي بعده — استخدم Void بدلًا منه.
+        /// (B5) كان حذف نهائي للمصروف وحركته في الخزنة — وده كان بيكسر تسلسل
+        /// Balance_After في الحركات اللي بعده. دلوقتي sp_Expense_Delete بيحوّله
+        /// لإلغاء (نفس مسار Void)، فمفيش صف خزنة بيتحذف.
         /// </summary>
         public OperationResult Delete(int expenseID) => Execute(() =>
         {
@@ -155,9 +159,9 @@ namespace Sabra.LogicLayer
             var existing = _expenseDAL.GetByID(expenseID);
             if (existing == null) return OperationResult.Fail("المصروف غير موجود.");
 
-            bool ok = _expenseDAL.Delete(expenseID);
-            return ok ? OperationResult.Ok("تم حذف المصروف نهائيًا.")
-                      : OperationResult.Fail("لم يتم حذف المصروف.");
+            bool ok = _expenseDAL.Delete(expenseID, clsAppSession.UserID);
+            return ok ? OperationResult.Ok("تم إلغاء المصروف وإرجاع المبلغ للخزنة (الحذف النهائي غير مسموح).")
+                      : OperationResult.Fail("لم يتم إلغاء المصروف.");
         });
 
         public OperationResult AddCategory(string name) => Execute(() =>

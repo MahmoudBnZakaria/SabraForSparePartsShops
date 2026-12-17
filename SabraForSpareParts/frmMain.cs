@@ -269,8 +269,8 @@ namespace SabraForSpareParts
                 32 + 6 + SystemInformation.HorizontalScrollBarHeight + 6));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            layout.Controls.Add(_tabBar, 0, 0);
-            layout.Controls.Add(_screenHost, 0, 1);
+            clsTableLayoutSafe.Place(layout, _tabBar, 0, 0);
+            clsTableLayoutSafe.Place(layout, _screenHost, 0, 1);
 
             pnlContent.Controls.Add(layout);
         }
@@ -657,16 +657,14 @@ namespace SabraForSpareParts
         {
             if (_userMenu == null)
             {
-                _userMenu = new ContextMenuStrip { RightToLeft = System.Windows.Forms.RightToLeft.Yes };
+                // نفس كلاس القوايم الموحّد بتاع الجريدات: أيقونات، فواصل، RTL، hover واضح.
+                var menu = new SabraForSpareParts.Controls.SabraContextMenu();
 
-                var settingsItem = new ToolStripMenuItem("الإعدادات");
-                settingsItem.Click += (_, _) => LoadScreen(MenuScreen.Settings);
+                menu.AddItem("الإعدادات", (_, _) => LoadScreen(MenuScreen.Settings), clsMenuIcons.Edit);
+                menu.AddSeparator();
+                menu.AddItem("تسجيل خروج", (_, _) => RequestLogout(), clsMenuIcons.Delete);
 
-                var logoutItem = new ToolStripMenuItem("تسجيل خروج");
-                logoutItem.Click += (_, _) => RequestLogout();
-
-                _userMenu.Items.Add(settingsItem);
-                _userMenu.Items.Add(logoutItem);
+                _userMenu = menu;
             }
 
             Control avatar = ucTopBar1?.UserAvatarControl;
@@ -748,6 +746,10 @@ namespace SabraForSpareParts
                 "Ctrl + W   قفل الشاشة الحالية\n" +
                 "Ctrl + Tab التاب اللي بعده\n" +
                 "Ctrl + S   حفظ (في الشاشات اللي فيها حفظ)\n" +
+                "Ctrl + N   سجل جديد (نفس زرار الإضافة)\n" +
+                "Ctrl + F   روح لخانة البحث\n" +
+                "Delete     حذف الصف المحدد (بتأكيد)\n" +
+                "Shift+F10  كليك يمين بالكيبورد\n" +
                 "Ctrl + +   تكبير\n" +
                 "Ctrl + -   تصغير\n" +
                 "Ctrl + 0   رجوع لـ 100%\n" +
@@ -845,6 +847,18 @@ namespace SabraForSpareParts
                     RefreshActiveScreen();
                     return true;
 
+                // Ctrl+N: سجل جديد في الشاشة الحالية (نفس زرار الإضافة).
+                case Keys.Control | Keys.N:
+                    return NewInActiveScreen();
+
+                // Ctrl+F: يروح لخانة البحث في الشاشة الحالية.
+                case Keys.Control | Keys.F:
+                    return FocusSearchInActiveScreen();
+
+                // Delete: حذف الصف المحدد بنفس زرار الحذف وتأكيده.
+                case Keys.Delete:
+                    return DeleteRowInActiveScreen();
+
                 case Keys.Control | Keys.S:
                     SaveActiveScreen();
                     return true;
@@ -928,6 +942,53 @@ namespace SabraForSpareParts
             RefreshScreen(_currentScreen);
         }
 
+        /// <summary>Ctrl+N: بيضغط زرار الإضافة بتاع الشاشة الحالية لو موجود.</summary>
+        private bool NewInActiveScreen()
+        {
+            if (_currentScreen == null)
+                return false;
+
+            if (clsScreenActions.New(_currentScreen))
+                return true;
+
+            SabraToast.Info(this, "الشاشة الحالية مالهاش إضافة.");
+
+            return true;
+        }
+
+        /// <summary>Ctrl+F: بينقل التركيز لخانة البحث في الشاشة الحالية.</summary>
+        private bool FocusSearchInActiveScreen()
+        {
+            if (_currentScreen == null)
+                return false;
+
+            if (clsScreenActions.FocusSearch(_currentScreen))
+                return true;
+
+            SabraToast.Info(this, "مفيش خانة بحث في الشاشة الحالية.");
+
+            return true;
+        }
+
+        /// <summary>
+        /// Delete: بيشغّل فعل الحذف بتاع الصف المحدد في الجدول اللي عليه التركيز.
+        /// بينفّذ نفس زرار الحذف، يعني نفس التأكيد ونفس الصلاحيات.
+        /// </summary>
+        private bool DeleteRowInActiveScreen()
+        {
+            if (_currentScreen == null)
+                return false;
+
+            DataGridView grid = clsScreenActions.FocusedGrid(_currentScreen);
+
+            // Delete بيحذف بس لما التركيز يكون جوّه جدول، ومش أثناء تعديل خلية.
+            if (grid == null || grid.IsCurrentCellInEditMode)
+                return false;
+
+            // مفيش عمود حذف في الجدول ده: نسيب المفتاح للجريد نفسه.
+            return clsScreenActions.DeleteRow(grid);
+        }
+
         /// <summary>Ctrl+S: يحفظ في الشاشة الحالية لو بتدعم الحفظ.</summary>
         private void SaveActiveScreen()
         {
@@ -989,6 +1050,10 @@ namespace SabraForSpareParts
 
             SabraUserControl newScreen;
 
+            // الشاشة بتتبني بعشرات الكنترولز: تعليق التخطيط بيوفر إعادة حساب
+            // لكل إضافة، وبيرجع يتفعّل مرة واحدة في الآخر (وفي finally لو فشلت).
+            SuspendLayout();
+
             try
             {
                 newScreen = CreateScreen(screen);
@@ -1008,6 +1073,10 @@ namespace SabraForSpareParts
                 };
 
                 return errorScreen;
+            }
+            finally
+            {
+                ResumeLayout(true);
             }
 
             if (newScreen == null)

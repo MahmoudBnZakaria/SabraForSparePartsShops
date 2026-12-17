@@ -138,6 +138,17 @@ namespace SabraForSpareParts
                 if (!isInput)
                     return false;
 
+                // Enter في خانة بحث = بحث فوراً في أي شاشة (نفس زرار البحث)،
+                // مش نقل للحقل اللي بعده. الاسم بيتشيّك على الكنترول وأبوه،
+                // لأن خانة البحث المخصصة بتبقى TextBox جوّاها.
+                if (clsScreenActions.HasSearchName(focused))
+                {
+                    Control host = clsScreenActions.HostScreen(focused);
+
+                    if (host != null && clsScreenActions.Click(host, "btnSearch", "sbtnSearch"))
+                        return true;
+                }
+
                 // لو الشاشة ليها زرار افتراضي (بحث/حفظ)، Enter بيفضل ليه:
                 // قبل كده الفلتر العام كان بيحوّل Enter لـTab ويسبق البحث أو الحفظ.
                 var form = focused.FindForm();

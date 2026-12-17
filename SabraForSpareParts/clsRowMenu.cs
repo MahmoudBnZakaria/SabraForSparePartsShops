@@ -42,17 +42,10 @@ namespace SabraForSpareParts
             if (!_attached.Add(grid))
                 return;
 
-            var menu = grid.ContextMenuStrip;
+            ContextMenuStrip menu = clsGridCopy.EnsureMenu(grid);
 
-            if (menu == null)
-            {
-                menu = new ContextMenuStrip { RightToLeft = RightToLeft.Yes };
-                grid.ContextMenuStrip = menu;
-            }
-            else if (menu.Items.Count > 0)
-            {
-                menu.Items.Add(new ToolStripSeparator());
-            }
+            // إجراءات الصف فوق، والنسخ والتحديث تحتهم — أهم حاجة أول حاجة.
+            int index = 0;
 
             foreach (DataGridViewColumn column in buttonColumns)
             {
@@ -60,13 +53,17 @@ namespace SabraForSpareParts
 
                 var item = new ToolStripMenuItem(LabelFor(grid, captured))
                 {
-                    Tag = captured.Index
+                    Tag = captured.Index,
+                    Image = IconFor(captured)
                 };
 
                 item.Click += (_, _) => InvokeButtonAction(grid, captured.Index);
 
-                menu.Items.Add(item);
+                menu.Items.Insert(index++, item);
             }
+
+            if (menu.Items.Count > index)
+                menu.Items.Insert(index, new ToolStripSeparator());
 
             // نحدد الصف اللي تحت الماوس قبل ما القايمة تظهر.
             grid.CellMouseDown -= Grid_CellMouseDown;
@@ -150,6 +147,51 @@ namespace SabraForSpareParts
             }
 
             return "تنفيذ";
+        }
+
+        /// <summary>أيقونة حسب نوع الإجراء (حذف/تعديل/غيره).</summary>
+        private static System.Drawing.Image IconFor(DataGridViewColumn column)
+        {
+            string label = (column.HeaderText ?? string.Empty) + " " + (column.Name ?? string.Empty);
+
+            if (label.Contains("حذف") || label.Contains("إلغاء") ||
+                label.Contains("delete", StringComparison.OrdinalIgnoreCase) ||
+                label.Contains("cancel", StringComparison.OrdinalIgnoreCase))
+            {
+                return clsMenuIcons.Delete;
+            }
+
+            return clsMenuIcons.Edit;
+        }
+
+        /// <summary>
+        /// بينفّذ فعل صف معيّن بالاسم من غير ما القايمة تتفتح — مستخدم في مفتاح Delete.
+        /// بيمر على نفس زرار الصف، يعني نفس الصلاحيات ونفس تأكيد الحذف بالظبط.
+        /// </summary>
+        public static bool InvokeAction(DataGridView grid, params string[] fragments)
+        {
+            if (grid == null || grid.IsDisposed || grid.CurrentRow == null)
+                return false;
+
+            foreach (DataGridViewColumn column in grid.Columns)
+            {
+                if (column is not DataGridViewButtonColumn || !column.Visible)
+                    continue;
+
+                string label = (column.HeaderText ?? string.Empty) + " " + (column.Name ?? string.Empty);
+
+                foreach (string fragment in fragments)
+                {
+                    if (label.IndexOf(fragment, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        InvokeButtonAction(grid, column.Index);
+
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

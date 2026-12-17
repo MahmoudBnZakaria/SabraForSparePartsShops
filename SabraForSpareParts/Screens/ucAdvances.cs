@@ -55,7 +55,7 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildRootLayout();
+            BuildShell();
 
 
 
@@ -65,6 +65,21 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// الجدول كان بإحداثيات ثابتة (١٥٦، ١٤٧٩×٨١٣) فمش بياخد المساحة المتاحة.
         /// </summary>
+        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
+        private void BuildShell()
+        {
+            _shell = clsScreenShell.Build(this, dgvAdvances);
+
+            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
+            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
+            if (_shell != null)
+                _rootLayout = _shell.ChipsHost;
+            else
+                BuildRootLayout();
+        }
+
+        private clsScreenShell _shell;
+
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -102,7 +117,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
         }
 

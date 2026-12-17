@@ -39,11 +39,17 @@ namespace SabraForSpareParts.Screens
 
             // الكروت بتترتب تحت الهيدر بالترتيب بدل إحداثيات ثابتة، فالشاشة
             // بتتمدد وتتقلص مع النافذة من غير قص.
-            clsScreenLayout.StackScrollable(this, sabraPanel2,
-                sabraPanel1, sabraPanel3, sabraPanel5, sabraPanel6);
+            // هيدر ثابت + جسم بيسكرول: عنوان كل حقل مع حقله في خلية،
+            // ١-٢-٣ أعمدة حسب العرض. البانلات القديمة بتخرج من الشجرة بعد
+            // ما محتواها يتنقل، فمفيش إحداثيات مطلقة ولا خطوط فصل بعرض آلاف.
+            var flow = clsFormFlow.Build(sabraPanel1, sabraPanel3, sabraPanel5, sabraPanel6);
 
-            // «آخر نسخة احتياطية» كان متراكب على تاريخ النسخة في نفس المكان.
-            clsCardLayout.StackPair(sabraPanel1, slblBasicInfoTitle, lblDateTimeAndSizeOfTheLastSuccBackUp);
+            Control backupHeader = clsFormShell.HeaderControl(this, sabraPanel2);
+
+            TableLayoutPanel root = clsScreenRows.Build(this)
+                .AddRow(backupHeader, 0, clsScreenHeader.Height, clsScreenHeader.Height)
+                .Grid(flow.Body)
+                .Apply();
 
             _settingsDirectory = Path.Combine(
                 Environment.GetFolderPath(

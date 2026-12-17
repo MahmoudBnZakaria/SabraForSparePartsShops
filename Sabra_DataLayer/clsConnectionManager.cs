@@ -30,6 +30,21 @@ namespace Sabra.DataLayer
         private static string _connectionString = DefaultConnectionString;
         private static string _source = "القيمة الافتراضية المدمجة";
 
+        /// <summary>مهلة الاتصال لما السيرفر مش موجود — بدل الـ١٥ ثانية الافتراضية.</summary>
+        private const int FastFailConnectSeconds = 5;
+
+        /// <summary>
+        /// متغير بيئة بيتغلّب على أي مهلة مكتوبة في سلسلة الاتصال.
+        /// كان فيه لبس: لو السلسلة فيها «Connect Timeout» بنحترمها، فمتغير
+        /// البيئة اللي بيحط ١ ثانية كان بيتجاهل لو السلسلة نفسها فيها مهلة أكبر.
+        /// </summary>
+        public const string ConnectTimeoutEnvironmentVariable = "SABRA_CONNECT_TIMEOUT_SECONDS";
+
+        private static bool _timeoutLogged;
+
+        /// <summary>null = لسه ما اتجربتش، true = الشهادة محتاجة تسماح، false = مش محتاجة.</summary>
+        private static bool? _certificateRelaxed;
+
         public static string ConnectionString
         {
             get => _connectionString;
@@ -39,6 +54,9 @@ namespace Sabra.DataLayer
                 {
                     _connectionString = value.Trim();
                     _source = "تم تعيينها من الكود";
+
+                    // سلسلة جديدة = نعيد تقييم الشهادة من الأول.
+                    _certificateRelaxed = null;
                 }
             }
         }
@@ -126,6 +144,10 @@ namespace Sabra.DataLayer
 
                 _connectionString = connectionString.Trim();
                 _source = SettingsFilePath;
+
+                // إعدادات جديدة = نعيد تقييم الشهادة من الأول.
+                _certificateRelaxed = null;
+
                 return true;
             }
             catch (Exception ex)
@@ -142,15 +164,24 @@ namespace Sabra.DataLayer
         /// </summary>
         public static SqlConnection GetConnection()
         {
-            var connection = new SqlConnection(_connectionString);
+            // اتأكدنا قبل كده إن الشهادة محتاجة تسماح: بنفتح على طول بالسلسلة المتساهلة.
+            if (_certificateRelaxed == true)
+                return new SqlConnection(WithFastFail(BuildRelaxedConnectionString(_connectionString)));
 
-            if (!AllowsUntrustedCertificate(_connectionString))
+            var connection = new SqlConnection(WithFastFail(_connectionString));
+
+            // السلسلة مش محتاجة تجربة، أو جربنا قبل كده وطلعت مش مشكلة شهادة:
+            // مفيش فتح زيادة قبل كل استعلام.
+            if (_certificateRelaxed == false || !AllowsUntrustedCertificate(_connectionString))
                 return connection;
 
+            // أول محاولة في الجلسة بس: بنشوف هل الفشل سببه شهادة ذاتية.
             try
             {
                 connection.Open();
                 connection.Close();
+
+                _certificateRelaxed = false;
 
                 return connection;
             }
@@ -158,12 +189,83 @@ namespace Sabra.DataLayer
             {
                 connection.Dispose();
 
+                _certificateRelaxed = true;
+
                 clsLogger.Warning(
                     "شهادة السيرفر غير موثوقة؛ تم السماح بها لهذه النسخة. فعّل شهادة موثوقة قبل الإنتاج.",
                     "connection");
 
-                return new SqlConnection(BuildRelaxedConnectionString(_connectionString));
+                return new SqlConnection(WithFastFail(BuildRelaxedConnectionString(_connectionString)));
             }
+            catch
+            {
+                // فشل لأي سبب تاني (السيرفر مش موجود مثلًا): مش شهادة،
+                // فمش بنعيد المحاولة مع كل استعلام. قبل كده كان العلم بيفضل
+                // null فكل استعلام بيعمل محاولة اتصال جديدة — ٥ ثواني × كل
+                // استعلام، وده اللي كان بيخلي الشاشة تعلّق ١٥ ثانية.
+                _certificateRelaxed = false;
+
+                connection.Dispose();
+
+                _certificateRelaxed = false;
+
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// مهلة اتصال قصيرة لو السلسلة مش حاطّة مهلة: السيرفر اللي مش موجود
+        /// كان بيخلّي كل استعلام يستنى ١٥ ثانية (الافتراضي)، والشاشة تبان معلّقة.
+        /// لو المستخدم حاطط مهلة بنفسه في الإعدادات، بنحترمها زي ما هي.
+        /// </summary>
+        private static string WithFastFail(string connectionString)
+        {
+            try
+            {
+                var builder = new SqlConnectionStringBuilder(connectionString);
+
+                int? overrideSeconds = EnvironmentTimeoutOverride();
+
+                if (overrideSeconds.HasValue)
+                    builder.ConnectTimeout = overrideSeconds.Value;
+                else if (!builder.ContainsKey("Connect Timeout") && !builder.ContainsKey("Connection Timeout"))
+                    builder.ConnectTimeout = FastFailConnectSeconds;
+
+                if (!_timeoutLogged)
+                {
+                    _timeoutLogged = true;
+
+                    clsLogger.Info(
+                        "مهلة الاتصال المستخدمة: " + builder.ConnectTimeout + " ثانية" +
+                        (overrideSeconds.HasValue
+                            ? " (من متغير البيئة " + ConnectTimeoutEnvironmentVariable + ")"
+                            : " (من سلسلة الاتصال أو القيمة الافتراضية)"),
+                        "connection");
+                }
+
+                return builder.ConnectionString;
+            }
+            catch
+            {
+                return connectionString;
+            }
+        }
+
+        /// <summary>قراءة مهلة الاتصال من متغير البيئة لو موجودة وصالحة.</summary>
+        private static int? EnvironmentTimeoutOverride()
+        {
+            try
+            {
+                string raw = Environment.GetEnvironmentVariable(ConnectTimeoutEnvironmentVariable);
+
+                if (int.TryParse(raw, out int seconds) && seconds > 0 && seconds <= 300)
+                    return seconds;
+            }
+            catch
+            {
+            }
+
+            return null;
         }
 
         private static bool AllowsUntrustedCertificate(string connectionString)
@@ -211,7 +313,7 @@ namespace Sabra.DataLayer
 
             try
             {
-                using var conn = new SqlConnection(connectionString);
+                using var conn = new SqlConnection(WithFastFail(connectionString));
                 conn.Open();
                 return true;
             }

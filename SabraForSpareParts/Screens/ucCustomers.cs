@@ -70,7 +70,7 @@ namespace SabraForSpareParts.Screens
 
             ConfigureDataGridView();
 
-            BuildRootLayout();
+            BuildShell();
 
             AttachActiveFilters();
 
@@ -250,10 +250,11 @@ namespace SabraForSpareParts.Screens
                     new DataGridViewButtonColumn
                     {
                         Name = "btnStatement",
-                        HeaderText = "الإجراءات",
+                        HeaderText = "كشف حساب",
                         Text = "كشف حساب",
                         UseColumnTextForButtonValue = true,
-                        Width = 90,
+                        Width = 110,
+                        MinimumWidth = 110,
                         FillWeight = 150,
                         FlatStyle = FlatStyle.Flat
                     });
@@ -264,10 +265,11 @@ namespace SabraForSpareParts.Screens
                     new DataGridViewButtonColumn
                     {
                         Name = "btnInvoice",
-                        HeaderText = "الإجراءات",
+                        HeaderText = "فاتورة",
                         Text = "فاتورة",
                         UseColumnTextForButtonValue = true,
-                        Width = 70,
+                        Width = 90,
+                        MinimumWidth = 90,
                         FillWeight = 65,
                         FlatStyle = FlatStyle.Flat
                     });
@@ -365,7 +367,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
         }
 
@@ -385,7 +387,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                _rootLayout.Controls.Add(strip, 0, 0);
+                clsTableLayoutSafe.Place(_rootLayout, strip, 0, 0);
             else
             {
                 strip.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -869,6 +871,21 @@ namespace SabraForSpareParts.Screens
             LoadCustomers();
         }
 
+
+        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
+        private void BuildShell()
+        {
+            _shell = clsScreenShell.Build(this, dgvCustomers);
+
+            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
+            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
+            if (_shell != null)
+                _rootLayout = _shell.ChipsHost;
+            else
+                BuildRootLayout();
+        }
+
+        private clsScreenShell _shell;
     }
 }
 

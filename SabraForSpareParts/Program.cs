@@ -120,20 +120,14 @@ static class Program
 
         try
         {
-            var message = new StringBuilder()
-                .AppendLine("حصل خطأ غير متوقع، والبرنامج محتاج يتقفل.")
-                .AppendLine()
-                .AppendLine(exception.Message)
-                .AppendLine()
-                .AppendLine($"الخطأ اتسجل في الملف ده وابعت الملف للدعم:")
-                .AppendLine(clsLogger.CurrentLogFile)
-                .ToString();
-
-            MessageBox.Show(
-                message,
+            // نافذة التفاصيل بقت قابلة للنسخ: المستخدم بيبعت نص الخطأ كامل
+            // بدل ما يوصف الرسالة بكلامه.
+            frmErrorDetails.ShowError(
+                null,
                 "خطأ غير متوقع",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error);
+                "حصل خطأ غير متوقع. التفاصيل تحت — انسخها وابعتا للدعم مع ملف اللوج.",
+                exception,
+                source);
         }
         catch (Exception dialogFailure)
         {

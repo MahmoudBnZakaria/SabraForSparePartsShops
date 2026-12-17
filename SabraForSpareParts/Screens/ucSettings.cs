@@ -28,7 +28,7 @@ namespace SabraForSpareParts.Screens
 
             // الهيدر والكروت تحت بعض بمقاسات صريحة، بدل إحداثيات ثابتة
             // كانت بتسيب فراغ فوق وتحت.
-            clsScreenLayout.StackScrollable(this, sabraPanel2, sabraPanel1, sabraPanel3);
+            clsScreenLayout.StackScrollable(this, clsFormShell.HeaderControl(this, sabraPanel2), sabraPanel1, sabraPanel3);
 
             BuildLayout();
         }
@@ -103,7 +103,7 @@ namespace SabraForSpareParts.Screens
                 slblBasicInfoTitle.Height = 36;
 
                 form.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-                form.Controls.Add(slblBasicInfoTitle, 0, row);
+                clsTableLayoutSafe.Place(form, slblBasicInfoTitle, 0, row);
                 form.SetColumnSpan(slblBasicInfoTitle, 2);
                 row++;
             }
@@ -130,10 +130,10 @@ namespace SabraForSpareParts.Screens
                 form.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
                 if (field.Label != null)
-                    form.Controls.Add(field.Label, 0, row);
+                    clsTableLayoutSafe.Place(form, field.Label, 0, row);
 
                 if (field.Input != null)
-                    form.Controls.Add(field.Input, 1, row);
+                    clsTableLayoutSafe.Place(form, field.Input, 1, row);
 
                 row++;
             }
@@ -167,9 +167,9 @@ namespace SabraForSpareParts.Screens
             sabraPanel2.Dock = DockStyle.Fill;
             sabraPanel3.Dock = DockStyle.Fill;
 
-            root.Controls.Add(sabraPanel2, 0, 0);
-            root.Controls.Add(sabraPanel1, 0, 1);
-            root.Controls.Add(sabraPanel3, 0, 2);
+            clsTableLayoutSafe.Place(root, sabraPanel2, 0, 0);
+            clsTableLayoutSafe.Place(root, sabraPanel1, 0, 1);
+            clsTableLayoutSafe.Place(root, sabraPanel3, 0, 2);
 
             Controls.Add(root);
         }

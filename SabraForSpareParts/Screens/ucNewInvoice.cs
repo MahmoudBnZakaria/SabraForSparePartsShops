@@ -196,7 +196,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
 
             Controls.Remove(dgvInvoice);
@@ -219,10 +219,10 @@ namespace SabraForSpareParts.Screens
             sabraPanel3.Anchor = AnchorStyles.None;
             sabraPanel3.Margin = new Padding(0);
 
-            body.Controls.Add(dgvInvoice, 0, 0);
-            body.Controls.Add(sabraPanel3, 1, 0);
+            clsTableLayoutSafe.Place(body, dgvInvoice, 0, 0);
+            clsTableLayoutSafe.Place(body, sabraPanel3, 1, 0);
 
-            _rootLayout.Controls.Add(body, 0, 3);
+            clsTableLayoutSafe.Place(_rootLayout, body, 0, 3);
         }
 
         #region تحميل الشاشة (Load)

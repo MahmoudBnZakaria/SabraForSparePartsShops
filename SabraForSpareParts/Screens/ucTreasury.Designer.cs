@@ -384,8 +384,8 @@
             // smbxClassification
             // 
             smbxClassification.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            smbxClassification.BackColor = clsTheme.SurfaceSoft;
-            smbxClassification.DrawMode = DrawMode.OwnerDrawFixed;
+            smbxClassification.BackColor = Color.White;
+            smbxClassification.DrawMode = DrawMode.Normal;
             smbxClassification.DropDownStyle = ComboBoxStyle.DropDownList;
             smbxClassification.FlatStyle = FlatStyle.Flat;
             smbxClassification.Font = clsTheme.Font(10F);

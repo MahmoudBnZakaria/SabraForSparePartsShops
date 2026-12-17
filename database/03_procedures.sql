@@ -670,32 +670,37 @@ GO
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
 CREATE OR ALTER PROCEDURE [dbo].[sp_Expense_Delete]
-    @Expense_ID INT
+    @Expense_ID INT,
+    @UserID     INT = NULL,
+    @Reason     NVARCHAR(500) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT ON;
 
-    BEGIN TRANSACTION;
-    BEGIN TRY
-        -- 1. حذف الحركة المرتبطة في الخزينة (أو جعل الخانة NULL حسب تصميم النظام)
-        DELETE FROM dbo.Treasury_Log 
-        WHERE Expense_ID = @Expense_ID;
+    /* (B5) الحذف النهائي للمصروف اتشال من الإجراء ده نهائيًا:
+       - Treasury_Log.Balance_After رصيد جاري، فحذف صف في وسط السلسلة بيكسّر كل الأرصدة
+         اللي بعده للأبد، و fn_Treasury_GetCurrentBalance بترجع رقم غلط.
+       - FINANCIAL_AUDIT_LOG.Transaction_ID فيه FK على الخزنة، فأي مصروف اتلغى قبل كده
+         كان حذفه بيفشل بـ 547 أصلاً (يعني الإجراء كان مستحيل ينجح عليه).
+       - sp_Expense_Void بيعمل الصح: حركة عكسية مربوطة بـ Reversal_Of_Transaction_ID
+         + Is_Voided على المصروف + سجل تدقيق.
+       فالاستدعاء بقى بيتحوّل لإلغاء. التوقيع القديم (@Expense_ID لوحده) لسه مقبول،
+       بس لازم @UserID عشان سجل التدقيق المالي (User_ID NOT NULL) يبقى صح. */
 
-        -- إذا كانت الخزينة تحتفظ بالسجل ويتم فقط فك الربط، استخدم:
-        -- UPDATE dbo.Treasury_Log SET Expense_ID = NULL WHERE Expense_ID = @ExpenseID;
+    IF @Expense_ID IS NULL OR @Expense_ID <= 0
+        THROW 50060, N'رقم المصروف غير صحيح.', 1;
 
-        -- 2. حذف المصروف
-        DELETE FROM dbo.Expenses 
-        WHERE Expense_ID = @Expense_ID;
+    IF @UserID IS NULL OR @UserID <= 0
+        THROW 50061, N'لازم تحديد المستخدم اللي بيلغي المصروف (@UserID).', 1;
 
-        COMMIT TRANSACTION;
-    END TRY
-    BEGIN CATCH
-        ROLLBACK TRANSACTION;
-        THROW;
-    END CATCH
+    EXEC dbo.sp_Expense_Void
+         @ExpenseID = @Expense_ID,
+         @UserID    = @UserID,
+         @Reason    = @Reason;
 END
 GO
+
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
@@ -744,7 +749,7 @@ SET QUOTED_IDENTIFIER ON
 -------------------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE [dbo].[sp_Expense_Reverse]
     @ExpenseID                 INT,
-    @ReversalTransactionTypeID INT,  -- الـ ID بتاع "عكس مصروف" في TRANSACTION_TYPES
+    @ReversalTransactionTypeID INT = NULL,  -- محتفظ بيه للتوقيع بس؛ sp_Expense_Void بيجيب نوع "عكس مصروف" بالاسم
     @UserID                    INT,
     @Reason                    NVARCHAR(500) = NULL
 AS
@@ -752,48 +757,22 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
-    BEGIN TRY
-        BEGIN TRANSACTION;
+    /* (H4) قبل كده كان بيسجّل حركة وارد موجبة وبس: مفيش فحص Is_Voided، ولا ربط
+       بـ Reversal_Of_Transaction_ID، ولا علامة على المصروف — فاستدعاءه مرتين كان
+       بيرجّع المبلغ مرتين. كمان @PaymentMethodID كان جاي من LEFT JOIN وممكن يكون
+       NULL، و sp_Treasury_Add كان بيرمي NOT NULL من غير رسالة مفهومة.
+       sp_Expense_Void بيعمل التلاتة صح، فالإجراء ده بقى غلاف عليه. */
 
-        DECLARE @Amount DECIMAL(18,2), @PaymentMethodID INT;
+    IF @ExpenseID IS NULL OR @ExpenseID <= 0
+        THROW 50062, N'رقم المصروف غير صحيح.', 1;
 
-        -- جلب بيانات المصروف مع قفل السجل لمنع التعديل المتزامن (Concurrency Control)
-        SELECT @Amount = ex.Amount, 
-               @PaymentMethodID = tl.Payment_Method_ID
-        FROM dbo.EXPENSES ex WITH (UPDLOCK, ROWLOCK)
-        LEFT JOIN dbo.TREASURY_LOG tl ON tl.Transation_ID = ex.Treasury_ID
-        WHERE ex.Expense_ID = @ExpenseID;
-
-        IF @Amount IS NULL
-        BEGIN
-            RAISERROR(N'المصروف غير موجود.', 16, 1);
-        END
-
-        -- تجهيز نص الملاحظات في متغير منفصل قبل استدعاء EXEC لتفادي خطأ (Syntax Error)
-        DECLARE @Notes NVARCHAR(500) = N'عكس مصروف رقم ' + CAST(@ExpenseID AS NVARCHAR(20)) + N' - ' + ISNULL(@Reason, N'');
-        DECLARE @NewTxnID INT, @NewBalance DECIMAL(18,2);
-
-        EXEC dbo.sp_Treasury_Add
-             @TransactionTypeID = @ReversalTransactionTypeID,
-             @PaymentMethodID   = @PaymentMethodID,
-             @SignedAmount      = @Amount,   -- إرجاع المبلغ للخزينة (قيمة موجبة)
-             @ExpenseID         = @ExpenseID,
-             @CreatedBy         = @UserID,
-             @Notes             = @Notes,
-             @NewTransactionID  = @NewTxnID OUTPUT,
-             @NewBalance        = @NewBalance OUTPUT;
-
-        INSERT INTO dbo.FINANCIAL_AUDIT_LOG (Entity_Type, Entity_ID, Action_Type, User_ID, Action_Date, Remarks, Old_Value)
-        VALUES (N'Expense', @ExpenseID, N'Reverse', @UserID, GETDATE(), ISNULL(@Reason, N'عكس مصروف'), CAST(@Amount AS NVARCHAR(50)));
-
-        COMMIT TRANSACTION;
-    END TRY
-    BEGIN CATCH
-        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
-        THROW;
-    END CATCH
+    EXEC dbo.sp_Expense_Void
+         @ExpenseID = @ExpenseID,
+         @UserID    = @UserID,
+         @Reason    = @Reason;
 END
 GO
+
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
@@ -1696,7 +1675,11 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_PurchaseOrder_Add]
     @UserID     INT,
     @Notes      NVARCHAR(500) = NULL,
     @Details    dbo.PODetailTableType READONLY,
-    @NewPOID    INT OUTPUT
+    @NewPOID    INT OUTPUT,
+    -- (H2) الدفعة المقدمة لازم تترحّل للخزنة، وده محتاج طريقة دفع ونوع حركة.
+    -- اختياريين في آخر التوقيع عشان أي استدعاء قديم (بيبعت @PaidAmount = 0) يفضل شغال زي ما هو.
+    @PaymentMethodID          INT = NULL,
+    @PaymentTransactionTypeID INT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -1723,6 +1706,13 @@ BEGIN
         IF @PaidAmount > @TotalAmount
             RAISERROR(N'المبلغ المدفوع أكبر من إجمالي أمر الشراء.', 16, 1);
 
+        /* (H2) قبل كده كان الأمر بيتسجل Paid_Amount ورصيد المورد بينقص، والخزنة
+           ما بتتلمسش خالص — نفس شكل sp_SalesInvoice_Add:2485-2488. */
+        IF @PaidAmount > 0
+           AND (   @PaymentMethodID IS NULL OR @PaymentMethodID <= 0
+                OR @PaymentTransactionTypeID IS NULL OR @PaymentTransactionTypeID <= 0)
+            THROW 50046, N'المبلغ المدفوع مقدمًا أكبر من صفر لازم يكون له طريقة دفع ونوع حركة خزنة، عشان يترحّل للخزنة في نفس المعاملة.', 1;
+
         INSERT INTO dbo.PURCHASE_ORDERS (Supplier_ID, Employee_ID, Order_Date, Total_Amount, Paid_Amount, Status_ID, Notes, Created_At)
         VALUES (@SupplierID, @EmployeeID, @OrderDate, @TotalAmount, @PaidAmount, @StatusID, @Notes, GETDATE());
 
@@ -1738,6 +1728,26 @@ BEGIN
             WHERE Supplier_ID = @SupplierID;
         END
 
+        -- (H2) ترحيل الدفعة المقدمة للخزنة جوه نفس المعاملة: يا الأمر كله يتسجل يا كله يرجع.
+        IF @PaidAmount > 0
+        BEGIN
+            DECLARE @TreasuryNotes NVARCHAR(500) =
+                N'دفعة مقدمة لأمر شراء رقم ' + CAST(@NewPOID AS NVARCHAR(20));
+            DECLARE @SignedAmount DECIMAL(18,2) = -@PaidAmount;
+            DECLARE @NewTxnID INT, @NewBalance DECIMAL(18,2);
+
+            EXEC dbo.sp_Treasury_Add
+                 @TransactionTypeID = @PaymentTransactionTypeID,
+                 @PaymentMethodID   = @PaymentMethodID,
+                 @SignedAmount      = @SignedAmount,
+                 @POID              = @NewPOID,
+                 @EmployeeID        = @EmployeeID,
+                 @CreatedBy         = @UserID,
+                 @Notes             = @TreasuryNotes,
+                 @NewTransactionID  = @NewTxnID OUTPUT,
+                 @NewBalance        = @NewBalance OUTPUT;
+        END
+
         INSERT INTO dbo.FINANCIAL_AUDIT_LOG (Entity_Type, Entity_ID, Action_Type, User_ID, Action_Date, Remarks, New_Value)
         VALUES (N'PurchaseOrder', @NewPOID, N'Create', @UserID, GETDATE(),
                 N'إنشاء أمر شراء جديد', CAST(@TotalAmount AS NVARCHAR(50)));
@@ -1750,6 +1760,7 @@ BEGIN
     END CATCH
 END
 GO
+
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
@@ -2320,11 +2331,19 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_Returns_Add]
     @AcceptedStatusID      INT = NULL,
     @RestockMovementTypeID INT = NULL,
     @UserID                INT,
-    @NewReturnID           INT OUTPUT
+    @NewReturnID           INT OUTPUT,
+    -- (H3) الأثر المالي بقى جوه نفس المعاملة. قبل كده طبقة الأعمال كانت بتعمل
+    -- ٣ استدعاءات منفصلة من غير transaction (مرتجع → تعديل رصيد العميل → رد نقدي)،
+    -- فلو التاني أو التالت فشل القطعة بترجع للمخزون والفلوس لأ.
+    @RefundCash            BIT = 0,
+    @PaymentMethodID       INT = NULL,
+    @NewRefundAmount       DECIMAL(18,2) = NULL OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
+
+    SET @NewRefundAmount = 0;
 
     IF @Quantity <= 0
     BEGIN
@@ -2385,8 +2404,97 @@ BEGIN
                         N'مرتجع مقبول - رقم ' + CAST(@NewReturnID AS NVARCHAR(20)));
         END
 
-        INSERT INTO dbo.FINANCIAL_AUDIT_LOG (Entity_Type, Entity_ID, Action_Type, User_ID, Action_Date, Remarks)
-        VALUES (N'Return', @NewReturnID, N'Create', @UserID, GETDATE(), N'تسجيل مرتجع على فاتورة رقم ' + CAST(@InvoiceID AS NVARCHAR(20)));
+        /* ---- (H3) الأثر المالي، كله جوه نفس المعاملة ---- */
+        DECLARE @UnitPrice DECIMAL(12,2), @CustomerID INT, @InvoicePaid DECIMAL(18,2),
+                @ReturnValue DECIMAL(18,2), @Balance DECIMAL(18,2), @Delta DECIMAL(18,2);
+
+        SELECT @CustomerID = si.Customer_ID,
+               @InvoicePaid = si.Paid_Amount
+        FROM dbo.SALES_INVOICES si
+        WHERE si.Invoice_ID = @InvoiceID;
+
+        SELECT TOP (1) @UnitPrice = id.Unit_Price
+        FROM dbo.INVOICE_DETAILS id
+        WHERE id.Invoice_ID = @InvoiceID AND id.Part_ID = @PartID
+        ORDER BY id.Detail_ID;
+
+        SET @ReturnValue = ROUND(ISNULL(@Quantity * @UnitPrice, 0), 2);
+
+        -- (1) تخفيض مديونية العميل بقيمة المرتجع، في حدود المديونية الموجودة
+        -- (CK_Customers_Balance بيمنع الرصيد السالب)
+        IF @CustomerID IS NOT NULL AND @ReturnValue > 0
+        BEGIN
+            SELECT @Balance = Total_Balance
+            FROM dbo.CUSTOMERS WITH (ROWLOCK, UPDLOCK)
+            WHERE Customer_ID = @CustomerID;
+
+            IF @Balance IS NOT NULL AND @Balance > 0
+            BEGIN
+                SET @Delta = CASE WHEN @Balance >= @ReturnValue THEN -@ReturnValue ELSE -@Balance END;
+
+                UPDATE dbo.CUSTOMERS
+                SET Total_Balance = Total_Balance + @Delta
+                WHERE Customer_ID = @CustomerID;
+            END
+        END
+
+        -- (2) رد نقدي من الخزنة (اختياري)
+        IF @RefundCash = 1
+        BEGIN
+            IF @PaymentMethodID IS NULL OR @PaymentMethodID <= 0
+                THROW 50052, N'رد المبلغ نقدًا محتاج طريقة دفع صحيحة.', 1;
+
+            DECLARE @OutTypeID INT, @AlreadyRefunded DECIMAL(18,2), @Refund DECIMAL(18,2);
+
+            SELECT TOP (1) @OutTypeID = Transaction_Type_ID
+            FROM dbo.TRANSACTION_TYPES
+            WHERE Type_Name = N'صادر';
+
+            IF @OutTypeID IS NULL
+                THROW 50053, N'نوع الحركة (صادر) غير معرّف في جدول TRANSACTION_TYPES.', 1;
+
+            -- اللي اترد فعلاً على نفس الفاتورة، عشان المرتجع التاني مايردّش أكتر من اللي اتدفع
+            SELECT @AlreadyRefunded = ISNULL(SUM(-tl.Amount), 0)
+            FROM dbo.TREASURY_LOG tl WITH (UPDLOCK, HOLDLOCK)
+            WHERE tl.Invoice_ID = @InvoiceID
+              AND tl.Amount < 0
+              AND tl.Transaction_Type_ID = @OutTypeID;
+
+            SET @Refund = ISNULL(@InvoicePaid, 0) - @AlreadyRefunded;
+
+            IF @ReturnValue < @Refund
+                SET @Refund = @ReturnValue;
+
+            SET @Refund = ROUND(ISNULL(@Refund, 0), 2);
+
+            IF @Refund > 0
+            BEGIN
+                DECLARE @RefundNotes NVARCHAR(500) =
+                    N'رد نقدي - مرتجع رقم ' + CAST(@NewReturnID AS NVARCHAR(20)) +
+                    N' على فاتورة رقم ' + CAST(@InvoiceID AS NVARCHAR(20));
+                DECLARE @SignedRefund DECIMAL(18,2) = -@Refund;
+                DECLARE @RefundTxnID INT, @RefundBalance DECIMAL(18,2);
+
+                EXEC dbo.sp_Treasury_Add
+                     @TransactionTypeID = @OutTypeID,
+                     @PaymentMethodID   = @PaymentMethodID,
+                     @SignedAmount      = @SignedRefund,
+                     @InvoiceID         = @InvoiceID,
+                     @CreatedBy         = @UserID,
+                     @Notes             = @RefundNotes,
+                     @NewTransactionID  = @RefundTxnID OUTPUT,
+                     @NewBalance        = @RefundBalance OUTPUT;
+
+                SET @NewRefundAmount = @Refund;
+            END
+        END
+
+        INSERT INTO dbo.FINANCIAL_AUDIT_LOG
+            (Entity_Type, Entity_ID, Action_Type, User_ID, Action_Date, Amount, Remarks)
+        VALUES (N'Return', @NewReturnID, N'Create', @UserID, GETDATE(), @ReturnValue,
+                N'تسجيل مرتجع على فاتورة رقم ' + CAST(@InvoiceID AS NVARCHAR(20)) +
+                N' - قيمة المرتجع ' + CAST(@ReturnValue AS NVARCHAR(20)) +
+                N' - رد نقدي ' + CAST(@NewRefundAmount AS NVARCHAR(20)));
 
         COMMIT TRANSACTION;
     END TRY
@@ -2396,6 +2504,7 @@ BEGIN
     END CATCH
 END
 GO
+
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON

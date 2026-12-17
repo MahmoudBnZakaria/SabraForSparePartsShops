@@ -1,4 +1,4 @@
-namespace SabraForSpareParts.Screens
+﻿namespace SabraForSpareParts.Screens
 {
     partial class ucInventory
     {
@@ -128,7 +128,7 @@ namespace SabraForSpareParts.Screens
             // spnlDataGridViewOPtions
             // 
             spnlDataGridViewOPtions.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            spnlDataGridViewOPtions.BackColor = clsTheme.Surface;
+            spnlDataGridViewOPtions.BackColor = Color.FromArgb(241, 245, 249);
             spnlDataGridViewOPtions.BorderColor = clsTheme.BorderGray;
             spnlDataGridViewOPtions.BorderRadius = 15;
             spnlDataGridViewOPtions.BorderSize = 1;
@@ -211,8 +211,8 @@ namespace SabraForSpareParts.Screens
             // cmbInventoryStatus
             // 
             cmbInventoryStatus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            cmbInventoryStatus.BackColor = clsTheme.SurfaceSoft;
-            cmbInventoryStatus.DrawMode = DrawMode.OwnerDrawFixed;
+            cmbInventoryStatus.BackColor = Color.White;
+            cmbInventoryStatus.DrawMode = DrawMode.Normal;
             cmbInventoryStatus.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbInventoryStatus.FlatStyle = FlatStyle.Flat;
             cmbInventoryStatus.Font = clsTheme.Font(10F);
@@ -230,8 +230,8 @@ namespace SabraForSpareParts.Screens
             // scbxBrand
             // 
             scbxBrand.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            scbxBrand.BackColor = clsTheme.SurfaceSoft;
-            scbxBrand.DrawMode = DrawMode.OwnerDrawFixed;
+            scbxBrand.BackColor = Color.White;
+            scbxBrand.DrawMode = DrawMode.Normal;
             scbxBrand.DropDownStyle = ComboBoxStyle.DropDownList;
             scbxBrand.FlatStyle = FlatStyle.Flat;
             scbxBrand.Font = clsTheme.Font(10F);
@@ -249,8 +249,8 @@ namespace SabraForSpareParts.Screens
             // scbxClassification
             // 
             scbxClassification.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            scbxClassification.BackColor = clsTheme.SurfaceSoft;
-            scbxClassification.DrawMode = DrawMode.OwnerDrawFixed;
+            scbxClassification.BackColor = Color.White;
+            scbxClassification.DrawMode = DrawMode.Normal;
             scbxClassification.DropDownStyle = ComboBoxStyle.DropDownList;
             scbxClassification.FlatStyle = FlatStyle.Flat;
             scbxClassification.Font = clsTheme.Font(10F);

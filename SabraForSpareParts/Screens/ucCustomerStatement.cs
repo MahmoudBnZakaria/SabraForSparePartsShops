@@ -112,10 +112,10 @@ namespace SabraForSpareParts.Screens
         public ucCustomerStatement()
         {
             InitializeComponent();
+            // العنوان واسم العميل بقوا في الهيدر (عنوان + سطر فرعي) بدل ما
+            // يترصوا فوق بعض في خلية ٣٤ بكسل.
 
-            clsCardLayout.StackPair(sabraPanel1, slblTitleOfTopPanel, lblCustomerName);
-
-            BuildRootLayout();
+            BuildShell();
 
 
 
@@ -133,6 +133,21 @@ namespace SabraForSpareParts.Screens
         /// وجوه الحاوية صفوف بس: كروت (Absolute بارتفاع أطول كارت + هوامشه)،
         /// فلاتر (AutoSize)، شيبس (Absolute ٣٤)، وجدول (بياخد الباقي). مفيش صفوف فاضية.
         /// </summary>
+        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
+        private void BuildShell()
+        {
+            _shell = clsScreenShell.Build(this, dgvCustomerStatement);
+
+            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
+            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
+            if (_shell != null)
+                _rootLayout = _shell.ChipsHost;
+            else
+                BuildRootLayout();
+        }
+
+        private clsScreenShell _shell;
+
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -191,7 +206,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
         }
 
@@ -385,7 +400,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                _rootLayout.Controls.Add(strip, 0, 1);
+                clsTableLayoutSafe.Place(_rootLayout, strip, 0, 0);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, () => { })

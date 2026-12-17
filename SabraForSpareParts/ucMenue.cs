@@ -219,7 +219,7 @@ namespace SabraForSpareParts
                 }
 
                 table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-                table.Controls.Add(control, 0, row);
+                clsTableLayoutSafe.Place(table, control, 0, row);
 
                 row++;
             }
@@ -283,8 +283,8 @@ namespace SabraForSpareParts
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
 
-            root.Controls.Add(scroll, 0, 0);
-            root.Controls.Add(footer, 0, 1);
+            clsTableLayoutSafe.Place(root, scroll, 0, 0);
+            clsTableLayoutSafe.Place(root, footer, 0, 1);
 
             Controls.Add(root);
         }

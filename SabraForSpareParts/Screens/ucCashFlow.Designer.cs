@@ -107,8 +107,8 @@ namespace SabraForSpareParts.Screens
             // 
             // cmbPeriod
             // 
-            cmbPeriod.BackColor = clsTheme.SurfaceSoft;
-            cmbPeriod.DrawMode = DrawMode.OwnerDrawFixed;
+            cmbPeriod.BackColor = Color.White;
+            cmbPeriod.DrawMode = DrawMode.Normal;
             cmbPeriod.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPeriod.FlatStyle = FlatStyle.Flat;
             cmbPeriod.Font = clsTheme.Font(12F, FontStyle.Regular);

@@ -174,9 +174,24 @@ namespace SabraForSpareParts
                     _chips.ResumeLayout();
                 }
 
-                // لو مفيش فلاتر، الشريط بيعرض نص صريح بدل ما يبقى فراغ فاضي.
+                // مفيش فلاتر = الشريط كله بيتطبق (ارتفاع ٠) بدل ما ياخد ٤٠ بكسل
+                // من الجدول على شاشة ٨٠٠. الشيبس والنص الافتراضي الاتنين بيتخفوا.
                 _chips.Visible = active.Count > 0;
-                _emptyHint.Visible = active.Count == 0;
+                _emptyHint.Visible = false;
+
+                // الارتفاع بيتظبط على الشريط نفسه وعلى حاوية الصف مع بعض،
+                // وإلا الشريط يفضل ٣٤ جوه صف مطبوق فيقع عند Y سالب.
+                int stripHeight = active.Count > 0 ? 34 : 0;
+
+                Control strip = _chips.Parent;
+
+                if (strip != null)
+                {
+                    strip.MinimumSize = new Size(0, stripHeight);
+
+                    if (strip.Parent != null)
+                        strip.Parent.MinimumSize = new Size(0, stripHeight);
+                }
             }
             finally
             {

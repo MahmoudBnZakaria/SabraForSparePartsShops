@@ -24,7 +24,7 @@ namespace SabraForSpareParts.Screens
         {
             InitializeComponent();
 
-            BuildRootLayout();
+            BuildFormLayout();
 
 
 
@@ -37,6 +37,52 @@ namespace SabraForSpareParts.Screens
         /// <summary>
         /// الشاشة كانت: هيدر فوق، فورمين بإحداثيات ثابتة (١٨٠ و٥٧٠)، وشريط حفظ ملزوق تحت. بقت حاوية بصفوف ومساحة مرنة بين الفورم وشريط الحفظ.
         /// </summary>
+        /// <summary>
+        /// النموذج: هيدر / جسم بيسكرول (عنوان كل حقل مع حقله، ١-٢-٣ أعمدة) /
+        /// أزرار الحفظ ثابتة تحت.
+        /// </summary>
+        private void BuildFormLayout()
+        {
+            if (_rootLayout != null)
+                return;
+
+            var flow = clsFormFlow.Build(sabraPanel1, sabraPanel2);
+
+            Control header = clsFormShell.HeaderControl(this, spnlTopPanel);
+
+            spnSave.Dock = DockStyle.Fill;
+            spnSave.Margin = new Padding(0);
+
+            // زرار الإلغاء اسمه في المصمم «مسح» زي زرار «مسح النموذج» بالظبط —
+            // الاتنين كانوا بيلبسوا على بعض. اسمه بقى «إلغاء» زي وظيفته.
+            if (stbnCancel != null)
+                stbnCancel.Text = "إلغاء";
+
+            // أزرار النموذج كلها في شريط واحد تحت: «مسح النموذج» وأي زرار
+            // كان جوه بانلات الحقول (كان بيطلع مستطيل أزرق ممدود).
+            if (sbtnClearForm != null)
+            {
+                sbtnClearForm.Parent?.Controls.Remove(sbtnClearForm);
+                spnSave.Controls.Add(sbtnClearForm);
+            }
+
+            foreach (Control action in clsFormFlow.ActionButtons)
+            {
+                action.Parent?.Controls.Remove(action);
+                spnSave.Controls.Add(action);
+            }
+
+            clsFormFlow.ActionButtons.Clear();
+
+            clsFormFlow.ArrangeButtons(spnSave);
+
+            _rootLayout = clsScreenRows.Build(this)
+                .AddRow(header, 0, clsScreenHeader.Height, clsScreenHeader.Height)
+                .Grid(flow.Body)
+                .AddRow(spnSave, 0, 64, 72)
+                .Apply();
+        }
+
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -54,7 +100,7 @@ namespace SabraForSpareParts.Screens
             };
 
             _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, spnlTopPanel.Height), 200) + clsMetrics.RowGap));
+            _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, clsScreenHeader.Height + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel1.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, Math.Min(Math.Max(60, sabraPanel2.Height), 200) + clsMetrics.RowGap));
             _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
@@ -62,7 +108,8 @@ namespace SabraForSpareParts.Screens
             Controls.Add(_rootLayout);
             _rootLayout.BringToFront();
 
-            Control[] rows = { spnlTopPanel, sabraPanel1, sabraPanel2, null, spnSave };
+            // الهيدر القديم بيتشال وبيتبني مكانه الهيدر الموحّد (نفس الأزرار).
+            Control[] rows = { clsFormShell.HeaderControl(this, spnlTopPanel), sabraPanel1, sabraPanel2, null, spnSave };
 
             for (int i = 0; i < rows.Length; i++)
             {
@@ -77,7 +124,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
         }
 

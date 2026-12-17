@@ -72,7 +72,7 @@ namespace SabraForSpareParts.Screens
             clsCardLayout.StackPair(pnlLowStock, lblLowStockPartsDisc, lblReleaseFees);
 
             // الحاوية الأول، وإلا شريط الفلاتر المفعّلة بيتعمل ومحدش بيحطه في مكانه.
-            BuildRootLayout();
+            BuildShell();
 
             AttachActiveFilters();
 
@@ -262,6 +262,9 @@ namespace SabraForSpareParts.Screens
 
         private void ApplyPeriodFilter()
         {
+            if (!IsHandleCreated)
+                return;
+
             string period =
                 smbxPeriod.SelectedItem
                     ?.ToString();
@@ -563,6 +566,21 @@ namespace SabraForSpareParts.Screens
         /// وجوه الحاوية صفوف بس: كروت (Absolute بارتفاع أطول كارت + هوامشه)،
         /// فلاتر (AutoSize)، شيبس (Absolute ٣٤)، وجدول (بياخد الباقي). مفيش صفوف فاضية.
         /// </summary>
+        /// <summary>هيكل الشاشة الموحّد (هيدر / كروت / فلاتر / جدول).</summary>
+        private void BuildShell()
+        {
+            _shell = clsScreenShell.Build(this, dgvExpenses);
+
+            // لو الباني المشترك ما قدرش يبني (شكل شاشة غير متوقع)، بنرجع
+            // للهيكل القديم بدل ما الشاشة تفضل بإحداثيات المصمم.
+            if (_shell != null)
+                _rootLayout = _shell.ChipsHost;
+            else
+                BuildRootLayout();
+        }
+
+        private clsScreenShell _shell;
+
         private void BuildRootLayout()
         {
             if (_rootLayout != null)
@@ -624,7 +642,7 @@ namespace SabraForSpareParts.Screens
                 child.Anchor = AnchorStyles.None;
                 child.Margin = clsMetrics.Row;
 
-                _rootLayout.Controls.Add(child, 0, i);
+                clsTableLayoutSafe.Place(_rootLayout, child, 0, i);
             }
         }
 
@@ -639,7 +657,7 @@ namespace SabraForSpareParts.Screens
             strip.Margin = clsMetrics.Row;
 
             if (_rootLayout != null)
-                _rootLayout.Controls.Add(strip, 0, 2);
+                clsTableLayoutSafe.Place(_rootLayout, strip, 0, 0);
 
             _activeFilters = clsActiveFilters
                 .Attach(strip, LoadExpenses)
@@ -793,6 +811,11 @@ namespace SabraForSpareParts.Screens
             object sender,
             EventArgs e)
         {
+            // أثناء بناء الشاشة الكنترول لسه مالوش مقبض — أي تحميل هنا بيبقى
+            // استعلام داتابيز متزامن جوه الـconstructor.
+            if (!IsHandleCreated)
+                return;
+
             ApplyPeriodFilter();
         }
 

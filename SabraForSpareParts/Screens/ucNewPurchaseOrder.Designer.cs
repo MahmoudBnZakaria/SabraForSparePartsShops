@@ -200,10 +200,10 @@
             // scbxSupplier
             // 
             scbxSupplier.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            scbxSupplier.BackColor = clsTheme.SurfaceSoft;
+            scbxSupplier.BackColor = Color.White;
             scbxSupplier.BorderRadius = 15;
             scbxSupplier.BorderSize = 2;
-            scbxSupplier.DrawMode = DrawMode.OwnerDrawFixed;
+            scbxSupplier.DrawMode = DrawMode.Normal;
             scbxSupplier.DropDownStyle = ComboBoxStyle.DropDownList;
             scbxSupplier.FlatStyle = FlatStyle.Flat;
             scbxSupplier.Font = clsTheme.Font(10F);

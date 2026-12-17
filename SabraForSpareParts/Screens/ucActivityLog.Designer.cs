@@ -1,4 +1,4 @@
-namespace SabraForSpareParts.Screens
+﻿namespace SabraForSpareParts.Screens
 {
     partial class ucActivityLog
     {
@@ -185,7 +185,7 @@ namespace SabraForSpareParts.Screens
             // spnlDataGridViewOPtions
             // 
             spnlDataGridViewOPtions.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            spnlDataGridViewOPtions.BackColor = clsTheme.Surface;
+            spnlDataGridViewOPtions.BackColor = Color.FromArgb(241, 245, 249);
             spnlDataGridViewOPtions.BorderColor = clsTheme.BorderGray;
             spnlDataGridViewOPtions.BorderRadius = 15;
             spnlDataGridViewOPtions.BorderSize = 1;
@@ -343,8 +343,8 @@ namespace SabraForSpareParts.Screens
             // cmbxAllTransations
             // 
             cmbxAllTransations.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            cmbxAllTransations.BackColor = clsTheme.SurfaceSoft;
-            cmbxAllTransations.DrawMode = DrawMode.OwnerDrawFixed;
+            cmbxAllTransations.BackColor = Color.White;
+            cmbxAllTransations.DrawMode = DrawMode.Normal;
             cmbxAllTransations.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbxAllTransations.FlatStyle = FlatStyle.Flat;
             cmbxAllTransations.Font = clsTheme.Font(10F);
@@ -362,8 +362,8 @@ namespace SabraForSpareParts.Screens
             // cstbxUsers
             // 
             cstbxUsers.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-            cstbxUsers.BackColor = clsTheme.SurfaceSoft;
-            cstbxUsers.DrawMode = DrawMode.OwnerDrawFixed;
+            cstbxUsers.BackColor = Color.White;
+            cstbxUsers.DrawMode = DrawMode.Normal;
             cstbxUsers.DropDownStyle = ComboBoxStyle.DropDownList;
             cstbxUsers.FlatStyle = FlatStyle.Flat;
             cstbxUsers.Font = clsTheme.Font(10F);

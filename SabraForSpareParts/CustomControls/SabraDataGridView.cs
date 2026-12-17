@@ -236,6 +236,10 @@ namespace SabraForSpareParts
 
         public SabraDataGridView()
         {
+            // الرسم المزدوج: الجداول الكبيرة كانت بترفّ وتتأخر في التمرير
+            // مع كل إعادة رسم للخلية.
+            DoubleBuffered = true;
+
             InitializeFonts();
 
             InitializeGrid();

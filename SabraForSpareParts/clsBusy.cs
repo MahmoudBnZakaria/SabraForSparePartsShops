@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -37,11 +38,20 @@ namespace SabraForSpareParts
 
             overlay.Controls.Add(label);
 
-            foreach (Control button in screen.Controls.Cast<Control>()
-                .Where(c => c.GetType().Name.Contains("Button")))
+            // كل الأزرار في الشاشة (حتى اللي جوّه بانلات أو صفوف) بتتعطل
+            // وقت التحميل، مع حفظ اللي كان متعطّل أصلاً عشان مايتفتحش غلط بعد كده.
+            var disabled = new List<Control>();
+
+            foreach (Control button in AllButtons(screen))
             {
+                if (!button.Enabled)
+                    continue;
+
                 button.Enabled = false;
+                disabled.Add(button);
             }
+
+            overlay.Tag = disabled;
 
             screen.Controls.Add(overlay);
             overlay.BringToFront();
@@ -65,15 +75,23 @@ namespace SabraForSpareParts
 
             foreach (Control overlay in overlays)
             {
+                // بنرجّع بس الأزرار اللي إحنا عطّلناها، فالزرار المتعطّل بصلاحيات
+                // مايتفتحش بعد التحميل.
+                if (overlay.Tag is List<Control> disabled)
+                {
+                    foreach (Control button in disabled)
+                    {
+                        if (!button.IsDisposed)
+                            button.Enabled = true;
+                    }
+                }
+
                 screen.Controls.Remove(overlay);
                 overlay.Dispose();
             }
 
-            foreach (Control button in screen.Controls.Cast<Control>()
-                .Where(c => c.GetType().Name.Contains("Button")))
-            {
+            foreach (Control button in AllButtons(screen))
                 button.Enabled = true;
-            }
 
             screen.Cursor = Cursors.Default;
         }
@@ -90,6 +108,47 @@ namespace SabraForSpareParts
             finally
             {
                 End(screen);
+            }
+        }
+
+        /// <summary>
+        /// نفس Run بس لشغل غير متزامن: الأزرار بتتعطل والطبقة بتظهر،
+        /// والشغل التقيل (داتابيز) بيحصل على خيط تاني، والواجهة مايتجمّدش.
+        /// </summary>
+        public static async System.Threading.Tasks.Task RunAsync(
+            Control screen,
+            Func<System.Threading.Tasks.Task> work,
+            string message = "جارٍ تحميل البيانات...")
+        {
+            Begin(screen, message);
+
+            try
+            {
+                await work();
+            }
+            finally
+            {
+                End(screen);
+            }
+        }
+
+        /// <summary>بينفّذ استعلام أو أي شغل تقيل على خيط تاني ويرجّع نتيجته.</summary>
+        public static System.Threading.Tasks.Task<T> FetchAsync<T>(Func<T> work)
+            => System.Threading.Tasks.Task.Run(work);
+
+        /// <summary>كل الأزرار تحت الكنترول (بأي عمق).</summary>
+        private static IEnumerable<Control> AllButtons(Control root)
+        {
+            if (root == null)
+                yield break;
+
+            foreach (Control child in root.Controls)
+            {
+                if (child.GetType().Name.Contains("Button"))
+                    yield return child;
+
+                foreach (Control nested in AllButtons(child))
+                    yield return nested;
             }
         }
     }

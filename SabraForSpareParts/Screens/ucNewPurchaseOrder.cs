@@ -104,8 +104,22 @@ namespace SabraForSpareParts.Screens
                 sabraPanel3.Layout += (_, _) => EnsureGridStartsBelowInputRow();
 
             // الهيدر فوق وبعده الكروت بالترتيب، كله Dock مش إحداثيات.
-            clsScreenLayout.StackScrollable(this, sabraPanel2,
-                sabraPanel1, sabraPanel3, pnlNotesPanel, spnlLastPanel);
+            // الجدول بياخد صف لوحده، والحقول بتترتب في فلو (عنوان + حقل في خلية).
+            if (dgvPurchaseOrderDetails != null && dgvPurchaseOrderDetails.Parent != null)
+                dgvPurchaseOrderDetails.Parent.Controls.Remove(dgvPurchaseOrderDetails);
+
+            var orderFlow = clsFormFlow.Build(sabraPanel1, sabraPanel3, pnlNotesPanel, spnlLastPanel);
+
+            Control orderHeader = clsFormShell.HeaderControl(this, sabraPanel2);
+
+            dgvPurchaseOrderDetails.Dock = DockStyle.Fill;
+            dgvPurchaseOrderDetails.Margin = new Padding(0);
+
+            TableLayoutPanel root = clsScreenRows.Build(this)
+                .AddRow(orderHeader, 0, clsScreenHeader.Height, clsScreenHeader.Height)
+                .AddRow(orderFlow.Body, 0.35, 170, 320)
+                .Grid(dgvPurchaseOrderDetails)
+                .Apply();
 
             ConfigureScreen();
 
