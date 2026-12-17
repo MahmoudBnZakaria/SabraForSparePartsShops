@@ -72,11 +72,11 @@ CREATE TABLE [dbo].[Inventory](
 PRIMARY KEY CLUSTERED 
 (
 	[Part_ID] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-UNIQUE NONCLUSTERED 
-(
-	[Barcode] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+	-- (B3) شالنا UNIQUE NONCLUSTERED (Barcode) من هنا: SQL Server بيعتبر كل NULL
+	-- قيمة واحدة جوه قيد UNIQUE، فكان بيسمح بصف واحد بس من غير باركود
+	-- (clsInventoryBusiness بيحوّل الباركود الفاضي لـ NULL، فالقطعة التانية بتفشل بـ 2601).
+	-- التفرّد بقى على الفلترد يونيك إندكس IX_Inventory_Barcode تحت.
 ) ON [PRIMARY]
 GO
 
@@ -200,11 +200,10 @@ CREATE TABLE [dbo].[Employees](
 PRIMARY KEY CLUSTERED 
 (
 	[Employee_ID] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-UNIQUE NONCLUSTERED 
-(
-	[National_ID] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+	-- (B3) نفس المشكلة: UNIQUE على National_ID كان بيمنع أكتر من موظف من غير رقم قومي
+	-- (والأدمن في 05_seed_reference_data.sql متسجل بـ NULL).
+	-- التفرّد بقى على UX_Employees_NationalID الفلترد تحت.
 ) ON [PRIMARY]
 GO
 
@@ -638,6 +637,9 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE UNIQUE NONCLUSTERED INDEX [UX_Advances_Treasury_ID] ON [dbo].[Advances]
 (
@@ -690,6 +692,9 @@ CREATE NONCLUSTERED INDEX [IX_Employees_Position] ON [dbo].[Employees]
 	[Position_ID] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+GO
 
 SET ANSI_PADDING ON
 CREATE UNIQUE NONCLUSTERED INDEX [UX_Employees_NationalID] ON [dbo].[Employees]
@@ -704,6 +709,9 @@ CREATE NONCLUSTERED INDEX [IX_Expenses_ExpenseDate] ON [dbo].[Expenses]
 (
 	[Expense_Date] DESC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE UNIQUE NONCLUSTERED INDEX [UX_Expenses_Treasury_ID] ON [dbo].[Expenses]
@@ -745,9 +753,14 @@ CREATE NONCLUSTERED INDEX [IX_FinancialAuditLog_Entity] ON [dbo].[FINANCIAL_AUDI
 	[Action_Date] DESC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+GO
 
 SET ANSI_PADDING ON
-CREATE NONCLUSTERED INDEX [IX_Inventory_Barcode] ON [dbo].[Inventory]
+-- (B3) الإندكس ده بقى هو حامل التفرّد على الباركود: الفلترد إندكس بيتجاهل صفوف الـ NULL
+-- خالص، فبتقدر تسجل أي عدد من القطع من غير باركود، والباركود نفسه يفضل فريد.
+CREATE UNIQUE NONCLUSTERED INDEX [IX_Inventory_Barcode] ON [dbo].[Inventory]
 (
 	[Barcode] ASC
 )
@@ -881,6 +894,9 @@ CREATE NONCLUSTERED INDEX [IX_Treasury_ActionDate_ID] ON [dbo].[Treasury_Log]
 )
 INCLUDE([Balance_After]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE NONCLUSTERED INDEX [IX_Treasury_Advance] ON [dbo].[Treasury_Log]
 (
@@ -895,6 +911,9 @@ CREATE NONCLUSTERED INDEX [IX_Treasury_Date] ON [dbo].[Treasury_Log]
 	[Action_Date] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE NONCLUSTERED INDEX [IX_Treasury_Expense] ON [dbo].[Treasury_Log]
 (
@@ -902,6 +921,9 @@ CREATE NONCLUSTERED INDEX [IX_Treasury_Expense] ON [dbo].[Treasury_Log]
 )
 WHERE ([Expense_ID] IS NOT NULL)
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE NONCLUSTERED INDEX [IX_Treasury_Invoice] ON [dbo].[Treasury_Log]
@@ -911,6 +933,9 @@ CREATE NONCLUSTERED INDEX [IX_Treasury_Invoice] ON [dbo].[Treasury_Log]
 WHERE ([Invoice_ID] IS NOT NULL)
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE NONCLUSTERED INDEX [IX_Treasury_PO] ON [dbo].[Treasury_Log]
 (
@@ -918,6 +943,9 @@ CREATE NONCLUSTERED INDEX [IX_Treasury_PO] ON [dbo].[Treasury_Log]
 )
 WHERE ([PO_ID] IS NOT NULL)
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE NONCLUSTERED INDEX [IX_Treasury_Reversal] ON [dbo].[Treasury_Log]
@@ -1556,6 +1584,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER FUNCTION [dbo].[fn_Treasury_GetCurrentBalance]()
 RETURNS DECIMAL(18,2)
 AS
@@ -1575,6 +1604,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER FUNCTION [dbo].[fn_FormatMonthYear] (@Date DATE)
 RETURNS CHAR(7)
 WITH SCHEMABINDING
@@ -1586,6 +1616,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER FUNCTION [dbo].[fn_CalculateSellingPrice]
 (
     @PurchasePrice DECIMAL(18,2),
@@ -1601,6 +1632,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Inventory_Detail] AS
 SELECT
     i.Part_ID,
@@ -1629,6 +1661,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Sales_Summary] AS
 SELECT
     si.Invoice_ID,
@@ -1650,6 +1683,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Low_Stock_Alert] AS
 SELECT
     Part_ID,
@@ -1664,6 +1698,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Treasury_Balance]
 AS
 SELECT TOP (1)
@@ -1677,6 +1712,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Employee_Financial_Summary] AS
 SELECT 
     e.Employee_ID,
@@ -1752,6 +1788,7 @@ SET QUOTED_IDENTIFIER ON
    3) FINANCIAL REPORTS - USE STORED HISTORICAL COST
 ============================================================================ */
 
+GO
 CREATE OR ALTER VIEW [dbo].[V_Invoice_Profit]
 AS
 WITH Costs AS
@@ -1795,6 +1832,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Daily_Profit]
 AS
 WITH InvoiceCost AS
@@ -1830,6 +1868,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Monthly_Profit]
 AS
 WITH Sales AS
@@ -1907,6 +1946,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Daily_Cash_Flow]
 AS
 WITH RankedTransactions AS
@@ -1935,6 +1975,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Profit_Loss_Summary] AS
 SELECT Month_Year AS Period,Total_Revenue AS Revenue,Total_Cost AS COGS,
        Gross_Profit,Total_Expenses AS Operating_Expenses,Total_Payroll AS Payroll_Cost,Net_Profit_After_Expenses AS Net_Profit
@@ -1943,6 +1984,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Dead_Stock] AS
 SELECT
     inv.Part_ID,
@@ -1989,6 +2031,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Top_Selling_Parts]
 AS
 SELECT
@@ -2027,6 +2070,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Fast_Moving_Stock] AS
 SELECT
     inv.Part_ID,
@@ -2082,6 +2126,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Inventory_Valuation] AS
 SELECT
     inv.Part_ID,
@@ -2116,6 +2161,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Reorder_Suggestion] AS
 SELECT
     inv.Part_ID,
@@ -2169,6 +2215,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Customer_Statement] AS
 SELECT
     cu.Customer_ID,
@@ -2202,6 +2249,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Top_Customers] AS
 SELECT
     cu.Customer_ID,
@@ -2226,6 +2274,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Customers_With_Debt] AS
 SELECT
     cu.Customer_ID,
@@ -2264,6 +2313,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Supplier_Statement] AS
 SELECT
     sup.Supplier_ID,
@@ -2293,6 +2343,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Supplier_Performance] AS
 SELECT
     sup.Supplier_ID,
@@ -2339,6 +2390,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Daily_Sales_Dashboard] AS
 WITH InvoiceTotals AS
 (
@@ -2361,6 +2413,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Employee_Performance] AS
 SELECT
     e.Employee_ID,
@@ -2405,6 +2458,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Treasury_Flow] AS
 SELECT
     tl.Transation_ID,
@@ -2460,44 +2514,65 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
+/* (H6) التصنيف بقى بالأسماء اللي التطبيق بيكتبها فعلاً (clsSystemNames.cs:15-24):
+   تحصيل فاتورة / سداد مورد / مصروف / صرف مرتبات / صرف سلفة / إيداع يدوي / سحب يدوي /
+   عكس مصروف، ووارد وصادر للرد النقدي بس. قبل كده كان بيعدّ "وارد" و"صادر" بس،
+   فـ Total_In و Total_Out و Net_Position كانوا صفر على أي بيانات حقيقية.
+   كمان: عمود الخارج بقى ABS (تدفق خارج موجب) عشان يقارن بـ Total_Out،
+   ورصيد آخر الفترة بقى رصيد آخر حركة مش MAX (أعلى رصيد مش بالضرورة آخر رصيد). */
 CREATE OR ALTER VIEW [dbo].[V_Net_Cash_Position] AS
+WITH CashRows AS (
+    SELECT
+        FORMAT(tl.Action_Date, 'yyyy-MM') AS Period,
+        tl.Amount,
+        tl.Balance_After,
+        ISNULL(tt.Type_Name, N'') AS Type_Name,
+        ROW_NUMBER() OVER (
+            PARTITION BY FORMAT(tl.Action_Date, 'yyyy-MM')
+            ORDER BY tl.Action_Date DESC, tl.Transation_ID DESC
+        ) AS rn
+    FROM TREASURY_LOG tl
+    LEFT JOIN TRANSACTION_TYPES tt ON tl.Transaction_Type_ID = tt.Transaction_Type_ID
+)
 SELECT
-    FORMAT(tl.Action_Date, 'yyyy-MM')   AS Period,
+    Period,
 
     -- الداخل
-    SUM(CASE WHEN tt.Type_Name = N'وارد' THEN tl.Amount ELSE 0 END) AS Total_In,
+    SUM(CASE WHEN Type_Name IN (N'تحصيل فاتورة', N'إيداع يدوي', N'عكس مصروف', N'وارد')
+        THEN Amount ELSE 0 END) AS Total_In,
 
-    -- الخارج موزعاً
-    SUM(CASE WHEN tl.Invoice_ID  IS NOT NULL AND tt.Type_Name = N'وارد'
-        THEN tl.Amount ELSE 0 END) AS From_Sales,
-    SUM(CASE WHEN tl.Expense_ID  IS NOT NULL
-        THEN tl.Amount ELSE 0 END) AS To_Expenses,
-    SUM(CASE WHEN tl.PO_ID       IS NOT NULL
-        THEN tl.Amount ELSE 0 END) AS To_Suppliers,
-    SUM(CASE WHEN tl.Payroll_ID  IS NOT NULL
-        THEN tl.Amount ELSE 0 END) AS To_Payroll,
-    SUM(CASE WHEN tl.Advance_ID  IS NOT NULL
-        THEN tl.Amount ELSE 0 END) AS To_Advances,
+    -- الداخل موزعاً
+    SUM(CASE WHEN Type_Name = N'تحصيل فاتورة' THEN Amount ELSE 0 END) AS From_Sales,
+
+    -- الخارج موزعاً (موجب)
+    SUM(CASE WHEN Type_Name = N'مصروف'      THEN ABS(Amount) ELSE 0 END) AS To_Expenses,
+    SUM(CASE WHEN Type_Name = N'سداد مورد'  THEN ABS(Amount) ELSE 0 END) AS To_Suppliers,
+    SUM(CASE WHEN Type_Name = N'صرف مرتبات' THEN ABS(Amount) ELSE 0 END) AS To_Payroll,
+    SUM(CASE WHEN Type_Name = N'صرف سلفة'   THEN ABS(Amount) ELSE 0 END) AS To_Advances,
 
     -- إجمالي الخارج
-    SUM(CASE WHEN tt.Type_Name = N'صادر' THEN tl.Amount ELSE 0 END) AS Total_Out,
+    SUM(CASE WHEN Type_Name IN (N'مصروف', N'سداد مورد', N'صرف مرتبات', N'صرف سلفة', N'سحب يدوي', N'صادر')
+        THEN ABS(Amount) ELSE 0 END) AS Total_Out,
 
     -- الصافي
-    SUM(CASE WHEN tt.Type_Name = N'وارد' THEN tl.Amount ELSE 0 END)
-    - SUM(CASE WHEN tt.Type_Name = N'صادر' THEN tl.Amount ELSE 0 END) AS Net_Position,
+    SUM(CASE WHEN Type_Name IN (N'تحصيل فاتورة', N'إيداع يدوي', N'عكس مصروف', N'وارد')
+        THEN Amount ELSE 0 END)
+    - SUM(CASE WHEN Type_Name IN (N'مصروف', N'سداد مورد', N'صرف مرتبات', N'صرف سلفة', N'سحب يدوي', N'صادر')
+        THEN ABS(Amount) ELSE 0 END) AS Net_Position,
 
-    -- رصيد الخزنة في نهاية الفترة
-    MAX(tl.Balance_After) AS Closing_Balance,
+    -- رصيد الخزنة في نهاية الفترة = رصيد آخر حركة فيها
+    MAX(CASE WHEN rn = 1 THEN Balance_After END) AS Closing_Balance,
 
     -- عدد العمليات
-    COUNT(tl.Transation_ID) AS Transaction_Count
-FROM TREASURY_LOG tl
-LEFT JOIN TRANSACTION_TYPES tt ON tl.Transaction_Type_ID = tt.Transaction_Type_ID
-GROUP BY FORMAT(tl.Action_Date, 'yyyy-MM');
+    COUNT(*) AS Transaction_Count
+FROM CashRows
+GROUP BY Period;
 GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Current_Treasury_Balance] AS
 SELECT TOP 1
     tl.Balance_After                    AS Current_Balance,
@@ -2508,11 +2583,14 @@ SELECT TOP 1
 FROM TREASURY_LOG tl
 LEFT JOIN TRANSACTION_TYPES tt ON tl.Transaction_Type_ID = tt.Transaction_Type_ID
 LEFT JOIN PAYMENT_METHODS   pm ON tl.Payment_Method_ID   = pm.Payment_Method_ID
-ORDER BY tl.Action_Date DESC;
+-- (H5) كاسر تعادل على Transation_ID: حركتين بنفس التوقيت كانوا بيرجعوا رصيد عشوائي
+-- (وديمو 30 بيسجّل كل الإيداعات اليدوية على @StartDate + 8h بالظبط).
+ORDER BY tl.Action_Date DESC, tl.Transation_ID DESC;
 GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Returns_Analysis] AS
 SELECT
     r.Return_ID,
@@ -2540,6 +2618,7 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
+GO
 CREATE OR ALTER VIEW [dbo].[V_Purchase_vs_Sales] AS
 WITH Sales_Summary AS (
     SELECT FORMAT(Date_Time, 'yyyy-MM') AS Period,
@@ -2596,6 +2675,7 @@ SET QUOTED_IDENTIFIER ON
 /* Do NOT grant INSERT/UPDATE/DELETE on financial tables to the app role.
    Application code should call stored procedures only. */
 
+GO
 /* ================================================================
    17) AUDIT VIEW
    ================================================================ */

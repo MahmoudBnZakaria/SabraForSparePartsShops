@@ -2,7 +2,7 @@
    Sabra for Spare Parts - 01: create the database
    ------------------------------------------------------------
    Run order: 01 -> 02 -> 03   (04 is optional, see that file)
-   Requires : SQL Server 2019 or newer (compatibility level 160)
+   Requires : SQL Server 2019 or newer (compatibility level 150 on 2019, 160 on 2022+)
    ------------------------------------------------------------
    Data files are left at the SQL Server default data directory,
    so the script works on any machine without editing paths.
@@ -19,7 +19,14 @@ GO
 USE [SabraForSparePartsDatabase];
 GO
 
-ALTER DATABASE [SabraForSparePartsDatabase] SET COMPATIBILITY_LEVEL = 160
+/* B1: مستوى التوافق 160 موجود من SQL Server 2022 بس. على 2019 أعلى مستوى هو 150،
+   والسكريبت كان بيرمي Msg 15048 هنا (وده اللي README:37-41 بيقولك تشغّله بـ sqlcmd).
+   مفيش حاجة في السكيما محتاجة 160، فبنختار المستوى حسب نسخة السيرفر. */
+DECLARE @MajorVersion INT = CAST(SERVERPROPERTY('ProductMajorVersion') AS INT);
+IF @MajorVersion >= 16
+    ALTER DATABASE [SabraForSparePartsDatabase] SET COMPATIBILITY_LEVEL = 160;
+ELSE
+    ALTER DATABASE [SabraForSparePartsDatabase] SET COMPATIBILITY_LEVEL = 150;
 GO
 
 ALTER DATABASE [SabraForSparePartsDatabase] SET ANSI_NULL_DEFAULT OFF
@@ -115,7 +122,9 @@ GO
 ALTER DATABASE [SabraForSparePartsDatabase] SET QUERY_STORE = ON
 GO
 
-ALTER DATABASE [SabraForSparePartsDatabase] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP_POLICY = (STALE_QUERY_THRESHOLD_DAYS = 30), DATA_FLUSH_INTERVAL_SECONDS = 900, INTERVAL_LENGTH_MINUTES = 60, MAX_STORAGE_SIZE_MB = 1000, QUERY_CAPTURE_MODE = AUTO, SIZE_BASED_CLEANUP_MODE = AUTO, MAX_PLANS_PER_QUERY = 200, WAIT_STATS_CAPTURE_MODE = ON)
+/* B2: WAIT_STATS_CAPTURE_MODE اتشال من هنا — خيار SQL Server 2022 بس، وكان بيخلّي
+   جملة QUERY_STORE كلها تفشل على 2019 فيقف التثبيت عند 01. قيمته الافتراضية ON أصلاً. */
+ALTER DATABASE [SabraForSparePartsDatabase] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP_POLICY = (STALE_QUERY_THRESHOLD_DAYS = 30), DATA_FLUSH_INTERVAL_SECONDS = 900, INTERVAL_LENGTH_MINUTES = 60, MAX_STORAGE_SIZE_MB = 1000, QUERY_CAPTURE_MODE = AUTO, SIZE_BASED_CLEANUP_MODE = AUTO, MAX_PLANS_PER_QUERY = 200)
 GO
 
 ALTER DATABASE [SabraForSparePartsDatabase] SET  READ_WRITE

@@ -1,6 +1,6 @@
 /* ============================================================
    Run this after 01, 02, 03 (and 05) to confirm the database is complete.
-   Expected: 32 tables, 28 views, 117 stored procedures, 3 functions.
+   Expected: 32 tables, 28 views, 120 stored procedures, 3 functions.
    The row counts at the bottom should all be greater than zero.
    ============================================================ */
 USE [SabraForSparePartsDatabase];

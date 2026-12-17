@@ -96,12 +96,15 @@ namespace Sabra.DataLayer
             }
         }
 
-        public bool Delete(int expenseID)
+        // (B5) sp_Expense_Delete بقى بيلغي المصروف (حركة عكسية + Is_Voided) بدل الحذف،
+        // فبقى محتاج المستخدم اللي بيعمل الإلغاء عشان سجل التدقيق المالي.
+        public bool Delete(int expenseID, int userID)
         {
             using (var conn = clsConnectionManager.GetConnection())
             using (var cmd = clsDBHelper.CreateSpCommand(conn, SP.Expense_Delete))
             {
                 clsDBHelper.AddParam(cmd, "@Expense_ID", expenseID);
+                clsDBHelper.AddParam(cmd, "@UserID", userID);
                 conn.Open();
                 return clsDBHelper.ExecuteBool(cmd);
             }
