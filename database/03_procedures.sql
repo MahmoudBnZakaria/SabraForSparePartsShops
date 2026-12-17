@@ -4,14 +4,13 @@
    Run after 02_schema.sql.
    Uses CREATE OR ALTER, so it is safe to re-run on an existing database
    after a program update — no need to drop procedures first.
-   Stored procedures 120
+   Stored procedures 117
    ============================================================ */
 USE [SabraForSparePartsDatabase];
 GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 -------------------------------------------------------------------------------------
 -- 2.10 sp_Advance_Add : تسجيل تدقيق فقط عند الطلب (لسه معتمدة). التحقق من صحة المبلغ.
 -------------------------------------------------------------------------------------
@@ -55,7 +54,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Advance_GetAll]
     @StatusID   INT = NULL,
     @EmployeeID INT = NULL
@@ -76,7 +74,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Advance_Pay]
     @AdvanceID        INT,
     @PaymentMethodID  INT,
@@ -151,7 +148,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 -------------------------------------------------------------------------------------
 -- 2.11 sp_Advance_UpdateStatus : تحديث حالة السلفة وتسجيل حركة الصرف في الخزينة
 -------------------------------------------------------------------------------------
@@ -234,7 +230,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_AuditLog_Add]
     @PartID         INT,
     @MovementTypeID INT,
@@ -253,12 +248,11 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_AuditLog_GetAll]
     @PartID    INT       = NULL,
     @MovTypeID INT       = NULL,
-    @From      DATETIME2 = NULL,   -- شامل
-    @To        DATETIME2 = NULL,   -- غير شامل
+    @From      DATETIME2 = NULL,
+    @To        DATETIME2 = NULL,
     @UserID    INT       = NULL
 AS
 BEGIN
@@ -271,10 +265,7 @@ BEGIN
     WHERE (@PartID    IS NULL OR al.Part_ID          = @PartID)
       AND (@MovTypeID IS NULL OR al.Movement_Type_ID = @MovTypeID)
       AND (@From      IS NULL OR al.Action_Date      >= @From)
-      -- بند ١٣: النهاية غير شاملة (Action_Date < @To)، فاليوم الواحد بيغطي
-      -- من 00:00 لآخر لحظة قبله، والحركة اللي عند منتصف الليل بالظبط
-      -- بتتحسب على اليوم الجديد مش على اليوم اللي قبله.
-      AND (@To        IS NULL OR al.Action_Date      <  @To)
+      AND (@To        IS NULL OR al.Action_Date      <= @To)
       AND (@UserID    IS NULL OR al.User_ID          = @UserID)
     ORDER BY al.Action_Date DESC
     OPTION (RECOMPILE);
@@ -283,7 +274,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_CarCompatibility_Add]
     @PartID    INT,
     @CarMake   NVARCHAR(50),
@@ -299,7 +289,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_CarCompatibility_Delete]
     @CompatibilityID INT
 AS
@@ -311,7 +300,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_CarCompatibility_GetByPart]
     @PartID INT
 AS
@@ -327,7 +315,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_CarCompatibility_SearchByCar]
     @Make  NVARCHAR(50),
     @Model NVARCHAR(50),
@@ -348,7 +335,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Customer_Add]
     @CustomerName   NVARCHAR(150),
     @PhoneNumber    NVARCHAR(20)  = NULL,
@@ -366,7 +352,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 -------------------------------------------------------------------------------------
 -- 2.13 sp_Customer_AdjustBalance : تسجيل كل تعديل يدوي في سجل التدقيق (أهم حاجة
 --      يراجعها أي مراجع حسابات - أي تعديل يدوي على رصيد عميل لازم يتسجل مين عمله وليه)
@@ -423,7 +408,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Customer_GetAll]
 AS
 BEGIN
@@ -437,7 +421,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Customer_GetByID]
     @CustomerID INT
 AS
@@ -452,7 +435,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Customer_Search]
     @Keyword    NVARCHAR(200) = NULL,
     @TypeID     INT           = NULL,
@@ -478,7 +460,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Customer_Update]
     @CustomerID     INT,
     @CustomerName   NVARCHAR(150),
@@ -499,7 +480,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Employee_Activate]  
     @EmployeeID INT  
 AS  
@@ -511,7 +491,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Employee_Add]
     @PositionID   INT,
     @FullName     NVARCHAR(150),
@@ -539,7 +518,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Employee_Deactivate]
     @EmployeeID INT
 AS
@@ -551,7 +529,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Employee_GetAll]
     @ActiveOnly BIT = 0
 AS
@@ -567,7 +544,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Employee_GetByID]
     @EmployeeID INT
 AS
@@ -582,7 +558,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Employee_Search]
     @Keyword NVARCHAR(200)
 AS
@@ -600,7 +575,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Employee_Update]
     @EmployeeID   INT,
     @PositionID   INT,
@@ -628,7 +602,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 -------------------------------------------------------------------------------------
 -- 2.7  sp_Expense_Add : تسجيل تلقائي في الخزينة (خصم فوري) + تدقيق
 -------------------------------------------------------------------------------------
@@ -693,43 +666,36 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Expense_Delete]
-    @Expense_ID INT,
-    @UserID     INT = NULL,
-    @Reason     NVARCHAR(500) = NULL
+    @Expense_ID INT
 AS
 BEGIN
     SET NOCOUNT ON;
-    SET XACT_ABORT ON;
 
-    /* (B5) الحذف النهائي للمصروف اتشال من الإجراء ده نهائيًا:
-       - Treasury_Log.Balance_After رصيد جاري، فحذف صف في وسط السلسلة بيكسّر كل الأرصدة
-         اللي بعده للأبد، و fn_Treasury_GetCurrentBalance بترجع رقم غلط.
-       - FINANCIAL_AUDIT_LOG.Transaction_ID فيه FK على الخزنة، فأي مصروف اتلغى قبل كده
-         كان حذفه بيفشل بـ 547 أصلاً (يعني الإجراء كان مستحيل ينجح عليه).
-       - sp_Expense_Void بيعمل الصح: حركة عكسية مربوطة بـ Reversal_Of_Transaction_ID
-         + Is_Voided على المصروف + سجل تدقيق.
-       فالاستدعاء بقى بيتحوّل لإلغاء. التوقيع القديم (@Expense_ID لوحده) لسه مقبول،
-       بس لازم @UserID عشان سجل التدقيق المالي (User_ID NOT NULL) يبقى صح. */
+    BEGIN TRANSACTION;
+    BEGIN TRY
+        -- 1. حذف الحركة المرتبطة في الخزينة (أو جعل الخانة NULL حسب تصميم النظام)
+        DELETE FROM dbo.Treasury_Log 
+        WHERE Expense_ID = @Expense_ID;
 
-    IF @Expense_ID IS NULL OR @Expense_ID <= 0
-        THROW 50060, N'رقم المصروف غير صحيح.', 1;
+        -- إذا كانت الخزينة تحتفظ بالسجل ويتم فقط فك الربط، استخدم:
+        -- UPDATE dbo.Treasury_Log SET Expense_ID = NULL WHERE Expense_ID = @ExpenseID;
 
-    IF @UserID IS NULL OR @UserID <= 0
-        THROW 50061, N'لازم تحديد المستخدم اللي بيلغي المصروف (@UserID).', 1;
+        -- 2. حذف المصروف
+        DELETE FROM dbo.Expenses 
+        WHERE Expense_ID = @Expense_ID;
 
-    EXEC dbo.sp_Expense_Void
-         @ExpenseID = @Expense_ID,
-         @UserID    = @UserID,
-         @Reason    = @Reason;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END
 GO
 
-
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Expense_GetAll]
     @From       DATETIME2 = NULL,
     @To         DATETIME2 = NULL,
@@ -751,7 +717,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Expense_GetByID]
     @ExpenseID INT
 AS
@@ -771,13 +736,12 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 -------------------------------------------------------------------------------------
 -- 2.9  sp_Expense_Reverse : عكس مصروف بتسجيل حركة عكسية في الخزينة + تدقيق
 -------------------------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE [dbo].[sp_Expense_Reverse]
     @ExpenseID                 INT,
-    @ReversalTransactionTypeID INT = NULL,  -- محتفظ بيه للتوقيع بس؛ sp_Expense_Void بيجيب نوع "عكس مصروف" بالاسم
+    @ReversalTransactionTypeID INT,  -- الـ ID بتاع "عكس مصروف" في TRANSACTION_TYPES
     @UserID                    INT,
     @Reason                    NVARCHAR(500) = NULL
 AS
@@ -785,26 +749,51 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
-    /* (H4) قبل كده كان بيسجّل حركة وارد موجبة وبس: مفيش فحص Is_Voided، ولا ربط
-       بـ Reversal_Of_Transaction_ID، ولا علامة على المصروف — فاستدعاءه مرتين كان
-       بيرجّع المبلغ مرتين. كمان @PaymentMethodID كان جاي من LEFT JOIN وممكن يكون
-       NULL، و sp_Treasury_Add كان بيرمي NOT NULL من غير رسالة مفهومة.
-       sp_Expense_Void بيعمل التلاتة صح، فالإجراء ده بقى غلاف عليه. */
+    BEGIN TRY
+        BEGIN TRANSACTION;
 
-    IF @ExpenseID IS NULL OR @ExpenseID <= 0
-        THROW 50062, N'رقم المصروف غير صحيح.', 1;
+        DECLARE @Amount DECIMAL(18,2), @PaymentMethodID INT;
 
-    EXEC dbo.sp_Expense_Void
-         @ExpenseID = @ExpenseID,
-         @UserID    = @UserID,
-         @Reason    = @Reason;
+        -- جلب بيانات المصروف مع قفل السجل لمنع التعديل المتزامن (Concurrency Control)
+        SELECT @Amount = ex.Amount, 
+               @PaymentMethodID = tl.Payment_Method_ID
+        FROM dbo.EXPENSES ex WITH (UPDLOCK, ROWLOCK)
+        LEFT JOIN dbo.TREASURY_LOG tl ON tl.Transation_ID = ex.Treasury_ID
+        WHERE ex.Expense_ID = @ExpenseID;
+
+        IF @Amount IS NULL
+        BEGIN
+            RAISERROR(N'المصروف غير موجود.', 16, 1);
+        END
+
+        -- تجهيز نص الملاحظات في متغير منفصل قبل استدعاء EXEC لتفادي خطأ (Syntax Error)
+        DECLARE @Notes NVARCHAR(500) = N'عكس مصروف رقم ' + CAST(@ExpenseID AS NVARCHAR(20)) + N' - ' + ISNULL(@Reason, N'');
+        DECLARE @NewTxnID INT, @NewBalance DECIMAL(18,2);
+
+        EXEC dbo.sp_Treasury_Add
+             @TransactionTypeID = @ReversalTransactionTypeID,
+             @PaymentMethodID   = @PaymentMethodID,
+             @SignedAmount      = @Amount,   -- إرجاع المبلغ للخزينة (قيمة موجبة)
+             @ExpenseID         = @ExpenseID,
+             @CreatedBy         = @UserID,
+             @Notes             = @Notes,
+             @NewTransactionID  = @NewTxnID OUTPUT,
+             @NewBalance        = @NewBalance OUTPUT;
+
+        INSERT INTO dbo.FINANCIAL_AUDIT_LOG (Entity_Type, Entity_ID, Action_Type, User_ID, Action_Date, Remarks, Old_Value)
+        VALUES (N'Expense', @ExpenseID, N'Reverse', @UserID, GETDATE(), ISNULL(@Reason, N'عكس مصروف'), CAST(@Amount AS NVARCHAR(50)));
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END
 GO
 
-
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 -------------------------------------------------------------------------------------
 -- 2.8  sp_Expense_Update : ممنوع تغيير المبلغ بعد ما يترحّل في الخزينة (لأن
 --      Balance_After في كل الصفوف اللي بعده هيبقى غلط لو غيرنا مبلغ قديم).
@@ -853,7 +842,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Expense_Void]
     @ExpenseID INT,
     @UserID    INT,
@@ -934,7 +922,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_FinancialAuditLog_Add]
     @EntityType NVARCHAR(50),
     @EntityID   INT,
@@ -971,7 +958,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 /* ================================================================
    5) COMMON READ REPORT: complete audit trail
    ================================================================ */
@@ -1018,7 +1004,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_FinancialAuditLog_GetByEntity]
     @EntityType NVARCHAR(50),
     @EntityID INT
@@ -1054,7 +1039,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Inventory_Add]
     @Barcode         NVARCHAR(50)  = NULL,
     @TechnicalNumber NVARCHAR(50)  = NULL,
@@ -1098,7 +1082,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 /* ================================================================
    13) INVENTORY financial/audit movements
    ================================================================ */
@@ -1138,7 +1121,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Inventory_BarcodeExists]
     @Barcode       NVARCHAR(50),
     @ExcludePartID INT = NULL,
@@ -1156,7 +1138,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Inventory_GetAll]
 AS
 BEGIN
@@ -1174,7 +1155,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Inventory_GetByBarcode]
     @Barcode NVARCHAR(50)
 AS
@@ -1192,7 +1172,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Inventory_GetByID]
     @PartID INT
 AS
@@ -1210,7 +1189,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Inventory_Search]
     @Keyword     NVARCHAR(200) = NULL,
     @CategoryID  INT           = NULL,
@@ -1243,7 +1221,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Inventory_SoftDelete]
     @PartID INT
 AS
@@ -1255,7 +1232,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Inventory_Update]
     @PartID          INT,
     @Barcode         NVARCHAR(50)  = NULL,
@@ -1299,7 +1275,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Inventory_UpdatePrice]
     @PartID INT,
     @NewSellingPrice DECIMAL(18,2),
@@ -1336,7 +1311,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_AddBrand]
     @Name    NVARCHAR(100),
     @Country NVARCHAR(100) = NULL
@@ -1355,7 +1329,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_AddCategory]
     @Name NVARCHAR(100)
 AS
@@ -1373,7 +1346,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_AddExpenseCategory]
     @Name NVARCHAR(100)
 AS
@@ -1391,7 +1363,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_AddPosition]
     @Name NVARCHAR(100)
 AS
@@ -1409,7 +1380,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_AddUnit]
     @Name NVARCHAR(50)
 AS
@@ -1427,7 +1397,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllAdvanceStatuses]
 AS
 BEGIN
@@ -1438,7 +1407,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllBrands]
 AS
 BEGIN
@@ -1449,7 +1417,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllCategories]
 AS
 BEGIN
@@ -1460,7 +1427,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllCustomerTypes]
 AS
 BEGIN
@@ -1471,7 +1437,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllExpenseCategories]
 AS
 BEGIN
@@ -1482,7 +1447,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllItemStatuses]
 AS
 BEGIN
@@ -1493,7 +1457,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllMovementTypes]
 AS
 BEGIN
@@ -1504,7 +1467,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllPaymentMethods]
 AS
 BEGIN
@@ -1517,7 +1479,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllPaymentStatuses]
 AS
 BEGIN
@@ -1528,7 +1489,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllPositions]
 AS
 BEGIN
@@ -1541,7 +1501,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllPOStatuses]
 AS
 BEGIN
@@ -1552,7 +1511,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllTransactionTypes]
 AS
 BEGIN
@@ -1563,7 +1521,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Lookup_GetAllUnits]
 AS
 BEGIN
@@ -1574,7 +1531,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 -------------------------------------------------------------------------------------
 -- 2.12 sp_Payroll_Add : تسجيل صرف المرتب في الخزينة تلقائيًا + تدقيق
 -------------------------------------------------------------------------------------
@@ -1652,7 +1608,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Payroll_GetAll]
     @MonthYear  NVARCHAR(7) = NULL,
     @EmployeeID INT         = NULL
@@ -1671,7 +1626,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Payroll_MonthYearExists]
     @EmployeeID INT,
     @MonthYear  NVARCHAR(7),
@@ -1687,7 +1641,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_PriceHistory_AddRecord]
     @PartID    INT,
     @Price     DECIMAL(18,2),
@@ -1701,7 +1654,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_PriceHistory_CloseCurrent]
     @PartID  INT,
     @EndDate DATETIME2
@@ -1714,7 +1666,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_PriceHistory_GetByPart]
     @PartID INT
 AS
@@ -1730,7 +1681,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 -------------------------------------------------------------------------------------
 -- 2.4  sp_PurchaseOrder_Add : تحقق أقوى + تسجيل تدقيق
 -------------------------------------------------------------------------------------
@@ -1743,11 +1693,7 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_PurchaseOrder_Add]
     @UserID     INT,
     @Notes      NVARCHAR(500) = NULL,
     @Details    dbo.PODetailTableType READONLY,
-    @NewPOID    INT OUTPUT,
-    -- (H2) الدفعة المقدمة لازم تترحّل للخزنة، وده محتاج طريقة دفع ونوع حركة.
-    -- اختياريين في آخر التوقيع عشان أي استدعاء قديم (بيبعت @PaidAmount = 0) يفضل شغال زي ما هو.
-    @PaymentMethodID          INT = NULL,
-    @PaymentTransactionTypeID INT = NULL
+    @NewPOID    INT OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -1774,13 +1720,6 @@ BEGIN
         IF @PaidAmount > @TotalAmount
             RAISERROR(N'المبلغ المدفوع أكبر من إجمالي أمر الشراء.', 16, 1);
 
-        /* (H2) قبل كده كان الأمر بيتسجل Paid_Amount ورصيد المورد بينقص، والخزنة
-           ما بتتلمسش خالص — نفس شكل sp_SalesInvoice_Add:2485-2488. */
-        IF @PaidAmount > 0
-           AND (   @PaymentMethodID IS NULL OR @PaymentMethodID <= 0
-                OR @PaymentTransactionTypeID IS NULL OR @PaymentTransactionTypeID <= 0)
-            THROW 50046, N'المبلغ المدفوع مقدمًا أكبر من صفر لازم يكون له طريقة دفع ونوع حركة خزنة، عشان يترحّل للخزنة في نفس المعاملة.', 1;
-
         INSERT INTO dbo.PURCHASE_ORDERS (Supplier_ID, Employee_ID, Order_Date, Total_Amount, Paid_Amount, Status_ID, Notes, Created_At)
         VALUES (@SupplierID, @EmployeeID, @OrderDate, @TotalAmount, @PaidAmount, @StatusID, @Notes, GETDATE());
 
@@ -1796,26 +1735,6 @@ BEGIN
             WHERE Supplier_ID = @SupplierID;
         END
 
-        -- (H2) ترحيل الدفعة المقدمة للخزنة جوه نفس المعاملة: يا الأمر كله يتسجل يا كله يرجع.
-        IF @PaidAmount > 0
-        BEGIN
-            DECLARE @TreasuryNotes NVARCHAR(500) =
-                N'دفعة مقدمة لأمر شراء رقم ' + CAST(@NewPOID AS NVARCHAR(20));
-            DECLARE @SignedAmount DECIMAL(18,2) = -@PaidAmount;
-            DECLARE @NewTxnID INT, @NewBalance DECIMAL(18,2);
-
-            EXEC dbo.sp_Treasury_Add
-                 @TransactionTypeID = @PaymentTransactionTypeID,
-                 @PaymentMethodID   = @PaymentMethodID,
-                 @SignedAmount      = @SignedAmount,
-                 @POID              = @NewPOID,
-                 @EmployeeID        = @EmployeeID,
-                 @CreatedBy         = @UserID,
-                 @Notes             = @TreasuryNotes,
-                 @NewTransactionID  = @NewTxnID OUTPUT,
-                 @NewBalance        = @NewBalance OUTPUT;
-        END
-
         INSERT INTO dbo.FINANCIAL_AUDIT_LOG (Entity_Type, Entity_ID, Action_Type, User_ID, Action_Date, Remarks, New_Value)
         VALUES (N'PurchaseOrder', @NewPOID, N'Create', @UserID, GETDATE(),
                 N'إنشاء أمر شراء جديد', CAST(@TotalAmount AS NVARCHAR(50)));
@@ -1829,10 +1748,8 @@ BEGIN
 END
 GO
 
-
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_PurchaseOrder_GetAll]
     @SupplierID INT = NULL,
     @StatusID   INT = NULL
@@ -1853,7 +1770,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_PurchaseOrder_GetByID]
     @POID INT
 AS
@@ -1875,7 +1791,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 -------------------------------------------------------------------------------------
 -- 2.5  sp_PurchaseOrder_Receive : منع الاستلام المزدوج + دعم استلام جزئي + تسجيل تدقيق
 -------------------------------------------------------------------------------------
@@ -2062,7 +1977,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_PurchaseOrder_UpdatePayment]
     @POID                    INT,
     @AdditionalPaid          DECIMAL(18,2),
@@ -2138,7 +2052,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_PurchaseOrder_UpdateStatus]
     @POID        INT,
     @NewStatusID INT
@@ -2151,7 +2064,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 /* ================================================================
    15) REPORT PROCEDURES: reads stay NOCOUNT ON
    ================================================================ */
@@ -2161,7 +2073,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_CustomerStatement]
     @CustomerID INT,
     @From       DATETIME2 = NULL,
@@ -2180,7 +2091,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_CustomersWithDebt]
 AS
 BEGIN
@@ -2191,21 +2101,18 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_DailyCashFlow] @From DATE=NULL,@To DATE=NULL
 AS BEGIN SET NOCOUNT ON; SELECT * FROM dbo.V_Daily_Cash_Flow WHERE (@From IS NULL OR Flow_Date>=@From) AND (@To IS NULL OR Flow_Date<=@To) ORDER BY Flow_Date DESC; END;
 GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_DailyProfits] @From DATE=NULL,@To DATE=NULL
 AS BEGIN SET NOCOUNT ON; SELECT * FROM dbo.V_Daily_Profit WHERE (@From IS NULL OR Sale_Date>=@From) AND (@To IS NULL OR Sale_Date<=@To) ORDER BY Sale_Date DESC; END;
 GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_DeadStock]
     @MinDaysSinceLastSale INT = 90
 AS
@@ -2219,7 +2126,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_EmployeeFinancialSummary]
     @EmployeeID INT = NULL
 AS
@@ -2233,7 +2139,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_EmployeePerformance]
 AS
 BEGIN
@@ -2244,7 +2149,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_FastMovingStock]
 AS
 BEGIN
@@ -2255,7 +2159,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_InventoryValuation]
 AS
 BEGIN
@@ -2266,7 +2169,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_InvoiceProfits]
     @From DATETIME2 = NULL,
     @To   DATETIME2 = NULL
@@ -2283,7 +2185,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_LowStockSuggestions]
 AS
 BEGIN
@@ -2294,14 +2195,12 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_MonthlyProfits] @Year INT=NULL
 AS BEGIN SET NOCOUNT ON; SELECT * FROM dbo.V_Monthly_Profit WHERE (@Year IS NULL OR Month_Year LIKE CONVERT(NVARCHAR(4),@Year)+'%') ORDER BY Month_Year DESC; END;
 GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_ProfitLoss]
     @Year INT = NULL
 AS
@@ -2315,7 +2214,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_SupplierPerformance]
 AS
 BEGIN
@@ -2326,7 +2224,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_SupplierStatement]
     @SupplierID INT
 AS
@@ -2340,7 +2237,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_TopCustomers]
     @Top INT = 20
 AS
@@ -2354,60 +2250,19 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Report_TopSellingParts]
-    @Top  INT      = 10,
-    @From DATETIME2 = NULL,
-    @To   DATETIME2 = NULL
+    @Top INT = 10
 AS
 BEGIN
     SET NOCOUNT ON;
-
-    -- من غير فترة: نفس نتيجة العرض القديم (لوحة التحكم بتستدعيها كده).
-    IF @From IS NULL AND @To IS NULL
-    BEGIN
-        SELECT TOP (@Top) *
-        FROM dbo.V_Top_Selling_Parts
-        ORDER BY Total_Qty_Sold DESC;
-
-        RETURN;
-    END
-
-    -- مع فترة: نفس الحساب بس على الفواتير اللي جوه الفترة،
-    -- عشان التقرير المالي ما يخلطش أرقام فترتين.
-    SELECT TOP (@Top)
-        inv.Part_ID,
-        inv.Barcode,
-        inv.Part_Name,
-        c.Category_Name,
-        b.Brand_Name,
-        SUM(id.Quantity)                                        AS Total_Qty_Sold,
-        SUM(id.Line_Total)                                      AS Total_Revenue,
-        SUM(id.Quantity * id.Unit_Cost)                         AS Total_Cost,
-        SUM(id.Line_Total) - SUM(id.Quantity * id.Unit_Cost)    AS Total_Profit,
-        COUNT(DISTINCT id.Invoice_ID)                           AS Invoice_Count,
-        inv.Current_Stock,
-        inv.Selling_Price,
-        MAX(si.Date_Time)                                       AS Last_Sale_Date
-    FROM dbo.INVENTORY inv
-    INNER JOIN dbo.INVOICE_DETAILS id ON inv.Part_ID = id.Part_ID
-    INNER JOIN dbo.SALES_INVOICES si  ON id.Invoice_ID = si.Invoice_ID
-    LEFT JOIN dbo.CATEGORIES c ON inv.Category_ID = c.Category_ID
-    LEFT JOIN dbo.BRANDS b     ON inv.Brand_ID    = b.Brand_ID
-    WHERE inv.Is_Deleted = 0
-      AND (@From IS NULL OR si.Date_Time >= @From)
-      AND (@To   IS NULL OR si.Date_Time <  DATEADD(DAY, 1, @To))
-    GROUP BY
-        inv.Part_ID, inv.Barcode, inv.Part_Name,
-        c.Category_Name, b.Brand_Name,
-        inv.Current_Stock, inv.Selling_Price
-    ORDER BY Total_Qty_Sold DESC, inv.Part_ID;
+    SELECT TOP (@Top) *
+    FROM dbo.V_Top_Selling_Parts
+    ORDER BY Total_Qty_Sold DESC;
 END
 GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 -------------------------------------------------------------------------------------
 -- 2.16 sp_Returns_Add : تحقق من الكمية المتاحة للإرجاع + Transaction كامل + تدقيق
 --      (كانت بترجع كمية بدون التأكد إنها فعلاً كانت في الفاتورة الأصلية)
@@ -2423,19 +2278,11 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_Returns_Add]
     @AcceptedStatusID      INT = NULL,
     @RestockMovementTypeID INT = NULL,
     @UserID                INT,
-    @NewReturnID           INT OUTPUT,
-    -- (H3) الأثر المالي بقى جوه نفس المعاملة. قبل كده طبقة الأعمال كانت بتعمل
-    -- ٣ استدعاءات منفصلة من غير transaction (مرتجع → تعديل رصيد العميل → رد نقدي)،
-    -- فلو التاني أو التالت فشل القطعة بترجع للمخزون والفلوس لأ.
-    @RefundCash            BIT = 0,
-    @PaymentMethodID       INT = NULL,
-    @NewRefundAmount       DECIMAL(18,2) = NULL OUTPUT
+    @NewReturnID           INT OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
-
-    SET @NewRefundAmount = 0;
 
     IF @Quantity <= 0
     BEGIN
@@ -2445,26 +2292,6 @@ BEGIN
 
     BEGIN TRY
         BEGIN TRANSACTION;
-
-        -- بند ٩٦: قفل ثابت على القطعة والفاتورة قبل أي قراءة.
-        -- من غير القفل ده، جلستين بترجع نفس البيع كانوا بيقروا نفس الحالة القديمة
-        -- قبل ما أي واحدة تكتب، فالتحقق بيعدي مرتين والمخزون بيزيد زيادة غير صحيحة.
-        -- HOLDLOCK بيمسك النطاق لحد نهاية المعاملة، فالتحقق والكتابة بقوا وحدة واحدة.
-        DECLARE @LockedPart INT, @LockedInvoice INT;
-
-        SELECT @LockedPart = Part_ID
-        FROM dbo.INVENTORY WITH (UPDLOCK, HOLDLOCK)
-        WHERE Part_ID = @PartID;
-
-        SELECT @LockedInvoice = Invoice_ID
-        FROM dbo.SALES_INVOICES WITH (UPDLOCK, HOLDLOCK)
-        WHERE Invoice_ID = @InvoiceID;
-
-        IF @LockedPart IS NULL
-            THROW 50050, N'القطعة غير موجودة في المخزون.', 1;
-
-        IF @LockedInvoice IS NULL
-            THROW 50051, N'الفاتورة غير موجودة.', 1;
 
         DECLARE @SoldQty INT, @AlreadyReturnedQty INT;
 
@@ -2496,97 +2323,8 @@ BEGIN
                         N'مرتجع مقبول - رقم ' + CAST(@NewReturnID AS NVARCHAR(20)));
         END
 
-        /* ---- (H3) الأثر المالي، كله جوه نفس المعاملة ---- */
-        DECLARE @UnitPrice DECIMAL(12,2), @CustomerID INT, @InvoicePaid DECIMAL(18,2),
-                @ReturnValue DECIMAL(18,2), @Balance DECIMAL(18,2), @Delta DECIMAL(18,2);
-
-        SELECT @CustomerID = si.Customer_ID,
-               @InvoicePaid = si.Paid_Amount
-        FROM dbo.SALES_INVOICES si
-        WHERE si.Invoice_ID = @InvoiceID;
-
-        SELECT TOP (1) @UnitPrice = id.Unit_Price
-        FROM dbo.INVOICE_DETAILS id
-        WHERE id.Invoice_ID = @InvoiceID AND id.Part_ID = @PartID
-        ORDER BY id.Detail_ID;
-
-        SET @ReturnValue = ROUND(ISNULL(@Quantity * @UnitPrice, 0), 2);
-
-        -- (1) تخفيض مديونية العميل بقيمة المرتجع، في حدود المديونية الموجودة
-        -- (CK_Customers_Balance بيمنع الرصيد السالب)
-        IF @CustomerID IS NOT NULL AND @ReturnValue > 0
-        BEGIN
-            SELECT @Balance = Total_Balance
-            FROM dbo.CUSTOMERS WITH (ROWLOCK, UPDLOCK)
-            WHERE Customer_ID = @CustomerID;
-
-            IF @Balance IS NOT NULL AND @Balance > 0
-            BEGIN
-                SET @Delta = CASE WHEN @Balance >= @ReturnValue THEN -@ReturnValue ELSE -@Balance END;
-
-                UPDATE dbo.CUSTOMERS
-                SET Total_Balance = Total_Balance + @Delta
-                WHERE Customer_ID = @CustomerID;
-            END
-        END
-
-        -- (2) رد نقدي من الخزنة (اختياري)
-        IF @RefundCash = 1
-        BEGIN
-            IF @PaymentMethodID IS NULL OR @PaymentMethodID <= 0
-                THROW 50052, N'رد المبلغ نقدًا محتاج طريقة دفع صحيحة.', 1;
-
-            DECLARE @OutTypeID INT, @AlreadyRefunded DECIMAL(18,2), @Refund DECIMAL(18,2);
-
-            SELECT TOP (1) @OutTypeID = Transaction_Type_ID
-            FROM dbo.TRANSACTION_TYPES
-            WHERE Type_Name = N'صادر';
-
-            IF @OutTypeID IS NULL
-                THROW 50053, N'نوع الحركة (صادر) غير معرّف في جدول TRANSACTION_TYPES.', 1;
-
-            -- اللي اترد فعلاً على نفس الفاتورة، عشان المرتجع التاني مايردّش أكتر من اللي اتدفع
-            SELECT @AlreadyRefunded = ISNULL(SUM(-tl.Amount), 0)
-            FROM dbo.TREASURY_LOG tl WITH (UPDLOCK, HOLDLOCK)
-            WHERE tl.Invoice_ID = @InvoiceID
-              AND tl.Amount < 0
-              AND tl.Transaction_Type_ID = @OutTypeID;
-
-            SET @Refund = ISNULL(@InvoicePaid, 0) - @AlreadyRefunded;
-
-            IF @ReturnValue < @Refund
-                SET @Refund = @ReturnValue;
-
-            SET @Refund = ROUND(ISNULL(@Refund, 0), 2);
-
-            IF @Refund > 0
-            BEGIN
-                DECLARE @RefundNotes NVARCHAR(500) =
-                    N'رد نقدي - مرتجع رقم ' + CAST(@NewReturnID AS NVARCHAR(20)) +
-                    N' على فاتورة رقم ' + CAST(@InvoiceID AS NVARCHAR(20));
-                DECLARE @SignedRefund DECIMAL(18,2) = -@Refund;
-                DECLARE @RefundTxnID INT, @RefundBalance DECIMAL(18,2);
-
-                EXEC dbo.sp_Treasury_Add
-                     @TransactionTypeID = @OutTypeID,
-                     @PaymentMethodID   = @PaymentMethodID,
-                     @SignedAmount      = @SignedRefund,
-                     @InvoiceID         = @InvoiceID,
-                     @CreatedBy         = @UserID,
-                     @Notes             = @RefundNotes,
-                     @NewTransactionID  = @RefundTxnID OUTPUT,
-                     @NewBalance        = @RefundBalance OUTPUT;
-
-                SET @NewRefundAmount = @Refund;
-            END
-        END
-
-        INSERT INTO dbo.FINANCIAL_AUDIT_LOG
-            (Entity_Type, Entity_ID, Action_Type, User_ID, Action_Date, Amount, Remarks)
-        VALUES (N'Return', @NewReturnID, N'Create', @UserID, GETDATE(), @ReturnValue,
-                N'تسجيل مرتجع على فاتورة رقم ' + CAST(@InvoiceID AS NVARCHAR(20)) +
-                N' - قيمة المرتجع ' + CAST(@ReturnValue AS NVARCHAR(20)) +
-                N' - رد نقدي ' + CAST(@NewRefundAmount AS NVARCHAR(20)));
+        INSERT INTO dbo.FINANCIAL_AUDIT_LOG (Entity_Type, Entity_ID, Action_Type, User_ID, Action_Date, Remarks)
+        VALUES (N'Return', @NewReturnID, N'Create', @UserID, GETDATE(), N'تسجيل مرتجع على فاتورة رقم ' + CAST(@InvoiceID AS NVARCHAR(20)));
 
         COMMIT TRANSACTION;
     END TRY
@@ -2597,10 +2335,8 @@ BEGIN
 END
 GO
 
-
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Returns_GetAll]
     @From DATETIME2 = NULL,
     @To   DATETIME2 = NULL
@@ -2627,7 +2363,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_SalesInvoice_Add]
     @CustomerID            INT = NULL,
     @EmployeeID            INT,
@@ -2682,14 +2417,6 @@ BEGIN
 
         DECLARE @Deferred DECIMAL(18,2) = @FinalAmount - @PaidAmount;
 
-        -- بند ٩٧: مبلغ مدفوع موجب لازم يقابله طريقة دفع ونوع حركة خزنة صالحين.
-        -- قبل كده كان ترحيل الخزنة مشروط بوجود المعرّفين، فلو ناقصين الفاتورة بتتسجل
-        -- Paid_Amount من غير أي حركة خزنة فعلية — فلوس في الأوراق مش في الخزنة.
-        IF @PaidAmount > 0
-           AND (   @PaymentMethodID IS NULL OR @PaymentMethodID <= 0
-                OR @SaleTransactionTypeID IS NULL OR @SaleTransactionTypeID <= 0)
-            THROW 50045, N'المبلغ المدفوع أكبر من صفر لازم يكون له طريقة دفع ونوع حركة خزنة، عشان يترحّل للخزنة في نفس المعاملة.', 1;
-
         -- بيع آجل بدون عميل = ضياع فلوس، ممنوع
         IF @CustomerID IS NULL AND @Deferred > 0
             THROW 50037, N'لا يمكن تسجيل بيع آجل بدون تحديد عميل.', 1;
@@ -2739,10 +2466,8 @@ BEGIN
             WHERE Customer_ID = @CustomerID;
         END
 
-        -- ترحيل المبلغ المحصّل للخزنة. الشرط بقى @PaidAmount > 0 بس،
-        -- لأن المعرّفين مضمونين فوق (وإلا الإجراء كان رمى خطأ قبل ما يوصل هنا).
-        -- الترحيل جوه نفس المعاملة: لو فشل، الفاتورة كلها بترجع.
-        IF @PaidAmount > 0
+        -- ترحيل المبلغ المحصّل للخزنة (الجزء اللي كان ناقص)
+        IF @PaidAmount > 0 AND @PaymentMethodID IS NOT NULL AND @SaleTransactionTypeID IS NOT NULL
         BEGIN
             DECLARE @TreasuryNotes NVARCHAR(500) =
                 N'تحصيل نقدي عند إصدار فاتورة رقم ' + CAST(@NewInvoiceID AS NVARCHAR(20));
@@ -2780,7 +2505,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_SalesInvoice_GetAll]
     @From       DATETIME2 = NULL,
     @To         DATETIME2 = NULL,
@@ -2810,7 +2534,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_SalesInvoice_GetByID]
     @InvoiceID INT
 AS
@@ -2835,7 +2558,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_SalesInvoice_UpdatePayment]
     @InvoiceID                   INT,
     @AdditionalPaid              DECIMAL(18,2),
@@ -2910,7 +2632,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 -------------------------------------------------------------------------------------
 -- 2.15 sp_StaffWallet_AdjustBalance : إضافة Transaction ومنع الرصيد السالب
 -------------------------------------------------------------------------------------
@@ -2962,7 +2683,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_StaffWallet_Create]
     @EmployeeID   INT,
     @WalletNumber NVARCHAR(30) = NULL
@@ -2981,7 +2701,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_StaffWallet_GetByEmployee]
     @EmployeeID INT
 AS
@@ -2996,7 +2715,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Supplier_Add]
     @SupplierName    NVARCHAR(150),
     @ContactPerson   NVARCHAR(100) = NULL,
@@ -3015,7 +2733,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 -------------------------------------------------------------------------------------
 -- 2.14 sp_Supplier_AdjustBalance : نفس فكرة العميل - Transaction + تدقيق
 -------------------------------------------------------------------------------------
@@ -3060,7 +2777,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Supplier_GetAll]
 AS
 BEGIN
@@ -3071,7 +2787,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Supplier_GetByID]
     @SupplierID INT
 AS
@@ -3083,7 +2798,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Supplier_Search]
     @Keyword NVARCHAR(200)
 AS
@@ -3098,7 +2812,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Supplier_Update]
     @SupplierID    INT,
     @SupplierName  NVARCHAR(150),
@@ -3119,7 +2832,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Treasury_Add]
     @TransactionTypeID       INT,
     @PaymentMethodID         INT,
@@ -3189,7 +2901,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_Treasury_GetAll]
     @From     DATETIME2 = NULL,
     @To       DATETIME2 = NULL,
@@ -3213,7 +2924,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_User_Add]
     @EmployeeID    INT,
     @Username      NVARCHAR(50),
@@ -3260,7 +2970,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_User_GetAll]
 AS
 BEGIN
@@ -3274,7 +2983,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_User_GetByEmployeeID]
     @EmployeeID INT
 AS
@@ -3289,7 +2997,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_User_GetByID]
     @UserID INT
 AS
@@ -3304,7 +3011,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_User_GetByUsername]
     @Username NVARCHAR(50)
 AS
@@ -3319,7 +3025,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_User_SetActive]
     @UserID   INT,
     @IsActive BIT
@@ -3332,7 +3037,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_User_UpdatePassword]
     @UserID      INT,
     @NewHash     NVARCHAR(256)
@@ -3345,7 +3049,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_User_UpdatePermissions]
     @UserID      INT,
     @Permissions INT
@@ -3361,7 +3064,6 @@ GO
 
 SET ANSI_NULLS ON
 SET QUOTED_IDENTIFIER ON
-GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_User_UsernameExists]
     @Username      NVARCHAR(50),
     @ExcludeUserID INT = NULL,
@@ -3444,9 +3146,7 @@ BEGIN
          OR (@StockFilter = 'low'  AND i.Current_Stock <= i.Min_Limit AND i.Current_Stock > 0)
          OR (@StockFilter = 'zero' AND i.Current_Stock = 0)
           )
-    -- بند ٩٨: ترقيم الصفحات لازم يكون ثابت. الأسماء المتساوية من غير مفتاح فاصل
-    -- كانت ممكن تتكرر في صفحة وتغيب من اللي بعدها.
-    ORDER BY i.Part_Name, i.Part_ID
+    ORDER BY i.Part_Name
     OFFSET (@PageNumber - 1) * @PageSize ROWS
     FETCH NEXT @PageSize ROWS ONLY
     OPTION (RECOMPILE);

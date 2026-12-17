@@ -58,32 +58,6 @@ namespace Sabra.LogicLayer
             return OperationResult.Ok("تمت إضافة التوافق.");
         });
 
-        /// <summary>
-        /// إضافة دفعة توافقات في معاملة واحدة (بتستخدمها شاشة الاستيراد من Excel).
-        /// </summary>
-        public OperationResult<int> AddRange(List<CarCompatibility> items) => Execute(() =>
-        {
-            var guard = RequirePermission(Permission.Inventory, "تعديل توافق السيارات");
-            if (!guard.Success) return OperationResult<int>.Fail(guard.Message);
-
-            var list = (items ?? new List<CarCompatibility>())
-                .Where(x => x != null && x.PartID > 0
-                            && !string.IsNullOrWhiteSpace(x.CarMake)
-                            && !string.IsNullOrWhiteSpace(x.CarModel))
-                .ToList();
-
-            if (list.Count == 0)
-                return OperationResult<int>.Ok(0);
-
-            foreach (var cc in list)
-            {
-                cc.CarMake = cc.CarMake.Trim();
-                cc.CarModel = cc.CarModel.Trim();
-            }
-
-            return OperationResult<int>.Ok(_dal.AddRange(list));
-        });
-
         public OperationResult Delete(int compatibilityID) => Execute(() =>
         {
             var guard = RequirePermission(Permission.Inventory, "تعديل توافق السيارات");

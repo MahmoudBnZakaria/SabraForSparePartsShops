@@ -12,17 +12,17 @@ namespace Sabra.LogicLayer
             catch (LookupMissingException ex)
             {
                 clsLogger.Warning(ex.Message, "lookup");
-                return OperationResult.Fail(ex.Message, FailureKind.Validation);
+                return OperationResult.Fail(ex.Message);
             }
             catch (SqlException ex)
             {
                 clsLogger.Error($"SQL error {ex.Number}: {ex.Message}", ex, "sql");
-                return OperationResult.Fail(Translate(ex), FailureKind.Connection);
+                return OperationResult.Fail(Translate(ex));
             }
             catch (Exception ex)
             {
                 clsLogger.Error(ex, "business");
-                return OperationResult.Fail("حدث خطأ غير متوقع: " + ex.Message, FailureKind.Unexpected);
+                return OperationResult.Fail("حدث خطأ غير متوقع: " + ex.Message);
             }
         }
 
@@ -32,17 +32,17 @@ namespace Sabra.LogicLayer
             catch (LookupMissingException ex)
             {
                 clsLogger.Warning(ex.Message, "lookup");
-                return OperationResult<T>.Fail(ex.Message, FailureKind.Validation);
+                return OperationResult<T>.Fail(ex.Message);
             }
             catch (SqlException ex)
             {
                 clsLogger.Error($"SQL error {ex.Number}: {ex.Message}", ex, "sql");
-                return OperationResult<T>.Fail(Translate(ex), FailureKind.Connection);
+                return OperationResult<T>.Fail(Translate(ex));
             }
             catch (Exception ex)
             {
                 clsLogger.Error(ex, "business");
-                return OperationResult<T>.Fail("حدث خطأ غير متوقع: " + ex.Message, FailureKind.Unexpected);
+                return OperationResult<T>.Fail("حدث خطأ غير متوقع: " + ex.Message);
             }
         }
 
